@@ -1535,6 +1535,7 @@
         </div>
 
         <div class="hud-item" style="pointer-events: auto; display: flex; gap: 8px;">
+            <button id="hud-home-btn" class="hud-action-btn" title="חזרה למסך הבית ולשינוי הגדרות" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #38bdf8; color: #38bdf8;">🏠 מסך הבית</button>
             <button id="toggle-chat-btn" class="hud-action-btn">💬 צ'אט משחק [כבוי]</button>
             <button id="in-game-wave-btn" class="hud-action-btn">⏩ בחר גל</button>
         </div>
@@ -1718,7 +1719,10 @@
         <p>נפלת בקרב... אך הקשת תמיד מוכן למבחן הבא!</p>
         <p style="font-size: 20px; color: #f59e0b;">הגעת לגל: <span id="final-wave">1</span> | ניקוד: <span id="final-score">0</span> | 👑 שיא: <span id="final-high-score">0</span></p>
         <p id="new-high-score-msg" style="display: none; font-size: 18px; color: #4ade80; font-weight: bold; margin-top: 4px;">🎉 שברת שיא נקודות חדש!</p>
-        <button id="restart-btn" class="btn">נסה שוב</button>
+        <div style="display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
+            <button id="restart-btn" class="btn" style="padding: 12px 28px; font-size: 17px; background: linear-gradient(135deg, #22c55e, #16a34a); color: #ffffff; border: 1.5px solid #4ade80; box-shadow: 0 0 16px rgba(34, 197, 94, 0.45); cursor: pointer;">🔄 נסה שוב</button>
+            <button id="game-over-home-btn" class="btn" style="padding: 12px 28px; font-size: 17px; background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff; border: 1.5px solid #38bdf8; box-shadow: 0 0 16px rgba(2, 132, 199, 0.45); cursor: pointer;">🏠 כנס למסך הבית</button>
+        </div>
     </div>
 
     <!-- Victory Screen -->
@@ -1727,7 +1731,10 @@
         <p>הבסת את כל 30 סוגי המפלצות והצלת את הממלכה כולה! אתה אלוף הקשתים!</p>
         <p style="font-size: 22px; color: #f59e0b;">ניקוד סופי: <span id="victory-score">0</span> | 👑 שיא: <span id="victory-high-score">0</span></p>
         <p id="victory-new-high-score-msg" style="display: none; font-size: 18px; color: #4ade80; font-weight: bold; margin-top: 4px;">🎉 שברת שיא נקודות חדש!</p>
-        <button id="victory-restart-btn" class="btn">שחק שוב מהתחלה</button>
+        <div style="display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
+            <button id="victory-restart-btn" class="btn" style="padding: 12px 28px; font-size: 17px; background: linear-gradient(135deg, #22c55e, #16a34a); color: #ffffff; border: 1.5px solid #4ade80; box-shadow: 0 0 16px rgba(34, 197, 94, 0.45); cursor: pointer;">🔄 שחק שוב מהתחלה</button>
+            <button id="victory-home-btn" class="btn" style="padding: 12px 28px; font-size: 17px; background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff; border: 1.5px solid #38bdf8; box-shadow: 0 0 16px rgba(2, 132, 199, 0.45); cursor: pointer;">🏠 כנס למסך הבית</button>
+        </div>
     </div>
 
     <!-- In-Game Wave Jump Modal -->
@@ -7883,13 +7890,104 @@ if (inGameJumpConfirmBtn && inGameWaveSelect) {
     };
 }
 
-document.getElementById('restart-btn').onclick = () => {
-    resetGame();
-};
+function goToHomeScreen() {
+    sfx.init();
+    sfx.playHit();
+    gameState = 'start';
+    isPaused = false;
 
-document.getElementById('victory-restart-btn').onclick = () => {
-    resetGame();
-};
+    // הסתרת כל המסכים, מודלים והודעות קופצות
+    if (gameOverScreen) gameOverScreen.classList.add('hidden');
+    if (victoryScreen) victoryScreen.classList.add('hidden');
+    if (upgradeModal) upgradeModal.classList.add('hidden');
+    if (wizardModalOverlay) wizardModalOverlay.classList.add('hidden');
+    const weaponsModalEl = document.getElementById('weapons-modal-overlay');
+    if (weaponsModalEl) weaponsModalEl.classList.add('hidden');
+    if (waveJumpModal) waveJumpModal.classList.add('hidden');
+    const testModeModal = document.getElementById('test-mode-modal');
+    if (testModeModal) testModeModal.classList.add('hidden');
+    const slidersModal = document.getElementById('sliders-modal');
+    if (slidersModal) slidersModal.classList.add('hidden');
+    if (abilitiesHud) abilitiesHud.classList.add('hidden');
+    if (chatPanel) chatPanel.classList.add('hidden');
+    setChatPlaysMode(false, false);
+
+    // ניקוי מלא של שדה הקרב
+    arrows = [];
+    monsters = [];
+    monsterBullets = [];
+    helperMonsters = [];
+    helperBullets = [];
+    particles = [];
+    floatingTexts = [];
+    xpOrbs = [];
+    coins = [];
+    gunFireballs = [];
+    thrownDaggers = [];
+    visualExplosions = [];
+    thornTraps = [];
+    fireShockwaves = [];
+    homingFireballs = [];
+
+    // איפוס קשת ומכשף
+    player = null;
+    wizardClass = null;
+    wizardClassChosen = false;
+    pendingWaveNext = null;
+
+    // ציור רקע נקי בקנבס כדי שהמשחק מאחורי מסך הבית יהיה מסודר
+    ctx.fillStyle = '#111420';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < canvas.width; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+
+    // עדכון שיאים
+    updateHighScoreDisplays();
+
+    // הצגת מסך הבית
+    if (startScreen) startScreen.classList.remove('hidden');
+}
+
+const restartBtn = document.getElementById('restart-btn');
+if (restartBtn) {
+    restartBtn.onclick = () => {
+        resetGame();
+    };
+}
+
+const victoryRestartBtn = document.getElementById('victory-restart-btn');
+if (victoryRestartBtn) {
+    victoryRestartBtn.onclick = () => {
+        resetGame();
+    };
+}
+
+const gameOverHomeBtn = document.getElementById('game-over-home-btn');
+if (gameOverHomeBtn) {
+    gameOverHomeBtn.onclick = () => {
+        goToHomeScreen();
+    };
+}
+
+const victoryHomeBtn = document.getElementById('victory-home-btn');
+if (victoryHomeBtn) {
+    victoryHomeBtn.onclick = () => {
+        goToHomeScreen();
+    };
+}
+
+const hudHomeBtn = document.getElementById('hud-home-btn');
+if (hudHomeBtn) {
+    hudHomeBtn.onclick = () => {
+        goToHomeScreen();
+    };
+}
 
 /* -------------------------------------------------------------
    WEAPONS SHOP & ARSENAL SYSTEM (רווח / SPACE)
