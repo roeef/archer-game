@@ -1499,7 +1499,7 @@
         </div>
 
         <div class="hud-item">
-            <span>👾 גל נוכחי: <span id="wave-display" style="color: #f59e0b; font-size: 20px;">1 / 30</span></span>
+            <span>👾 גל נוכחי: <span id="wave-display" style="color: #f59e0b; font-size: 20px;">1 / 50</span></span>
         </div>
 
         <div class="hud-item">
@@ -5208,8 +5208,8 @@ class Monster {
             particles.push(new Particle(orb.x, orb.y, orb.isLucky ? '#6ee7b7' : '#10b981', 3, 2, 14));
         }
 
-        // אם המפלצת בדרגת שיא סופית (30), היא מקבלת ריפוי במקום להתפתח
-        if (this.species.id >= 30) {
+        // אם המפלצת בדרגת שיא סופית (50), היא מקבלת ריפוי במקום להתפתח
+        if (this.species.id >= MAX_WAVES) {
             const healAmount = Math.min(this.maxHp - this.hp, 60);
             if (healAmount > 0) {
                 this.hp += healAmount;
@@ -5224,7 +5224,7 @@ class Monster {
 
         // בדיקה האם המפלצת הגיעה ל-100% ויכולה לעלות דרגה
         let leveledUp = false;
-        while (this.species.id < 30 && this.xp >= this.xpToNext) {
+        while (this.species.id < MAX_WAVES && this.xp >= this.xpToNext) {
             this.xp -= this.xpToNext;
             this.levelUp();
             leveledUp = true;
@@ -7350,7 +7350,7 @@ const CHAT_SIMULATED_COMMENTS = [
     { text: 'תפעילו את יכולת C אולטימייט!', isCmd: false },
     { text: 'הגל הזה שלנו קל!', isCmd: false },
     { text: 'איזה דודג\' מטורף של ה-AI 🤖', isCmd: false },
-    { text: 'בואו נגיע לגל 30 סוף סוף!', isCmd: false }
+    { text: 'בואו נגיע לגל 50 סוף סוף!', isCmd: false }
 ];
 
 function updateSimulatedChatFeed() {
