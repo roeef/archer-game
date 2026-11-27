@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>משחק הקשת: 30 סוגי מפלצות</title>
+    <title>משחק הקשת: 50 סוגי מפלצות</title>
     <style>
         * {
             box-sizing: border-box;
@@ -1541,14 +1541,14 @@
         </div>
     </div>
 
-    <div id="monster-tracker">סוגי מפלצות שהתגלו: <span id="discovered-types">0</span> מתוך 30</div>
+    <div id="monster-tracker">סוגי מפלצות שהתגלו: <span id="discovered-types">0</span> מתוך 50</div>
 
     <canvas id="gameCanvas" width="960" height="640"></canvas>
 
     <!-- Start Screen -->
     <div id="start-screen" class="overlay">
-        <h1>🏹 משחק הקשת נגד 30 המפלצות</h1>
-        <p>אתה קשת מיומן במבוך מסוכן. עליך להביס 30 סוגים של מפלצות בדרגות שונות! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
+        <h1>🏹 משחק הקשת נגד 50 המפלצות</h1>
+        <p>אתה קשת מיומן במבוך מסוכן. עליך להביס 50 סוגים של מפלצות בדרגות שונות! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
         
         <div class="controls-info">
             <strong>🎮 הוראות שליטה:</strong><br>
@@ -1639,18 +1639,7 @@
                 <!-- 6 נשקים מוזנים דינמית -->
             </div>
 
-            <!-- תחמושת ואספקה לרכישה בחנות (אריזת חצים + מאגר יריות לאקדח) -->
-            <div style="width: 100%; border-top: 1px solid #334155; padding-top: 10px; margin-top: 10px;">
-                <div style="font-size: 15px; font-weight: bold; color: #f59e0b; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span>🛒 אספקה ושדרוגי תחמושת</span>
-                        <span style="font-size: 12px; font-weight: normal; color: #94a3b8;">(קנייה בכסף שמפלצות הפילו)</span>
-                    </div>
-                </div>
-                <div class="shop-supplies-grid" id="shop-supplies-container">
-                    <!-- אריזת חצים ומאגר יריות לאקדח -->
-                </div>
-            </div>
+
 
             <div style="margin-top: 14px; width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #94a3b8; border-top: 1px solid #334155; padding-top: 8px;">
                 <span>💡 טיפ: מפלצות מפילות כסף בכל פעם שאתה מביס אותן! השדרוגים במדדים מחזקים גם את החרב!</span>
@@ -1728,7 +1717,7 @@
     <!-- Victory Screen -->
     <div id="victory-screen" class="overlay hidden">
         <h1 style="color: #10b981;">🏆 ניצחון מוחץ!</h1>
-        <p>הבסת את כל 30 סוגי המפלצות והצלת את הממלכה כולה! אתה אלוף הקשתים!</p>
+        <p>הבסת את כל 50 סוגי המפלצות והצלת את הממלכה כולה! אתה אלוף הקשתים האגדי!</p>
         <p style="font-size: 22px; color: #f59e0b;">ניקוד סופי: <span id="victory-score">0</span> | 👑 שיא: <span id="victory-high-score">0</span></p>
         <p id="victory-new-high-score-msg" style="display: none; font-size: 18px; color: #4ade80; font-weight: bold; margin-top: 4px;">🎉 שברת שיא נקודות חדש!</p>
         <div style="display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
@@ -1740,7 +1729,7 @@
     <!-- In-Game Wave Jump Modal -->
     <div id="wave-jump-modal" class="hidden">
         <h2 style="color: #c084fc; margin-bottom: 6px;">⏩ בחר שלב לקפיצה ישירה</h2>
-        <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 12px; text-align: center;">בחר גל מ-1 עד 30 לקפיצה ישירה (מתחילים כקשת בסיסי ללא שדרוגים מוקדמים)!</p>
+        <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 12px; text-align: center;">בחר גל מ-1 עד 50 לקפיצה ישירה (מתחילים כקשת בסיסי ללא שדרוגים מוקדמים)!</p>
         <div style="display: flex; gap: 8px; justify-content: center; align-items: center; width: 100%; margin-bottom: 10px;">
             <select id="in-game-wave-select" class="wave-dropdown" style="flex: 1;">
                 <!-- Populated dynamically -->
@@ -1754,7 +1743,11 @@
             <button class="stage-pill" data-wave="15">גל 15 (בוס להבות 👹)</button>
             <button class="stage-pill" data-wave="20">גל 20 (בוס דרקוני 🐉)</button>
             <button class="stage-pill" data-wave="25">גל 25 (ליץ' האלמוות 💀)</button>
-            <button class="stage-pill" data-wave="30">גל 30 (בוס סופי 👑)</button>
+            <button class="stage-pill" data-wave="30">גל 30 (לורד האופל ⚔️)</button>
+            <button class="stage-pill" data-wave="35">גל 35 (לורד פלזמה ⚡)</button>
+            <button class="stage-pill" data-wave="40">גל 40 (מלך השאול 👹)</button>
+            <button class="stage-pill" data-wave="45">גל 45 (שליט הריק 🌌)</button>
+            <button class="stage-pill" data-wave="50">גל 50 (בוס סופי אגדי 👑)</button>
         </div>
         <div style="margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
             <span style="font-size: 13px; color: #94a3b8; font-weight: bold;">קושי:</span>
@@ -2150,7 +2143,7 @@
                 🧪 בדיקת משחק (מצב בדיקה ופיתוח)
             </h2>
             <p style="font-size: 13px; color: #94a3b8; text-align: center; margin-bottom: 14px; line-height: 1.5;">
-                במצב בדיקה תוכל לקפוץ ישירות לכל שלב (1 - 30) ולבחור אם לשחק בעצמך או לתת לצ'אט (AI) לשחק!
+                במצב בדיקה תוכל לקפוץ ישירות לכל שלב (1 - 50) ולבחור אם לשחק בעצמך או לתת לצ'אט (AI) לשחק!
             </p>
 
             <!-- בחירת שלב -->
@@ -2166,14 +2159,15 @@
                 <div class="quick-stage-pills">
                     <button class="stage-pill" data-wave="1">גל 1 (התחלה)</button>
                     <button class="stage-pill" data-wave="5">גל 5 (מיני-בוס 🔥)</button>
-                    <button class="stage-pill" data-wave="6">גל 6 (עקרב מדבר)</button>
-                    <button class="stage-pill" data-wave="8">גל 8 (עכביש רעיל)</button>
                     <button class="stage-pill" data-wave="10">גל 10 (רוח רפאים)</button>
-                    <button class="stage-pill" data-wave="12">גל 12 (קוסם קרח)</button>
                     <button class="stage-pill" data-wave="15">גל 15 (שד להבות 👹)</button>
                     <button class="stage-pill" data-wave="20">גל 20 (גנרל דרקוני 🐉)</button>
                     <button class="stage-pill" data-wave="25">גל 25 (ליץ' האלמוות 💀)</button>
-                    <button class="stage-pill" data-wave="30">גל 30 (בוס סופי 👑)</button>
+                    <button class="stage-pill" data-wave="30">גל 30 (לורד האופל ⚔️)</button>
+                    <button class="stage-pill" data-wave="35">גל 35 (לורד פלזמה ⚡)</button>
+                    <button class="stage-pill" data-wave="40">גל 40 (מלך השאול 👹)</button>
+                    <button class="stage-pill" data-wave="45">גל 45 (שליט הריק 🌌)</button>
+                    <button class="stage-pill" data-wave="50">גל 50 (בוס סופי אגדי 👑)</button>
                 </div>
             </div>
 
@@ -2294,7 +2288,35 @@ const MONSTER_SPECIES = [
     { id: 27, name: "תותחן אפל", type: "shooter", color: "#6366f1", radius: 22, speed: 2.1, hp: 300, touchDmg: 0, bulletDmg: 30, bulletSpeed: 5.4, shootCd: 60 },
     { id: 28, name: "קולוסוס טיטאן", type: "tank", color: "#475569", radius: 36, speed: 1.4, hp: 1000, touchDmg: 40, bulletDmg: 25, bulletSpeed: 3.5, shootCd: 90 },
     { id: 29, name: "הצל הזולל (מהירות מטורפת)", type: "chaser", color: "#020617", radius: 17, speed: 5.5, hp: 320, touchDmg: 40, shootCd: 0 },
-    { id: 30, name: "דרקון השאול - לורד האופל (בוס סופי)", type: "boss", color: "#dc2626", radius: 42, speed: 1.7, hp: 1600, touchDmg: 45, bulletDmg: 32, bulletSpeed: 4.8, shootCd: 50, multiShot: 6 }
+    { id: 30, name: "דרקון השאול - לורד האופל (בוס להבות)", type: "boss", color: "#dc2626", radius: 42, speed: 1.7, hp: 1600, touchDmg: 45, bulletDmg: 32, bulletSpeed: 4.8, shootCd: 50, multiShot: 6 },
+
+    // Tiers 31-35 (Cosmic & Astral Terrors)
+    { id: 31, name: "רוח סערה קוסמית", type: "chaser", color: "#38bdf8", radius: 18, speed: 5.4, hp: 360, touchDmg: 42, shootCd: 0 },
+    { id: 32, name: "צלף כוכבים אפל", type: "shooter", color: "#818cf8", radius: 21, speed: 2.2, hp: 390, touchDmg: 0, bulletDmg: 34, bulletSpeed: 5.6, shootCd: 55, multiShot: 2 },
+    { id: 33, name: "בזלת קריפטונית (טנק)", type: "tank", color: "#059669", radius: 38, speed: 1.5, hp: 1300, touchDmg: 45, bulletDmg: 28, bulletSpeed: 3.6, shootCd: 85 },
+    { id: 34, name: "עקרב פלזמה זוהר", type: "chaser", color: "#facc15", radius: 18, speed: 5.6, hp: 420, touchDmg: 46, shootCd: 0 },
+    { id: 35, name: "לורד פלזמה קוסמי (מיני-בוס)", type: "boss", color: "#f59e0b", radius: 38, speed: 1.8, hp: 1900, touchDmg: 48, bulletDmg: 35, bulletSpeed: 4.8, shootCd: 55, multiShot: 5 },
+
+    // Tiers 36-40 (Void Incursion)
+    { id: 36, name: "רודף חלל חסר-צורה", type: "chaser", color: "#4f46e5", radius: 17, speed: 5.8, hp: 450, touchDmg: 50, shootCd: 0 },
+    { id: 37, name: "ארכי-קוסם אבדון", type: "shooter", color: "#d946ef", radius: 23, speed: 2.3, hp: 490, touchDmg: 0, bulletDmg: 38, bulletSpeed: 5.8, shootCd: 50, multiShot: 3 },
+    { id: 38, name: "טיטאן מגנטרון מברזל", type: "tank", color: "#334155", radius: 40, speed: 1.6, hp: 1600, touchDmg: 52, bulletDmg: 30, bulletSpeed: 3.8, shootCd: 80 },
+    { id: 39, name: "שד להבת נצח", type: "chaser", color: "#ff2222", radius: 19, speed: 6.0, hp: 530, touchDmg: 55, shootCd: 0 },
+    { id: 40, name: "מלך השאול הנצחי (בוס ענק)", type: "boss", color: "#b91c1c", radius: 44, speed: 1.8, hp: 2600, touchDmg: 55, bulletDmg: 40, bulletSpeed: 5.0, shootCd: 48, multiShot: 6 },
+
+    // Tiers 41-45 (Dimensional Rift)
+    { id: 41, name: "סייף צללי כוכבים", type: "chaser", color: "#06b6d4", radius: 18, speed: 6.2, hp: 580, touchDmg: 58, shootCd: 0 },
+    { id: 42, name: "מפציץ אנטי-חומר", type: "shooter", color: "#ec4899", radius: 24, speed: 2.4, hp: 620, touchDmg: 0, bulletDmg: 42, bulletSpeed: 6.0, shootCd: 45, multiShot: 3 },
+    { id: 43, name: "בברק גלקטי (טנק קוואנטום)", type: "tank", color: "#0284c7", radius: 42, speed: 1.7, hp: 2200, touchDmg: 60, bulletDmg: 35, bulletSpeed: 4.0, shootCd: 75 },
+    { id: 44, name: "רוח רפאים עתיקה (מהירות שיא)", type: "chaser", color: "#e0e7ff", radius: 17, speed: 6.5, hp: 670, touchDmg: 62, shootCd: 0 },
+    { id: 45, name: "שליט הריק האבסולוטי (בוס טיטאני)", type: "boss", color: "#7e22ce", radius: 46, speed: 1.9, hp: 3500, touchDmg: 65, bulletDmg: 45, bulletSpeed: 5.2, shootCd: 42, multiShot: 7 },
+
+    // Tiers 46-50 (Supreme Abyss & Cosmic Emperor)
+    { id: 46, name: "טורף מימדים אפל", type: "chaser", color: "#111827", radius: 20, speed: 6.7, hp: 730, touchDmg: 68, shootCd: 0 },
+    { id: 47, name: "קשת כוכבי שביט", type: "shooter", color: "#f472b6", radius: 25, speed: 2.5, hp: 780, touchDmg: 0, bulletDmg: 48, bulletSpeed: 6.2, shootCd: 40, multiShot: 4 },
+    { id: 48, name: "גולם חור שחור קוסמי", type: "tank", color: "#18181b", radius: 46, speed: 1.8, hp: 2800, touchDmg: 72, bulletDmg: 40, bulletSpeed: 4.2, shootCd: 70 },
+    { id: 49, name: "צל האבדון המוחלט", type: "chaser", color: "#831843", radius: 19, speed: 7.0, hp: 880, touchDmg: 75, shootCd: 0 },
+    { id: 50, name: "קיסר הריק ושליט היקום (בוס סופי אגדי!)", type: "boss", color: "#ffd700", radius: 54, speed: 2.0, hp: 5500, touchDmg: 85, bulletDmg: 55, bulletSpeed: 5.5, shootCd: 35, multiShot: 8 }
 ];
 
 /* -------------------------------------------------------------
@@ -2779,7 +2801,7 @@ let fireShockwaves = [];       // FireShockwave array
 let homingFireballs = [];      // HomingFireball array
 
 let currentWave = 1;
-const MAX_WAVES = 30;
+const MAX_WAVES = 50;
 let waveKillsNeeded = 0;
 let waveKillsCurrent = 0;
 let score = 0;
@@ -5312,7 +5334,7 @@ class Monster {
         ctx.fillRect(-barW / 2, -this.radius - 14, barW * hpPct, barH);
 
         // מד אחוזי התפתחות קריסטלי איזמרגד (אם המפלצת צברה ניסיון מעל 0)
-        if (this.xp > 0 && this.species.id < 30) {
+        if (this.xp > 0 && this.species.id < MAX_WAVES) {
             const xpBarH = 3;
             const xpPct = Math.min(1, this.xp / this.xpToNext);
             const xpY = -this.radius - 8;
@@ -5329,7 +5351,7 @@ class Monster {
         ctx.fillStyle = '#cbd5e1';
         ctx.font = '10px Tahoma';
         ctx.textAlign = 'center';
-        if (this.xp > 0 && this.species.id < 30) {
+        if (this.xp > 0 && this.species.id < MAX_WAVES) {
             const pct = Math.min(99, Math.floor((this.xp / this.xpToNext) * 100));
             ctx.fillText(`רמה ${this.species.id} ${this.species.name} (${pct}%)`, 0, -this.radius - 18);
         } else {
@@ -6301,6 +6323,32 @@ function gainXP(amount) {
 }
 
 const UPGRADE_POOL = [
+    // 0. אריזת חצים (נפתח בדרגה 0 - שדרוג ללא כסף!)
+    { 
+        id: 'ammo_pack', 
+        name: 'אריזת חצים', 
+        unlockLevel: 0,
+        tierName: 'נפתח בדרגה 0',
+        badgeClass: 'badge-basic',
+        getDesc: () => {
+            const cnt = (upgrades.counts && upgrades.counts.ammo_pack) || 0;
+            const curArrows = (upgrades.arrowsLeft !== undefined) ? upgrades.arrowsLeft : 100;
+            const gain = (typeof arrowUpgradeGainSetting !== 'undefined' && arrowUpgradeGainSetting) ? arrowUpgradeGainSetting : 60;
+            return `אספקה מידית של <b>+${gain} חצים</b> נוספים לקשת שלך (חינם ללא עלות כסף)!<br>מלאי נוכחי: <b>🏹 ${curArrows}</b> חצים.<br>נבחר: <b>${cnt} פעמים</b>.`;
+        }, 
+        icon: '📦', 
+        apply: () => {
+            const gain = (typeof arrowUpgradeGainSetting !== 'undefined' && arrowUpgradeGainSetting) ? arrowUpgradeGainSetting : 60;
+            upgrades.arrowsLeft = (upgrades.arrowsLeft || 0) + gain;
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.ammo_pack = (upgrades.counts.ammo_pack || 0) + 1;
+            if (player) {
+                addFloatingText(player.x, player.y - 25, `+${gain} 🏹 חצים!`, "#38bdf8");
+            }
+            sfx.playLevelUp();
+            updateHUD();
+        }
+    },
     // 1. מגפי קלות (נפתח בדרגה 1)
     { 
         id: 'movespeed', 
@@ -7113,7 +7161,11 @@ function populateWaveDropdowns() {
             else if (sp.id === 15) note = ' 👹 (בוס להבות)';
             else if (sp.id === 20) note = ' 🐉 (בוס דרקוני)';
             else if (sp.id === 25) note = ' 💀 (ליץ\' האלמוות)';
-            else if (sp.id === 30) note = ' 👑 (בוס סופי!)';
+            else if (sp.id === 30) note = ' ⚔️ (לורד האופל)';
+            else if (sp.id === 35) note = ' ⚡ (מיני-בוס פלזמה)';
+            else if (sp.id === 40) note = ' 👹 (מלך השאול הנצחי)';
+            else if (sp.id === 45) note = ' 🌌 (שליט הריק)';
+            else if (sp.id === 50) note = ' 👑 (שליט היקום - בוס סופי אגדי!)';
             opt.innerText = `גל ${sp.id}: ${sp.name}${note}`;
             dd.appendChild(opt);
         });
@@ -8059,54 +8111,6 @@ function renderWeaponsShop() {
         `;
         grid.appendChild(card);
     });
-
-    // רינדור אזור אספקה ושדרוגי תחמושת (אריזת חצים + מאגר יריות לאקדח)
-    const suppliesContainer = document.getElementById('shop-supplies-container');
-    if (suppliesContainer) {
-        const arrowsCount = (upgrades.arrowsLeft !== undefined) ? upgrades.arrowsLeft : 100;
-        const gunAmmoCount = (upgrades.gunAmmo !== undefined) ? upgrades.gunAmmo : 30;
-        const daggersCount = (upgrades.daggers !== undefined) ? upgrades.daggers : 0;
-        const arrowsGain = arrowUpgradeGainSetting || 30;
-        const canAffordArrows = playerCoins >= 80;
-        const canAffordGunAmmo = playerCoins >= 100;
-        const canAffordDagger = playerCoins >= 10;
-
-        suppliesContainer.innerHTML = `
-            <div class="supply-card">
-                <div class="supply-info">
-                    <div class="supply-icon">📦</div>
-                    <div class="supply-details">
-                        <div class="supply-title">אריזת חצים (+${arrowsGain} חצים לקשת)</div>
-                        <div class="supply-desc">אספקת חצים מידית לקשת הצלפים.</div>
-                        <div class="supply-stock">מלאי נוכחי: 🏹 ${arrowsCount} חצים</div>
-                    </div>
-                </div>
-                <button class="supply-action-btn" onclick="buyArrowsPack()" ${!canAffordArrows ? 'disabled' : ''}>קנה ב-80 🪙</button>
-            </div>
-            <div class="supply-card">
-                <div class="supply-info">
-                    <div class="supply-icon">🔋</div>
-                    <div class="supply-details">
-                        <div class="supply-title">מאגר כדורים לאקדח ולרובה (+20 כדורים)</div>
-                        <div class="supply-desc">מאגר כדורים משותף לאקדח (מצית מפלצות) ולרובה (קליעים חודרים 20 נזק)!</div>
-                        <div class="supply-stock">מלאי נוכחי: 🔋 ${gunAmmoCount} כדורים (משותף לאקדח ולרובה)</div>
-                    </div>
-                </div>
-                <button class="supply-action-btn" onclick="buyGunAmmoPack()" ${!canAffordGunAmmo ? 'disabled' : ''}>קנה ב-100 🪙</button>
-            </div>
-            <div class="supply-card">
-                <div class="supply-info">
-                    <div class="supply-icon">🗡️</div>
-                    <div class="supply-details">
-                        <div class="supply-title">פגיון קרב נוסף (+1 פגיון)</div>
-                        <div class="supply-desc">להטלה מרחוק או מקש ימני בכל עת. ניתן לאסוף חזרה מהרצפה!</div>
-                        <div class="supply-stock">מלאי נוכחי: 🗡️ ${daggersCount} פגיונות</div>
-                    </div>
-                </div>
-                <button class="supply-action-btn" onclick="buyDaggerPack()" ${!canAffordDagger ? 'disabled' : ''}>קנה ב-10 🪙</button>
-            </div>
-        `;
-    }
 }
 
 function buyArrowsPack() {
