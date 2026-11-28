@@ -1776,7 +1776,7 @@
             </button>
         </div>
         <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
-            ✨ גרסה מעודכנת (v2.8) | לוח משחק נקי לחלוטין 🏹 כל המדדים, הג'ויסטיק וכפתורי ההקפאה ממוקמים למטה | תמיכה בהקפאה רב-מגעית (Multi-Touch) בו-זמנית
+            ✨ גרסה מעודכנת (v2.9) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
         </div>
     </div>
 
@@ -3668,6 +3668,44 @@ class Player {
                     const angle = Math.atan2(this.y - hz.y, this.x - hz.x);
                     this.x = hz.x + Math.cos(angle) * (hz.radius + this.radius);
                     this.y = hz.y + Math.sin(angle) * (hz.radius + this.radius);
+                } else if ((hz.type === 'portal_blue' || hz.type === 'portal_orange') && distToHz < hz.radius + this.radius) {
+                    // שערי פורטלים קוונטיים: שיגור מיידי של הקשת לצד השני של הלוח!
+                    if (hz.teleportCd <= 0) {
+                        const targetType = (hz.type === 'portal_blue') ? 'portal_orange' : 'portal_blue';
+                        const targetPortal = biomeHazards.find(h => h.type === targetType);
+                        if (targetPortal) {
+                            sfx.playFrost();
+                            const srcColor = (hz.type === 'portal_blue') ? '#38bdf8' : '#f97316';
+                            const destColor = (hz.type === 'portal_blue') ? '#f97316' : '#38bdf8';
+                            for (let p = 0; p < 16; p++) {
+                                particles.push(new Particle(this.x, this.y, srcColor, 3.5, 2.0, 16));
+                            }
+                            this.x = targetPortal.x;
+                            this.y = targetPortal.y;
+                            this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x));
+                            this.y = Math.max(this.radius, Math.min(canvas.height - this.radius, this.y));
+                            for (let p = 0; p < 16; p++) {
+                                particles.push(new Particle(this.x, this.y, destColor, 3.5, 2.0, 16));
+                            }
+                            hz.teleportCd = 60;
+                            targetPortal.teleportCd = 60;
+                            const fromName = (hz.type === 'portal_blue') ? 'כחול 🌀' : 'כתום 🟠';
+                            const toName = (hz.type === 'portal_blue') ? 'כתום 🟠' : 'כחול 🌀';
+                            addFloatingText(this.x, this.y - 30, `טלפורט! ${fromName} ➡️ ${toName}`, destColor);
+                        }
+                    }
+                } else if (hz.type === 'berry_bush' && distToHz < hz.radius + this.radius) {
+                    // שיחי פירות מרפא ביער (+25 חיים)
+                    if (hz.berries > 0 && upgrades.hp < upgrades.maxHp) {
+                        hz.berries--;
+                        upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + 25);
+                        sfx.playNature();
+                        addFloatingText(this.x, this.y - 25, "+25 חיים! 🍒", "#4ade80");
+                        updateHUD();
+                        for (let p = 0; p < 8; p++) {
+                            particles.push(new Particle(this.x, this.y, '#4ade80', 2.5, 1.5, 12));
+                        }
+                    }
                 }
             }
         }
@@ -6480,60 +6518,87 @@ function spawnDecoys(count = 3) {
 
 /* -------------------------------------------------------------
    DYNAMIC BIOME BACKGROUND SYSTEM (רקע זירה דינמי מותאם לגל ולמפלצת)
+   לכל 12 הרקעים במשחק יש יכולות סביבתיות ייחודיות ואינטראקטיביות!
 ------------------------------------------------------------- */
 const BIOME_ABILITIES_CATALOG = [
+    {
+        key: 'foliage',
+        name: 'יער ירוק ושיחי מרפא',
+        icon: '🌲🍒',
+        desc: 'שיחי פירות מרפא זוהרים שמרפאים 25 חיים לקשת במגע ומתחדשים לאורך הקרב!'
+    },
+    {
+        key: 'tech',
+        name: 'מבצר סייבר ושערי פורטלים',
+        icon: '🌀🟠',
+        desc: 'זוג פורטלים קוונטיים (כחול וכתום) שמשגרים מיידית את הקשת, החצים והמפלצות מקצה לקצה!'
+    },
     {
         key: 'sand',
         name: 'מדבר זהוב',
         icon: '🏜️',
-        desc: 'ערימות חול ודיונות שמאיטות את השחקן ב-35% עם אבק חול זהוב.'
+        desc: 'ערימות חול ודיונות שמאיטות את התנועה ב-35% עם סופות חול זהובות.'
     },
     {
         key: 'magma',
         name: 'שדה לבה והר געש',
         icon: '🌋',
-        desc: 'בריכות מאגמה רותחות שפולטות סילוני לבה ואש שפוגעים במפלצות.'
+        desc: 'בריכות מאגמה רותחות שפולטות סילוני לבה ואש ששורפים מפלצות ב-100 נזק.'
     },
     {
         key: 'snow',
         name: 'טונדרה קפואה',
         icon: '❄️',
-        desc: 'משטחי החלקה על קרח חלקלק שמעניקים תנופה ו-45%+ מהירות תנועה.'
+        desc: 'משטחי החלקה על קרח חלקלק שמעניקים תנופה מואצת של 45%+ מהירות.'
     },
     {
         key: 'acid',
         name: 'ביצה עכורה',
         icon: '🌿🧪',
-        desc: 'פקעות חומצה רעילות שמתפוצצות מפגיעת חץ ועושות 150 נזק שטח.'
+        desc: 'פקעות חומצה רעילות שמתפוצצות מפגיעת חץ או מגע ועושות 150 נזק שטח.'
     },
     {
         key: 'water',
         name: 'ים סוער וסופת ברקים',
         icon: '⚡🌊',
-        desc: 'מוקד מכות ברק שיורדות מהשמיים ומחשמלות את הזירה.'
+        desc: 'מוקדי מכות ברק שיורדות מהשמיים, מחשמלות מפלצות ב-120 נזק ומעיפות אותן.'
     },
     {
         key: 'stone',
         name: 'מערה סלעית וחורבות',
-        icon: '🪨',
-        desc: 'סלעי מחסה טבעיים שחוסמים כדורים ויריות של מפלצות.'
+        icon: '🪨🏛️',
+        desc: 'סלעי מחסה טבעיים שחוסמים כדורים, חיצים ויריות של מפלצות.'
     },
     {
         key: 'mist',
-        name: 'בית קברות ורוחות',
-        icon: '👻',
-        desc: 'קירות רדופים מסתוריים שרוחות רפאים חוצות דרכם בחופשיות.'
+        name: 'בית קברות וערפל רפאים',
+        icon: '👻🪦',
+        desc: 'קירות רדופים מסתוריים שחוסמים חיצים אך רוחות רפאים חוצות דרכם בחופשיות!'
     },
     {
         key: 'stars',
-        name: 'חלל קוסמי והיכל הקיסר',
+        name: 'חלל קוסמי וערפיליות',
         icon: '🌌',
-        desc: 'קרע כבידה קוסמי שמאיץ חיצים ומפזר ניצוצות כוכבים.'
+        desc: 'קרע כבידה קוסמי שמאיץ חיצים למהירות-על ומפזר ניצוצות כוכבים זוהרים.'
+    },
+    {
+        key: 'void',
+        name: 'תהום השאול והריק',
+        icon: '💀🕳️',
+        desc: 'חור שחור גרוויטציוני ששואב מפלצות למרכז הזירה ומרסק אותן בהדף ריק!'
+    },
+    {
+        key: 'royal',
+        name: 'היכל קיסר הריק',
+        icon: '👑✨',
+        desc: 'עמודי הילה קיסרית שפולטים פעימות קדושות, מרפאים ומגינים על הקשת.'
     }
 ];
 
-// בתחילה של המשחק אין יכולות לרקעים (כולן כבויות כברירת מחדל!)
+// בתחילה של המשחק אין יכולות לרקעים (כולן כבויות כברירת מחדל, השחקן בוחר!)
 let enabledBiomeAbilities = {
+    foliage: false,
+    tech: false,
     sand: false,
     magma: false,
     snow: false,
@@ -6542,6 +6607,7 @@ let enabledBiomeAbilities = {
     stone: false,
     mist: false,
     stars: false,
+    void: false,
     royal: false
 };
 
@@ -6568,9 +6634,6 @@ function renderBiomeAbilitiesToggles() {
         
         card.onclick = () => {
             enabledBiomeAbilities[item.key] = !enabledBiomeAbilities[item.key];
-            if (item.key === 'stars') {
-                enabledBiomeAbilities['royal'] = enabledBiomeAbilities['stars'];
-            }
             sfx.init();
             sfx.playHit();
             renderBiomeAbilitiesToggles();
@@ -6616,7 +6679,7 @@ function updateBiomeAbilitiesStatusBadge() {
     const badge = document.getElementById('biome-abilities-status-badge');
     if (!badge) return;
     const total = BIOME_ABILITIES_CATALOG.length;
-    const activeCount = Object.keys(enabledBiomeAbilities).filter(k => k !== 'royal' && enabledBiomeAbilities[k]).length;
+    const activeCount = Object.keys(enabledBiomeAbilities).filter(k => enabledBiomeAbilities[k]).length;
     if (activeCount === 0) {
         badge.innerHTML = `יכולות רקעים כרגע: <span style="color: #f87171;">כבויות (0/${total}) ❌</span>`;
     } else {
@@ -6767,12 +6830,16 @@ function getWaveBiome(waveNum) {
         case 13: return BIOMES.forest; // זאב צללים
         case 14: return BIOMES.desert; // חרפושית קוצים מדברית 🏜️
         case 15: return BIOMES.volcano; // שד להבות 🌋
-        case 16: return BIOMES.cyber; // נינג'ת צללים
+        case 16: return BIOMES.cyber; // נינג'ת צללים (מבצר סייבר עם שערי פורטלים 🌀🟠!)
         case 17: return BIOMES.ocean; // סירנת ברקים ⚡🌊
         case 18: return BIOMES.cave; // מינוטאור
         case 19: return BIOMES.swamp; // מכשף ארסי
         case 20: return BIOMES.ruins; // גנרל שלדים
         case 21: return BIOMES.volcano; // שד מהירות
+        case 22: return BIOMES.cyber; // גל סייבר ופורטלים 🌀🟠
+        case 28: return BIOMES.cyber; // גל סייבר ופורטלים 🌀🟠
+        case 33: return BIOMES.cyber; // גל סייבר ופורטלים 🌀🟠
+        case 42: return BIOMES.cyber; // גל סייבר ופורטלים 🌀🟠
         case 22: return BIOMES.cyber; // ארכי-מג
         case 23: return BIOMES.volcano; // ענק לבה
         case 24: return BIOMES.abyss; // מתנקש תהום
@@ -6967,7 +7034,7 @@ function drawArenaBackground(isPausedMode = false) {
 ------------------------------------------------------------- */
 class BiomeHazard {
     constructor(type, x, y, extra = {}) {
-        this.type = type; // 'sand_dune', 'lava_geyser', 'ice_sheet', 'acid_pod', 'storm_strike', 'cosmic_rift', 'cavern_rock'
+        this.type = type; // 'sand_dune', 'lava_geyser', 'ice_sheet', 'acid_pod', 'storm_strike', 'cosmic_rift', 'cavern_rock', 'portal_blue', 'portal_orange', 'berry_bush', 'black_hole', 'emperor_pillar'
         this.x = x;
         this.y = y;
         this.radius = extra.radius || 45;
@@ -6975,6 +7042,8 @@ class BiomeHazard {
         this.active = true;
         this.state = 'idle'; // 'idle', 'warning', 'erupting'
         this.pulse = Math.random() * Math.PI * 2;
+        this.teleportCd = 0; // מניעת לולאת שיגור אינסופית בפורטלים
+        this.berries = (type === 'berry_bush') ? 3 : 0; // פירות יער לשיחי מרפא
     }
 
     update() {
@@ -7033,6 +7102,69 @@ class BiomeHazard {
                 this.state = 'idle';
                 this.x = 100 + Math.random() * (canvas.width - 200);
                 this.y = 80 + Math.random() * (canvas.height - 160);
+            }
+        } else if (this.type === 'portal_blue' || this.type === 'portal_orange') {
+            if (this.teleportCd > 0) this.teleportCd--;
+            if (Math.random() < 0.25) {
+                const angle = Math.random() * Math.PI * 2;
+                const dist = this.radius * 0.85;
+                const pColor = (this.type === 'portal_blue') ? '#38bdf8' : '#f97316';
+                particles.push(new Particle(this.x + Math.cos(angle) * dist, this.y + Math.sin(angle) * dist, pColor, 2.0, 1.0, 14));
+            }
+        } else if (this.type === 'berry_bush') {
+            // התחדשות פירות יער כל 500 פריימים
+            if (this.berries < 3) {
+                this.timer++;
+                if (this.timer > 500) {
+                    this.berries++;
+                    this.timer = 0;
+                }
+            }
+        } else if (this.type === 'black_hole') {
+            // משיכת מפלצות לכיוון מרכז החור השחור
+            if (typeof monsters !== 'undefined') {
+                for (let m of monsters) {
+                    if (!m.alive) continue;
+                    const d = Math.hypot(m.x - this.x, m.y - this.y);
+                    if (d < 200 && d > 12) {
+                        m.x += (this.x - m.x) * 0.022;
+                        m.y += (this.y - m.y) * 0.022;
+                        if (d < this.radius + m.radius) {
+                            m.takeDamage(1.5);
+                            if (Math.random() < 0.15) {
+                                addFloatingText(m.x, m.y - 14, "🕳️ שאיבה!", "#c084fc");
+                            }
+                        }
+                    }
+                }
+            }
+            if (Math.random() < 0.25) {
+                const angle = Math.random() * Math.PI * 2;
+                particles.push(new Particle(this.x + Math.cos(angle) * 70, this.y + Math.sin(angle) * 70, '#a855f7', 2.2, 1.2, 16));
+            }
+        } else if (this.type === 'emperor_pillar') {
+            this.timer++;
+            if (this.timer > 240) {
+                this.timer = 0;
+                sfx.playFrost();
+                for (let p = 0; p < 18; p++) {
+                    particles.push(new Particle(this.x, this.y, '#fde047', 3.5, 2.2, 18));
+                    particles.push(new Particle(this.x, this.y, '#ffffff', 2.8, 1.6, 16));
+                }
+                if (typeof monsters !== 'undefined') {
+                    for (let m of monsters) {
+                        if (m.alive && Math.hypot(m.x - this.x, m.y - this.y) < 150) {
+                            m.takeDamage(90);
+                            addFloatingText(m.x, m.y - 15, "90 ✨ הילה קדושה!", "#facc15");
+                        }
+                    }
+                }
+                if (player && Math.hypot(player.x - this.x, player.y - this.y) < 140) {
+                    upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + 25);
+                    player.invulnerableTimer = Math.max(player.invulnerableTimer, 45);
+                    addFloatingText(player.x, player.y - 30, "🛡️ מגן והבראה! (+25)", "#4ade80");
+                    updateHUD();
+                }
             }
         }
     }
@@ -7176,6 +7308,120 @@ class BiomeHazard {
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('🪨 סלע מחסה', this.x, this.y);
+        } else if (this.type === 'portal_blue' || this.type === 'portal_orange') {
+            // שערי פורטלים קוונטיים (כחול וכתום)
+            const isBlue = (this.type === 'portal_blue');
+            const mainColor = isBlue ? '#38bdf8' : '#f97316';
+            const innerColor = isBlue ? '#0284c7' : '#ea580c';
+            const r = this.radius + Math.sin(this.pulse) * 3;
+
+            ctx.shadowColor = mainColor;
+            ctx.shadowBlur = 18;
+            ctx.strokeStyle = mainColor;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const pGrad = ctx.createRadialGradient(this.x, this.y, 4, this.x, this.y, r);
+            pGrad.addColorStop(0, '#ffffff');
+            pGrad.addColorStop(0.35, mainColor);
+            pGrad.addColorStop(0.8, innerColor);
+            pGrad.addColorStop(1, 'rgba(15, 23, 42, 0.85)');
+            ctx.fillStyle = pGrad;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            // ספירלה פנימית מסתובבת
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            for (let a = 0; a < Math.PI * 2; a += Math.PI / 3) {
+                const rot = a + this.pulse * 1.5;
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x + Math.cos(rot) * (r * 0.65), this.y + Math.sin(rot) * (r * 0.65));
+            }
+            ctx.stroke();
+
+            ctx.font = 'bold 12px Assistant, sans-serif';
+            ctx.fillStyle = mainColor;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(isBlue ? '🌀 פורטל כחול' : '🟠 פורטל כתום', this.x, this.y - r - 10);
+        } else if (this.type === 'berry_bush') {
+            // שיח פירות מרפא ביער
+            ctx.fillStyle = '#166534';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // ציור פירות יער אדומים זוהרים
+            for (let b = 0; b < this.berries; b++) {
+                const bAngle = (b * Math.PI * 2) / 3 + this.pulse * 0.2;
+                const bx = this.x + Math.cos(bAngle) * 14;
+                const by = this.y + Math.sin(bAngle) * 14;
+                ctx.fillStyle = '#ef4444';
+                ctx.shadowColor = '#f87171';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.arc(bx, by, 6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.font = 'bold 12px Assistant, sans-serif';
+            ctx.fillStyle = '#86efac';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(this.berries > 0 ? `🍒 שיח מרפא (${this.berries})` : '🌿 מתחדש...', this.x, this.y - this.radius - 8);
+        } else if (this.type === 'black_hole') {
+            // חור שחור גרוויטציוני בשאול
+            const r = this.radius + Math.sin(this.pulse) * 4;
+            const bhGrad = ctx.createRadialGradient(this.x, this.y, 6, this.x, this.y, r + 15);
+            bhGrad.addColorStop(0, '#000000');
+            bhGrad.addColorStop(0.5, '#581c87');
+            bhGrad.addColorStop(0.9, 'rgba(126, 34, 206, 0.4)');
+            bhGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = bhGrad;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, r + 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, r * 0.75, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.font = 'bold 12px Assistant, sans-serif';
+            ctx.fillStyle = '#e9d5ff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🕳️ חור שחור שואב', this.x, this.y - r - 12);
+        } else if (this.type === 'emperor_pillar') {
+            // עמוד הילה קיסרית
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(this.x - 14, this.y - this.radius, 28, this.radius * 2);
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(this.x - 14, this.y - this.radius, 28, this.radius * 2);
+
+            // גביש זהוב בראש העמוד
+            ctx.fillStyle = '#fde047';
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 18;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y - this.radius - 8, 12 + Math.sin(this.pulse * 2) * 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = 'bold 12px Assistant, sans-serif';
+            ctx.fillStyle = '#fef08a';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('✨ עמוד קיסר קדוש', this.x, this.y - this.radius - 24);
         }
         ctx.restore();
     }
@@ -7183,15 +7429,22 @@ class BiomeHazard {
 
 function initBiomeHazards(biome, waveNum) {
     biomeHazards = [];
-    const bType = (biome.type === 'royal') ? 'stars' : biome.type;
-    if (!enabledBiomeAbilities || !enabledBiomeAbilities[bType]) {
+    if (!enabledBiomeAbilities || !enabledBiomeAbilities[biome.type]) {
         return; // יכולות הרקע לאזור זה כבויות כרגע לפי בחירת המשתמש!
     }
     const cx = canvas.width / 2;
     const cy = canvas.height / 2;
     
-    if (biome.type === 'sand') {
-        // מדבר: 3 ערימות חול ודיונות שמאיטות את התנועה בדיוק לפי בקשת המשתמש!
+    if (biome.type === 'foliage') {
+        // יער: שיחי פירות מרפא שמרפאים חיים ומתחדשים
+        biomeHazards.push(new BiomeHazard('berry_bush', cx - 210, cy - 80, { radius: 34 }));
+        biomeHazards.push(new BiomeHazard('berry_bush', cx + 210, cy + 80, { radius: 34 }));
+    } else if (biome.type === 'tech') {
+        // סייבר וטכנולוגיה: שערי פורטלים קוונטיים (כחול וכתום) שמשגרים מקצה לקצה!
+        biomeHazards.push(new BiomeHazard('portal_blue', cx - 250, cy, { radius: 36 }));
+        biomeHazards.push(new BiomeHazard('portal_orange', cx + 250, cy, { radius: 36 }));
+    } else if (biome.type === 'sand') {
+        // מדבר: 3 ערימות חול ודיונות שמאיטות את התנועה ב-35%
         biomeHazards.push(new BiomeHazard('sand_dune', cx - 180, cy - 80, { radius: 60 }));
         biomeHazards.push(new BiomeHazard('sand_dune', cx + 170, cy + 90, { radius: 65 }));
         biomeHazards.push(new BiomeHazard('sand_dune', cx + 40, cy - 130, { radius: 55 }));
@@ -7211,13 +7464,20 @@ function initBiomeHazards(biome, waveNum) {
     } else if (biome.type === 'water') {
         // ים וסופה: מוקד מכות ברק
         biomeHazards.push(new BiomeHazard('storm_strike', cx, cy, { radius: 50 }));
-    } else if (biome.type === 'stone' && waveNum !== 7 && waveNum !== 11) {
-        // מערה: סלעי מחסה
-        biomeHazards.push(new BiomeHazard('cavern_rock', cx - 170, cy, { radius: 36 }));
-        biomeHazards.push(new BiomeHazard('cavern_rock', cx + 170, cy, { radius: 36 }));
-    } else if (biome.type === 'stars' || biome.type === 'royal') {
+    } else if (biome.type === 'stone') {
+        // מערה וחורבות: סלעי מחסה
+        biomeHazards.push(new BiomeHazard('cavern_rock', cx - 180, cy, { radius: 36 }));
+        biomeHazards.push(new BiomeHazard('cavern_rock', cx + 180, cy, { radius: 36 }));
+    } else if (biome.type === 'stars') {
         // קוסמי: קרע כבידה שמאיץ חיצים
         biomeHazards.push(new BiomeHazard('cosmic_rift', cx, cy, { radius: 48 }));
+    } else if (biome.type === 'void') {
+        // תהום השאול: חור שחור גרוויטציוני ששואב מפלצות
+        biomeHazards.push(new BiomeHazard('black_hole', cx, cy, { radius: 50 }));
+    } else if (biome.type === 'royal') {
+        // היכל קיסר: עמודי הילת קיסר מעניקי מגן וריפוי
+        biomeHazards.push(new BiomeHazard('emperor_pillar', cx - 190, cy, { radius: 36 }));
+        biomeHazards.push(new BiomeHazard('emperor_pillar', cx + 190, cy, { radius: 36 }));
     }
 }
 
@@ -10042,6 +10302,18 @@ function gameLoop() {
                         particles.push(new Particle(arr.x, arr.y, '#94a3b8', 2, 1, 10));
                     }
                     break;
+                } else if ((hz.type === 'portal_blue' || hz.type === 'portal_orange') && dHz < hz.radius + 12 && !arr.portalTeleported) {
+                    const targetType = (hz.type === 'portal_blue') ? 'portal_orange' : 'portal_blue';
+                    const targetPortal = biomeHazards.find(h => h.type === targetType);
+                    if (targetPortal) {
+                        arr.portalTeleported = true;
+                        arr.x = targetPortal.x + Math.cos(arr.angle) * (targetPortal.radius + 16);
+                        arr.y = targetPortal.y + Math.sin(arr.angle) * (targetPortal.radius + 16);
+                        sfx.playShoot();
+                        for (let p = 0; p < 8; p++) {
+                            particles.push(new Particle(arr.x, arr.y, targetType === 'portal_orange' ? '#f97316' : '#38bdf8', 2.5, 1.2, 12));
+                        }
+                    }
                 } else if (hz.type === 'cosmic_rift' && dHz < hz.radius && !arr.cosmicBoosted) {
                     arr.cosmicBoosted = true;
                     arr.speed = Math.min(22, arr.speed * 1.35);
