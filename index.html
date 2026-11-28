@@ -1828,6 +1828,10 @@
                 </div>
                 <div class="quick-stage-pills" id="quick-level-pills">
                     <button class="level-pill active" data-level="0">דרגה 0 (בסיס)</button>
+                    <button class="level-pill" data-level="1">דרגה 1 (מגפי קלות 👟)</button>
+                    <button class="level-pill" data-level="2">דרגה 2 (קשת מהירה ⚡)</button>
+                    <button class="level-pill" data-level="3">דרגה 3 (חיצים חדים 🗡️)</button>
+                    <button class="level-pill" data-level="4">דרגה 4 (חץ חודר 🎯)</button>
                     <button class="level-pill" data-level="5">דרגה 5 (הרחבת חצים 🏹)</button>
                     <button class="level-pill" data-level="6">דרגה 6 (גובלין לעזרה 👺)</button>
                     <button class="level-pill" data-level="10">דרגה 10 (שדרוג מזל 🍀)</button>
@@ -6991,9 +6995,12 @@ function populateLevelDropdown() {
         const opt = document.createElement('option');
         opt.value = lvl;
         let note = '';
-        if (lvl === 0) note = ' (דרגת התחלה בסיסית)';
-        else if (lvl === 1) note = ' (מגפי קלות)';
-        else if (lvl === 5) note = ' 🏹 (הרחבת חצים)';
+        if (lvl === 0) note = ' (דרגת התחלה בסיסית - אריזת חצים 📦)';
+        else if (lvl === 1) note = ' 👟 (מגפי קלות)';
+        else if (lvl === 2) note = ' ⚡ (קשת מהירה)';
+        else if (lvl === 3) note = ' 🗡️ (חיצים חדים)';
+        else if (lvl === 4) note = ' 🎯 (חץ חודר)';
+        else if (lvl === 5) note = ' 🏹 (הרחבת חצים + חיים ובריאות ❤️)';
         else if (lvl === 6) note = ' 👺 (מפלצת לעזרה גובלין)';
         else if (lvl === 8) note = ' 💖 (עליית חיים למקס)';
         else if (lvl === 10) note = ' 🍀 (שדרוג מזל)';
