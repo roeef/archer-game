@@ -933,7 +933,7 @@
             justify-content: center;
             margin-top: 8px;
         }
-        .stage-pill {
+        .stage-pill, .level-pill {
             background: #1e293b;
             border: 1px solid #334155;
             color: #cbd5e1;
@@ -943,11 +943,17 @@
             cursor: pointer;
             transition: all 0.15s;
         }
-        .stage-pill:hover {
+        .stage-pill:hover, .level-pill:hover {
             background: #334155;
             border-color: #60a5fa;
             color: #fff;
             transform: translateY(-2px);
+        }
+        .stage-pill.active, .level-pill.active {
+            background: rgba(56, 189, 248, 0.25);
+            border: 1.5px solid #38bdf8;
+            color: #38bdf8;
+            font-weight: bold;
         }
 
         /* Difficulty Selector Styling */
@@ -1565,10 +1571,11 @@
         <h1>🏹 משחק הקשת נגד 50 המפלצות</h1>
         <p>אתה קשת מיומן במבוך מסוכן. עליך להביס 50 סוגים של מפלצות בדרגות שונות! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
         
-        <div class="controls-info" style="font-size: 13.5px; padding: 10px 18px; margin: 4px 0 8px 0; max-width: 620px;">
+        <div class="controls-info" style="font-size: 13.5px; padding: 10px 18px; margin: 4px 0 8px 0; max-width: 640px;">
             <strong>🎮 הוראות שליטה:</strong><br>
             • <b>W, A, S, D</b> או <b>חיצים</b> — תנועה במרחב.<br>
             • <b>עכבר שמאלי</b> או <b>👆 מסך מגע</b> / <b>Ctrl</b> — כיוון וירי בחצים בקשת 🏹<br>
+            • <b>🧙‍♂️ התפתחות למכשף (דרגה 12):</b> בחירת מכשף אש 🔥, קרח ❄️ או צמחים 🌿 | מקש <b>Z</b> (או <b>1</b>) — יכולת קסם חזקה | מקש <b>X</b> (או <b>2</b>) — יכולת קסם משנית (מופיעים גם כפתורי מגע!).<br>
             • <b>רווח (Space)</b> — הקפאת / המשך משחק (Pause) | <b>C</b> / <b>T</b> — צ'אט משחק.
         </div>
 
@@ -1587,15 +1594,12 @@
             </div>
         </div>
 
-        <!-- כפתורי התחלת משחק, מדדים ובדיקת משחק מתחת לרמת הקושי -->
-        <div style="display: flex; gap: 12px; margin-top: 16px; margin-bottom: 12px; justify-content: center; align-items: center; flex-wrap: wrap;">
+        <!-- כפתורי התחלת משחק ובדיקת משחק מתחת לרמת הקושי -->
+        <div style="display: flex; gap: 14px; margin-top: 16px; margin-bottom: 12px; justify-content: center; align-items: center; flex-wrap: wrap;">
             <button id="start-btn" class="btn" style="padding: 14px 40px; font-size: 21px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); border: 2px solid #4ade80; box-shadow: 0 0 25px rgba(34, 197, 94, 0.65); letter-spacing: 0.5px; cursor: pointer;">
                 ▶️ התחל משחק (גל 1)!
             </button>
-            <button id="open-sliders-btn" class="btn" style="padding: 11px 22px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #0ea5e9, #6366f1); border: 1.5px solid #38bdf8; box-shadow: 0 0 16px rgba(14, 165, 233, 0.45); cursor: pointer;">
-                🎚️ כנס למדדים
-            </button>
-            <button id="open-test-modal-btn" class="btn" style="padding: 11px 22px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; box-shadow: 0 0 16px rgba(168, 85, 247, 0.45); cursor: pointer;">
+            <button id="open-test-modal-btn" class="btn" style="padding: 13px 26px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); cursor: pointer;">
                 🧪 בדיקת משחק
             </button>
         </div>
@@ -1605,6 +1609,14 @@
     <div id="upgrade-modal" class="hidden">
         <h2 id="upgrade-title" style="color: #60a5fa; margin-top: 0; margin-bottom: 2px; font-size: 18px;">🎉 עלית דרגה!</h2>
         <p id="upgrade-subtitle" style="font-size: 11.5px; margin-bottom: 5px; color: #cbd5e1; text-align: center;">בחר שדרוג עבור הקשת שלך (כל השדרוגים מוצגים כאן):</p>
+        <div id="bulk-upgrade-actions" style="display: none; gap: 8px; justify-content: center; margin-bottom: 8px; flex-wrap: wrap;">
+            <button id="quick-auto-upgrades-btn" class="btn" style="padding: 5px 14px; font-size: 12px; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1px solid #d8b4fe; font-weight: bold; cursor: pointer;">
+                ⚡ בחירה אקראית לשאר השדרוגים
+            </button>
+            <button id="skip-remaining-upgrades-btn" class="btn" style="padding: 5px 14px; font-size: 12px; background: #334155; border: 1px solid #64748b; cursor: pointer;">
+                ▶️ התחל לשחק עכשיו
+            </button>
+        </div>
         <div class="upgrade-cards" id="upgrade-options">
             <!-- Dynamically populated -->
         </div>
@@ -1765,385 +1777,7 @@
             <button class="diff-pill active" data-diff="normal">⚔️ רגיל</button>
             <button class="diff-pill" data-diff="hard">🔥 קשה (כפול)</button>
         </div>
-        <!-- Button to open Sliders from in-game jump modal -->
-        <div style="margin-bottom: 12px; text-align: center;">
-            <button id="open-sliders-from-modal-btn" class="btn" style="padding: 7px 20px; font-size: 13.5px; background: linear-gradient(135deg, #0ea5e9, #6366f1); border: 1px solid #38bdf8; box-shadow: 0 0 12px rgba(14, 165, 233, 0.4);">
-                🎚️ כנס למדדים (חיים ומהירות)
-            </button>
-        </div>
         <button id="in-game-jump-close-btn" class="btn" style="background: #334155; font-size: 13px; padding: 6px 20px;">סגור וחזור למשחק</button>
-    </div>
-
-    <!-- חלון מדדים ייעודי (נפתח בלחיצה על 'כנס למדדים') -->
-    <div id="sliders-modal" class="overlay hidden" style="z-index: 40;">
-        <div style="background: #0f172a; border: 2px solid #38bdf8; border-radius: 16px; padding: 18px 22px; max-width: 520px; width: 94%; max-height: 88vh; overflow-y: auto; box-shadow: 0 0 35px rgba(56, 189, 248, 0.35); text-align: right; box-sizing: border-box;">
-            <h2 style="color: #38bdf8; margin-top: 0; margin-bottom: 6px; text-align: center; font-size: 20px;">
-                🎚️ התאמת מדדי משחק (קשת ומפלצות)
-            </h2>
-            <p style="font-size: 12px; color: #94a3b8; text-align: center; margin-bottom: 12px; line-height: 1.4;">
-                כוונן באופן מדויק 12 מדדים שונים של הקשת ושל המפלצות:
-            </p>
-
-            <!-- לשוניות סינון מדדים לפי קטגוריה -->
-            <div style="display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 10px; flex-wrap: wrap;">
-                <button type="button" class="slider-tab-btn active" data-tab="all" style="padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; border: 1.5px solid #38bdf8; background: rgba(56, 189, 248, 0.25); color: #38bdf8;">🌟 כל המדדים (12)</button>
-                <button type="button" class="slider-tab-btn" data-tab="player" style="padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; border: 1px solid #64748b; background: rgba(30, 41, 59, 0.6); color: #cbd5e1;">🏹 הקשת שלי (6)</button>
-                <button type="button" class="slider-tab-btn" data-tab="monsters" style="padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; border: 1px solid #64748b; background: rgba(30, 41, 59, 0.6); color: #cbd5e1;">👾 המפלצות (6)</button>
-            </div>
-
-            <!-- ================= קבוצת מדדי הקשת שלי (6 מדדים) ================= -->
-            <div class="slider-section-player">
-                <div style="font-size: 13px; font-weight: bold; color: #38bdf8; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-                    <span>🏹 מדדי הקשת והחצים שלי (טווח 1/3 עד 3)</span>
-                    <span style="font-size: 10.5px; color: #64748b; font-weight: normal;">(6 מדדים)</span>
-                </div>
-
-                <!-- 1. מדד חיים התחלתיים (1/3 עד 3: 33 עד 300 חיים) -->
-                <div style="margin-bottom: 12px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(244, 63, 94, 0.35);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                        <label style="font-size: 12.5px; font-weight: bold; color: #f43f5e;">
-                            ❤️ חיים התחלתיים (1/3 עד 3):
-                        </label>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="font-size: 11px; color: #94a3b8;">הקלד:</span>
-                            <input type="number" class="slider-num-input starting-hp-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                            <span class="slider-val-badge hp-badge starting-hp-badge" style="background: rgba(244, 63, 94, 0.15); border: 1px solid #f43f5e; color: #fda4af; padding: 2px 7px; border-radius: 10px; font-size: 11.5px; font-weight: bold;">❤️ 100 חיים (פי 1.0)</span>
-                        </div>
-                    </div>
-                    <input type="range" class="styled-slider starting-hp-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                    <div style="display: flex; gap: 5px; justify-content: center; margin-top: 6px; flex-wrap: wrap;">
-                        <button type="button" class="generic-slider-preset-btn starting-hp-preset-btn" data-hp="0.33">🌱 שליש (0.33)</button>
-                        <button type="button" class="generic-slider-preset-btn starting-hp-preset-btn" data-hp="0.5">חצי (0.50)</button>
-                        <button type="button" class="generic-slider-preset-btn starting-hp-preset-btn active" data-hp="1.0">100 חיים (1.00)</button>
-                        <button type="button" class="generic-slider-preset-btn starting-hp-preset-btn" data-hp="2.0">⚡ כפול (2.00)</button>
-                        <button type="button" class="generic-slider-preset-btn starting-hp-preset-btn" data-hp="3.0">🔥 פי 3 (3.00)</button>
-                    </div>
-                </div>
-
-                <!-- 2. מדד מהירות שחקן (1/3 עד 3) -->
-                <div style="margin-bottom: 12px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.35);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                        <label style="font-size: 12.5px; font-weight: bold; color: #38bdf8;">
-                            🏃‍♂️ מהירות תנועה לעצמי (1/3 עד 3):
-                        </label>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="font-size: 11px; color: #94a3b8;">הקלד:</span>
-                            <input type="number" class="slider-num-input player-speed-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                            <span class="slider-val-badge player-speed-badge" style="background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #38bdf8; padding: 2px 7px; border-radius: 10px; font-size: 11.5px; font-weight: bold;">פי 1.0</span>
-                        </div>
-                    </div>
-                    <input type="range" class="styled-slider player-speed-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                    <div style="display: flex; gap: 5px; justify-content: center; margin-top: 6px; flex-wrap: wrap;">
-                        <button type="button" class="player-speed-preset-btn" data-speed="0.33">🐌 שליש (0.33)</button>
-                        <button type="button" class="player-speed-preset-btn" data-speed="0.5">חצי (0.50)</button>
-                        <button type="button" class="player-speed-preset-btn active" data-speed="1.0">רגיל (1.00)</button>
-                        <button type="button" class="player-speed-preset-btn" data-speed="2.0">⚡ כפול (2.00)</button>
-                        <button type="button" class="player-speed-preset-btn" data-speed="3.0">🔥 פי 3 (3.00)</button>
-                    </div>
-                </div>
-
-                <!-- 3. מדד קצב ירי הקשת (1/3 עד 3) -->
-                <div style="margin-bottom: 12px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(59, 130, 246, 0.35);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                        <label style="font-size: 12.5px; font-weight: bold; color: #60a5fa;">
-                            🏹 קצב ירי הקשת (1/3 עד 3):
-                        </label>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="font-size: 11px; color: #94a3b8;">הקלד:</span>
-                            <input type="number" class="slider-num-input player-fire-rate-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                            <span class="slider-val-badge player-fire-rate-badge" style="background: rgba(59, 130, 246, 0.15); border: 1px solid #60a5fa; color: #93c5fd; padding: 2px 7px; border-radius: 10px; font-size: 11.5px; font-weight: bold;">פי 1.0</span>
-                        </div>
-                    </div>
-                    <input type="range" class="styled-slider player-fire-rate-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                    <div style="display: flex; gap: 5px; justify-content: center; margin-top: 6px; flex-wrap: wrap;">
-                        <button type="button" class="generic-slider-preset-btn player-fire-rate-preset-btn" data-rate="0.33">שליש (0.33)</button>
-                        <button type="button" class="generic-slider-preset-btn player-fire-rate-preset-btn" data-rate="0.5">חצי (0.50)</button>
-                        <button type="button" class="generic-slider-preset-btn player-fire-rate-preset-btn active" data-rate="1.0">רגיל (1.00)</button>
-                        <button type="button" class="generic-slider-preset-btn player-fire-rate-preset-btn" data-rate="2.0">⚡ כפול (2.00)</button>
-                        <button type="button" class="generic-slider-preset-btn player-fire-rate-preset-btn" data-rate="3.0">🔥 מקלע (3.00)</button>
-                    </div>
-                </div>
-
-                <!-- 4. מדד מהירות חצי הקשת (1/3 עד 3) -->
-                <div style="margin-bottom: 12px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(20, 184, 166, 0.35);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                        <label style="font-size: 12.5px; font-weight: bold; color: #2dd4bf;">
-                            💨 מהירות חצי הקשת (1/3 עד 3):
-                        </label>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="font-size: 11px; color: #94a3b8;">הקלד:</span>
-                            <input type="number" class="slider-num-input player-arrow-speed-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                            <span class="slider-val-badge player-arrow-speed-badge" style="background: rgba(20, 184, 166, 0.15); border: 1px solid #2dd4bf; color: #5eead4; padding: 2px 7px; border-radius: 10px; font-size: 11.5px; font-weight: bold;">פי 1.0</span>
-                        </div>
-                    </div>
-                    <input type="range" class="styled-slider player-arrow-speed-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                    <div style="display: flex; gap: 5px; justify-content: center; margin-top: 6px; flex-wrap: wrap;">
-                        <button type="button" class="generic-slider-preset-btn player-arrow-speed-preset-btn" data-speed="0.33">שליש (0.33)</button>
-                        <button type="button" class="generic-slider-preset-btn player-arrow-speed-preset-btn" data-speed="0.5">חצי (0.50)</button>
-                        <button type="button" class="generic-slider-preset-btn player-arrow-speed-preset-btn active" data-speed="1.0">רגיל (1.00)</button>
-                        <button type="button" class="generic-slider-preset-btn player-arrow-speed-preset-btn" data-speed="2.0">⚡ כפול (2.00)</button>
-                        <button type="button" class="generic-slider-preset-btn player-arrow-speed-preset-btn" data-speed="3.0">🚀 בזק (3.00)</button>
-                    </div>
-                </div>
-
-                <!-- 5. מדד נזק חצי הקשת (1/3 עד 3) -->
-                <div style="margin-bottom: 12px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(234, 179, 8, 0.35);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                        <label style="font-size: 12.5px; font-weight: bold; color: #facc15;">
-                            🎯 נזק חצי הקשת (1/3 עד 3):
-                        </label>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="font-size: 11px; color: #94a3b8;">הקלד:</span>
-                            <input type="number" class="slider-num-input player-arrow-damage-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                            <span class="slider-val-badge player-arrow-damage-badge" style="background: rgba(234, 179, 8, 0.15); border: 1px solid #facc15; color: #fde047; padding: 2px 7px; border-radius: 10px; font-size: 11.5px; font-weight: bold;">פי 1.0</span>
-                        </div>
-                    </div>
-                    <input type="range" class="styled-slider player-arrow-damage-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                    <div style="display: flex; gap: 5px; justify-content: center; margin-top: 6px; flex-wrap: wrap;">
-                        <button type="button" class="generic-slider-preset-btn player-arrow-damage-preset-btn" data-damage="0.33">שליש (0.33)</button>
-                        <button type="button" class="generic-slider-preset-btn player-arrow-damage-preset-btn" data-damage="0.5">חצי (0.50)</button>
-                        <button type="button" class="generic-slider-preset-btn player-arrow-damage-preset-btn active" data-damage="1.0">רגיל (1.00)</button>
-                        <button type="button" class="generic-slider-preset-btn player-arrow-damage-preset-btn" data-damage="2.0">⚡ כפול (2.00)</button>
-                        <button type="button" class="generic-slider-preset-btn player-arrow-damage-preset-btn" data-damage="3.0">💥 פי 3 (3.00)</button>
-                    </div>
-                </div>
-
-                <!-- 6. מדד אספקת חצים (מדד אחד שקובע את שניהם, עם אפשרות לכמות שונה באריזה) -->
-                <div style="margin-bottom: 14px; background: rgba(30, 41, 59, 0.85); padding: 12px 14px; border-radius: 12px; border: 1.5px solid rgba(56, 189, 248, 0.45); box-shadow: 0 2px 12px rgba(0,0,0,0.25);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
-                        <label style="font-size: 13px; font-weight: bold; color: #38bdf8; display: flex; align-items: center; gap: 6px;">
-                            <span>🏹📦 אספקת חצים (התחלתיים ואריזת שדרוג):</span>
-                        </label>
-                        <button type="button" id="toggle-arrows-link-btn" style="padding: 3px 10px; font-size: 11px; font-weight: bold; border-radius: 12px; border: 1px solid #38bdf8; background: rgba(56, 189, 248, 0.2); color: #38bdf8; cursor: pointer; transition: all 0.15s ease;">
-                            🔗 מדד אחד לשניהם (לחץ להפרדה)
-                        </button>
-                    </div>
-
-                    <!-- מצב 1: מדד אחד מאוחד (ברירת מחדל) שקובע את שניהם יחד -->
-                    <div id="arrows-unified-controls">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                            <span style="font-size: 11.5px; color: #cbd5e1;">מדד חצים אחיד (1/3 עד 3):</span>
-                            <div style="display: flex; align-items: center; gap: 6px;">
-                                <span style="font-size: 11px; color: #94a3b8;">הקלד:</span>
-                                <input type="number" class="slider-num-input unified-arrows-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                                <span class="slider-val-badge unified-arrows-badge" style="background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8; color: #7dd3fc; padding: 2px 8px; border-radius: 10px; font-size: 11.5px; font-weight: bold;">🏹 100 התחלתיים | 📦 +100 באריזה (פי 1.00)</span>
-                            </div>
-                        </div>
-                        <input type="range" class="styled-slider unified-arrows-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                        <div style="display: flex; gap: 5px; justify-content: center; margin-top: 6px; flex-wrap: wrap;">
-                            <button type="button" class="generic-slider-preset-btn unified-arrows-preset-btn" data-arrows="0.33">33 חצים (0.33)</button>
-                            <button type="button" class="generic-slider-preset-btn unified-arrows-preset-btn" data-arrows="0.5">50 חצים (0.50)</button>
-                            <button type="button" class="generic-slider-preset-btn unified-arrows-preset-btn active" data-arrows="1.0">100 חצים (1.00)</button>
-                            <button type="button" class="generic-slider-preset-btn unified-arrows-preset-btn" data-arrows="2.0">200 חצים (2.00)</button>
-                            <button type="button" class="generic-slider-preset-btn unified-arrows-preset-btn" data-arrows="3.0">300 חצים (3.00)</button>
-                        </div>
-                    </div>
-
-                    <!-- מצב 2: הגדרה נפרדת (כאשר רוצים שהכמות ההתחלתית תהיה שונה מהכמות באריזה) -->
-                    <div id="arrows-split-controls" style="display: none; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.15); margin-top: 8px;">
-                        <!-- תת-מדד א: חצים התחלתיים -->
-                        <div style="margin-bottom: 10px; background: rgba(15, 23, 42, 0.6); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.3);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; flex-wrap: wrap; gap: 4px;">
-                                <span style="font-size: 12px; font-weight: bold; color: #38bdf8;">🏹 חצים התחלתיים בלבד:</span>
-                                <div style="display: flex; align-items: center; gap: 5px;">
-                                    <span style="font-size: 10.5px; color: #94a3b8;">הקלד:</span>
-                                    <input type="number" class="slider-num-input initial-arrows-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                                    <span class="slider-val-badge initial-arrows-badge" style="background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #38bdf8; padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: bold;">🏹 100 חצים (פי 1.00)</span>
-                                </div>
-                            </div>
-                            <input type="range" class="styled-slider initial-arrows-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                            <div style="display: flex; gap: 4px; justify-content: center; margin-top: 5px; flex-wrap: wrap;">
-                                <button type="button" class="generic-slider-preset-btn initial-arrows-preset-btn" data-arrows="0.33">33 (0.33)</button>
-                                <button type="button" class="generic-slider-preset-btn initial-arrows-preset-btn" data-arrows="0.5">50 (0.50)</button>
-                                <button type="button" class="generic-slider-preset-btn initial-arrows-preset-btn active" data-arrows="1.0">100 (1.00)</button>
-                                <button type="button" class="generic-slider-preset-btn initial-arrows-preset-btn" data-arrows="2.0">200 (2.00)</button>
-                                <button type="button" class="generic-slider-preset-btn initial-arrows-preset-btn" data-arrows="3.0">300 (3.00)</button>
-                            </div>
-                        </div>
-
-                        <!-- תת-מדד ב: חצים באריזת שדרוג -->
-                        <div style="background: rgba(15, 23, 42, 0.6); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; flex-wrap: wrap; gap: 4px;">
-                                <span style="font-size: 12px; font-weight: bold; color: #34d399;">📦 חצים בכל אריזת שדרוג:</span>
-                                <div style="display: flex; align-items: center; gap: 5px;">
-                                    <span style="font-size: 10.5px; color: #94a3b8;">הקלד:</span>
-                                    <input type="number" class="slider-num-input arrow-upgrade-gain-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                                    <span class="slider-val-badge arrow-upgrade-gain-badge" style="background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #34d399; padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: bold;">📦 +100 חצים (פי 1.00)</span>
-                                </div>
-                            </div>
-                            <input type="range" class="styled-slider arrow-upgrade-gain-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                            <div style="display: flex; gap: 4px; justify-content: center; margin-top: 5px; flex-wrap: wrap;">
-                                <button type="button" class="generic-slider-preset-btn arrow-upgrade-gain-preset-btn" data-gain="0.33">33 (0.33)</button>
-                                <button type="button" class="generic-slider-preset-btn arrow-upgrade-gain-preset-btn" data-gain="0.5">50 (0.50)</button>
-                                <button type="button" class="generic-slider-preset-btn arrow-upgrade-gain-preset-btn active" data-gain="1.0">+100 (1.00)</button>
-                                <button type="button" class="generic-slider-preset-btn arrow-upgrade-gain-preset-btn" data-gain="2.0">+200 (2.00)</button>
-                                <button type="button" class="generic-slider-preset-btn arrow-upgrade-gain-preset-btn" data-gain="3.0">+300 (3.00)</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ================= קבוצת מדדי המפלצות (6 מדדים) ================= -->
-            <div class="slider-section-monsters">
-                <div style="font-size: 13px; font-weight: bold; color: #f97316; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-                    <span>👾 מדדי המפלצות והכדורים שלהן (טווח 1/3 עד 3)</span>
-                    <span style="font-size: 10.5px; color: #64748b; font-weight: normal;">(6 מדדים)</span>
-                </div>
-
-                <!-- 6. מדד חיים למפלצות (1/3 עד 3) -->
-                <div style="margin-bottom: 12px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(236, 72, 153, 0.35);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                        <label style="font-size: 12.5px; font-weight: bold; color: #ec4899;">
-                            👾 חיים למפלצות (1/3 עד 3):
-                        </label>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="font-size: 11px; color: #94a3b8;">הקלד:</span>
-                            <input type="number" class="slider-num-input monster-hp-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                            <span class="slider-val-badge monster-hp-badge" style="background: rgba(236, 72, 153, 0.15); border: 1px solid #ec4899; color: #f472b6; padding: 2px 7px; border-radius: 10px; font-size: 11.5px; font-weight: bold;">פי 1.0</span>
-                        </div>
-                    </div>
-                    <input type="range" class="styled-slider monster-hp-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                    <div style="display: flex; gap: 5px; justify-content: center; margin-top: 6px; flex-wrap: wrap;">
-                        <button type="button" class="monster-hp-preset-btn" data-hp="0.33">🌱 שליש (0.33)</button>
-                        <button type="button" class="monster-hp-preset-btn" data-hp="0.5">חצי (0.50)</button>
-                        <button type="button" class="monster-hp-preset-btn active" data-hp="1.0">רגיל (1.00)</button>
-                        <button type="button" class="monster-hp-preset-btn" data-hp="2.0">⚡ כפול (2.00)</button>
-                        <button type="button" class="monster-hp-preset-btn" data-hp="3.0">💀 פי 3 (3.00)</button>
-                    </div>
-                </div>
-
-                <!-- 7. מדד מהירות מפלצות (1/3 עד 3) -->
-                <div style="margin-bottom: 12px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(249, 115, 22, 0.35);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                        <label style="font-size: 12.5px; font-weight: bold; color: #f97316;">
-                            ⚡ מהירות תנועת מפלצות (1/3 עד 3):
-                        </label>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="font-size: 11px; color: #94a3b8;">הקלד:</span>
-                            <input type="number" class="slider-num-input monster-speed-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                            <span class="slider-val-badge speed-badge monster-speed-badge">פי 1.0</span>
-                        </div>
-                    </div>
-                    <input type="range" class="styled-slider monster-speed-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                    <div style="display: flex; gap: 5px; justify-content: center; margin-top: 6px; flex-wrap: wrap;">
-                        <button type="button" class="speed-preset-btn" data-speed="0.33">🐌 שליש (0.33)</button>
-                        <button type="button" class="speed-preset-btn" data-speed="0.5">חצי (0.50)</button>
-                        <button type="button" class="speed-preset-btn active" data-speed="1.0">רגיל (1.00)</button>
-                        <button type="button" class="speed-preset-btn" data-speed="2.0">⚡ כפול (2.00)</button>
-                        <button type="button" class="speed-preset-btn" data-speed="3.0">🔥 פי 3 (3.00)</button>
-                    </div>
-                </div>
-
-                <!-- 8. מדד קצב ירי מפלצות (זמן בין יריות: 1/3 עד 3) -->
-                <div style="margin-bottom: 12px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(168, 85, 247, 0.35);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                        <label style="font-size: 12.5px; font-weight: bold; color: #c084fc;">
-                            ⏱️ קצב ירי מפלצות (זמן בין יריות: 1/3 עד 3):
-                        </label>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="font-size: 11px; color: #94a3b8;">הקלד:</span>
-                            <input type="number" class="slider-num-input monster-fire-rate-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                            <span class="slider-val-badge monster-fire-rate-badge" style="background: rgba(168, 85, 247, 0.15); border: 1px solid #c084fc; color: #d8b4fe; padding: 2px 7px; border-radius: 10px; font-size: 11.5px; font-weight: bold;">פי 1.0</span>
-                        </div>
-                    </div>
-                    <input type="range" class="styled-slider monster-fire-rate-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                    <div style="display: flex; gap: 5px; justify-content: center; margin-top: 6px; flex-wrap: wrap;">
-                        <button type="button" class="generic-monster-preset-btn monster-fire-rate-preset-btn" data-rate="0.33">🐌 שליש (0.33)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-fire-rate-preset-btn" data-rate="0.5">חצי (0.50)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-fire-rate-preset-btn active" data-rate="1.0">רגיל (1.00)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-fire-rate-preset-btn" data-rate="2.0">⚡ כפול (2.00)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-fire-rate-preset-btn" data-rate="3.0">🔥 מטר (3.00)</button>
-                    </div>
-                </div>
-
-                <!-- 9. מדד מהירות כדורי המפלצות (1/3 עד 3) -->
-                <div style="margin-bottom: 12px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.35);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                        <label style="font-size: 12.5px; font-weight: bold; color: #f87171;">
-                            🔮 מהירות כדורי המפלצות (1/3 עד 3):
-                        </label>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="font-size: 11px; color: #94a3b8;">הקלד:</span>
-                            <input type="number" class="slider-num-input monster-bullet-speed-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                            <span class="slider-val-badge monster-bullet-speed-badge" style="background: rgba(239, 68, 68, 0.15); border: 1px solid #f87171; color: #fca5a5; padding: 2px 7px; border-radius: 10px; font-size: 11.5px; font-weight: bold;">פי 1.0</span>
-                        </div>
-                    </div>
-                    <input type="range" class="styled-slider monster-bullet-speed-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                    <div style="display: flex; gap: 5px; justify-content: center; margin-top: 6px; flex-wrap: wrap;">
-                        <button type="button" class="generic-monster-preset-btn monster-bullet-speed-preset-btn" data-speed="0.33">שליש (0.33)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-bullet-speed-preset-btn" data-speed="0.5">חצי (0.50)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-bullet-speed-preset-btn active" data-speed="1.0">רגיל (1.00)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-bullet-speed-preset-btn" data-speed="2.0">⚡ כפול (2.00)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-bullet-speed-preset-btn" data-speed="3.0">🚀 פי 3 (3.00)</button>
-                    </div>
-                </div>
-
-                <!-- 10. מדד נזק כדורי המפלצות (1/3 עד 3) -->
-                <div style="margin-bottom: 12px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(244, 63, 94, 0.35);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                        <label style="font-size: 12.5px; font-weight: bold; color: #fb7185;">
-                            💥 נזק כדורי המפלצות (1/3 עד 3):
-                        </label>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="font-size: 11px; color: #94a3b8;">הקלד:</span>
-                            <input type="number" class="slider-num-input monster-bullet-damage-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                            <span class="slider-val-badge monster-bullet-damage-badge" style="background: rgba(244, 63, 94, 0.15); border: 1px solid #fb7185; color: #fda4af; padding: 2px 7px; border-radius: 10px; font-size: 11.5px; font-weight: bold;">פי 1.0</span>
-                        </div>
-                    </div>
-                    <input type="range" class="styled-slider monster-bullet-damage-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                    <div style="display: flex; gap: 5px; justify-content: center; margin-top: 6px; flex-wrap: wrap;">
-                        <button type="button" class="generic-monster-preset-btn monster-bullet-damage-preset-btn" data-damage="0.33">שליש (0.33)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-bullet-damage-preset-btn" data-damage="0.5">חצי (0.50)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-bullet-damage-preset-btn active" data-damage="1.0">רגיל (1.00)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-bullet-damage-preset-btn" data-damage="2.0">⚡ כפול (2.00)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-bullet-damage-preset-btn" data-damage="3.0">💀 פי 3 (3.00)</button>
-                    </div>
-                </div>
-
-                <!-- 11. מדד נזק מגע של מפלצות (1/3 עד 3) -->
-                <div style="margin-bottom: 14px; background: rgba(30, 41, 59, 0.75); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(220, 38, 38, 0.35);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                        <label style="font-size: 12.5px; font-weight: bold; color: #ef4444;">
-                            🩸 נזק מגע של מפלצות (1/3 עד 3):
-                        </label>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span style="font-size: 11px; color: #94a3b8;">הקלד:</span>
-                            <input type="number" class="slider-num-input monster-touch-damage-input" min="0.33" max="3.0" step="0.01" value="1.00">
-                            <span class="slider-val-badge monster-touch-damage-badge" style="background: rgba(220, 38, 38, 0.15); border: 1px solid #ef4444; color: #fca5a5; padding: 2px 7px; border-radius: 10px; font-size: 11.5px; font-weight: bold;">פי 1.0</span>
-                        </div>
-                    </div>
-                    <input type="range" class="styled-slider monster-touch-damage-slider" min="0.33" max="3.0" step="0.01" value="1.0">
-                    <div style="display: flex; gap: 5px; justify-content: center; margin-top: 6px; flex-wrap: wrap;">
-                        <button type="button" class="generic-monster-preset-btn monster-touch-damage-preset-btn" data-damage="0.33">שליש (0.33)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-touch-damage-preset-btn" data-damage="0.5">חצי (0.50)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-touch-damage-preset-btn active" data-damage="1.0">רגיל (1.00)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-touch-damage-preset-btn" data-damage="2.0">⚡ כפול (2.00)</button>
-                        <button type="button" class="generic-monster-preset-btn monster-touch-damage-preset-btn" data-damage="3.0">💀 פי 3 (3.00)</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- תצוגת מכפיל ניקוד מחושב בזמן אמת לפי כל 11 המדדים -->
-            <div id="score-multiplier-preview" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #a855f7; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; text-align: center; box-shadow: 0 0 15px rgba(168, 85, 247, 0.25);">
-                <div style="font-size: 12.5px; color: #cbd5e1; margin-bottom: 3px; font-weight: bold;">
-                    🎯 מכפיל ניקוד לפי ההגדרות שלך:
-                </div>
-                <div id="score-multiplier-val" style="font-size: 18px; font-weight: bold; color: #38bdf8;">
-                    פי 1.0 (100% ניקוד)
-                </div>
-                <div id="score-multiplier-breakdown" style="font-size: 10.5px; color: #94a3b8; margin-top: 4px; line-height: 1.5;">
-                    מפלצות: חיים: 1.0x | מהירות: 1.0x | קצב ירי: 1.0x | קשת: חיים: 100 | מהירות: 1.0x | נזק: 1.0x
-                </div>
-            </div>
-
-            <!-- כפתור סגור וחזור למסך הבית -->
-            <div style="text-align: center;">
-                <button id="close-sliders-btn" class="btn" style="padding: 9px 26px; font-size: 14px; background: linear-gradient(135deg, #10b981, #059669); border: 1px solid #34d399; box-shadow: 0 0 16px rgba(16, 185, 129, 0.45); font-weight: bold; cursor: pointer;">
-                    ✓ סגור וחזור למשחק
-                </button>
-            </div>
-        </div>
     </div>
 
     <!-- חלון בדיקת משחק (קפיצה לשלבים ומשחק עם צ'אט) -->
@@ -2181,10 +1815,31 @@
                 </div>
             </div>
 
+            <!-- בחירת דרגה התחלתית -->
+            <div style="background: rgba(30, 41, 59, 0.7); padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.35); margin-bottom: 14px;">
+                <div style="font-size: 13.5px; font-weight: bold; color: #38bdf8; margin-bottom: 8px; text-align: center;">
+                    ⭐ בחר דרגה התחלתית לבדיקה:
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: center; align-items: center; margin-bottom: 10px;">
+                    <select id="level-select-dropdown" class="wave-dropdown" style="flex: 1; max-width: 320px;">
+                        <!-- Populated dynamically in JS -->
+                    </select>
+                </div>
+                <div class="quick-stage-pills" id="quick-level-pills">
+                    <button class="level-pill active" data-level="0">דרגה 0 (בסיס)</button>
+                    <button class="level-pill" data-level="5">דרגה 5</button>
+                    <button class="level-pill" data-level="12">דרגה 12 (מכשף 🧙‍♂️)</button>
+                    <button class="level-pill" data-level="25">דרגה 25 (בוס מכני 🤖)</button>
+                    <button class="level-pill" data-level="30">דרגה 30 (הקטנה עצמית 🫧)</button>
+                    <button class="level-pill" data-level="35">דרגה 35 (חצי כיווץ 👾)</button>
+                    <button class="level-pill" data-level="50">דרגה 50 (מקסימום 👑)</button>
+                </div>
+            </div>
+
             <!-- אפשרויות התחלת בדיקה -->
             <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px;">
                 <button id="jump-stage-btn" class="btn" style="padding: 10px 22px; font-size: 14.5px; font-weight: bold; background: linear-gradient(135deg, #10b981, #059669); border: 1px solid #34d399; box-shadow: 0 0 14px rgba(16, 185, 129, 0.45); cursor: pointer;">
-                    🚀 שחק בשלב שנבחר
+                    🚀 שחק בשלב ובדרגה שנבחרו
                 </button>
                 <button id="test-chat-plays-btn" class="btn" style="padding: 10px 22px; font-size: 14.5px; font-weight: bold; background: linear-gradient(135deg, #8b5cf6, #ec4899); border: 1px solid #c084fc; box-shadow: 0 0 16px rgba(236, 72, 153, 0.45); cursor: pointer;">
                     💬 שחק עם "צ'אט משחק" (AI)
@@ -2692,6 +2347,7 @@ const chatInput = document.getElementById('chat-input');
 const viewerCountEl = document.getElementById('viewer-count');
 
 const stageSelectDropdown = document.getElementById('stage-select-dropdown');
+const levelSelectDropdown = document.getElementById('level-select-dropdown');
 const jumpStageBtn = document.getElementById('jump-stage-btn');
 const inGameWaveBtn = document.getElementById('in-game-wave-btn');
 const waveJumpModal = document.getElementById('wave-jump-modal');
@@ -2700,6 +2356,7 @@ const inGameJumpConfirmBtn = document.getElementById('in-game-jump-confirm-btn')
 const inGameJumpCloseBtn = document.getElementById('in-game-jump-close-btn');
 const startChatPlaysBtn = document.getElementById('start-chat-plays-btn');
 
+let pendingUpgradePoints = 0; // שדרוגים שממתינים לבחירה כאשר קופצים לדרגה גבוהה
 let chatPlaysActive = false; // האם בוט ה-AI של הצ'אט שולט בקשת
 let chatPlaysManualOverride = null; // פקודת תנועה זמנית מהצ'אט
 let chatPlaysOverrideTimer = 0;
@@ -3503,7 +3160,9 @@ class Player {
     constructor() {
         this.x = canvas.width / 2;
         this.y = canvas.height / 2;
+        this.baseRadius = 18;
         this.radius = 18;
+        this.updateRadius();
         this.angle = 0;
         this.invulnerableTimer = 0;
         this.shootTimer = 0;
@@ -3515,6 +3174,12 @@ class Player {
         this.currentSwordAngle = 0;
         this.swordHitMonsters = new Set();
         this.passiveTouchCd = 0;
+    }
+
+    updateRadius() {
+        const shrinkCount = (typeof upgrades !== 'undefined' && upgrades.counts && upgrades.counts.self_shrink) || 0;
+        // כל רכישה מקטינה ב-20% מהגודל שנקטן כבר, עם גודל בטיחות מינימלי של 6 פיקסלים
+        this.radius = Math.max(6, Math.round(this.baseRadius * Math.pow(0.8, shrinkCount)));
     }
 
     update() {
@@ -3966,8 +3631,9 @@ class Player {
         ctx.stroke();
 
         ctx.fillStyle = hatColor;
+        const rScale = this.radius / 18;
         ctx.beginPath();
-        ctx.arc(-6, 0, 7, 0, Math.PI * 2);
+        ctx.arc(-6 * rScale, 0, 7 * rScale, 0, Math.PI * 2);
         ctx.fill();
 
         // ציור הנשק הלבוש
@@ -4147,26 +3813,28 @@ class Player {
 
             ctx.restore();
         } else {
-            // Default Bow
+            // Default Bow (scaled with player radius)
+            const bowDist = 14 * rScale;
+            const bowArcR = 15 * rScale;
             ctx.strokeStyle = bowColor;
-            ctx.lineWidth = 3.5;
+            ctx.lineWidth = Math.max(1.5, 3.5 * rScale);
             ctx.beginPath();
-            ctx.arc(14, 0, 15, -Math.PI / 3, Math.PI / 3);
+            ctx.arc(bowDist, 0, bowArcR, -Math.PI / 3, Math.PI / 3);
             ctx.stroke();
 
             ctx.strokeStyle = '#e2e8f0';
-            ctx.lineWidth = 1;
+            ctx.lineWidth = Math.max(1, 1 * rScale);
             ctx.beginPath();
-            ctx.moveTo(14 + 15 * Math.cos(-Math.PI / 3), 15 * Math.sin(-Math.PI / 3));
-            ctx.lineTo(8, 0);
-            ctx.lineTo(14 + 15 * Math.cos(Math.PI / 3), 15 * Math.sin(Math.PI / 3));
+            ctx.moveTo(bowDist + bowArcR * Math.cos(-Math.PI / 3), bowArcR * Math.sin(-Math.PI / 3));
+            ctx.lineTo(8 * rScale, 0);
+            ctx.lineTo(bowDist + bowArcR * Math.cos(Math.PI / 3), bowArcR * Math.sin(Math.PI / 3));
             ctx.stroke();
 
             ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 2;
+            ctx.lineWidth = Math.max(1, 2 * rScale);
             ctx.beginPath();
-            ctx.moveTo(8, 0);
-            ctx.lineTo(26, 0);
+            ctx.moveTo(8 * rScale, 0);
+            ctx.lineTo(26 * rScale, 0);
             ctx.stroke();
         }
 
@@ -6306,6 +5974,10 @@ function gainXP(amount) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "💖 עלית לדרגה 20: נפתח שדרוג 'לב עולה' (+120 מקס חיים)!", "#ec4899");
         } else if (upgrades.level === 25) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🤖 עלית לדרגה 25: נפתח שדרוג 'בוס מכני' (עוזר עוצמתי עם 1600 חיים)!", "#06b6d4");
+        } else if (upgrades.level === 30) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🫧 עלית לדרגה 30: נפתח שדרוג 'הקטנה עצמית' (מקטין אותך ב-20% ומקל על חמיקה)!", "#38bdf8");
+        } else if (upgrades.level === 35) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🫧 עלית לדרגה 35: נפתח שדרוג 'חצי כיווץ מפלצות'!", "#c084fc");
         }
 
         // במקום גל 12 - הופכים למכשף בדרגה 12!
@@ -6642,13 +6314,44 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 13. חצי כיווץ מפלצות (נפתח בדרגה 30)
+    // 13. הקטנה עצמית (נפתח בדרגה 30)
     {
-        id: 'shrink_arrows',
-        name: 'חצי כיווץ מפלצות 🫧',
+        id: 'self_shrink',
+        name: 'הקטנה עצמית 🫧',
         unlockLevel: 30,
         isLegendary: true,
         tierName: 'נפתח בדרגה 30',
+        badgeClass: 'badge-legendary',
+        getDesc: () => {
+            const cnt = (upgrades.counts && upgrades.counts.self_shrink) || 0;
+            const curR = player ? player.radius : Math.max(6, Math.round(18 * Math.pow(0.8, cnt)));
+            const nextR = Math.max(6, Math.round(curR * 0.8));
+            const totalReduction = Math.round((1 - Math.pow(0.8, cnt + 1)) * 100);
+            return `מקטין את גוף הקשת וההיטבוקס שלך ב-<b>20%</b> (מצטבר בכל רכישה!).<br>גודל הקשת: <b>${curR}px</b> ➔ ישתנה ל-<b>${nextR}px</b> (קל בהרבה לחמוק מכדורים ומפלצות!).<br>נקנה: <b>${cnt} פעמים</b> (הקטנה כוללת: -${totalReduction}%).`;
+        },
+        icon: '🫧',
+        apply: () => {
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.self_shrink = (upgrades.counts.self_shrink || 0) + 1;
+            if (player) {
+                player.updateRadius();
+                addFloatingText(player.x, player.y - 30, `🫧 הקטנה עצמית רמה ${upgrades.counts.self_shrink}! (-20% גודל)`, "#38bdf8");
+                for (let p = 0; p < 12; p++) {
+                    particles.push(new Particle(player.x, player.y, '#38bdf8', 3, 2, 18));
+                    particles.push(new Particle(player.x, player.y, '#c084fc', 2.5, 1.5, 16));
+                }
+            }
+            sfx.playLevelUp();
+            updateHUD();
+        }
+    },
+    // 14. חצי כיווץ מפלצות (נפתח בדרגה 35)
+    {
+        id: 'shrink_arrows',
+        name: 'חצי כיווץ מפלצות 🫧',
+        unlockLevel: 35,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 35',
         badgeClass: 'badge-legendary',
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.shrink_arrows) || 0;
@@ -6690,8 +6393,16 @@ function triggerUpgradeChoice() {
     const openCount = list.filter(u => !(u.unlockWave ? (currentWave < u.unlockWave) : (upgrades.level < u.unlockLevel))).length;
     const titleEl = document.getElementById('upgrade-title');
     const subEl = document.getElementById('upgrade-subtitle');
-    if (titleEl) titleEl.innerText = upgrades.level === 1 ? '🎉 בחר שדרוג ראשון לקשת שלך!' : `🎉 עלית לדרגה ${upgrades.level}!`;
-    if (subEl) subEl.innerHTML = `בחר שדרוג עבור הקשת שלך (<b>${openCount} פתוחים לבחירה</b> מתוך ${list.length} סה"כ):`;
+    const bulkActionsEl = document.getElementById('bulk-upgrade-actions');
+    if (pendingUpgradePoints > 0) {
+        if (titleEl) titleEl.innerText = `🎉 עלית דרגה! (נשארו עוד ${pendingUpgradePoints} שדרוגים לבחירה)`;
+        if (subEl) subEl.innerHTML = `בחר שדרוג עבור הקשת שלך (<b>${openCount} פתוחים לבחירה</b> מתוך ${list.length} סה"כ):`;
+        if (bulkActionsEl) bulkActionsEl.style.display = 'flex';
+    } else {
+        if (titleEl) titleEl.innerText = upgrades.level === 1 ? '🎉 בחר שדרוג ראשון לקשת שלך!' : `🎉 עלית לדרגה ${upgrades.level}!`;
+        if (subEl) subEl.innerHTML = `בחר שדרוג עבור הקשת שלך (<b>${openCount} פתוחים לבחירה</b> מתוך ${list.length} סה"כ):`;
+        if (bulkActionsEl) bulkActionsEl.style.display = 'none';
+    }
 
     list.forEach(upg => {
         const isLocked = upg.unlockWave ? (currentWave < upg.unlockWave) : (upgrades.level < upg.unlockLevel);
@@ -6716,8 +6427,15 @@ function triggerUpgradeChoice() {
                 return;
             }
             upg.apply();
-            upgradeModal.classList.add('hidden');
-            gameState = 'playing';
+            if (pendingUpgradePoints > 0) {
+                pendingUpgradePoints--;
+            }
+            if (pendingUpgradePoints > 0) {
+                triggerUpgradeChoice();
+            } else {
+                upgradeModal.classList.add('hidden');
+                gameState = 'playing';
+            }
             updateHUD();
         };
         upgradeOptionsContainer.appendChild(card);
@@ -6732,8 +6450,15 @@ function triggerUpgradeChoice() {
                 const chosen = available[Math.floor(Math.random() * available.length)];
                 chosen.apply();
                 addChatMessage('צ\'אט [הצבעה]', `🗳️ הצ'אט הצביע ובחר בשדרוג: ${chosen.name}!`, '#facc15', '🗳️', false, true);
-                upgradeModal.classList.add('hidden');
-                gameState = 'playing';
+                if (pendingUpgradePoints > 0) {
+                    pendingUpgradePoints--;
+                }
+                if (pendingUpgradePoints > 0) {
+                    triggerUpgradeChoice();
+                } else {
+                    upgradeModal.classList.add('hidden');
+                    gameState = 'playing';
+                }
                 updateHUD();
             }
         }, 1100);
@@ -6791,8 +6516,12 @@ function selectWizardClass(type) {
     }
 
     sfx.playLevelUp();
-    gameState = 'playing';
     updateAbilitiesHUD();
+    if (pendingUpgradePoints > 0) {
+        triggerUpgradeChoice();
+    } else {
+        gameState = 'playing';
+    }
 }
 
 function activateAbility(slotNum) {
@@ -7119,6 +6848,7 @@ function resetGame() {
             explosive_touch: 0,
             rising_heart: 0,
             mechanical_boss: 0,
+            self_shrink: 0,
             shrink_arrows: 0
         }
     };
@@ -7144,6 +6874,7 @@ function resetGame() {
     if (weaponsModalEl) weaponsModalEl.classList.add('hidden');
 
     // איפוס מחלקת מכשף ויכולות
+    pendingUpgradePoints = 0;
     pendingWaveNext = null;
     wizardClass = null;
     wizardClassChosen = false;
@@ -7195,9 +6926,32 @@ function populateWaveDropdowns() {
     });
 }
 
+function populateLevelDropdown() {
+    if (!levelSelectDropdown) return;
+    levelSelectDropdown.innerHTML = '';
+    for (let lvl = 0; lvl <= 50; lvl++) {
+        const opt = document.createElement('option');
+        opt.value = lvl;
+        let note = '';
+        if (lvl === 0) note = ' (דרגת התחלה בסיסית)';
+        else if (lvl === 5) note = ' (נפתח חיים ובריאות)';
+        else if (lvl === 6) note = ' (נפתחה מפלצת עזרה)';
+        else if (lvl === 10) note = ' (נפתח שדרוג מזל)';
+        else if (lvl === 12) note = ' 🧙‍♂️ (התפתחות מכשף!)';
+        else if (lvl === 15) note = ' 💣 (חצי נפץ)';
+        else if (lvl === 20) note = ' 💖 (לב עולה)';
+        else if (lvl === 25) note = ' 🤖 (בוס מכני אדיר)';
+        else if (lvl === 30) note = ' 🫧 (הקטנה עצמית)';
+        else if (lvl === 35) note = ' 🫧 (חצי כיווץ מפלצות)';
+        else if (lvl === 50) note = ' 👑 (דרגת מקסימום)';
+        opt.innerText = `דרגה ${lvl}${note}`;
+        levelSelectDropdown.appendChild(opt);
+    }
+}
+
 let isTestMode = false;
 
-function jumpToWave(waveNum, activateChat = false, asTestMode = false) {
+function jumpToWave(waveNum, activateChat = false, asTestMode = false, startLevel = 0) {
     if (asTestMode) {
         isTestMode = true;
     }
@@ -7205,9 +6959,12 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false) {
     if (!isTestMode) {
         waveNum = 1;
         activateChat = false;
+        startLevel = 0;
     }
 
     waveNum = Math.max(1, Math.min(MAX_WAVES, parseInt(waveNum) || 1));
+    startLevel = Math.max(0, Math.min(50, parseInt(startLevel) || 0));
+
     sfx.init();
     startScreen.classList.add('hidden');
     gameOverScreen.classList.add('hidden');
@@ -7219,6 +6976,17 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false) {
     // איפוס מלא לקשת התחלתי בסיסי (ללא שדרוגים מוקדמים)
     resetGame();
 
+    if (isTestMode && startLevel > 0) {
+        upgrades.level = startLevel;
+        levelDisplay.innerText = startLevel;
+        let xpReq = 80;
+        for (let i = 0; i < startLevel; i++) {
+            xpReq = Math.floor(xpReq * 1.35);
+        }
+        upgrades.xpToNext = xpReq;
+        pendingUpgradePoints = startLevel;
+    }
+
     startWave(waveNum);
     updateHUD();
 
@@ -7229,7 +6997,13 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false) {
         if (chatPanel) chatPanel.classList.add('hidden');
     }
 
-    gameState = 'playing';
+    if (isTestMode && startLevel >= 12 && !wizardClassChosen) {
+        triggerWizardSelection();
+    } else if (isTestMode && pendingUpgradePoints > 0) {
+        triggerUpgradeChoice();
+    } else {
+        gameState = 'playing';
+    }
 }
 
 /* -------------------------------------------------------------
@@ -7876,27 +7650,87 @@ if (startBtn) {
     };
 }
 
-// כפתורי בדיקת משחק (קפיצה לשלב שנבחר / משחק עם צ'אט)
+// כפתורי בדיקת משחק (קפיצה לשלב ולדרגה שנבחרו / משחק עם צ'אט)
 if (jumpStageBtn && stageSelectDropdown) {
     jumpStageBtn.onclick = () => {
-        jumpToWave(stageSelectDropdown.value, false, true);
+        const chosenLvl = levelSelectDropdown ? (parseInt(levelSelectDropdown.value) || 0) : 0;
+        jumpToWave(stageSelectDropdown.value, false, true, chosenLvl);
     };
 }
 
 if (testChatPlaysBtn && stageSelectDropdown) {
     testChatPlaysBtn.onclick = () => {
-        jumpToWave(stageSelectDropdown.value, true, true);
+        const chosenLvl = levelSelectDropdown ? (parseInt(levelSelectDropdown.value) || 0) : 0;
+        jumpToWave(stageSelectDropdown.value, true, true, chosenLvl);
     };
 }
 
 // לחיצה על כל אחת מגלולות השלבים המהירים בחלון בדיקת משחק
 document.querySelectorAll('.stage-pill').forEach(btn => {
     btn.onclick = () => {
+        document.querySelectorAll('.stage-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
         if (stageSelectDropdown) stageSelectDropdown.value = btn.dataset.wave;
         if (inGameWaveSelect) inGameWaveSelect.value = btn.dataset.wave;
-        jumpToWave(btn.dataset.wave, false, true);
+        const chosenLvl = levelSelectDropdown ? (parseInt(levelSelectDropdown.value) || 0) : 0;
+        jumpToWave(btn.dataset.wave, false, true, chosenLvl);
     };
 });
+
+// לחיצה על כל אחת מגלולות הדרגה המהירה בחלון בדיקת משחק
+document.querySelectorAll('.level-pill').forEach(btn => {
+    btn.onclick = () => {
+        document.querySelectorAll('.level-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (levelSelectDropdown) levelSelectDropdown.value = btn.dataset.level;
+        sfx.init();
+        sfx.playHit();
+    };
+});
+
+if (levelSelectDropdown) {
+    levelSelectDropdown.onchange = () => {
+        document.querySelectorAll('.level-pill').forEach(b => {
+            if (b.dataset.level === levelSelectDropdown.value) b.classList.add('active');
+            else b.classList.remove('active');
+        });
+    };
+}
+
+// כפתורי שדרוגים מרובים מהירים במודל השדרוגים (כאשר מתחילים מדרגה גבוהה)
+const quickAutoUpgradesBtn = document.getElementById('quick-auto-upgrades-btn');
+if (quickAutoUpgradesBtn) {
+    quickAutoUpgradesBtn.onclick = () => {
+        while (pendingUpgradePoints > 0) {
+            pendingUpgradePoints--;
+            const available = UPGRADE_POOL.filter(upg => {
+                if (upg.requiredClass && wizardClass && upg.requiredClass !== wizardClass) return false;
+                return upg.unlockWave ? (currentWave >= upg.unlockWave) : (upgrades.level >= upg.unlockLevel);
+            });
+            if (available.length > 0) {
+                const chosen = available[Math.floor(Math.random() * available.length)];
+                chosen.apply();
+            }
+        }
+        upgradeModal.classList.add('hidden');
+        gameState = 'playing';
+        updateHUD();
+        sfx.playLevelUp();
+        if (player) {
+            addFloatingText(player.x, player.y - 35, "⚡ כל השדרוגים הוחלו בהצלחה!", "#38bdf8");
+        }
+    };
+}
+
+const skipRemainingUpgradesBtn = document.getElementById('skip-remaining-upgrades-btn');
+if (skipRemainingUpgradesBtn) {
+    skipRemainingUpgradesBtn.onclick = () => {
+        pendingUpgradePoints = 0;
+        upgradeModal.classList.add('hidden');
+        gameState = 'playing';
+        updateHUD();
+    };
+}
 
 // כפתורי שליטה בצ'אט
 if (toggleChatBtn) {
@@ -8618,6 +8452,7 @@ function gameLoop() {
 
 // אתחול רשימות השלבים בתיבות הבחירה והגדרות ברירת מחדל
 populateWaveDropdowns();
+populateLevelDropdown();
 setDifficulty('normal');
 setStartingHp(100);
 setMonsterSpeedMultiplier(1.0);
