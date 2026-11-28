@@ -47,27 +47,37 @@
             top: 0;
             left: 0;
             right: 0;
-            padding: 12px 20px;
+            padding: 8px 16px 10px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            background: linear-gradient(to bottom, rgba(13, 15, 24, 0.96) 0%, rgba(13, 15, 24, 0.85) 80%, rgba(13, 15, 24, 0) 100%);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: linear-gradient(to bottom, rgba(13, 15, 24, 0.9), rgba(13, 15, 24, 0));
-            pointer-events: none;
-            z-index: 10;
+            width: 100%;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .hud-item {
             display: flex;
             align-items: center;
-            gap: 10px;
-            font-size: 16px;
+            gap: 8px;
+            font-size: 14px;
             font-weight: bold;
             text-shadow: 1px 1px 3px #000;
+            white-space: nowrap;
         }
 
         .bar-container {
-            width: 180px;
-            height: 18px;
+            width: 135px;
+            height: 16px;
             background: #1a1e2e;
             border-radius: 9px;
             border: 1px solid #3c496e;
@@ -173,15 +183,17 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(10, 12, 20, 0.88);
+            background: rgba(10, 12, 20, 0.92);
             backdrop-filter: blur(4px);
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: safe center;
+            overflow-y: auto;
+            box-sizing: border-box;
             z-index: 20;
             text-align: center;
-            padding: 20px;
+            padding: 14px 20px;
         }
 
         .overlay.hidden {
@@ -189,18 +201,18 @@
         }
 
         h1 {
-            font-size: 42px;
+            font-size: 34px;
             color: #ffca28;
-            margin-bottom: 12px;
+            margin: 4px 0 6px 0;
             text-shadow: 0 0 15px rgba(255, 202, 40, 0.5);
         }
 
         p {
-            font-size: 18px;
+            font-size: 14.5px;
             color: #b0b8d0;
             max-width: 600px;
-            line-height: 1.6;
-            margin-bottom: 24px;
+            line-height: 1.45;
+            margin: 0 0 10px 0;
         }
 
         .btn {
@@ -224,13 +236,14 @@
 
         .controls-info {
             background: rgba(255, 255, 255, 0.05);
-            padding: 16px 24px;
+            padding: 8px 18px;
             border-radius: 10px;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            margin-bottom: 25px;
+            margin-bottom: 8px;
             text-align: right;
-            font-size: 15px;
-            line-height: 1.8;
+            font-size: 13px;
+            line-height: 1.5;
+            box-sizing: border-box;
         }
 
         /* Upgrade Selection Modal */
@@ -982,6 +995,43 @@
             color: #f87171;
             box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
         }
+        .mode-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+        .mode-pill {
+            background: #1e293b;
+            border: 2px solid #334155;
+            color: #94a3b8;
+            font-size: 13.5px;
+            font-weight: bold;
+            padding: 7px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .mode-pill:hover {
+            transform: translateY(-1px);
+            color: #fff;
+        }
+        .mode-pill.active[data-mode="normal"] {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
+            color: #60a5fa;
+            box-shadow: 0 0 14px rgba(59, 130, 246, 0.45);
+        }
+        .mode-pill.active[data-mode="breeding"] {
+            background: rgba(244, 114, 182, 0.25);
+            border-color: #f472b6;
+            color: #f472b6;
+            box-shadow: 0 0 16px rgba(244, 114, 182, 0.55);
+        }
 
         /* Custom Sliders Styling (חיים התחלתיים ומהירות מפלצות) */
         .custom-settings-box {
@@ -1467,77 +1517,83 @@
 <div id="app-wrapper">
 <div id="game-container">
     <div id="hud">
-        <div class="hud-item">
-            <span>❤️ חיים:</span>
-            <div class="bar-container">
-                <div id="hp-fill" class="bar-fill"></div>
-                <div id="hp-text" class="bar-text">100 / 100</div>
+        <!-- Row 1: Player Status, Resources & Weapon -->
+        <div class="hud-row" id="hud-row-top">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <div class="hud-item">
+                    <span>❤️ חיים:</span>
+                    <div class="bar-container">
+                        <div id="hp-fill" class="bar-fill"></div>
+                        <div id="hp-text" class="bar-text">100 / 100</div>
+                    </div>
+                </div>
+
+                <div class="hud-item" style="padding: 0; background: transparent; border: none;">
+                    <div class="level-xp-widget" title="דרגת הקשת ואחוזי התקדמות ניסיון">
+                        <div class="level-octagon">
+                            <svg class="octagon-svg" viewBox="0 0 40 40">
+                                <polygon points="12,2 28,2 38,12 38,28 28,38 12,38 2,28 2,12" 
+                                         fill="rgba(15, 23, 42, 0.95)" 
+                                         stroke="#38bdf8" 
+                                         stroke-width="2.5" 
+                                         stroke-linejoin="round"/>
+                                <polygon points="13,5 27,5 35,13 35,27 27,35 13,35 5,27 5,13" 
+                                         fill="none" 
+                                         stroke="rgba(56, 189, 248, 0.35)" 
+                                         stroke-width="1" />
+                            </svg>
+                            <span id="level-display" class="octagon-level-num">0</span>
+                        </div>
+                        <div class="xp-gauge-container">
+                            <div id="xp-fill" class="bar-fill"></div>
+                            <div id="xp-text" class="bar-text">0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <div class="hud-item" id="arrows-hud-container">
+                    <span id="arrows-hud-badge" style="font-weight: bold; color: #38bdf8; background: rgba(56, 189, 248, 0.15); border: 1.5px solid #38bdf8; padding: 2px 8px; border-radius: 12px; font-size: 13px;">🏹 חצים: <span id="arrows-count-display">100</span></span>
+                </div>
+
+                <div class="hud-item" id="explosive-hud-container" style="display: none;">
+                    <span id="explosive-hud-badge" style="font-weight: bold; color: #fb923c; background: rgba(249, 115, 22, 0.15); border: 1px solid #f97316; padding: 2px 8px; border-radius: 12px; font-size: 13px;">💣 פיצוץ מגע: <span id="explosive-count-display">0</span></span>
+                </div>
+
+                <div class="hud-item" id="dagger-quick-hud-container" style="display: none; background: rgba(148, 163, 184, 0.15); border: 1.5px solid #94a3b8; padding: 2px 8px; border-radius: 12px;">
+                    <span id="dagger-quick-hud-badge" style="font-weight: bold; color: #e2e8f0; font-size: 13px;" title="לחיצה ימנית, כפתור צד או מקש F להטלת פגיון בכל עת">🖱️ ימני: 🗡️x0</span>
+                </div>
             </div>
         </div>
 
-        <div class="hud-item" style="padding: 0; background: transparent; border: none;">
-            <div class="level-xp-widget" title="דרגת הקשת ואחוזי התקדמות ניסיון">
-                <div class="level-octagon">
-                    <svg class="octagon-svg" viewBox="0 0 40 40">
-                        <polygon points="12,2 28,2 38,12 38,28 28,38 12,38 2,28 2,12" 
-                                 fill="rgba(15, 23, 42, 0.95)" 
-                                 stroke="#38bdf8" 
-                                 stroke-width="2.5" 
-                                 stroke-linejoin="round"/>
-                        <polygon points="13,5 27,5 35,13 35,27 27,35 13,35 5,27 5,13" 
-                                 fill="none" 
-                                 stroke="rgba(56, 189, 248, 0.35)" 
-                                 stroke-width="1" />
-                    </svg>
-                    <span id="level-display" class="octagon-level-num">0</span>
+        <!-- Row 2: Game Progress, Difficulty, Breeding Status & Actions -->
+        <div class="hud-row" id="hud-row-bottom">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <div class="hud-item">
+                    <span>👾 גל: <span id="wave-display" style="color: #f59e0b; font-size: 17px;">1 / 50</span></span>
                 </div>
-                <div class="xp-gauge-container">
-                    <div id="xp-fill" class="bar-fill"></div>
-                    <div id="xp-text" class="bar-text">0%</div>
+
+                <div class="hud-item">
+                    <span>🎯 ניקוד: <span id="score-display" style="color: #38bdf8;">0</span></span>
+                    <span style="color: #64748b; font-size: 13px;">|</span>
+                    <span>👑 שיא: <span id="high-score-display" style="color: #facc15;">0</span></span>
+                </div>
+
+                <div class="hud-item">
+                    <span id="diff-hud-badge" style="font-weight: bold; color: #60a5fa; background: rgba(59, 130, 246, 0.15); border: 1px solid #3b82f6; padding: 2px 8px; border-radius: 12px; font-size: 12.5px;">⚙️ רגיל</span>
+                </div>
+
+                <div class="hud-item" id="hud-breeding-badge-container" style="display: none;">
+                    <span id="hud-breeding-badge" style="font-weight: bold; color: #f472b6; background: rgba(244, 114, 182, 0.18); border: 1.5px solid #f472b6; padding: 2px 8px; border-radius: 12px; font-size: 12.5px; text-shadow: 0 0 6px rgba(244,114,182,0.6);">👶 מצב התרבות פעיל</span>
                 </div>
             </div>
-        </div>
 
-        <div class="hud-item">
-            <span>👾 גל נוכחי: <span id="wave-display" style="color: #f59e0b; font-size: 20px;">1 / 50</span></span>
-        </div>
-
-        <div class="hud-item">
-            <span>🎯 ניקוד: <span id="score-display" style="color: #38bdf8;">0</span></span>
-            <span style="color: #64748b; font-size: 14px;">|</span>
-            <span>👑 שיא: <span id="high-score-display" style="color: #facc15;">0</span></span>
-        </div>
-
-        <div class="hud-item">
-            <span id="diff-hud-badge" style="font-weight: bold; color: #60a5fa; background: rgba(59, 130, 246, 0.15); border: 1px solid #3b82f6; padding: 2px 8px; border-radius: 12px; font-size: 13px;">⚙️ רגיל</span>
-        </div>
-
-        <div class="hud-item" id="explosive-hud-container" style="display: none;">
-            <span id="explosive-hud-badge" style="font-weight: bold; color: #fb923c; background: rgba(249, 115, 22, 0.15); border: 1px solid #f97316; padding: 2px 8px; border-radius: 12px; font-size: 13px;">💣 פיצוצי מגע: <span id="explosive-count-display">0</span></span>
-        </div>
-
-        <div class="hud-item" id="arrows-hud-container">
-            <span id="arrows-hud-badge" style="font-weight: bold; color: #38bdf8; background: rgba(56, 189, 248, 0.15); border: 1.5px solid #38bdf8; padding: 2px 8px; border-radius: 12px; font-size: 13px;">🏹 חצים: <span id="arrows-count-display">100</span></span>
-        </div>
-
-        <div class="hud-item" id="dagger-quick-hud-container" style="display: none; background: rgba(148, 163, 184, 0.15); border: 1.5px solid #94a3b8; padding: 2px 8px; border-radius: 12px;">
-            <span id="dagger-quick-hud-badge" style="font-weight: bold; color: #e2e8f0; font-size: 13px;" title="לחיצה ימנית, כפתור צד או מקש F להטלת פגיון בכל עת">🖱️ ימני: 🗡️x0</span>
-        </div>
-
-        <div class="hud-item" id="coins-hud-container" style="background: rgba(234, 179, 8, 0.15); border: 1.5px solid #eab308; padding: 2px 9px; border-radius: 12px;">
-            <span style="font-weight: bold; color: #fde047; font-size: 13.5px;">🪙 כסף: <span id="coins-count-display">20</span></span>
-        </div>
-
-        <div class="hud-item" id="weapon-hud-container" style="pointer-events: auto; padding: 0; background: transparent; border: none;">
-            <button id="open-weapons-btn" class="hud-action-btn" style="background: linear-gradient(135deg, #0284c7, #2563eb); border: 1.5px solid #38bdf8; color: #ffffff;" title="פתח נשקייה להחלפת נשקים">
-                <span id="weapon-badge-icon">🏹</span> <span id="weapon-badge-name">קשת צלפים</span>
-            </button>
-        </div>
-
-        <div class="hud-item" style="pointer-events: auto; display: flex; gap: 8px;">
-            <button id="hud-home-btn" class="hud-action-btn" title="חזרה למסך הבית ולשינוי הגדרות" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #38bdf8; color: #38bdf8;">🏠 מסך הבית</button>
-            <button id="toggle-chat-btn" class="hud-action-btn">💬 צ'אט משחק [כבוי]</button>
-            <button id="in-game-wave-btn" class="hud-action-btn">⏩ בחר גל</button>
+            <div class="hud-item" style="pointer-events: auto; display: flex; gap: 6px; flex-wrap: wrap;">
+                <button id="hud-home-btn" class="hud-action-btn" title="חזרה למסך הבית ולשינוי הגדרות" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #38bdf8; color: #38bdf8;">🏠 מסך הבית</button>
+                <button id="toggle-chat-btn" class="hud-action-btn">💬 צ'אט משחק [כבוי]</button>
+                <button id="in-game-wave-btn" class="hud-action-btn">⏩ בחר גל</button>
+            </div>
         </div>
     </div>
 
@@ -1550,16 +1606,30 @@
         <h1>🏹 משחק הקשת נגד 50 המפלצות</h1>
         <p>אתה קשת מיומן במבוך מסוכן. עליך להביס 50 סוגים של מפלצות בדרגות שונות! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
         
-        <div class="controls-info">
+        <div class="controls-info" style="font-size: 13px; padding: 10px 18px; margin: 4px 0 8px 0; max-width: 620px;">
             <strong>🎮 הוראות שליטה:</strong><br>
             • <b>W, A, S, D</b> או <b>חיצים</b> — תנועה במרחב.<br>
-            • <b>עכבר שמאלי</b> או <b>👆 מסך מגע</b> — כיוון ותקיפה בנשק הלבוש (קשת / חרב ענקית / פגיון / אקדח / רובה) | <b>Ctrl</b> — תקיפה.<br>
-            • <b>🖱️ לחיצה בצד (מקש ימני / כפתורי צד / F)</b> — הטלת פגיון מהירה בכל עת (גם כשהפגיון אינו לבוש!).<br>
-            • <b>מקשים 1, 2, 3, 4, 5</b> — החלפת נשק מיידית (1: קשת, 2: חרב ענקית, 3: פגיון, 4: אקדח, 5: רובה).<br>
-            • <b>רווח</b> — הקפאת / המשך משחק (Pause) | <b>1, 2, 3, 4, 5</b> — החלפת נשק מיידית | <b>C</b> / <b>T</b> — צ'אט משחק.<br>
-            • <b>🧙‍♂️ יכולות מכשף (נפתחות בדרגה 12):</b><br>
-            &nbsp;&nbsp;💥 <b>יכולת חזקה</b>: מקש <b>W</b> (או <b>PgUp</b> / <b>Z</b>) — הדף אש / חומה קפואה / ריפוי טבעי.<br>
-            &nbsp;&nbsp;☄️ <b>יכולת חלשה</b>: מקש <b>R</b> (או <b>PgDn</b> / <b>X</b>) — כדור אש מתביית / הקפאה כפולה / מלכודות קוצים.
+            • <b>עכבר שמאלי</b> או <b>👆 מסך מגע</b> / <b>Ctrl</b> — כיוון וירי בחצים בקשת 🏹<br>
+            • <b>רווח (Space)</b> — הקפאת / המשך משחק (Pause) | <b>C</b> / <b>T</b> — צ'אט משחק.<br>
+            • <b>🧙‍♂️ יכולות מכשף (דרגה 12):</b> 💥 <b>W</b> — יכולת חזקה | ☄️ <b>R</b> — יכולת חלשה.
+        </div>
+
+        <!-- Game Mode Selection (מצב רגיל / מצב התרבות מפלצות ותינוקות) -->
+        <div style="margin-top: 12px; margin-bottom: 6px; text-align: center;">
+            <div style="font-size: 14.5px; font-weight: bold; color: #38bdf8; margin-bottom: 6px;">
+                🧬 בחר מצב משחק:
+            </div>
+            <div class="mode-container">
+                <button class="mode-pill active" data-mode="normal" id="mode-normal-btn" title="משחק רגיל ללא התרבות מפלצות">
+                    🛡️ מצב רגיל
+                </button>
+                <button class="mode-pill" data-mode="breeding" id="mode-breeding-btn" title="מפלצת שנשארת 10 שניות יולדת 2 תינוקות שגדלים ויכולים להוליד בעצמם!">
+                    👶 מצב התרבות מפלצות (תינוקות)
+                </button>
+            </div>
+            <div id="mode-description-hint" style="font-size: 12.5px; color: #94a3b8; margin-top: 6px;">
+                🛡️ <b>מצב רגיל:</b> מפלצות רגילות אינן יולדות תינוקות.
+            </div>
         </div>
 
         <!-- Difficulty Selection -->
@@ -4855,15 +4925,38 @@ function getLuckChanceText(level) {
 }
 
 class Monster {
-    constructor(species) {
+    constructor(species, isBaby = false, parent = null) {
         this.species = species;
-        this.maxHp = Math.max(1, Math.round(species.hp * monsterHpMultiplierSetting));
-        this.hp = this.maxHp;
-        this.radius = species.radius;
-        this.speed = species.speed * monsterSpeedMultiplierSetting;
+        this.isBaby = isBaby;
+        this.grownUp = false;
+        this.boardTime = 0;       // זמן שהות על הלוח במצב רגיל (פריימים)
+        this.grownTime = 0;       // זמן שהות על הלוח מאז שגדל למפלצת בוגרת (פריימים)
+        this.babyGrowthTimer = 0; // זמן גדילה כתינוק
+        this.babyGrowthDuration = 10 * 60; // 10 שניות לגדילה מתינוק למפלצת בוגרת
+        this.hasGivenBirth = false;
+        this.birthCooldown = 0;
+
+        const baseHp = Math.max(1, Math.round(species.hp * monsterHpMultiplierSetting));
+        this.targetRadius = species.radius;
+        this.targetMaxHp = baseHp;
+
+        if (this.isBaby && parent) {
+            // תינוק קטן יותר מהמפלצת שהולידה אותו
+            this.radius = Math.max(7, Math.round(parent.radius * 0.55));
+            this.maxHp = Math.max(1, Math.round(parent.maxHp * 0.5));
+            this.hp = this.maxHp;
+            this.speed = (species.speed * monsterSpeedMultiplierSetting) * 1.05;
+            this.touchDmg = Math.max(1, Math.round((species.touchDmg || 0) * monsterTouchDamageMultiplierSetting * 0.5));
+        } else {
+            this.maxHp = baseHp;
+            this.hp = this.maxHp;
+            this.radius = species.radius;
+            this.speed = species.speed * monsterSpeedMultiplierSetting;
+            this.touchDmg = Math.max(0, Math.round((species.touchDmg || 0) * monsterTouchDamageMultiplierSetting));
+        }
+
         this.color = species.color;
         this.type = species.type;
-        this.touchDmg = Math.max(0, Math.round((species.touchDmg || 0) * monsterTouchDamageMultiplierSetting));
         this.shootCd = species.shootCd ? Math.max(10, Math.round(species.shootCd / monsterFireRateMultiplierSetting)) : 0;
         this.shootTimer = Math.floor(Math.random() * (this.shootCd || 60));
         this.frozenTimer = 0; // זמן הקפאה של מכשף קרח
@@ -4876,17 +4969,51 @@ class Monster {
         this.xpToNext = (10 + species.id * 3) * 2;
         this.evolveGlowTimer = 0;
 
-        // Spawn on random edge
-        if (Math.random() < 0.5) {
-            this.x = Math.random() < 0.5 ? -30 : canvas.width + 30;
-            this.y = Math.random() * canvas.height;
+        if (this.isBaby && parent) {
+            // מיקום ליד המפלצת ההורה
+            const ang = Math.random() * Math.PI * 2;
+            const dist = parent.radius + 16;
+            this.x = Math.max(25, Math.min(canvas.width - 25, parent.x + Math.cos(ang) * dist));
+            this.y = Math.max(25, Math.min(canvas.height - 25, parent.y + Math.sin(ang) * dist));
         } else {
-            this.x = Math.random() * canvas.width;
-            this.y = Math.random() < 0.5 ? -30 : canvas.height + 30;
+            // Spawn on random edge
+            if (Math.random() < 0.5) {
+                this.x = Math.random() < 0.5 ? -30 : canvas.width + 30;
+                this.y = Math.random() * canvas.height;
+            } else {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() < 0.5 ? -30 : canvas.height + 30;
+            }
         }
 
         discoveredSpeciesIds.add(species.id);
         if (discoveredTypesEl) discoveredTypesEl.innerText = discoveredSpeciesIds.size;
+    }
+
+    giveBirth() {
+        if (!gameBreedingModeActive || !this.alive) return;
+        if (monsters.length >= 45) return; // הגנת ביצועים למניעת עומס יתר על הדפדפן
+
+        this.hasGivenBirth = true;
+        this.birthCooldown = 15 * 60; // 15 שניות צינון
+
+        // יצירת 2 תינוקות קטנים מאותו הסוג בדיוק
+        for (let b = 0; b < 2; b++) {
+            const baby = new Monster(this.species, true, this);
+            const ang = (b === 0 ? -1.1 : 1.1) + (Math.random() - 0.5) * 0.4;
+            const dist = this.radius + 18;
+            baby.x = Math.max(25, Math.min(canvas.width - 25, this.x + Math.cos(ang) * dist));
+            baby.y = Math.max(25, Math.min(canvas.height - 25, this.y + Math.sin(ang) * dist));
+            monsters.push(baby);
+
+            for (let p = 0; p < 7; p++) {
+                particles.push(new Particle(baby.x, baby.y, '#f472b6', 2.8, 1.8, 16));
+                particles.push(new Particle(baby.x, baby.y, '#38bdf8', 2.2, 1.4, 14));
+            }
+        }
+
+        sfx.playLevelUp();
+        addFloatingText(this.x, this.y - 25, "👶 נולדו 2 תינוקות!", "#f472b6");
     }
 
     update() {
@@ -4931,6 +5058,60 @@ class Monster {
                 const pushY = (this.y - player.y) / (distToPlayer || 1);
                 this.x = player.x + pushX * wallDist;
                 this.y = player.y + pushY * wallDist;
+            }
+        }
+
+        // מנגנון מצב התרבות מפלצות (Breeding Mode)
+        if (typeof gameBreedingModeActive !== 'undefined' && gameBreedingModeActive && this.alive) {
+            const isInBoard = (this.x >= 10 && this.x <= canvas.width - 10 && this.y >= 10 && this.y <= canvas.height - 10);
+            if (isInBoard) {
+                if (this.isBaby) {
+                    this.babyGrowthTimer++;
+                    const growthRatio = Math.min(1, this.babyGrowthTimer / this.babyGrowthDuration);
+                    const startRadius = Math.max(7, Math.round(this.targetRadius * 0.55));
+                    this.radius = Math.max(7, Math.round(startRadius + (this.targetRadius - startRadius) * growthRatio));
+
+                    // כשהתינוק משלים 10 שניות (600 פריימים), הוא גדל והופך למפלצת בוגרת!
+                    if (this.babyGrowthTimer >= this.babyGrowthDuration) {
+                        this.isBaby = false;
+                        this.grownUp = true;
+                        this.radius = this.targetRadius;
+                        this.maxHp = this.targetMaxHp;
+                        this.hp = Math.min(this.maxHp, this.hp + Math.round(this.targetMaxHp * 0.5));
+                        this.grownTime = 0;
+                        this.hasGivenBirth = false;
+
+                        addFloatingText(this.x, this.y - 25, "גדלתי למפלצת בוגרת! 👾✨", "#a855f7");
+                        for (let p = 0; p < 10; p++) {
+                            particles.push(new Particle(this.x, this.y, '#c084fc', 3.2, 2.0, 18));
+                        }
+                        sfx.playLevelUp();
+                    }
+                } else if (this.grownUp) {
+                    // מפלצת שגדלה מתינוקת למפלצת בוגרת:
+                    // "גם הם יכולים להוליד אים הוא היה 15 שניות על הלוח שהוא גדול"
+                    this.grownTime++;
+                    if (!this.hasGivenBirth && this.grownTime >= 15 * 60) {
+                        this.giveBirth();
+                    } else if (this.hasGivenBirth) {
+                        if (this.birthCooldown > 0) this.birthCooldown--;
+                        else if (this.grownTime >= (15 * 60 * 2)) {
+                            this.giveBirth();
+                        }
+                    }
+                } else {
+                    // מפלצת בוגרת מקורית:
+                    // "אם נשארת יותר מ-10 שניות על הלוח, אז נולד לה שני תינוקות קטנים"
+                    this.boardTime = (this.boardTime || 0) + 1;
+                    if (!this.hasGivenBirth && this.boardTime >= 10 * 60) {
+                        this.giveBirth();
+                    } else if (this.hasGivenBirth) {
+                        if (this.birthCooldown > 0) this.birthCooldown--;
+                        else if (this.boardTime >= 10 * 60 + 15 * 60) {
+                            this.giveBirth();
+                        }
+                    }
+                }
             }
         }
 
@@ -5307,17 +5488,34 @@ class Monster {
         const barH = 5;
         const hpPct = Math.max(0, this.hp / this.maxHp);
         
+        // הגנה מפני חיתוך כתוביות למעלה: אם המפלצת קרובה לקצה העליון של הלוח, מציגים את המדדים והטקסט מתחתיה
+        const isNearTopEdge = (this.y - this.radius - 22 < 35);
+        const hpY = isNearTopEdge ? (this.radius + 8) : (-this.radius - 14);
+        const xpY = isNearTopEdge ? (this.radius + 15) : (-this.radius - 8);
+        const tagY = isNearTopEdge ? (this.radius + 28) : (-this.radius - 18);
+
         ctx.fillStyle = 'rgba(0,0,0,0.6)';
-        ctx.fillRect(-barW / 2, -this.radius - 14, barW, barH);
+        ctx.fillRect(-barW / 2, hpY, barW, barH);
         
         ctx.fillStyle = this.type === 'boss' ? '#f59e0b' : '#ef4444';
-        ctx.fillRect(-barW / 2, -this.radius - 14, barW * hpPct, barH);
+        ctx.fillRect(-barW / 2, hpY, barW * hpPct, barH);
 
-        // מד אחוזי התפתחות קריסטלי איזמרגד (אם המפלצת צברה ניסיון מעל 0)
-        if (this.xp > 0 && this.species.id < MAX_WAVES) {
+        // אם המפלצת היא תינוק במצב התרבות - מד גדילה ורוד מתחת למד החיים
+        if (this.isBaby) {
+            const growBarH = 3;
+            const growPct = Math.min(1, this.babyGrowthTimer / this.babyGrowthDuration);
+            const babyBarY = isNearTopEdge ? (this.radius + 15) : (-this.radius - 8);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            ctx.fillRect(-barW / 2, babyBarY, barW, growBarH);
+            ctx.fillStyle = '#f472b6';
+            ctx.fillRect(-barW / 2, babyBarY, barW * growPct, growBarH);
+            ctx.strokeStyle = 'rgba(244, 114, 182, 0.7)';
+            ctx.lineWidth = 0.5;
+            ctx.strokeRect(-barW / 2, babyBarY, barW, growBarH);
+        } else if (this.xp > 0 && this.species.id < MAX_WAVES) {
+            // מד אחוזי התפתחות קריסטלי איזמרגד (אם המפלצת צברה ניסיון מעל 0)
             const xpBarH = 3;
             const xpPct = Math.min(1, this.xp / this.xpToNext);
-            const xpY = -this.radius - 8;
             ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
             ctx.fillRect(-barW / 2, xpY, barW, xpBarH);
             ctx.fillStyle = '#10b981';
@@ -5331,11 +5529,16 @@ class Monster {
         ctx.fillStyle = '#cbd5e1';
         ctx.font = '10px Tahoma';
         ctx.textAlign = 'center';
-        if (this.xp > 0 && this.species.id < MAX_WAVES) {
+        if (this.isBaby) {
+            const growthPct = Math.min(99, Math.floor((this.babyGrowthTimer / this.babyGrowthDuration) * 100));
+            ctx.fillStyle = '#f472b6';
+            ctx.font = 'bold 9.5px Tahoma';
+            ctx.fillText(`👶 תינוק רמה ${this.species.id} (${growthPct}%)`, 0, tagY);
+        } else if (this.xp > 0 && this.species.id < MAX_WAVES) {
             const pct = Math.min(99, Math.floor((this.xp / this.xpToNext) * 100));
-            ctx.fillText(`רמה ${this.species.id} ${this.species.name} (${pct}%)`, 0, -this.radius - 18);
+            ctx.fillText(`רמה ${this.species.id} ${this.species.name} (${pct}%)`, 0, tagY);
         } else {
-            ctx.fillText(`רמה ${this.species.id} ${this.species.name}`, 0, -this.radius - 18);
+            ctx.fillText(`רמה ${this.species.id} ${this.species.name}`, 0, tagY);
         }
 
         // אפקט זוהר עליית דרגה
@@ -6049,7 +6252,8 @@ class FloatingText {
 }
 
 function addFloatingText(x, y, text, color) {
-    floatingTexts.push(new FloatingText(x, y, text, color));
+    const clampedY = Math.max(32, y); // מבטיח שהכתוביות הצפות לא ייחתכו לעולם מחוץ ללוח למעלה
+    floatingTexts.push(new FloatingText(x, clampedY, text, color));
 }
 
 let screenShake = 0;
@@ -7206,6 +7410,11 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false) {
     startWave(waveNum);
     updateHUD();
 
+    const badgeContainer = document.getElementById('hud-breeding-badge-container');
+    if (badgeContainer) {
+        badgeContainer.style.display = gameBreedingModeActive ? 'flex' : 'none';
+    }
+
     if (activateChat && isTestMode) {
         setChatPlaysMode(true, true);
     } else {
@@ -7714,6 +7923,38 @@ document.querySelectorAll('.diff-pill').forEach(btn => {
     };
 });
 
+// בחירת מצב משחק (רגיל / התרבות מפלצות ותינוקות)
+let gameBreedingModeActive = false;
+
+function setGameMode(mode) {
+    gameBreedingModeActive = (mode === 'breeding');
+    document.querySelectorAll('.mode-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+    });
+    const hintEl = document.getElementById('mode-description-hint');
+    if (hintEl) {
+        if (gameBreedingModeActive) {
+            hintEl.innerHTML = '👶 <b>מצב התרבות מפלצות פעיל!</b> מפלצת שנשארת 10 שניות על הלוח יולדת 2 תינוקות. התינוקות גדלים, ואחרי 15 שניות כבוגרות יולדות גם הן!';
+            hintEl.style.color = '#f472b6';
+        } else {
+            hintEl.innerHTML = '🛡️ <b>מצב רגיל:</b> מפלצות רגילות אינן יולדות תינוקות.';
+            hintEl.style.color = '#94a3b8';
+        }
+    }
+    const badgeContainer = document.getElementById('hud-breeding-badge-container');
+    if (badgeContainer) {
+        badgeContainer.style.display = gameBreedingModeActive ? 'flex' : 'none';
+    }
+}
+
+document.querySelectorAll('.mode-pill').forEach(btn => {
+    btn.onclick = () => {
+        setGameMode(btn.dataset.mode);
+        sfx.init();
+        sfx.playHit();
+    };
+});
+
 // חיבור כל 11 המדדים (סליידרים, תיבות הקלדת מספר, וכפתורי בחירה מהירה)
 function bindSliderControl(sliderClass, inputClass, presetClass, dataAttr, setterFn) {
     document.querySelectorAll(sliderClass).forEach(slider => {
@@ -7973,6 +8214,8 @@ function goToHomeScreen() {
     if (slidersModal) slidersModal.classList.add('hidden');
     if (abilitiesHud) abilitiesHud.classList.add('hidden');
     if (chatPanel) chatPanel.classList.add('hidden');
+    const badgeContainer = document.getElementById('hud-breeding-badge-container');
+    if (badgeContainer) badgeContainer.style.display = 'none';
     setChatPlaysMode(false, false);
 
     // ניקוי מלא של שדה הקרב
