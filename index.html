@@ -454,6 +454,63 @@
             border-color: #64748b;
         }
 
+        /* Virtual Joystick for Mobile (בקר ג'ויסטיק וירטואלי לתנועה בטלפון) */
+        #virtual-joystick-container {
+            position: absolute;
+            bottom: 25px;
+            left: 25px;
+            width: 120px;
+            height: 120px;
+            z-index: 30;
+            user-select: none;
+            touch-action: none;
+            pointer-events: auto;
+        }
+        #joystick-base {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.65);
+            border: 3px solid rgba(56, 189, 248, 0.65);
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.35), inset 0 0 16px rgba(0, 0, 0, 0.6);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #joystick-knob {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #38bdf8, #0284c7);
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.7);
+            position: absolute;
+            pointer-events: none;
+            transform: translate(0px, 0px);
+        }
+
+        /* עיצוב מותאם למסכי מגע ומובייל */
+        @media (max-width: 820px), (pointer: coarse) {
+            #abilities-hud {
+                bottom: 25px;
+                right: 18px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .ability-slot {
+                min-width: 140px;
+                padding: 10px 14px;
+                border-radius: 16px;
+                background: rgba(15, 23, 42, 0.95);
+                border: 2px solid #38bdf8;
+                box-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+            }
+            .ability-slot:active {
+                transform: scale(0.92);
+            }
+        }
+
         .ability-slot.ready {
             border-color: #22c55e;
             box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
@@ -1604,6 +1661,15 @@
                 <button class="diff-pill" data-diff="master" title="כפול מפלצות בכל גל!">🏆 מאסטר (כפול 2)</button>
                 <button class="diff-pill" data-diff="ultimate_master" title="פי 4 מפלצות בכל גל!">👑 מאסטר אולטימטיבי (כפול 4!)</button>
             </div>
+            <!-- כפתור הגדרת יכולות לרקעים לפי בקשת המשתמש -->
+            <div style="margin-top: 10px; margin-bottom: 6px;">
+                <button id="open-biome-abilities-btn" class="btn" style="padding: 9px 22px; font-size: 14.5px; font-weight: bold; background: linear-gradient(135deg, #0284c7, #2563eb); border: 2px solid #38bdf8; border-radius: 22px; box-shadow: 0 0 16px rgba(56, 189, 248, 0.4); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                    🎨 רוצים יכולות לרקעים? לחצו כאן!
+                </button>
+                <div id="biome-abilities-status-badge" style="margin-top: 5px; font-size: 12.5px; font-weight: bold; color: #94a3b8;">
+                    יכולות רקעים כרגע: <span style="color: #f87171;">כבויות (0/8) ❌</span>
+                </div>
+            </div>
             <div style="margin-top: 10px; font-size: 16px; font-weight: bold; color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.4);">
                 👑 שיא נקודות נוכחי: <span id="start-high-score">0</span>
             </div>
@@ -1640,7 +1706,7 @@
     <!-- Abilities HUD -->
     <div id="abilities-hud" class="hidden">
         <div class="ability-slot" id="slot-strong" title="לחץ או הקש W / PgUp / Z / 1">
-            <span class="ability-key" style="font-size: 11px;">W</span>
+            <span class="ability-key" id="strong-key-badge" style="font-size: 11px;">W</span>
             <span class="ability-icon" id="strong-icon">🔥</span>
             <div class="ability-info">
                 <div class="ability-name" id="strong-name">יכולת חזקה</div>
@@ -1648,12 +1714,19 @@
             </div>
         </div>
         <div class="ability-slot" id="slot-weak" title="לחץ או הקש R / PgDn / X / 2">
-            <span class="ability-key" style="font-size: 11px;">R</span>
+            <span class="ability-key" id="weak-key-badge" style="font-size: 11px;">R</span>
             <span class="ability-icon" id="weak-icon">☄️</span>
             <div class="ability-info">
                 <div class="ability-name" id="weak-name">יכולת חלשה</div>
                 <div class="ability-timer" id="weak-timer">מוכן!</div>
             </div>
+        </div>
+    </div>
+
+    <!-- בקר ג'ויסטיק וירטואלי לתנועה בטלפון / מובייל -->
+    <div id="virtual-joystick-container" style="display: none;">
+        <div id="joystick-base">
+            <div id="joystick-knob"></div>
         </div>
     </div>
 
@@ -1794,7 +1867,48 @@
             <button class="diff-pill" data-diff="master">🏆 מאסטר (כפול 2)</button>
             <button class="diff-pill" data-diff="ultimate_master">👑 מאסטר אולטימטיבי (כפול 4)</button>
         </div>
+        <div style="margin-bottom: 8px;">
+            <button id="in-game-open-biome-abilities-btn" class="btn" style="background: rgba(14, 165, 233, 0.25); border: 1.5px solid #0ea5e9; color: #38bdf8; font-size: 13px; padding: 6px 16px; border-radius: 16px; cursor: pointer;">
+                🎨 יכולות לרקעים...
+            </button>
+        </div>
         <button id="in-game-jump-close-btn" class="btn" style="background: #334155; font-size: 13px; padding: 6px 20px;">סגור וחזור למשחק</button>
+    </div>
+
+    <!-- מודל בחירת יכולות לרקעים (נפתח בלחיצה על 'רוצים יכולות לרקעים לחצו כאן') -->
+    <div id="biome-abilities-modal" class="overlay hidden" style="z-index: 55;">
+        <div style="background: #0f172a; border: 2px solid #38bdf8; border-radius: 18px; padding: 22px 24px; max-width: 540px; width: 92%; box-shadow: 0 0 35px rgba(56, 189, 248, 0.4); text-align: right; box-sizing: border-box; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 10px; margin-bottom: 14px;">
+                <h2 style="color: #38bdf8; margin: 0; font-size: 21px; display: flex; align-items: center; gap: 8px;">
+                    🎨 בחירת יכולות לרקעים
+                </h2>
+                <button id="close-biome-abilities-btn" class="btn" style="background: #334155; font-size: 14px; padding: 4px 12px; border-radius: 8px; cursor: pointer;">✖️</button>
+            </div>
+            
+            <p style="font-size: 13.5px; color: #cbd5e1; margin-top: 0; margin-bottom: 14px; line-height: 1.5;">
+                בחר לאילו רקעים תרצה להפעיל יכולות וסכנות סביבתיות פעילות בזירה! כברירת מחדל הכל כבוי – סמן רק את הרקעים שתרצה שיהיו פעילים.
+            </p>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 16px; justify-content: center; flex-wrap: wrap;">
+                <button id="biome-enable-all-btn" class="btn" style="background: rgba(34, 197, 94, 0.25); border: 1.5px solid #22c55e; color: #4ade80; font-size: 13px; padding: 7px 18px; border-radius: 12px; cursor: pointer;">
+                    ✅ בחר הכל (הפעל הכל)
+                </button>
+                <button id="biome-disable-all-btn" class="btn" style="background: rgba(239, 68, 68, 0.25); border: 1.5px solid #ef4444; color: #f87171; font-size: 13px; padding: 7px 18px; border-radius: 12px; cursor: pointer;">
+                    ❌ בטל הכל (השבת הכל)
+                </button>
+            </div>
+
+            <!-- רשימת הרקעים עם מתגי בחירה -->
+            <div id="biome-toggles-list" style="display: flex; flex-direction: column; gap: 10px;">
+                <!-- Populated dynamically in JS -->
+            </div>
+
+            <div style="margin-top: 20px; text-align: center;">
+                <button id="save-biome-abilities-btn" class="btn" style="background: linear-gradient(135deg, #0ea5e9, #2563eb); border: 1.5px solid #38bdf8; font-size: 15px; font-weight: bold; padding: 10px 34px; border-radius: 20px; cursor: pointer; box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);">
+                    💾 שמור וסגור
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- חלון בדיקת משחק (קפיצה לשלבים ומשחק עם צ'אט) -->
@@ -2396,6 +2510,15 @@ let keys = {};
 let mouse = { x: canvas.width / 2, y: canvas.height / 2, isDown: false };
 let isPaused = false;
 let gameState = 'start'; // 'start', 'playing', 'upgrade', 'wizard_select', 'gameover', 'victory'
+
+// בקר ג'ויסטיק וירטואלי ושליטה במסכי מגע (טלפון / מובייל)
+let joystickVector = { x: 0, y: 0 };
+let joystickTouchId = null;
+let aimTouchId = null;
+
+function isMobileDevice() {
+    return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 820);
+}
 
 // Game Data
 let player = null;
@@ -3274,6 +3397,17 @@ class Player {
         if (dx !== 0 && dy !== 0) {
             dx *= 0.7071;
             dy *= 0.7071;
+        }
+
+        // שילוב תנועת מקלדת עם ג'ויסטיק וירטואלי (בטלפון / מובייל)
+        if (typeof joystickVector !== 'undefined' && (joystickVector.x !== 0 || joystickVector.y !== 0)) {
+            dx += joystickVector.x;
+            dy += joystickVector.y;
+            const mag = Math.hypot(dx, dy);
+            if (mag > 1.0) {
+                dx /= mag;
+                dy /= mag;
+            }
         }
 
         // השפעת סכנות וסביבה (דיונות חול מאיטות, קרח מאיץ, סלעי מחסה)
@@ -6088,6 +6222,149 @@ function spawnDecoys(count = 3) {
 /* -------------------------------------------------------------
    DYNAMIC BIOME BACKGROUND SYSTEM (רקע זירה דינמי מותאם לגל ולמפלצת)
 ------------------------------------------------------------- */
+const BIOME_ABILITIES_CATALOG = [
+    {
+        key: 'sand',
+        name: 'מדבר זהוב',
+        icon: '🏜️',
+        desc: 'ערימות חול ודיונות שמאיטות את השחקן ב-35% עם אבק חול זהוב.'
+    },
+    {
+        key: 'magma',
+        name: 'שדה לבה והר געש',
+        icon: '🌋',
+        desc: 'בריכות מאגמה רותחות שפולטות סילוני לבה ואש שפוגעים במפלצות.'
+    },
+    {
+        key: 'snow',
+        name: 'טונדרה קפואה',
+        icon: '❄️',
+        desc: 'משטחי החלקה על קרח חלקלק שמעניקים תנופה ו-45%+ מהירות תנועה.'
+    },
+    {
+        key: 'acid',
+        name: 'ביצה עכורה',
+        icon: '🌿🧪',
+        desc: 'פקעות חומצה רעילות שמתפוצצות מפגיעת חץ ועושות 150 נזק שטח.'
+    },
+    {
+        key: 'water',
+        name: 'ים סוער וסופת ברקים',
+        icon: '⚡🌊',
+        desc: 'מוקד מכות ברק שיורדות מהשמיים ומחשמלות את הזירה.'
+    },
+    {
+        key: 'stone',
+        name: 'מערה סלעית וחורבות',
+        icon: '🪨',
+        desc: 'סלעי מחסה טבעיים שחוסמים כדורים ויריות של מפלצות.'
+    },
+    {
+        key: 'mist',
+        name: 'בית קברות ורוחות',
+        icon: '👻',
+        desc: 'קירות רדופים מסתוריים שרוחות רפאים חוצות דרכם בחופשיות.'
+    },
+    {
+        key: 'stars',
+        name: 'חלל קוסמי והיכל הקיסר',
+        icon: '🌌',
+        desc: 'קרע כבידה קוסמי שמאיץ חיצים ומפזר ניצוצות כוכבים.'
+    }
+];
+
+// בתחילה של המשחק אין יכולות לרקעים (כולן כבויות כברירת מחדל!)
+let enabledBiomeAbilities = {
+    sand: false,
+    magma: false,
+    snow: false,
+    acid: false,
+    water: false,
+    stone: false,
+    mist: false,
+    stars: false,
+    royal: false
+};
+
+function renderBiomeAbilitiesToggles() {
+    const listEl = document.getElementById('biome-toggles-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    BIOME_ABILITIES_CATALOG.forEach(item => {
+        const isEnabled = !!enabledBiomeAbilities[item.key];
+        const card = document.createElement('div');
+        card.style.cssText = `
+            background: ${isEnabled ? 'rgba(14, 165, 233, 0.16)' : 'rgba(30, 41, 59, 0.65)'};
+            border: 1.5px solid ${isEnabled ? '#38bdf8' : 'rgba(148, 163, 184, 0.25)'};
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        `;
+        
+        card.onclick = () => {
+            enabledBiomeAbilities[item.key] = !enabledBiomeAbilities[item.key];
+            if (item.key === 'stars') {
+                enabledBiomeAbilities['royal'] = enabledBiomeAbilities['stars'];
+            }
+            sfx.init();
+            sfx.playHit();
+            renderBiomeAbilitiesToggles();
+            updateBiomeAbilitiesStatusBadge();
+            // עדכון מיידי של הזירה הנוכחית אם משחק פעיל
+            if (typeof currentWave !== 'undefined' && (gameState === 'playing' || isPaused)) {
+                const b = getWaveBiome(currentWave);
+                initBiomeHazards(b, currentWave);
+            }
+        };
+
+        const leftSide = document.createElement('div');
+        leftSide.style.flex = '1';
+        leftSide.innerHTML = `
+            <div style="font-size: 15px; font-weight: bold; color: ${isEnabled ? '#38bdf8' : '#f1f5f9'}; display: flex; align-items: center; gap: 7px; margin-bottom: 3px;">
+                <span>${item.icon}</span> <span>${item.name}</span>
+            </div>
+            <div style="font-size: 12px; color: #94a3b8; line-height: 1.4;">${item.desc}</div>
+        `;
+
+        const switchBtn = document.createElement('button');
+        switchBtn.className = 'btn';
+        switchBtn.style.cssText = `
+            background: ${isEnabled ? '#0284c7' : '#334155'};
+            color: #fff;
+            border: 1px solid ${isEnabled ? '#38bdf8' : '#64748b'};
+            font-size: 13px;
+            font-weight: bold;
+            padding: 5px 14px;
+            border-radius: 16px;
+            cursor: pointer;
+            min-width: 82px;
+        `;
+        switchBtn.innerText = isEnabled ? 'פעיל ✅' : 'כבוי ❌';
+
+        card.appendChild(leftSide);
+        card.appendChild(switchBtn);
+        listEl.appendChild(card);
+    });
+}
+
+function updateBiomeAbilitiesStatusBadge() {
+    const badge = document.getElementById('biome-abilities-status-badge');
+    if (!badge) return;
+    const total = BIOME_ABILITIES_CATALOG.length;
+    const activeCount = Object.keys(enabledBiomeAbilities).filter(k => k !== 'royal' && enabledBiomeAbilities[k]).length;
+    if (activeCount === 0) {
+        badge.innerHTML = `יכולות רקעים כרגע: <span style="color: #f87171;">כבויות (0/${total}) ❌</span>`;
+    } else {
+        badge.innerHTML = `יכולות רקעים כרגע: <span style="color: #4ade80;">פעילות (${activeCount}/${total}) ✅</span>`;
+    }
+}
+
 const BIOMES = {
     forest: {
         name: "יער ירוק",
@@ -6419,7 +6696,10 @@ function drawArenaBackground(isPausedMode = false) {
     ctx.fillStyle = biome.accent;
     ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
     ctx.shadowBlur = 5;
-    ctx.fillText(`${biome.icon} אזור: ${biome.name}`, canvas.width - 16, 24);
+    const bType = (biome.type === 'royal') ? 'stars' : biome.type;
+    const isAbilityOn = enabledBiomeAbilities && enabledBiomeAbilities[bType];
+    const abilityBadge = isAbilityOn ? ' (יכולת פעילה ⚡)' : '';
+    ctx.fillText(`${biome.icon} אזור: ${biome.name}${abilityBadge}`, canvas.width - 16, 24);
     ctx.restore();
 }
 
@@ -6644,6 +6924,10 @@ class BiomeHazard {
 
 function initBiomeHazards(biome, waveNum) {
     biomeHazards = [];
+    const bType = (biome.type === 'royal') ? 'stars' : biome.type;
+    if (!enabledBiomeAbilities || !enabledBiomeAbilities[bType]) {
+        return; // יכולות הרקע לאזור זה כבויות כרגע לפי בחירת המשתמש!
+    }
     const cx = canvas.width / 2;
     const cy = canvas.height / 2;
     
@@ -6693,10 +6977,10 @@ function startWave(waveNum) {
     initBiomeParticles(biome);
     initBiomeHazards(biome, waveNum);
 
-    // אתחול קירות רדופים בגל רוחות רפאים (רוחות חוצות אותם בחופשיות!)
+    // אתחול קירות רדופים בגל רוחות רפאים (רק אם יכולות בית קברות/רוחות מופעלות ע"י המשתמש!)
     hauntedWalls = [];
     const currentSpecies = MONSTER_SPECIES[currentWave - 1];
-    if (waveNum === 10 || (currentSpecies && currentSpecies.name.includes("רוח"))) {
+    if ((waveNum === 10 || (currentSpecies && currentSpecies.name.includes("רוח"))) && enabledBiomeAbilities && enabledBiomeAbilities.mist) {
         const cx = canvas.width / 2;
         const cy = canvas.height / 2;
         hauntedWalls.push({ x: cx - 180, y: cy - 140, w: 28, h: 180, hitFlash: 0 });
@@ -7500,32 +7784,41 @@ function updateAbilitiesHUD() {
     const strongTimerEl = document.getElementById('strong-timer');
     const strongNameEl = document.getElementById('strong-name');
     const strongIconEl = document.getElementById('strong-icon');
+    const strongKeyBadge = document.getElementById('strong-key-badge');
 
     const slotWeak = document.getElementById('slot-weak');
     const weakTimerEl = document.getElementById('weak-timer');
     const weakNameEl = document.getElementById('weak-name');
     const weakIconEl = document.getElementById('weak-icon');
+    const weakKeyBadge = document.getElementById('weak-key-badge');
+
+    const isMobile = isMobileDevice();
+    const strongKey = isMobile ? '(חזקה ⚡)' : '[W]';
+    const weakKey = isMobile ? '(חלשה ✨)' : '[R]';
+
+    if (strongKeyBadge) strongKeyBadge.innerText = isMobile ? '⚡' : 'W';
+    if (weakKeyBadge) weakKeyBadge.innerText = isMobile ? '✨' : 'R';
 
     if (wizardClass === 'fire') {
-        strongNameEl.innerText = 'הדף אש [W]';
+        strongNameEl.innerText = `הדף אש ${strongKey}`;
         strongIconEl.innerText = '💥';
-        weakNameEl.innerText = 'כדור אש [R]';
+        weakNameEl.innerText = `כדור אש ${weakKey}`;
         weakIconEl.innerText = '☄️';
     } else if (wizardClass === 'ice') {
-        strongNameEl.innerText = 'חומה קפואה [W]';
+        strongNameEl.innerText = `חומה קפואה ${strongKey}`;
         strongIconEl.innerText = '🛡️';
-        weakNameEl.innerText = 'הקפאה כפולה [R]';
+        weakNameEl.innerText = `הקפאה כפולה ${weakKey}`;
         weakIconEl.innerText = '🧊';
     } else if (wizardClass === 'plant') {
-        strongNameEl.innerText = 'ריפוי טיבעי [W]';
+        strongNameEl.innerText = `ריפוי טיבעי ${strongKey}`;
         strongIconEl.innerText = '💚';
-        weakNameEl.innerText = '5 יחידות קוצים [R]';
+        weakNameEl.innerText = `5 יחידות קוצים ${weakKey}`;
         weakIconEl.innerText = '🌵';
     }
 
     if (strongCooldownTimer <= 0) {
         slotStrong.classList.add('ready');
-        strongTimerEl.innerText = 'מוכן! [W]';
+        strongTimerEl.innerText = `מוכן! ${strongKey}`;
         strongTimerEl.classList.remove('cooldown');
     } else {
         slotStrong.classList.remove('ready');
@@ -7535,7 +7828,7 @@ function updateAbilitiesHUD() {
 
     if (weakCooldownTimer <= 0) {
         slotWeak.classList.add('ready');
-        weakTimerEl.innerText = 'מוכן! [R]';
+        weakTimerEl.innerText = `מוכן! ${weakKey}`;
         weakTimerEl.classList.remove('cooldown');
     } else {
         slotWeak.classList.remove('ready');
@@ -8360,8 +8653,103 @@ window.addEventListener('mouseup', e => {
     if (e.button === 0) mouse.isDown = false;
 });
 
-// תמיכה מלאה במסכי מגע (Touchscreen) - כיוון וירי מיידי בנגיעה במסך
-function updateTouchPosition(touch) {
+// =============================================================
+// תמיכה מלאה במסכי מגע (Touchscreen) וג'ויסטיק וירטואלי לתנועה במובייל
+// =============================================================
+const joystickContainer = document.getElementById('virtual-joystick-container');
+const joystickBase = document.getElementById('joystick-base');
+const joystickKnob = document.getElementById('joystick-knob');
+
+function syncMobileControls() {
+    if (!joystickContainer) return;
+    if (gameState === 'playing' && isMobileDevice()) {
+        joystickContainer.style.display = 'block';
+    } else {
+        joystickContainer.style.display = 'none';
+        joystickVector = { x: 0, y: 0 };
+        if (joystickKnob) joystickKnob.style.transform = 'translate(0px, 0px)';
+        joystickTouchId = null;
+    }
+}
+
+function handleJoystickTouch(touch) {
+    if (!joystickBase || !joystickKnob) return;
+    const rect = joystickBase.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const maxRadius = rect.width / 2 - 8;
+
+    const dx = touch.clientX - centerX;
+    const dy = touch.clientY - centerY;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist === 0) {
+        joystickKnob.style.transform = 'translate(0px, 0px)';
+        joystickVector.x = 0;
+        joystickVector.y = 0;
+        return;
+    }
+
+    const angle = Math.atan2(dy, dx);
+    const clampedDist = Math.min(dist, maxRadius);
+    const knobX = Math.cos(angle) * clampedDist;
+    const knobY = Math.sin(angle) * clampedDist;
+
+    joystickKnob.style.transform = `translate(${knobX}px, ${knobY}px)`;
+    joystickVector.x = knobX / maxRadius;
+    joystickVector.y = knobY / maxRadius;
+}
+
+function resetJoystick() {
+    if (joystickKnob) joystickKnob.style.transform = 'translate(0px, 0px)';
+    joystickVector.x = 0;
+    joystickVector.y = 0;
+    joystickTouchId = null;
+}
+
+if (joystickBase) {
+    joystickBase.addEventListener('touchstart', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.changedTouches && e.changedTouches.length > 0) {
+            const touch = e.changedTouches[0];
+            joystickTouchId = touch.identifier;
+            handleJoystickTouch(touch);
+        }
+    }, { passive: false });
+}
+
+window.addEventListener('touchmove', e => {
+    if (joystickTouchId !== null) {
+        for (let i = 0; i < e.touches.length; i++) {
+            if (e.touches[i].identifier === joystickTouchId) {
+                handleJoystickTouch(e.touches[i]);
+                break;
+            }
+        }
+    }
+}, { passive: false });
+
+window.addEventListener('touchend', e => {
+    if (joystickTouchId !== null) {
+        let stillActive = false;
+        for (let i = 0; i < e.touches.length; i++) {
+            if (e.touches[i].identifier === joystickTouchId) {
+                stillActive = true;
+                break;
+            }
+        }
+        if (!stillActive) {
+            resetJoystick();
+        }
+    }
+});
+
+window.addEventListener('touchcancel', () => {
+    resetJoystick();
+});
+
+function updateCanvasTouchAim(touch) {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
@@ -8371,13 +8759,19 @@ function updateTouchPosition(touch) {
 
 canvas.addEventListener('touchstart', e => {
     if (chatPlaysActive) return;
-    if (e.touches && e.touches.length > 0) {
-        e.preventDefault();
-        updateTouchPosition(e.touches[0]);
-        mouse.isDown = true;
-        sfx.init();
+    sfx.init();
 
-        // ירי מיידי לכיוון הנגיעה במסך
+    // מציאת הנגיעה שמיועדת לכיוון/ירי (שאינה מגע הג'ויסטיק)
+    for (let i = 0; i < e.changedTouches.length; i++) {
+        const touch = e.changedTouches[i];
+        if (touch.identifier === joystickTouchId) continue;
+
+        e.preventDefault();
+        aimTouchId = touch.identifier;
+        updateCanvasTouchAim(touch);
+        mouse.isDown = true;
+
+        // ירי מיידי לכיוון הנגיעה במסך (לחיצה על המסך = כיוון וירי מדויק לשם בטלפון!)
         if (player && gameState === 'playing' && !isPaused) {
             player.angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
             if (player.shootTimer <= 0) {
@@ -8385,28 +8779,39 @@ canvas.addEventListener('touchstart', e => {
                 player.shootTimer = getPlayerFireDelay();
             }
         }
+        break;
     }
 }, { passive: false });
 
 canvas.addEventListener('touchmove', e => {
     if (chatPlaysActive) return;
-    if (e.touches && e.touches.length > 0) {
-        e.preventDefault();
-        updateTouchPosition(e.touches[0]);
-        mouse.isDown = true;
+    for (let i = 0; i < e.touches.length; i++) {
+        const touch = e.touches[i];
+        if (touch.identifier === joystickTouchId) continue;
+        if (aimTouchId === null || touch.identifier === aimTouchId) {
+            e.preventDefault();
+            aimTouchId = touch.identifier;
+            updateCanvasTouchAim(touch);
+            mouse.isDown = true;
+            break;
+        }
     }
 }, { passive: false });
 
 window.addEventListener('touchend', e => {
-    if (!e.touches || e.touches.length === 0) {
-        mouse.isDown = false;
-    } else {
-        updateTouchPosition(e.touches[0]);
+    if (aimTouchId !== null) {
+        let aimActive = false;
+        for (let i = 0; i < e.touches.length; i++) {
+            if (e.touches[i].identifier === aimTouchId) {
+                aimActive = true;
+                break;
+            }
+        }
+        if (!aimActive) {
+            mouse.isDown = false;
+            aimTouchId = null;
+        }
     }
-});
-
-window.addEventListener('touchcancel', () => {
-    mouse.isDown = false;
 });
 
 // בחירת רמת קושי (קל / רגיל / קשה)
@@ -8529,6 +8934,66 @@ if (openSlidersFromModalBtn && slidersModal) {
 if (closeSlidersBtn && slidersModal) {
     closeSlidersBtn.onclick = () => {
         slidersModal.classList.add('hidden');
+        sfx.init();
+        sfx.playHit();
+    };
+}
+
+// מערכת בחירת יכולות לרקעים (נפתח בלחיצה על 'רוצים יכולות לרקעים? לחצו כאן!')
+const biomeAbilitiesModal = document.getElementById('biome-abilities-modal');
+const openBiomeAbilitiesBtn = document.getElementById('open-biome-abilities-btn');
+const inGameOpenBiomeAbilitiesBtn = document.getElementById('in-game-open-biome-abilities-btn');
+const closeBiomeAbilitiesBtn = document.getElementById('close-biome-abilities-btn');
+const saveBiomeAbilitiesBtn = document.getElementById('save-biome-abilities-btn');
+const biomeEnableAllBtn = document.getElementById('biome-enable-all-btn');
+const biomeDisableAllBtn = document.getElementById('biome-disable-all-btn');
+
+function openBiomeAbilitiesModalHandler() {
+    if (!biomeAbilitiesModal) return;
+    renderBiomeAbilitiesToggles();
+    biomeAbilitiesModal.classList.remove('hidden');
+    sfx.init();
+    sfx.playHit();
+}
+
+function closeBiomeAbilitiesModalHandler() {
+    if (!biomeAbilitiesModal) return;
+    biomeAbilitiesModal.classList.add('hidden');
+    updateBiomeAbilitiesStatusBadge();
+    sfx.init();
+    sfx.playHit();
+    if (typeof currentWave !== 'undefined' && (gameState === 'playing' || isPaused)) {
+        const b = getWaveBiome(currentWave);
+        initBiomeHazards(b, currentWave);
+    }
+}
+
+if (openBiomeAbilitiesBtn) openBiomeAbilitiesBtn.onclick = openBiomeAbilitiesModalHandler;
+if (inGameOpenBiomeAbilitiesBtn) inGameOpenBiomeAbilitiesBtn.onclick = openBiomeAbilitiesModalHandler;
+if (closeBiomeAbilitiesBtn) closeBiomeAbilitiesBtn.onclick = closeBiomeAbilitiesModalHandler;
+if (saveBiomeAbilitiesBtn) saveBiomeAbilitiesBtn.onclick = closeBiomeAbilitiesModalHandler;
+
+if (biomeEnableAllBtn) {
+    biomeEnableAllBtn.onclick = () => {
+        BIOME_ABILITIES_CATALOG.forEach(item => {
+            enabledBiomeAbilities[item.key] = true;
+        });
+        enabledBiomeAbilities['royal'] = true;
+        renderBiomeAbilitiesToggles();
+        updateBiomeAbilitiesStatusBadge();
+        sfx.init();
+        sfx.playLevelUp();
+    };
+}
+
+if (biomeDisableAllBtn) {
+    biomeDisableAllBtn.onclick = () => {
+        BIOME_ABILITIES_CATALOG.forEach(item => {
+            enabledBiomeAbilities[item.key] = false;
+        });
+        enabledBiomeAbilities['royal'] = false;
+        renderBiomeAbilitiesToggles();
+        updateBiomeAbilitiesStatusBadge();
         sfx.init();
         sfx.playHit();
     };
@@ -8747,6 +9212,8 @@ function goToHomeScreen() {
     if (testModeModal) testModeModal.classList.add('hidden');
     const slidersModal = document.getElementById('sliders-modal');
     if (slidersModal) slidersModal.classList.add('hidden');
+    const biomeAbModalEl = document.getElementById('biome-abilities-modal');
+    if (biomeAbModalEl) biomeAbModalEl.classList.add('hidden');
     if (abilitiesHud) abilitiesHud.classList.add('hidden');
     if (chatPanel) chatPanel.classList.add('hidden');
     setChatPlaysMode(false, false);
@@ -9033,6 +9500,9 @@ if (weaponsModalOverlay) {
 ------------------------------------------------------------- */
 function gameLoop() {
     requestAnimationFrame(gameLoop);
+
+    // סנכרון תצוגת ג'ויסטיק וירטואלי ובקרי מובייל
+    syncMobileControls();
 
     // עדכון הודעות צ'אט סימולטיביות ברקע
     updateSimulatedChatFeed();
@@ -9404,6 +9874,8 @@ setDifficulty('advanced');
 setStartingHp(100);
 setMonsterSpeedMultiplier(1.0);
 updateHighScoreDisplays();
+renderBiomeAbilitiesToggles();
+updateBiomeAbilitiesStatusBadge();
 
 // Start loop
 gameLoop();
