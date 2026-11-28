@@ -1835,7 +1835,7 @@
                     <button class="level-pill" data-level="5">דרגה 5 (הרחבת חצים 🏹)</button>
                     <button class="level-pill" data-level="6">דרגה 6 (גובלין לעזרה 👺)</button>
                     <button class="level-pill" data-level="10">דרגה 10 (שדרוג מזל 🍀)</button>
-                    <button class="level-pill" data-level="12">דרגה 12 (מכשף 🧙‍♂️)</button>
+                    <button class="level-pill" data-level="12">דרגה 12 (מכשף 🧙‍♂️ / פיתיון 🪤)</button>
                     <button class="level-pill" data-level="15">דרגה 15 (פיצוץ מגע 💣)</button>
                     <button class="level-pill" data-level="20">דרגה 20 (לב עולה 💖)</button>
                     <button class="level-pill" data-level="25">דרגה 25 (בוס מכני 🤖)</button>
@@ -2391,6 +2391,7 @@ let helperBullets = [];
 let particles = [];
 let floatingTexts = [];
 let xpOrbs = [];
+let decoys = [];
 let discoveredSpeciesIds = new Set();
 
 // Weapons System & Coins (קנייה ולבישת נשקים)
@@ -3148,6 +3149,7 @@ let upgrades = {
         helper_monster: 0,
         max_hp_boost: 0,
         luck: 0,
+        decoy: 0,
         explosive_touch: 0,
         rising_heart: 0,
         mechanical_boss: 0,
@@ -4648,11 +4650,46 @@ class Monster {
         const dy = target.y - this.y;
         const dist = Math.max(1, targetDist);
 
+        // בדיקת פיתיון קרוב ביותר: אם יש פיתיונות פעילים בזירה, המפלצות נמשכות אליהם במקום לשחקן!
+        let closestDecoy = null;
+        let closestDecoyDist = Infinity;
+        if (typeof decoys !== 'undefined' && decoys.length > 0) {
+            for (let d = 0; d < decoys.length; d++) {
+                const dec = decoys[d];
+                if (!dec.alive) continue;
+                const dDist = Math.hypot(dec.x - this.x, dec.y - this.y);
+                if (dDist < closestDecoyDist) {
+                    closestDecoyDist = dDist;
+                    closestDecoy = dec;
+                }
+            }
+        }
+
+        // אם המפלצת נוגעת בפיתיון: המפלצת מתה מיידית והפיתיון עף מהלוח!
+        if (closestDecoy && closestDecoyDist < this.radius + closestDecoy.radius) {
+            closestDecoy.alive = false;
+            sfx.playExplosion();
+            visualExplosions.push(new VisualExplosion(closestDecoy.x, closestDecoy.y, 70, '#f59e0b'));
+            for (let p = 0; p < 18; p++) {
+                particles.push(new Particle(closestDecoy.x, closestDecoy.y, '#f59e0b', 3.5, 2.2, 20));
+                particles.push(new Particle(closestDecoy.x, closestDecoy.y, '#ef4444', 3.0, 2.0, 18));
+            }
+            addFloatingText(closestDecoy.x, closestDecoy.y - 25, "🪤 פיתיון הופעל ועף מהלוח!", "#f59e0b");
+            addFloatingText(this.x, this.y - 15, "נלכדה בפיתיון! 💀", "#ef4444");
+            this.takeDamage(999999);
+            return;
+        }
+
+        // וקטור תנועה מותאם לפיתיון
+        const moveDx = closestDecoy ? (closestDecoy.x - this.x) : dx;
+        const moveDy = closestDecoy ? (closestDecoy.y - this.y) : dy;
+        const moveDist = closestDecoy ? Math.max(1, closestDecoyDist) : dist;
+
         // Movement AI based on behavior type
         if (this.type === 'chaser') {
             // Rush directly towards target fast!
-            this.x += (dx / dist) * this.speed;
-            this.y += (dy / dist) * this.speed;
+            this.x += (moveDx / moveDist) * this.speed;
+            this.y += (moveDy / moveDist) * this.speed;
 
             // Touch Damage check
             if (dist < this.radius + target.radius) {
@@ -4670,8 +4707,12 @@ class Monster {
             const isOutside = (this.x < 15 || this.x > canvas.width - 15 || this.y < 15 || this.y > canvas.height - 15);
             if (isOutside) {
                 // המפלצת נכנסת פנימה ללוח במהירות מובטחת ולעולם לא בורחת אחורה
-                this.x += (dx / dist) * Math.max(1.8, this.speed);
-                this.y += (dy / dist) * Math.max(1.8, this.speed);
+                this.x += (moveDx / moveDist) * Math.max(1.8, this.speed);
+                this.y += (moveDy / moveDist) * Math.max(1.8, this.speed);
+            } else if (closestDecoy) {
+                // כאשר יש פיתיון פעיל, מפלצת יורה הולכת ישירות אל הפיתיון במקום לשחקן או לאיזמרגדים!
+                this.x += (moveDx / moveDist) * this.speed;
+                this.y += (moveDy / moveDist) * this.speed;
             } else {
                 // חיפוש קריסטל איזמרגד קרוב ביותר - מפלצות יורות הולכות אל האיזמרגד לקחת אותו!
                 let closestOrb = null;
@@ -4735,9 +4776,9 @@ class Monster {
                 }
             }
         } else if (this.type === 'tank' || this.type === 'boss') {
-            // Slow relentless march towards target
-            this.x += (dx / dist) * this.speed;
-            this.y += (dy / dist) * this.speed;
+            // Slow relentless march towards target or decoy
+            this.x += (moveDx / moveDist) * this.speed;
+            this.y += (moveDy / moveDist) * this.speed;
 
             if (this.shootCd > 0) {
                 this.shootTimer++;
@@ -5885,6 +5926,79 @@ function triggerPlayerTouchExplosion(touchingMonster) {
 }
 
 /* -------------------------------------------------------------
+   DECOY SYSTEM (שדרוג פיתיון - נפתח בדרגה 12)
+------------------------------------------------------------- */
+class Decoy {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.radius = 16;
+        this.alive = true;
+        this.pulse = Math.random() * Math.PI * 2;
+    }
+
+    update() {
+        this.pulse += 0.08;
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        const bob = Math.sin(this.pulse * 1.5) * 3;
+
+        // הילת זוהר ופעימה צהובה-כתומה סביב הפיתיון
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = 14 + Math.sin(this.pulse * 2) * 6;
+
+        // עיגול בסיס של הפיתיון
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath();
+        ctx.arc(0, bob, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // ציור אייקון פיתיון במרכז
+        ctx.shadowBlur = 0;
+        ctx.font = '18px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🪤', 0, bob - 1);
+
+        // תגית כיתוב צפה "פיתיון" מעל
+        ctx.font = 'bold 11px Assistant, sans-serif';
+        ctx.fillStyle = '#fde047';
+        ctx.fillText('פיתיון 🪤', 0, bob - this.radius - 8);
+
+        ctx.restore();
+    }
+}
+
+function spawnDecoys(count = 3) {
+    const margin = 80;
+    for (let i = 0; i < count; i++) {
+        let x, y, tries = 0;
+        do {
+            x = margin + Math.random() * (canvas.width - margin * 2);
+            y = margin + Math.random() * (canvas.height - margin * 2);
+            tries++;
+        } while (player && Math.hypot(x - player.x, y - player.y) < 90 && tries < 20);
+
+        decoys.push(new Decoy(x, y));
+        for (let p = 0; p < 12; p++) {
+            particles.push(new Particle(x, y, '#f59e0b', 3.5, 2.2, 18));
+            particles.push(new Particle(x, y, '#fef08a', 2.8, 1.6, 16));
+        }
+    }
+    sfx.playFlame();
+    if (player) {
+        addFloatingText(player.x, player.y - 45, `🪤 נזרקו ${count} פיתיונות ללוח!`, "#f59e0b");
+    }
+}
+
+/* -------------------------------------------------------------
    WAVE SYSTEM (30 Waves / Monster Species)
 ------------------------------------------------------------- */
 let waveSpawnTimer = 0;
@@ -5987,7 +6101,9 @@ function gainXP(amount) {
         } else if (upgrades.level === 10) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🍀 עלית לדרגה 10: נפתח שדרוג מזל!", "#10b981");
         } else if (upgrades.level === 12 && !wizardClassChosen) {
-            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🧙‍♂️ עלית לדרגה 12: בחר את התפתחות המכשף שלך!", "#a855f7");
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🧙‍♂️ עלית לדרגה 12: בחר התפתחות מכשף ונפתח שדרוג 'פיתיון 🪤'!", "#a855f7");
+        } else if (upgrades.level === 12) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🪤 עלית לדרגה 12: נפתח שדרוג 'פיתיון' (זורק 3 פיתיונות שמושכים מפלצות והורגים במגע)!", "#f59e0b");
         } else if (upgrades.level === 15) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "💣 עלית לדרגה 15: נפתח שדרוג 'פיצוץ מגע'!", "#f97316");
         } else if (upgrades.level === 20) {
@@ -6247,7 +6363,29 @@ const UPGRADE_POOL = [
             addFloatingText(px, py - 30, `מזל רמה ${upgrades.luck}! 🍀 (${chanceText})`, "#facc15");
         }
     },
-    // 10. פיצוץ מגע (נפתח בדרגה 15)
+    // 10. פיתיון (נפתח בדרגה 12)
+    {
+        id: 'decoy',
+        name: 'פיתיון 🪤',
+        unlockLevel: 12,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 12',
+        badgeClass: 'badge-legendary',
+        getDesc: () => {
+            const cnt = (upgrades.counts && upgrades.counts.decoy) || 0;
+            const activeCount = (typeof decoys !== 'undefined') ? decoys.filter(d => d.alive).length : 0;
+            return `זורק <b>3 פיתיונות</b> על הלוח!<br>כל המפלצות רודפות אחרי הפיתיון הקרוב במקום אחריך.<br>כאשר מפלצת נוגעת בפיתיון – <b>היא מתה מיד</b> והפיתיון עף מהלוח!<br>פיתיונות פעילים כרגע: <b>${activeCount}</b>.<br>נקנה: <b>${cnt} פעמים</b>.`;
+        },
+        icon: '🪤',
+        apply: () => {
+            spawnDecoys(3);
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.decoy = (upgrades.counts.decoy || 0) + 1;
+            sfx.playLevelUp();
+            updateHUD();
+        }
+    },
+    // 11. פיצוץ מגע (נפתח בדרגה 15)
     {
         id: 'explosive_touch',
         name: 'פיצוץ מגע 💣',
@@ -6379,7 +6517,7 @@ const UPGRADE_POOL = [
             const cnt = (upgrades.counts && upgrades.counts.arrow_enlarge) || 0;
             const curScale = ((upgrades.arrowSizeScale || 1.0) * 100).toFixed(0);
             const nextScale = ((upgrades.arrowSizeScale || 1.0) * 1.3 * 100).toFixed(0);
-            return `מגדיל את החץ ב-<b>+30%</b> מגודל החץ המקורי (עובי, אורך ושטח פגיעה!).<br>גודל חץ נוכחי: <b>${curScale}%</b> ➔ ישתנה ל-<b>${nextScale}%</b>.<br>נקנה: <b>${cnt} פעמים</b>.`;
+            return `מגדיל את החץ ב-<b>+30%</b> נוספים על הגודל הנוכחי (אורך, עובי ושטח פגיעה!).<br>בקנייה חוזרת ה-30% מחושבים על הגודל שכבר הוגדל (מוכפל ב-1.3 בכל רמה)!<br>גודל חץ נוכחי: <b>${curScale}%</b> ➔ ישתנה ל-<b>${nextScale}%</b>.<br>מקל משמעותית לפגוע במפלצות!<br>נקנה: <b>${cnt} פעמים</b>.`;
         },
         icon: '🏹',
         apply: () => {
@@ -6906,6 +7044,7 @@ function resetGame() {
             helper_monster: 0,
             max_hp_boost: 0,
             luck: 0,
+            decoy: 0,
             explosive_touch: 0,
             rising_heart: 0,
             mechanical_boss: 0,
@@ -6928,6 +7067,7 @@ function resetGame() {
     particles = [];
     floatingTexts = [];
     xpOrbs = [];
+    decoys = [];
     coins = [];
     gunFireballs = [];
     thrownDaggers = [];
@@ -7004,7 +7144,7 @@ function populateLevelDropdown() {
         else if (lvl === 6) note = ' 👺 (מפלצת לעזרה גובלין)';
         else if (lvl === 8) note = ' 💖 (עליית חיים למקס)';
         else if (lvl === 10) note = ' 🍀 (שדרוג מזל)';
-        else if (lvl === 12) note = ' 🧙‍♂️ (התפתחות מכשף!)';
+        else if (lvl === 12) note = ' 🧙‍♂️ (התפתחות מכשף + פיתיון 🪤)';
         else if (lvl === 15) note = ' 💣 (פיצוץ מגע)';
         else if (lvl === 20) note = ' 💖 (לב עולה)';
         else if (lvl === 25) note = ' 🤖 (בוס מכני 500 חיים)';
@@ -7923,6 +8063,7 @@ function goToHomeScreen() {
     particles = [];
     floatingTexts = [];
     xpOrbs = [];
+    decoys = [];
     coins = [];
     gunFireballs = [];
     thrownDaggers = [];
@@ -8223,6 +8364,7 @@ function gameLoop() {
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
             for (let j = 0; j < xpOrbs.length; j++) xpOrbs[j].draw();
+            for (let j = 0; j < decoys.length; j++) decoys[j].draw();
             for (let j = 0; j < coins.length; j++) coins[j].draw();
             for (let j = 0; j < monsters.length; j++) monsters[j].draw();
             for (let j = 0; j < helperMonsters.length; j++) helperMonsters[j].draw();
@@ -8331,6 +8473,14 @@ function gameLoop() {
         if (gameState === 'upgrade' || gameState === 'wizard_select') {
             break; // לא סופגים עוד איזמרגדים באותו הפריים שבו נפתח חלון שדרוג!
         }
+    }
+
+    // 2.1. Update & Draw Decoys (שדרוג פיתיונות)
+    for (let i = decoys.length - 1; i >= 0; i--) {
+        const dec = decoys[i];
+        dec.update();
+        dec.draw();
+        if (!dec.alive) decoys.splice(i, 1);
     }
 
     // 2.2. Update & Draw Coins (מטבעות כסף מהמפלצות)
