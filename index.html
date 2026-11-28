@@ -1529,8 +1529,8 @@
         </div>
 
         <div class="hud-item" id="weapon-hud-container" style="pointer-events: auto; padding: 0; background: transparent; border: none;">
-            <button id="open-weapons-btn" class="hud-action-btn" style="background: linear-gradient(135deg, #0284c7, #2563eb); border: 1.5px solid #38bdf8; color: #ffffff;" title="פתח נשקייה לקנייה והחלפת נשקים (רווח)">
-                <span id="weapon-badge-icon">🏹</span> <span id="weapon-badge-name">קשת צלפים</span> <span style="font-size: 11px; opacity: 0.85; margin-right: 2px;">(רווח)</span>
+            <button id="open-weapons-btn" class="hud-action-btn" style="background: linear-gradient(135deg, #0284c7, #2563eb); border: 1.5px solid #38bdf8; color: #ffffff;" title="פתח נשקייה להחלפת נשקים">
+                <span id="weapon-badge-icon">🏹</span> <span id="weapon-badge-name">קשת צלפים</span>
             </button>
         </div>
 
@@ -1556,7 +1556,7 @@
             • <b>עכבר שמאלי</b> או <b>👆 מסך מגע</b> — כיוון ותקיפה בנשק הלבוש (קשת / חרב ענקית / פגיון / אקדח / רובה) | <b>Ctrl</b> — תקיפה.<br>
             • <b>🖱️ לחיצה בצד (מקש ימני / כפתורי צד / F)</b> — הטלת פגיון מהירה בכל עת (גם כשהפגיון אינו לבוש!).<br>
             • <b>מקשים 1, 2, 3, 4, 5</b> — החלפת נשק מיידית (1: קשת, 2: חרב ענקית, 3: פגיון, 4: אקדח, 5: רובה).<br>
-            • <b>רווח</b> — פתיחת נשקייה (קנייה והחלפה של קשת, חרב ענקית, פגיון, אקדח ורובה) | <b>C</b> / <b>T</b> — צ'אט משחק.<br>
+            • <b>רווח</b> — הקפאת / המשך משחק (Pause) | <b>1, 2, 3, 4, 5</b> — החלפת נשק מיידית | <b>C</b> / <b>T</b> — צ'אט משחק.<br>
             • <b>🧙‍♂️ יכולות מכשף (נפתחות בדרגה 12):</b><br>
             &nbsp;&nbsp;💥 <b>יכולת חזקה</b>: מקש <b>W</b> (או <b>PgUp</b> / <b>Z</b>) — הדף אש / חומה קפואה / ריפוי טבעי.<br>
             &nbsp;&nbsp;☄️ <b>יכולת חלשה</b>: מקש <b>R</b> (או <b>PgDn</b> / <b>X</b>) — כדור אש מתביית / הקפאה כפולה / מלכודות קוצים.
@@ -1620,18 +1620,18 @@
         </div>
     </div>
 
-    <!-- Weapons Shop Modal Overlay (נפתח ברווח) -->
+    <!-- Weapons Shop Modal Overlay -->
     <div id="weapons-modal-overlay" class="hidden">
         <div id="weapons-modal">
             <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; padding-bottom: 8px;">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <h2 style="font-size: 21px; color: #38bdf8; margin: 0;">⚔️ נשקיית הלוחם (רווח לפתיחה / סגירה)</h2>
+                    <h2 style="font-size: 21px; color: #38bdf8; margin: 0;">⚔️ נשקיית הלוחם</h2>
                 </div>
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <div style="font-size: 15px; font-weight: bold; color: #fde047; background: rgba(234, 179, 8, 0.2); border: 1.5px solid #eab308; padding: 4px 12px; border-radius: 12px;">
                         יתרת כסף: 🪙 <span id="modal-coins-display">20</span>
                     </div>
-                    <button id="close-weapons-btn" class="btn" style="padding: 4px 12px; font-size: 14px; background: #334155; color: #e2e8f0; border: 1px solid #64748b; cursor: pointer;">✕ סגור (רווח)</button>
+                    <button id="close-weapons-btn" class="btn" style="padding: 4px 12px; font-size: 14px; background: #334155; color: #e2e8f0; border: 1px solid #64748b; cursor: pointer;">✕ סגור</button>
                 </div>
             </div>
 
@@ -3663,7 +3663,7 @@ class Player {
 
     throwDaggerQuick(targetX, targetY) {
         if ((upgrades.daggers || 0) <= 0) {
-            addFloatingText(this.x, this.y - 25, "אין לך פגיונות להטלה! קנה ברווח 🗡️❌", "#ef4444");
+            addFloatingText(this.x, this.y - 25, "אין לך פגיונות להטלה! 🗡️❌", "#ef4444");
             sfx.playHit();
             return;
         }
@@ -3770,7 +3770,7 @@ class Player {
 
     shootGun(speedMult = 1.0) {
         if ((upgrades.gunAmmo || 0) <= 0) {
-            addFloatingText(this.x, this.y - 25, "נגמרו כדורי האש! קנה מאגר ברווח 🔫❌", "#ef4444");
+            addFloatingText(this.x, this.y - 25, "נגמרו כדורי האש! 🔫❌", "#ef4444");
             sfx.playHit();
             this.shootTimer = 25;
             return;
@@ -3810,7 +3810,7 @@ class Player {
 
     shootRifle(speedMult = 1.0) {
         if ((upgrades.gunAmmo || 0) <= 0) {
-            addFloatingText(this.x, this.y - 25, "נגמרו הכדורים! קנה מאגר ברווח 🎯❌", "#ef4444");
+            addFloatingText(this.x, this.y - 25, "נגמרו הכדורים! 🎯❌", "#ef4444");
             sfx.playHit();
             this.shootTimer = 25;
             return;
@@ -5141,12 +5141,9 @@ class Monster {
             particles.push(new Particle(this.x, this.y, this.color, 4, 2.5, 25));
         }
 
-        // הפלת קריסטל איזמרגד (XP) ומטבעות כסף - אחד לצד השני (בהפרדה ברורה כדי שלא יסתירו זה את זה!)
+        // הפלת קריסטל איזמרגד בלבד (XP) - ללא מטבעות כסף כלל
         const baseValue = 10 + this.species.id * 3;
         const dropCount = getLuckDropCount(upgrades.luck || 0);
-        const speciesId = (this.species && typeof this.species.id === 'number') ? this.species.id : 1;
-        const baseCoinVal = Math.max(1, Math.round(2 + speciesId * 0.7));
-        const coinDropCount = 1 + (upgrades.luck > 0 && Math.random() < 0.4 ? 1 : 0);
 
         // מניעת הפלה בתוך גוף השחקן: אם מפלצת מתה ממש ליד השחקן, נרחיק את נקודת ההפלה החוצה
         let spawnBaseX = this.x;
@@ -5160,41 +5157,24 @@ class Monster {
             }
         }
 
-        const sideOffset = 18; // מרחק ברור: איזמרגד משמאל (-18) וכסף מימין (+18), רווח כולל 36px!
-
-        // 1. הפלת קריסטלי איזמרגד בצד שמאל
+        // הפלת קריסטלי איזמרגד במרכז (רק איזמרגדים, ללא כסף!)
         if (dropCount === 1) {
-            const ex = Math.max(20, Math.min(canvas.width - 20, spawnBaseX - sideOffset));
+            const ex = Math.max(20, Math.min(canvas.width - 20, spawnBaseX));
             const ey = Math.max(20, Math.min(canvas.height - 20, spawnBaseY));
             xpOrbs.push(new XpOrb(ex, ey, baseValue, false));
         } else {
-            // אם יש כמה איזמרגדים (מזל), נפרוס אותם בצד שמאל
+            // אם יש כמה איזמרגדים (מזל), נפרוס אותם במעגל יפה מסביב למרכז
             for (let i = 0; i < dropCount; i++) {
-                const angle = Math.PI + (i - (dropCount - 1) / 2) * 0.5;
-                const dist = 18;
+                const angle = (i / dropCount) * Math.PI * 2;
+                const dist = 16;
                 const ex = Math.max(20, Math.min(canvas.width - 20, spawnBaseX + Math.cos(angle) * dist));
                 const ey = Math.max(20, Math.min(canvas.height - 20, spawnBaseY + Math.sin(angle) * dist));
                 xpOrbs.push(new XpOrb(ex, ey, baseValue, true));
             }
             for (let i = 0; i < 4 + dropCount * 2; i++) {
-                particles.push(new Particle(spawnBaseX - sideOffset, spawnBaseY, '#facc15', 3, 2, 20));
+                particles.push(new Particle(spawnBaseX, spawnBaseY, '#facc15', 3, 2, 20));
             }
-            addFloatingText(spawnBaseX - sideOffset, spawnBaseY - 25, `מזל! ${dropCount} איזמרגדים! 💎🍀`, "#facc15");
-        }
-
-        // 2. הפלת מטבעות כסף בצד ימין (לעולם לא נופל על האיזמרגד!)
-        if (coinDropCount === 1) {
-            const cx = Math.max(20, Math.min(canvas.width - 20, spawnBaseX + sideOffset));
-            const cy = Math.max(20, Math.min(canvas.height - 20, spawnBaseY));
-            coins.push(new Coin(cx, cy, baseCoinVal));
-        } else {
-            for (let c = 0; c < coinDropCount; c++) {
-                const angle = 0 + (c - (coinDropCount - 1) / 2) * 0.5;
-                const dist = 18;
-                const cx = Math.max(20, Math.min(canvas.width - 20, spawnBaseX + Math.cos(angle) * dist));
-                const cy = Math.max(20, Math.min(canvas.height - 20, spawnBaseY + Math.sin(angle) * dist));
-                coins.push(new Coin(cx, cy, baseCoinVal));
-            }
+            addFloatingText(spawnBaseX, spawnBaseY - 25, `מזל! ${dropCount} איזמרגדים! 💎🍀`, "#facc15");
         }
     }
 
@@ -6645,6 +6625,31 @@ const UPGRADE_POOL = [
             sfx.playLevelUp();
             updateHUD();
         }
+    },
+    // 13. חצי כיווץ מפלצות (נפתח בדרגה 30)
+    {
+        id: 'shrink_arrows',
+        name: 'חצי כיווץ מפלצות 🫧',
+        unlockLevel: 30,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 30',
+        badgeClass: 'badge-legendary',
+        getDesc: () => {
+            const cnt = (upgrades.counts && upgrades.counts.shrink_arrows) || 0;
+            const factor = Math.round((1 - Math.pow(0.8, cnt || 1)) * 100);
+            return `כל פגיעת חץ מקטינה את המפלצת ב-<b>20%</b> מגודלה הנוכחי (מצטבר בכל פגיעה ורכישה!).<br>המפלצת לא תיעלם מהמסך (מוגבל לגודל בטיחות מינימלי).<br>נקנה: <b>${cnt} פעמים</b> (עוצמת כיווץ בכל פגיעה: -${factor}%).`;
+        },
+        icon: '🫧',
+        apply: () => {
+            upgrades.shrinkArrows = (upgrades.shrinkArrows || 0) + 1;
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.shrink_arrows = (upgrades.counts.shrink_arrows || 0) + 1;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 35, `🫧 חצי כיווץ רמה ${upgrades.shrinkArrows}! כל פגיעת חץ מכווצת מפלצות!`, "#c084fc");
+            sfx.playLevelUp();
+            updateHUD();
+        }
     }
 ];
 
@@ -7083,6 +7088,7 @@ function resetGame() {
         gunAmmo: 30,
         daggers: 0,
         explosiveCount: 0,
+        shrinkArrows: 0,
         counts: {
             ammo_pack: 0,
             movespeed: 0,
@@ -7096,7 +7102,8 @@ function resetGame() {
             luck: 0,
             explosive_touch: 0,
             rising_heart: 0,
-            mechanical_boss: 0
+            mechanical_boss: 0,
+            shrink_arrows: 0
         }
     };
     score = 0;
@@ -7513,13 +7520,17 @@ window.addEventListener('keydown', e => {
         }
     }
 
-    // לחיצה על מקש רווח (Space) פותחת וסוגרת את חלון קניית והחלפת 6 הנשקים
+    // לחיצה על מקש רווח (Space) מקפיאה ומפשירה את המשחק (Pause) בלבד - ללא פתיחת חנות!
     if (e.code === 'Space') {
-        const weaponsModal = document.getElementById('weapons-modal-overlay');
-        const isWeaponsOpen = weaponsModal && !weaponsModal.classList.contains('hidden');
-        if (gameState === 'playing' || isWeaponsOpen) {
+        if (gameState === 'playing') {
             e.preventDefault();
-            toggleWeaponsModal();
+            isPaused = !isPaused;
+            sfx.init();
+            if (isPaused) {
+                sfx.playHit();
+            } else {
+                sfx.playShoot();
+            }
         }
     }
 
@@ -8257,6 +8268,45 @@ function gameLoop() {
     updateSimulatedChatFeed();
 
     if (gameState !== 'playing' || isPaused) {
+        if (gameState === 'playing' && isPaused) {
+            const weaponsModal = document.getElementById('weapons-modal-overlay');
+            const isWeaponsOpen = weaponsModal && !weaponsModal.classList.contains('hidden');
+
+            // ציור מצב מוקפא
+            ctx.fillStyle = '#111420';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < canvas.width; x += 40) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += 40) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            }
+            for (let j = 0; j < xpOrbs.length; j++) xpOrbs[j].draw();
+            for (let j = 0; j < coins.length; j++) coins[j].draw();
+            for (let j = 0; j < monsters.length; j++) monsters[j].draw();
+            for (let j = 0; j < helperMonsters.length; j++) helperMonsters[j].draw();
+            for (let j = 0; j < arrows.length; j++) arrows[j].draw();
+            if (player) player.draw();
+
+            if (!isWeaponsOpen) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 36px Assistant, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+                ctx.shadowBlur = 12;
+                ctx.fillText('⏸️ המשחק מוקפא', canvas.width / 2, canvas.height / 2 - 15);
+                ctx.font = 'bold 19px Assistant, sans-serif';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('לחץ על מקש רווח (Space) להמשך המשחק', canvas.width / 2, canvas.height / 2 + 25);
+                ctx.restore();
+            }
+            return;
+        }
         if (gameState === 'wizard_select' || gameState === 'upgrade') {
             // מצייר את הרקע, הקשת והמפלצות כדי שהמסך לעולם לא יהיה שחור בזמן בחירה!
             ctx.fillStyle = '#111420';
@@ -8382,6 +8432,21 @@ function gameLoop() {
                 if (dist < m.radius + 6) {
                     arr.hitTargets.add(m);
                     m.takeDamage(arr.damage);
+
+                    // אם נרכש שדרוג חצי כיווץ מפלצות (דרגה 30+): המפלצת קטנה ב-20% מגודלה הנוכחי
+                    // אם נקנה יותר מפעם אחת, כל פעם מכווצת ב-20% compounding: Math.pow(0.8, count)
+                    // הגבלה לגודל בטיחות מינימלי (7px) כדי שהמפלצת לעולם לא תיעלם מהמסך
+                    if ((upgrades.shrinkArrows || 0) > 0 && m.alive) {
+                        const shrinkFactor = Math.pow(0.8, upgrades.shrinkArrows);
+                        const prevRadius = m.radius;
+                        m.radius = Math.max(7, m.radius * shrinkFactor);
+                        if (m.radius < prevRadius) {
+                            addFloatingText(m.x, m.y - 14, "כיווץ! 🫧", "#c084fc");
+                            for (let p = 0; p < 4; p++) {
+                                particles.push(new Particle(m.x, m.y, '#c084fc', 2.5, 1.4, 12));
+                            }
+                        }
+                    }
 
                     // אם נרכש שדרוג חצי נפץ (דרגה 15+): פיצוץ אזורי במגע חץ
                     if ((upgrades.explosiveCount || 0) > 0) {
