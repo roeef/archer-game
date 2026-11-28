@@ -1766,17 +1766,22 @@
             </div>
         </div>
 
-        <!-- כפתורי התחלת משחק ובדיקת משחק מתחת לרמת הקושי -->
-        <div style="display: flex; gap: 14px; margin-top: 16px; margin-bottom: 12px; justify-content: center; align-items: center; flex-wrap: wrap;">
-            <button id="start-btn" class="btn" style="padding: 14px 40px; font-size: 21px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); border: 2px solid #4ade80; box-shadow: 0 0 25px rgba(34, 197, 94, 0.65); letter-spacing: 0.5px; cursor: pointer;">
-                ▶️ התחל משחק (גל 1)!
-            </button>
-            <button id="open-test-modal-btn" class="btn" style="padding: 13px 26px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); cursor: pointer;">
-                🧪 בדיקת משחק
-            </button>
+        <!-- כפתורי בחירת שלב בשביל לנצח ובדיקת משחק מתחת לרמת הקושי -->
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 16px; margin-bottom: 12px;">
+            <div style="display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap;">
+                <button id="start-btn" class="btn" style="padding: 14px 34px; font-size: 20px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); border: 2.5px solid #4ade80; box-shadow: 0 0 25px rgba(34, 197, 94, 0.65); letter-spacing: 0.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                    🎯 בחר שלב בשביל לנצח
+                </button>
+                <button id="open-test-modal-btn" class="btn" style="padding: 13px 24px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); cursor: pointer;">
+                    🧪 בדיקת משחק
+                </button>
+            </div>
+            <div id="start-screen-beaten-badge" style="font-size: 13.5px; font-weight: bold; color: #4ade80; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(74, 222, 128, 0.35); padding: 5px 16px; border-radius: 20px; box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);">
+                🏆 שלבים שניצחת: <span id="start-screen-beaten-count">0</span> / 50
+            </div>
         </div>
         <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
-            ✨ גרסה מעודכנת (v2.9) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
+            ✨ גרסה מעודכנת (v3.0) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
         </div>
     </div>
 
@@ -1887,9 +1892,10 @@
         <p>נפלת בקרב... אך הקשת תמיד מוכן למבחן הבא!</p>
         <p style="font-size: 20px; color: #f59e0b;">הגעת לגל: <span id="final-wave">1</span> | דרגה: <span id="final-level" style="color: #c084fc; font-weight: bold;">0</span> | ניקוד: <span id="final-score">0</span> | 👑 שיא: <span id="final-high-score">0</span></p>
         <p id="new-high-score-msg" style="display: none; font-size: 18px; color: #4ade80; font-weight: bold; margin-top: 4px;">🎉 שברת שיא נקודות חדש!</p>
-        <div style="display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
-            <button id="restart-btn" class="btn" style="padding: 12px 28px; font-size: 17px; background: linear-gradient(135deg, #22c55e, #16a34a); color: #ffffff; border: 1.5px solid #4ade80; box-shadow: 0 0 16px rgba(34, 197, 94, 0.45); cursor: pointer;">🔄 נסה שוב</button>
-            <button id="game-over-home-btn" class="btn" style="padding: 12px 28px; font-size: 17px; background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff; border: 1.5px solid #38bdf8; box-shadow: 0 0 16px rgba(2, 132, 199, 0.45); cursor: pointer;">🏠 כנס למסך הבית</button>
+        <div style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
+            <button id="game-over-stage-select-btn" class="btn" style="padding: 12px 24px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); color: #ffffff; border: 1.5px solid #4ade80; box-shadow: 0 0 16px rgba(34, 197, 94, 0.45); cursor: pointer;">🎯 בחר שלב בשביל לנצח</button>
+            <button id="restart-btn" class="btn" style="padding: 12px 18px; font-size: 14.5px; background: #334155; color: #cbd5e1; border: 1.5px solid #64748b; cursor: pointer;">🔄 התחל מגל 1</button>
+            <button id="game-over-home-btn" class="btn" style="padding: 12px 20px; font-size: 15px; background: #1e293b; color: #94a3b8; border: 1.5px solid #475569; cursor: pointer;">🏠 מסך ראשי</button>
         </div>
     </div>
 
@@ -1899,9 +1905,10 @@
         <p>הבסת את כל 50 סוגי המפלצות והצלת את הממלכה כולה! אתה אלוף הקשתים האגדי!</p>
         <p style="font-size: 22px; color: #f59e0b;">הגעת לגל: 50 | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">0</span> | ניקוד סופי: <span id="victory-score">0</span> | 👑 שיא: <span id="victory-high-score">0</span></p>
         <p id="victory-new-high-score-msg" style="display: none; font-size: 18px; color: #4ade80; font-weight: bold; margin-top: 4px;">🎉 שברת שיא נקודות חדש!</p>
-        <div style="display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
-            <button id="victory-restart-btn" class="btn" style="padding: 12px 28px; font-size: 17px; background: linear-gradient(135deg, #22c55e, #16a34a); color: #ffffff; border: 1.5px solid #4ade80; box-shadow: 0 0 16px rgba(34, 197, 94, 0.45); cursor: pointer;">🔄 שחק שוב מהתחלה</button>
-            <button id="victory-home-btn" class="btn" style="padding: 12px 28px; font-size: 17px; background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff; border: 1.5px solid #38bdf8; box-shadow: 0 0 16px rgba(2, 132, 199, 0.45); cursor: pointer;">🏠 כנס למסך הבית</button>
+        <div style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
+            <button id="victory-stage-select-btn" class="btn" style="padding: 12px 24px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); color: #ffffff; border: 1.5px solid #4ade80; box-shadow: 0 0 16px rgba(34, 197, 94, 0.45); cursor: pointer;">🎯 בחר שלב בשביל לנצח</button>
+            <button id="victory-restart-btn" class="btn" style="padding: 12px 18px; font-size: 14.5px; background: #334155; color: #cbd5e1; border: 1.5px solid #64748b; cursor: pointer;">🔄 התחל מגל 1</button>
+            <button id="victory-home-btn" class="btn" style="padding: 12px 20px; font-size: 15px; background: #1e293b; color: #94a3b8; border: 1.5px solid #475569; cursor: pointer;">🏠 מסך ראשי</button>
         </div>
     </div>
 
@@ -1942,6 +1949,42 @@
             </button>
         </div>
         <button id="in-game-jump-close-btn" class="btn" style="background: #334155; font-size: 13px; padding: 6px 20px;">סגור וחזור למשחק</button>
+    </div>
+
+    <!-- מודל בחירת שלב בשביל לנצח (הצגת שלבים שנוצחו וכניסה מתחילתם) -->
+    <div id="stage-select-victory-modal" class="overlay hidden" style="z-index: 55;">
+        <div style="background: #0f172a; border: 2px solid #22c55e; border-radius: 18px; padding: 22px 24px; max-width: 620px; width: 94%; box-shadow: 0 0 35px rgba(34, 197, 94, 0.4); text-align: right; box-sizing: border-box; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 10px; margin-bottom: 14px;">
+                <h2 style="color: #4ade80; margin: 0; font-size: 21px; display: flex; align-items: center; gap: 8px;">
+                    🎯 בחר שלב בשביל לנצח
+                </h2>
+                <button id="close-stage-select-victory-btn" class="btn" style="background: #334155; font-size: 14px; padding: 4px 12px; border-radius: 8px; cursor: pointer;">✖️</button>
+            </div>
+            
+            <p style="font-size: 13.5px; color: #cbd5e1; margin-top: 0; margin-bottom: 14px; line-height: 1.5;">
+                כאן מוצגים כל השלבים שניצחת! באפשרותך להיכנס לכל שלב שנוצח (או לשלב הבא שנפתח) ולהתחיל אותו <b>מההתחלה שלו</b> במשחק מלא ואמיתי.
+            </p>
+
+            <!-- Quick play bar -->
+            <div style="display: flex; gap: 10px; margin-bottom: 16px; justify-content: center; flex-wrap: wrap;">
+                <button id="stage-select-play-latest-btn" class="btn" style="background: linear-gradient(135deg, #22c55e, #16a34a); border: 1.5px solid #4ade80; color: #ffffff; font-size: 14px; font-weight: bold; padding: 9px 20px; border-radius: 12px; cursor: pointer; box-shadow: 0 0 15px rgba(34, 197, 94, 0.4);">
+                    ▶️ שחק מהשלב הכי מתקדם (גל <span id="latest-unlocked-wave-label">1</span>)
+                </button>
+                <button id="stage-select-play-wave1-btn" class="btn" style="background: #1e293b; border: 1.5px solid #64748b; color: #cbd5e1; font-size: 13.5px; padding: 9px 18px; border-radius: 12px; cursor: pointer;">
+                    🔄 התחל מגל 1
+                </button>
+            </div>
+
+            <div style="font-size: 13.5px; font-weight: bold; color: #f59e0b; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(148, 163, 184, 0.25); padding-bottom: 6px;">
+                <span>רשימת 50 השלבים:</span>
+                <span id="beaten-stages-counter-label" style="color: #4ade80; font-size: 13px;">נוצחו: 0 / 50</span>
+            </div>
+
+            <!-- רשת 50 השלבים -->
+            <div id="stage-select-victory-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; max-height: 50vh; overflow-y: auto; padding: 4px;">
+                <!-- נטען דינמית באמצעות JS -->
+            </div>
+        </div>
     </div>
 
     <!-- מודל בחירת יכולות לרקעים (נפתח בלחיצה על 'רוצים יכולות לרקעים לחצו כאן') -->
@@ -7547,6 +7590,7 @@ function handleWaveSpawning() {
 
     // Check wave completion
     if (waveKillsCurrent >= waveKillsNeeded) {
+        markWaveAsBeaten(currentWave);
         if (currentWave < MAX_WAVES) {
             startWave(currentWave + 1);
         } else {
@@ -8520,7 +8564,7 @@ function triggerVictory() {
     victoryScreen.classList.remove('hidden');
 }
 
-function resetGame() {
+function resetGame(waveToStart = 1) {
     upgrades = {
         fireDelay: 18,
         arrowSpeed: 8,
@@ -8606,7 +8650,7 @@ function resetGame() {
     startScreen.classList.add('hidden');
 
     updateHUD();
-    startWave(1);
+    startWave(waveToStart);
     gameState = 'playing';
 }
 
@@ -9637,7 +9681,197 @@ if (closeTestModalBtn && testModeModal) {
     };
 }
 
-// כפתור התחל משחק (משחק רגיל: תמיד מגל 1, ללא צ'אט וללא קפיצות)
+
+/* -------------------------------------------------------------
+   STAGE SELECTION FOR VICTORY ("בחר שלב בשביל לנצח")
+------------------------------------------------------------- */
+let maxBeatenWave = 0;
+let beatenWaves = new Set();
+
+function initBeatenWaves() {
+    try {
+        const savedMax = localStorage.getItem('archer_game_max_beaten_wave');
+        if (savedMax !== null) {
+            maxBeatenWave = Math.max(0, parseInt(savedMax) || 0);
+        }
+        const savedBeaten = localStorage.getItem('archer_game_beaten_waves');
+        if (savedBeaten) {
+            const arr = JSON.parse(savedBeaten);
+            if (Array.isArray(arr)) {
+                arr.forEach(w => {
+                    const parsed = parseInt(w);
+                    if (parsed > 0) beatenWaves.add(parsed);
+                });
+            }
+        }
+        for (let i = 1; i <= maxBeatenWave; i++) {
+            beatenWaves.add(i);
+        }
+    } catch (e) {}
+    updateBeatenWavesUI();
+}
+
+function markWaveAsBeaten(waveNum) {
+    if (!beatenWaves.has(waveNum)) {
+        beatenWaves.add(waveNum);
+    }
+    if (waveNum > maxBeatenWave) {
+        maxBeatenWave = waveNum;
+    }
+    try {
+        localStorage.setItem('archer_game_max_beaten_wave', maxBeatenWave.toString());
+        localStorage.setItem('archer_game_beaten_waves', JSON.stringify(Array.from(beatenWaves)));
+    } catch (e) {}
+    updateBeatenWavesUI();
+    addFloatingText(canvas.width / 2, canvas.height / 2 - 90, `🎉 גל ${waveNum} נוצח בהצלחה! השלב הבא נפתח!`, '#4ade80');
+}
+
+function updateBeatenWavesUI() {
+    const startBadgeCount = document.getElementById('start-screen-beaten-count');
+    if (startBadgeCount) {
+        startBadgeCount.innerText = beatenWaves.size;
+    }
+    const latestLabel = document.getElementById('latest-unlocked-wave-label');
+    if (latestLabel) {
+        const nextWave = Math.min(MAX_WAVES, maxBeatenWave + 1);
+        latestLabel.innerText = nextWave;
+    }
+    const counterLabel = document.getElementById('beaten-stages-counter-label');
+    if (counterLabel) {
+        counterLabel.innerText = `נוצחו: ${beatenWaves.size} / ${MAX_WAVES}`;
+    }
+}
+
+function openStageSelectVictoryModal() {
+    updateBeatenWavesUI();
+    renderStageSelectVictoryList();
+    const modal = document.getElementById('stage-select-victory-modal');
+    if (modal) modal.classList.remove('hidden');
+}
+
+function closeStageSelectVictoryModal() {
+    const modal = document.getElementById('stage-select-victory-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function renderStageSelectVictoryList() {
+    const container = document.getElementById('stage-select-victory-list');
+    if (!container) return;
+    container.innerHTML = '';
+    
+    const nextUnlocked = Math.min(MAX_WAVES, maxBeatenWave + 1);
+    
+    for (let w = 1; w <= MAX_WAVES; w++) {
+        const isBeaten = beatenWaves.has(w);
+        const isCurrent = (w === nextUnlocked);
+        const isUnlocked = isBeaten || isCurrent || (w === 1);
+        
+        const species = MONSTER_SPECIES[w - 1] || { name: `מפלצת ${w}` };
+        const biome = getWaveBiome(w);
+        
+        const card = document.createElement('div');
+        card.style.borderRadius = '10px';
+        card.style.padding = '10px 8px';
+        card.style.textAlign = 'center';
+        card.style.transition = 'all 0.2s ease';
+        card.style.userSelect = 'none';
+        card.style.boxSizing = 'border-box';
+        
+        let statusBadge = '';
+        if (isBeaten) {
+            card.style.background = 'rgba(34, 197, 94, 0.15)';
+            card.style.border = '1.5px solid #22c55e';
+            card.style.cursor = 'pointer';
+            statusBadge = '<span style="color: #4ade80; font-size: 11px; font-weight: bold;">🏆 נוצח!</span>';
+        } else if (isCurrent) {
+            card.style.background = 'rgba(245, 158, 11, 0.2)';
+            card.style.border = '2px solid #f59e0b';
+            card.style.boxShadow = '0 0 12px rgba(245, 158, 11, 0.4)';
+            card.style.cursor = 'pointer';
+            statusBadge = '<span style="color: #facc15; font-size: 11px; font-weight: bold;">⚔️ שלב הבא!</span>';
+        } else if (w === 1) {
+            card.style.background = 'rgba(56, 189, 248, 0.15)';
+            card.style.border = '1.5px solid #38bdf8';
+            card.style.cursor = 'pointer';
+            statusBadge = '<span style="color: #38bdf8; font-size: 11px; font-weight: bold;">🔓 התחלה</span>';
+        } else {
+            card.style.background = 'rgba(15, 23, 42, 0.6)';
+            card.style.border = '1px solid rgba(148, 163, 184, 0.2)';
+            card.style.opacity = '0.45';
+            card.style.cursor = 'not-allowed';
+            statusBadge = `<span style="color: #94a3b8; font-size: 10.5px;">🔒 נעול (גל ${w-1})</span>`;
+        }
+        
+        card.innerHTML = `
+            <div style="font-weight: bold; font-size: 14px; color: #f8fafc; margin-bottom: 2px;">גל ${w}</div>
+            <div style="font-size: 11px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px;" title="${species.name}">
+                ${biome.icon} ${species.name}
+            </div>
+            ${statusBadge}
+        `;
+        
+        if (isUnlocked) {
+            card.onmouseenter = () => {
+                card.style.transform = 'translateY(-2px) scale(1.03)';
+                card.style.filter = 'brightness(1.2)';
+            };
+            card.onmouseleave = () => {
+                card.style.transform = 'none';
+                card.style.filter = 'none';
+            };
+            card.onclick = () => {
+                startStageToWin(w);
+            };
+        } else {
+            card.onclick = () => {
+                if (sfx && sfx.playWallHit) sfx.playWallHit();
+                alert(`עליך לנצח תחילה את גל ${w - 1} כדי לפתוח את שלב זה!`);
+            };
+        }
+        
+        container.appendChild(card);
+    }
+}
+
+function startStageToWin(chosenWave) {
+    chosenWave = Math.max(1, Math.min(MAX_WAVES, parseInt(chosenWave) || 1));
+    closeStageSelectVictoryModal();
+    
+    isTestMode = false; // משחק חוקי מלא לניצחונות ולשיאים!
+    sfx.init();
+    
+    // איפוס מלא של הלוח והשחקן לקראת הגל הנבחר
+    resetGame(chosenWave);
+    
+    // אם בוחרים שלב מעל גל 1, מעניקים נקודות שדרוג ודרגה בהתאם לשלב כדי לאפשר התמודדות
+    const startingLevel = chosenWave - 1;
+    if (startingLevel > 0) {
+        upgrades.level = startingLevel;
+        levelDisplay.innerText = startingLevel;
+        let xpReq = 80;
+        for (let i = 0; i < startingLevel; i++) {
+            xpReq = Math.floor(xpReq * 1.35);
+        }
+        upgrades.xpToNext = xpReq;
+        pendingUpgradePoints = startingLevel;
+    }
+    
+    // התחלת הגל בדיוק מההתחלה שלו!
+    startWave(chosenWave);
+    updateHUD();
+    
+    if (startingLevel >= 12 && !wizardClassChosen) {
+        triggerWizardSelection();
+    } else if (pendingUpgradePoints > 0) {
+        triggerUpgradeChoice();
+    } else {
+        gameState = 'playing';
+    }
+}
+
+// קריאה לאתחול נתוני השלבים שנוצחו
+initBeatenWaves();
+// כפתור בחר שלב בשביל לנצח (פותח את חלון בחירת השלבים שניצחת)
 const startBtn = document.getElementById('start-btn');
 if (startBtn) {
     startBtn.onclick = (e) => {
@@ -9645,9 +9879,48 @@ if (startBtn) {
             e.preventDefault();
             e.stopPropagation();
         }
-        isTestMode = false;
-        jumpToWave(1, false, false);
+        openStageSelectVictoryModal();
     };
+}
+
+// כפתורי בחירת שלב בשביל לנצח ממסכי סיום וניצחון
+const gameOverStageSelectBtn = document.getElementById('game-over-stage-select-btn');
+if (gameOverStageSelectBtn) {
+    gameOverStageSelectBtn.onclick = () => openStageSelectVictoryModal();
+}
+
+const victoryStageSelectBtn = document.getElementById('victory-stage-select-btn');
+if (victoryStageSelectBtn) {
+    victoryStageSelectBtn.onclick = () => openStageSelectVictoryModal();
+}
+
+// כפתורי סגירה ופעולות מהירות במודל בחירת שלב בשביל לנצח
+const closeStageSelectVictoryBtn = document.getElementById('close-stage-select-victory-btn');
+if (closeStageSelectVictoryBtn) {
+    closeStageSelectVictoryBtn.onclick = () => closeStageSelectVictoryModal();
+}
+
+const stageSelectPlayLatestBtn = document.getElementById('stage-select-play-latest-btn');
+if (stageSelectPlayLatestBtn) {
+    stageSelectPlayLatestBtn.onclick = () => {
+        const nextWave = Math.min(MAX_WAVES, maxBeatenWave + 1);
+        startStageToWin(nextWave);
+    };
+}
+
+const stageSelectPlayWave1Btn = document.getElementById('stage-select-play-wave1-btn');
+if (stageSelectPlayWave1Btn) {
+    stageSelectPlayWave1Btn.onclick = () => startStageToWin(1);
+}
+
+// סגירת מודל בלחיצה על הרקע הכהה
+const stageSelectVictoryModalEl = document.getElementById('stage-select-victory-modal');
+if (stageSelectVictoryModalEl) {
+    stageSelectVictoryModalEl.addEventListener('click', (e) => {
+        if (e.target === stageSelectVictoryModalEl) {
+            closeStageSelectVictoryModal();
+        }
+    });
 }
 
 // כפתורי בדיקת משחק (קפיצה לשלב ולדרגה שנבחרו / משחק עם צ'אט)
