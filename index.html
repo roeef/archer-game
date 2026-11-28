@@ -22,7 +22,6 @@
             margin: 0;
             padding: 0;
             position: fixed;
-            touch-action: none;
             -webkit-overflow-scrolling: none;
             overscroll-behavior: none;
             display: flex;
@@ -51,7 +50,6 @@
             max-width: 100vw;
             max-height: 100vh;
             overflow: hidden;
-            touch-action: none;
             user-select: none;
             -webkit-user-select: none;
             display: flex;
@@ -69,6 +67,12 @@
             touch-action: none;
             user-select: none;
             -webkit-user-select: none;
+        }
+
+        button, .btn, .diff-pill, .hud-action-btn, select, input {
+            touch-action: manipulation;
+            pointer-events: auto !important;
+            cursor: pointer;
         }
 
         /* Top HUD */
@@ -224,6 +228,8 @@
             z-index: 20;
             text-align: center;
             padding: 14px 20px;
+            pointer-events: auto;
+            touch-action: auto;
         }
 
         .overlay.hidden {
@@ -2489,6 +2495,8 @@ const sfx = new SoundEffects();
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
+let player = null;
+
 // התאמה דינמית מושלמת של הלוח לאורך ולרוחב המסך (ללא מתיחה וללא אפשרות יציאה מהמסך)
 function resizeGameCanvas() {
     const container = document.getElementById('game-container');
@@ -2598,7 +2606,6 @@ function isMobileDevice() {
 }
 
 // Game Data
-let player = null;
 let arrows = [];
 let monsters = [];
 let monsterBullets = [];
