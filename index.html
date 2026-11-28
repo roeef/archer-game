@@ -983,23 +983,35 @@
             transform: translateY(-1px);
             color: #fff;
         }
-        .diff-pill.active[data-diff="easy"] {
-            background: rgba(16, 185, 129, 0.2);
+        .diff-pill.active[data-diff="beginner"] {
+            background: rgba(14, 165, 233, 0.25);
+            border-color: #0ea5e9;
+            color: #38bdf8;
+            box-shadow: 0 0 14px rgba(14, 165, 233, 0.45);
+        }
+        .diff-pill.active[data-diff="good"] {
+            background: rgba(16, 185, 129, 0.25);
             border-color: #10b981;
             color: #34d399;
             box-shadow: 0 0 14px rgba(16, 185, 129, 0.45);
         }
-        .diff-pill.active[data-diff="normal"] {
-            background: rgba(59, 130, 246, 0.2);
+        .diff-pill.active[data-diff="advanced"] {
+            background: rgba(59, 130, 246, 0.25);
             border-color: #3b82f6;
             color: #60a5fa;
             box-shadow: 0 0 14px rgba(59, 130, 246, 0.45);
         }
-        .diff-pill.active[data-diff="hard"] {
-            background: rgba(239, 68, 68, 0.2);
-            border-color: #ef4444;
-            color: #f87171;
-            box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+        .diff-pill.active[data-diff="master"] {
+            background: rgba(245, 158, 11, 0.25);
+            border-color: #f59e0b;
+            color: #fbbf24;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+        }
+        .diff-pill.active[data-diff="ultimate_master"] {
+            background: rgba(244, 63, 94, 0.25);
+            border-color: #f43f5e;
+            color: #fb7185;
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.6);
         }
 
         /* Custom Sliders Styling (חיים התחלתיים ומהירות מפלצות) */
@@ -1586,9 +1598,11 @@
                 ⚙️ בחר רמת קושי למשחק:
             </div>
             <div class="difficulty-container">
-                <button class="diff-pill" data-diff="easy" title="חצי מכמות המפלצות בכל גל">🌱 קל (חצי מפלצות)</button>
-                <button class="diff-pill active" data-diff="normal" title="כמות מפלצות רגילה">⚔️ רגיל</button>
-                <button class="diff-pill" data-diff="hard" title="כפול מפלצות בכל גל!">🔥 קשה (כפול מפלצות)</button>
+                <button class="diff-pill" data-diff="beginner" title="רבע מכמות המפלצות בכל גל">🌱 מתחיל (1/4)</button>
+                <button class="diff-pill" data-diff="good" title="חצי מכמות המפלצות בכל גל">👍 טוב (1/2)</button>
+                <button class="diff-pill active" data-diff="advanced" title="כמות מפלצות רגילה">⚔️ מתקדם (רגיל)</button>
+                <button class="diff-pill" data-diff="master" title="כפול מפלצות בכל גל!">🏆 מאסטר (כפול 2)</button>
+                <button class="diff-pill" data-diff="ultimate_master" title="פי 4 מפלצות בכל גל!">👑 מאסטר אולטימטיבי (כפול 4!)</button>
             </div>
             <div style="margin-top: 10px; font-size: 16px; font-weight: bold; color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.4);">
                 👑 שיא נקודות נוכחי: <span id="start-high-score">0</span>
@@ -1774,9 +1788,11 @@
         </div>
         <div style="margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
             <span style="font-size: 13px; color: #94a3b8; font-weight: bold;">קושי:</span>
-            <button class="diff-pill" data-diff="easy">🌱 קל (חצי)</button>
-            <button class="diff-pill active" data-diff="normal">⚔️ רגיל</button>
-            <button class="diff-pill" data-diff="hard">🔥 קשה (כפול)</button>
+            <button class="diff-pill" data-diff="beginner">🌱 מתחיל (1/4)</button>
+            <button class="diff-pill" data-diff="good">👍 טוב (1/2)</button>
+            <button class="diff-pill active" data-diff="advanced">⚔️ מתקדם (רגיל)</button>
+            <button class="diff-pill" data-diff="master">🏆 מאסטר (כפול 2)</button>
+            <button class="diff-pill" data-diff="ultimate_master">👑 מאסטר אולטימטיבי (כפול 4)</button>
         </div>
         <button id="in-game-jump-close-btn" class="btn" style="background: #334155; font-size: 13px; padding: 6px 20px;">סגור וחזור למשחק</button>
     </div>
@@ -2393,6 +2409,7 @@ let floatingTexts = [];
 let xpOrbs = [];
 let decoys = [];
 let hauntedWalls = [];
+let biomeHazards = [];
 let discoveredSpeciesIds = new Set();
 
 // Weapons System & Coins (קנייה ולבישת נשקים)
@@ -2515,42 +2532,65 @@ function updateHighScoreDisplays() {
 }
 let frameCount = 0;
 
-/* רמת קושי של המשחק (קל = חצי מפלצות, רגיל = רגיל, קשה = כפול מפלצות) */
-let gameDifficulty = 'normal'; // 'easy', 'normal', 'hard'
+/* רמת קושי של המשחק (מתחיל = 1/4 מפלצות, טוב = חצי, מתקדם = רגיל, מאסטר = כפול 2, מאסטר אולטימטיבי = כפול 4!) */
+let gameDifficulty = 'advanced'; // 'beginner', 'good', 'advanced', 'master', 'ultimate_master'
 const DIFFICULTY_SETTINGS = {
-    easy: {
-        id: 'easy',
-        name: 'קל',
-        badge: '🌱 קל (חצי)',
+    beginner: {
+        id: 'beginner',
+        name: 'מתחיל',
+        badge: '🌱 מתחיל (1/4 מפלצות)',
+        color: '#38bdf8',
+        border: '#0ea5e9',
+        bg: 'rgba(14, 165, 233, 0.18)',
+        multiplier: 0.25, // חלקי 4 מפלצות!
+        spawnRateFactor: 1.75
+    },
+    good: {
+        id: 'good',
+        name: 'טוב',
+        badge: '👍 טוב (חצי מפלצות)',
         color: '#34d399',
         border: '#10b981',
-        bg: 'rgba(16, 185, 129, 0.15)',
-        multiplier: 0.5,
-        spawnRateFactor: 1.35 // מפלצות יוצאות לאט יותר ומרווחות יותר
+        bg: 'rgba(16, 185, 129, 0.18)',
+        multiplier: 0.5, // חלקי 2 מפלצות!
+        spawnRateFactor: 1.35
     },
-    normal: {
-        id: 'normal',
-        name: 'רגיל',
-        badge: '⚔️ רגיל',
+    advanced: {
+        id: 'advanced',
+        name: 'מתקדם',
+        badge: '⚔️ מתקדם (רגיל)',
         color: '#60a5fa',
         border: '#3b82f6',
-        bg: 'rgba(59, 130, 246, 0.15)',
-        multiplier: 1.0,
+        bg: 'rgba(59, 130, 246, 0.18)',
+        multiplier: 1.0, // כמות מפלצות רגילה
         spawnRateFactor: 1.0
     },
-    hard: {
-        id: 'hard',
-        name: 'קשה',
-        badge: '🔥 קשה (כפול!)',
-        color: '#f87171',
-        border: '#ef4444',
-        bg: 'rgba(239, 68, 68, 0.15)',
-        multiplier: 2.0,
-        spawnRateFactor: 0.65 // מפלצות יוצאות מהר יותר ואינטנסיבי יותר
+    master: {
+        id: 'master',
+        name: 'מאסטר',
+        badge: '🏆 מאסטר (כפול 2 מפלצות!)',
+        color: '#fbbf24',
+        border: '#f59e0b',
+        bg: 'rgba(245, 158, 11, 0.18)',
+        multiplier: 2.0, // כפול 2 מפלצות!
+        spawnRateFactor: 0.6
+    },
+    ultimate_master: {
+        id: 'ultimate_master',
+        name: 'מאסטר אולטימטיבי',
+        badge: '👑 מאסטר אולטימטיבי (כפול 4 מפלצות!)',
+        color: '#fb7185',
+        border: '#f43f5e',
+        bg: 'rgba(244, 63, 94, 0.22)',
+        multiplier: 4.0, // כפול 4 מפלצות!
+        spawnRateFactor: 0.3
     }
 };
 
 function setDifficulty(diff) {
+    if (diff === 'easy') diff = 'good';
+    if (diff === 'normal') diff = 'advanced';
+    if (diff === 'hard') diff = 'master';
     if (!DIFFICULTY_SETTINGS[diff]) return;
     gameDifficulty = diff;
     const conf = DIFFICULTY_SETTINGS[diff];
@@ -3065,12 +3105,15 @@ function getPlayerFireDelay() {
 ------------------------------------------------------------- */
 function getScoreMultiplier() {
     // 1. קושי בסיסי:
-    // קל = חצי מפלצות (מקל) -> 0.5x
-    // רגיל = 1.0x
-    // קשה = כפול מפלצות (מקשה) -> 2.0x
+    // מתחיל = 1/4 מפלצות -> 0.25x
+    // טוב = חצי מפלצות -> 0.5x
+    // מתקדם = רגיל -> 1.0x
+    // מאסטר = כפול 2 מפלצות -> 2.0x
+    // מאסטר אולטימטיבי = כפול 4 מפלצות -> 4.0x
     let diffMult = 1.0;
-    if (gameDifficulty === 'easy') diffMult = 0.5;
-    else if (gameDifficulty === 'hard') diffMult = 2.0;
+    if (DIFFICULTY_SETTINGS[gameDifficulty]) {
+        diffMult = DIFFICULTY_SETTINGS[gameDifficulty].multiplier;
+    }
 
     // 2. מפלצות: כשהמדד גבוה זה מקשה -> מכפילים ישירות במכפיל המדד!
     const monsterFactor = monsterSpeedMultiplierSetting
@@ -3103,9 +3146,8 @@ function updateScoreMultiplierPreview() {
     const breakdownEl = document.getElementById('score-multiplier-breakdown');
     if (!valEl || !breakdownEl) return;
 
-    let diffText = 'רגיל (1.0x)';
-    if (gameDifficulty === 'easy') diffText = 'קל (0.5x)';
-    else if (gameDifficulty === 'hard') diffText = 'קשה (2.0x)';
+    const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
+    let diffText = `${diffConf.name} (${diffConf.multiplier}x)`;
 
     valEl.innerText = `פי ${totalMult.toFixed(2)} (${Math.round(totalMult * 100)}% ניקוד)`;
     if (totalMult >= 1.5) valEl.style.color = '#4ade80';
@@ -3234,7 +3276,32 @@ class Player {
             dy *= 0.7071;
         }
 
-        const currentMoveSpeed = upgrades.moveSpeed * playerSpeedMultiplierSetting;
+        // השפעת סכנות וסביבה (דיונות חול מאיטות, קרח מאיץ, סלעי מחסה)
+        let biomeSpeedMultiplier = 1.0;
+        if (typeof biomeHazards !== 'undefined' && biomeHazards.length > 0) {
+            for (let hz of biomeHazards) {
+                if (!hz.active) continue;
+                const distToHz = Math.hypot(this.x - hz.x, this.y - hz.y);
+                if (hz.type === 'sand_dune' && distToHz < hz.radius + this.radius) {
+                    biomeSpeedMultiplier *= 0.65; // מאט את השחקן ב-35% בדיונות חול בדיוק לפי בקשת המשתמש!
+                    if (Math.random() < 0.25) {
+                        particles.push(new Particle(this.x, this.y + this.radius, '#fde047', 2.2, 0.8, 10));
+                    }
+                } else if (hz.type === 'ice_sheet' && distToHz < hz.radius + this.radius) {
+                    biomeSpeedMultiplier *= 1.45; // החלקה מהירה על קרח חלקלק!
+                    if (Math.random() < 0.2) {
+                        particles.push(new Particle(this.x, this.y + this.radius, '#e0f2fe', 2.5, 0.8, 10));
+                    }
+                } else if (hz.type === 'cavern_rock' && distToHz < hz.radius + this.radius) {
+                    // סלע מערה חוסם שחקן
+                    const angle = Math.atan2(this.y - hz.y, this.x - hz.x);
+                    this.x = hz.x + Math.cos(angle) * (hz.radius + this.radius);
+                    this.y = hz.y + Math.sin(angle) * (hz.radius + this.radius);
+                }
+            }
+        }
+
+        const currentMoveSpeed = upgrades.moveSpeed * playerSpeedMultiplierSetting * biomeSpeedMultiplier;
         this.x += dx * currentMoveSpeed;
         this.y += dy * currentMoveSpeed;
 
@@ -6337,6 +6404,14 @@ function drawArenaBackground(isPausedMode = false) {
         ctx.restore();
     }
 
+    // ציור ועדכון סכנות וסביבה אינטראקטיביות (דיונות חול במדבר, בריכות לבה, קרח, פקעות חומצה, ברקים וכו')
+    if (typeof biomeHazards !== 'undefined' && biomeHazards.length > 0) {
+        for (let hz of biomeHazards) {
+            if (!isPausedMode && gameState === 'playing' && !isPaused) hz.update();
+            hz.draw();
+        }
+    }
+
     // תגית אזור בפינה הימנית העליונה של הלוח
     ctx.save();
     ctx.font = 'bold 13px Assistant, sans-serif';
@@ -6346,6 +6421,261 @@ function drawArenaBackground(isPausedMode = false) {
     ctx.shadowBlur = 5;
     ctx.fillText(`${biome.icon} אזור: ${biome.name}`, canvas.width - 16, 24);
     ctx.restore();
+}
+
+/* -------------------------------------------------------------
+   BIOME HAZARDS & INTERACTIVE ABILITIES (יכולות וסכנות סביבתיות לכל אזור)
+------------------------------------------------------------- */
+class BiomeHazard {
+    constructor(type, x, y, extra = {}) {
+        this.type = type; // 'sand_dune', 'lava_geyser', 'ice_sheet', 'acid_pod', 'storm_strike', 'cosmic_rift', 'cavern_rock'
+        this.x = x;
+        this.y = y;
+        this.radius = extra.radius || 45;
+        this.timer = extra.timer || 0;
+        this.active = true;
+        this.state = 'idle'; // 'idle', 'warning', 'erupting'
+        this.pulse = Math.random() * Math.PI * 2;
+    }
+
+    update() {
+        this.pulse += 0.04;
+        
+        if (this.type === 'lava_geyser') {
+            this.timer++;
+            if (this.timer > 280) this.state = 'warning';
+            if (this.timer > 360) {
+                this.state = 'erupting';
+                if (this.timer === 361) {
+                    sfx.playFlame();
+                    for (let p = 0; p < 18; p++) {
+                        particles.push(new Particle(this.x, this.y, '#f97316', 3.5, 2.5, 22));
+                        particles.push(new Particle(this.x, this.y, '#ef4444', 3.0, 2.0, 20));
+                    }
+                    if (typeof monsters !== 'undefined') {
+                        for (let m of monsters) {
+                            if (m.alive && Math.hypot(m.x - this.x, m.y - this.y) < this.radius + m.radius + 20) {
+                                m.takeDamage(100);
+                                addFloatingText(m.x, m.y - 15, "100 🔥 סילון לבה!", "#f97316");
+                            }
+                        }
+                    }
+                }
+            }
+            if (this.timer > 400) {
+                this.timer = 0;
+                this.state = 'idle';
+            }
+        } else if (this.type === 'storm_strike') {
+            this.timer++;
+            if (this.timer > 300) this.state = 'warning';
+            if (this.timer > 370) {
+                this.state = 'erupting';
+                if (this.timer === 371) {
+                    sfx.playHit();
+                    for (let p = 0; p < 22; p++) {
+                        particles.push(new Particle(this.x, this.y, '#60a5fa', 4.0, 2.6, 22));
+                        particles.push(new Particle(this.x, this.y, '#ffffff', 3.2, 2.0, 18));
+                    }
+                    if (typeof monsters !== 'undefined') {
+                        for (let m of monsters) {
+                            if (m.alive && Math.hypot(m.x - this.x, m.y - this.y) < this.radius + m.radius + 35) {
+                                m.takeDamage(120);
+                                m.x += (m.x - this.x) * 0.35;
+                                m.y += (m.y - this.y) * 0.35;
+                                addFloatingText(m.x, m.y - 15, "120 ⚡ מכת ברק!", "#38bdf8");
+                            }
+                        }
+                    }
+                }
+            }
+            if (this.timer > 390) {
+                this.timer = 0;
+                this.state = 'idle';
+                this.x = 100 + Math.random() * (canvas.width - 200);
+                this.y = 80 + Math.random() * (canvas.height - 160);
+            }
+        }
+    }
+
+    draw() {
+        ctx.save();
+        if (this.type === 'sand_dune') {
+            // ערימת חול / דיונה מדברית (מאט את השחקן ב-35%)
+            ctx.fillStyle = 'rgba(217, 119, 6, 0.22)';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius * 0.6, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.font = 'bold 12px Assistant, sans-serif';
+            ctx.fillStyle = '#fde047';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🏜️ חול עמוק', this.x, this.y);
+        } else if (this.type === 'lava_geyser') {
+            // בריכת לבה מתפרצת
+            ctx.fillStyle = 'rgba(185, 28, 28, 0.35)';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2.5;
+            ctx.shadowColor = '#f97316';
+            ctx.shadowBlur = 10;
+            ctx.stroke();
+
+            if (this.state === 'warning') {
+                const warnR = this.radius + (this.timer % 20) * 1.5;
+                ctx.strokeStyle = 'rgba(251, 146, 60, 0.85)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, warnR, 0, Math.PI * 2);
+                ctx.stroke();
+            } else if (this.state === 'erupting') {
+                ctx.fillStyle = 'rgba(251, 146, 60, 0.7)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius + 15, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.font = 'bold 12px Assistant, sans-serif';
+            ctx.fillStyle = '#ffedd5';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(this.state === 'warning' ? '⚠️ רתיחה!' : (this.state === 'erupting' ? '🔥 סילון לבה!' : '🌋 לבה'), this.x, this.y);
+        } else if (this.type === 'ice_sheet') {
+            // משטח החלקה על קרח (+45% מהירות)
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
+            ctx.beginPath();
+            ctx.ellipse(this.x, this.y, this.radius * 1.25, this.radius * 0.75, 0.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(186, 230, 253, 0.65)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.font = 'bold 12px Assistant, sans-serif';
+            ctx.fillStyle = '#e0f2fe';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('❄️ קרח חלקלק', this.x, this.y);
+        } else if (this.type === 'acid_pod') {
+            // פקעת חומצה מתפוצצת
+            if (!this.active) { ctx.restore(); return; }
+            const r = this.radius + Math.sin(this.pulse * 2) * 3;
+            ctx.fillStyle = 'rgba(132, 204, 22, 0.4)';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#a3e635';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.font = '16px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🧪', this.x, this.y);
+        } else if (this.type === 'storm_strike') {
+            // מוקד מכת ברק
+            if (this.state === 'warning') {
+                ctx.strokeStyle = 'rgba(96, 165, 250, 0.85)';
+                ctx.lineWidth = 2.5;
+                ctx.shadowColor = '#60a5fa';
+                ctx.shadowBlur = 12;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius + Math.sin(this.pulse * 4) * 8, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.font = 'bold 12px Assistant, sans-serif';
+                ctx.fillStyle = '#93c5fd';
+                ctx.textAlign = 'center';
+                ctx.fillText('⚡ אזהרת ברק!', this.x, this.y - this.radius - 8);
+            } else if (this.state === 'erupting') {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius + 15, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        } else if (this.type === 'cosmic_rift') {
+            // קרע כבידה קוסמי שמאיץ חיצים
+            const r = this.radius + Math.sin(this.pulse) * 6;
+            const riftGrad = ctx.createRadialGradient(this.x, this.y, 5, this.x, this.y, r);
+            riftGrad.addColorStop(0, '#c084fc');
+            riftGrad.addColorStop(0.6, 'rgba(147, 51, 234, 0.4)');
+            riftGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = riftGrad;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = 'bold 13px Assistant, sans-serif';
+            ctx.fillStyle = '#fde047';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🌌 קרע קוסמי (מאיץ חיצים)', this.x, this.y - r - 8);
+        } else if (this.type === 'cavern_rock') {
+            // סלע מחסה
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.font = 'bold 12px Assistant, sans-serif';
+            ctx.fillStyle = '#cbd5e1';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🪨 סלע מחסה', this.x, this.y);
+        }
+        ctx.restore();
+    }
+}
+
+function initBiomeHazards(biome, waveNum) {
+    biomeHazards = [];
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    
+    if (biome.type === 'sand') {
+        // מדבר: 3 ערימות חול ודיונות שמאיטות את התנועה בדיוק לפי בקשת המשתמש!
+        biomeHazards.push(new BiomeHazard('sand_dune', cx - 180, cy - 80, { radius: 60 }));
+        biomeHazards.push(new BiomeHazard('sand_dune', cx + 170, cy + 90, { radius: 65 }));
+        biomeHazards.push(new BiomeHazard('sand_dune', cx + 40, cy - 130, { radius: 55 }));
+    } else if (biome.type === 'magma') {
+        // לבה: 2 בריכות גייזר שפולטות סילוני אש
+        biomeHazards.push(new BiomeHazard('lava_geyser', cx - 190, cy + 70, { radius: 42 }));
+        biomeHazards.push(new BiomeHazard('lava_geyser', cx + 190, cy - 70, { radius: 42 }));
+    } else if (biome.type === 'snow') {
+        // טונדרה: 2 משטחי החלקה של קרח חלקלק (+45% מהירות!)
+        biomeHazards.push(new BiomeHazard('ice_sheet', cx - 160, cy - 90, { radius: 55 }));
+        biomeHazards.push(new BiomeHazard('ice_sheet', cx + 150, cy + 80, { radius: 55 }));
+    } else if (biome.type === 'acid') {
+        // ביצה: 3 פקעות חומצה מתפוצצות במגע חץ או מפלצת
+        biomeHazards.push(new BiomeHazard('acid_pod', cx - 180, cy + 90, { radius: 24 }));
+        biomeHazards.push(new BiomeHazard('acid_pod', cx + 180, cy - 80, { radius: 24 }));
+        biomeHazards.push(new BiomeHazard('acid_pod', cx, cy + 140, { radius: 24 }));
+    } else if (biome.type === 'water') {
+        // ים וסופה: מוקד מכות ברק
+        biomeHazards.push(new BiomeHazard('storm_strike', cx, cy, { radius: 50 }));
+    } else if (biome.type === 'stone' && waveNum !== 7 && waveNum !== 11) {
+        // מערה: סלעי מחסה
+        biomeHazards.push(new BiomeHazard('cavern_rock', cx - 170, cy, { radius: 36 }));
+        biomeHazards.push(new BiomeHazard('cavern_rock', cx + 170, cy, { radius: 36 }));
+    } else if (biome.type === 'stars' || biome.type === 'royal') {
+        // קוסמי: קרע כבידה שמאיץ חיצים
+        biomeHazards.push(new BiomeHazard('cosmic_rift', cx, cy, { radius: 48 }));
+    }
 }
 
 /* -------------------------------------------------------------
@@ -6361,6 +6691,7 @@ function startWave(waveNum) {
 
     const biome = getWaveBiome(currentWave);
     initBiomeParticles(biome);
+    initBiomeHazards(biome, waveNum);
 
     // אתחול קירות רדופים בגל רוחות רפאים (רוחות חוצות אותם בחופשיות!)
     hauntedWalls = [];
@@ -6374,10 +6705,10 @@ function startWave(waveNum) {
         addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "👻 זהירות: קירות רדופים הופיעו! (רוחות רפאים חוצות דרכם בחופשיות!)", "#c084fc");
     }
 
-    // Kills needed to complete this wave (מותאם לרמת הקושי: קל = חצי, רגיל = רגיל, קשה = כפול)
+    // Kills needed to complete this wave (מותאם לרמת הקושי החדשה: מתחיל, טוב, מתקדם, מאסטר, מאסטר אולטימטיבי)
     const baseKills = 6 + waveNum * 2;
-    const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.normal;
-    waveKillsNeeded = Math.max(3, Math.round(baseKills * diffConf.multiplier));
+    const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
+    waveKillsNeeded = Math.max(2, Math.round(baseKills * diffConf.multiplier));
     waveDisplay.innerText = `${currentWave} / ${MAX_WAVES} [${biome.icon} ${biome.name}] (${diffConf.name}: ${waveKillsNeeded} מפלצות)`;
 
     // מפלצת ראשונה יוצאת מיד (תוך 15 פריימים = רבע שנייה) כדי שלעולם לא יהיה מסך שחור וריק ללא מפלצות!
@@ -6394,7 +6725,7 @@ function handleWaveSpawning() {
     waveSpawnTimer++;
 
     // קצב יציאת המפלצות מותאם לרמת הגל ולרמת הקושי
-    const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.normal;
+    const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
     const baseSpawnRate = Math.max(35, 110 - currentWave * 2);
     const spawnRate = Math.max(20, Math.round(baseSpawnRate * diffConf.spawnRateFactor));
 
@@ -7433,6 +7764,7 @@ function resetGame() {
     xpOrbs = [];
     decoys = [];
     hauntedWalls = [];
+    biomeHazards = [];
     coins = [];
     gunFireballs = [];
     thrownDaggers = [];
@@ -8430,6 +8762,7 @@ function goToHomeScreen() {
     xpOrbs = [];
     decoys = [];
     hauntedWalls = [];
+    biomeHazards = [];
     coins = [];
     gunFireballs = [];
     thrownDaggers = [];
@@ -8849,6 +9182,46 @@ function gameLoop() {
             }
         }
 
+        // פגיעת חץ בסכנות אזוריות (פיצוץ פקעות חומצה בביצה, האצה בקרע קוסמי, פגיעה בסלע מחסה)
+        if (arr.alive && typeof biomeHazards !== 'undefined' && biomeHazards.length > 0) {
+            for (let hz of biomeHazards) {
+                if (!hz.active) continue;
+                const dHz = Math.hypot(arr.x - hz.x, arr.y - hz.y);
+                if (hz.type === 'acid_pod' && dHz < hz.radius + 10) {
+                    hz.active = false;
+                    sfx.playExplosion();
+                    visualExplosions.push(new VisualExplosion(hz.x, hz.y, 85, '#84cc16'));
+                    for (let p = 0; p < 18; p++) {
+                        particles.push(new Particle(hz.x, hz.y, '#84cc16', 3.5, 2.0, 18));
+                        particles.push(new Particle(hz.x, hz.y, '#a3e635', 2.8, 1.6, 16));
+                    }
+                    addFloatingText(hz.x, hz.y - 20, "פיצוץ חומצה! 🧪 (150 נזק)", "#a3e635");
+                    if (typeof monsters !== 'undefined') {
+                        for (let m of monsters) {
+                            if (m.alive && Math.hypot(m.x - hz.x, m.y - hz.y) < 100) {
+                                m.takeDamage(150);
+                            }
+                        }
+                    }
+                    arr.alive = false;
+                    break;
+                } else if (hz.type === 'cavern_rock' && dHz < hz.radius + 6) {
+                    arr.alive = false;
+                    for (let p = 0; p < 4; p++) {
+                        particles.push(new Particle(arr.x, arr.y, '#94a3b8', 2, 1, 10));
+                    }
+                    break;
+                } else if (hz.type === 'cosmic_rift' && dHz < hz.radius && !arr.cosmicBoosted) {
+                    arr.cosmicBoosted = true;
+                    arr.speed = Math.min(22, arr.speed * 1.35);
+                    arr.damage = Math.round(arr.damage * 1.25);
+                    for (let p = 0; p < 6; p++) {
+                        particles.push(new Particle(arr.x, arr.y, '#fde047', 2.5, 0.8, 12));
+                    }
+                }
+            }
+        }
+
         // Check arrow collisions with monsters
         for (let j = 0; j < monsters.length; j++) {
             const m = monsters[j];
@@ -9027,7 +9400,7 @@ function gameLoop() {
 // אתחול רשימות השלבים בתיבות הבחירה והגדרות ברירת מחדל
 populateWaveDropdowns();
 populateLevelDropdown();
-setDifficulty('normal');
+setDifficulty('advanced');
 setStartingHp(100);
 setMonsterSpeedMultiplier(1.0);
 updateHighScoreDisplays();
