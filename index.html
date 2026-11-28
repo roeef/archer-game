@@ -995,43 +995,6 @@
             color: #f87171;
             box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
         }
-        .mode-container {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 4px;
-        }
-        .mode-pill {
-            background: #1e293b;
-            border: 2px solid #334155;
-            color: #94a3b8;
-            font-size: 13.5px;
-            font-weight: bold;
-            padding: 7px 16px;
-            border-radius: 20px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .mode-pill:hover {
-            transform: translateY(-1px);
-            color: #fff;
-        }
-        .mode-pill.active[data-mode="normal"] {
-            background: rgba(59, 130, 246, 0.2);
-            border-color: #3b82f6;
-            color: #60a5fa;
-            box-shadow: 0 0 14px rgba(59, 130, 246, 0.45);
-        }
-        .mode-pill.active[data-mode="breeding"] {
-            background: rgba(244, 114, 182, 0.25);
-            border-color: #f472b6;
-            color: #f472b6;
-            box-shadow: 0 0 16px rgba(244, 114, 182, 0.55);
-        }
 
         /* Custom Sliders Styling (חיים התחלתיים ומהירות מפלצות) */
         .custom-settings-box {
@@ -1583,10 +1546,6 @@
                 <div class="hud-item">
                     <span id="diff-hud-badge" style="font-weight: bold; color: #60a5fa; background: rgba(59, 130, 246, 0.15); border: 1px solid #3b82f6; padding: 2px 8px; border-radius: 12px; font-size: 12.5px;">⚙️ רגיל</span>
                 </div>
-
-                <div class="hud-item" id="hud-breeding-badge-container" style="display: none;">
-                    <span id="hud-breeding-badge" style="font-weight: bold; color: #f472b6; background: rgba(244, 114, 182, 0.18); border: 1.5px solid #f472b6; padding: 2px 8px; border-radius: 12px; font-size: 12.5px; text-shadow: 0 0 6px rgba(244,114,182,0.6);">👶 מצב התרבות פעיל</span>
-                </div>
             </div>
 
             <div class="hud-item" style="pointer-events: auto; display: flex; gap: 6px; flex-wrap: wrap;">
@@ -1611,24 +1570,6 @@
             • <b>W, A, S, D</b> או <b>חיצים</b> — תנועה במרחב.<br>
             • <b>עכבר שמאלי</b> או <b>👆 מסך מגע</b> / <b>Ctrl</b> — כיוון וירי בחצים בקשת 🏹<br>
             • <b>רווח (Space)</b> — הקפאת / המשך משחק (Pause) | <b>C</b> / <b>T</b> — צ'אט משחק.
-        </div>
-
-        <!-- Game Mode Selection (מצב רגיל / מצב התרבות מפלצות ותינוקות) -->
-        <div style="margin-top: 12px; margin-bottom: 6px; text-align: center;">
-            <div style="font-size: 14.5px; font-weight: bold; color: #38bdf8; margin-bottom: 6px;">
-                🧬 בחר מצב משחק:
-            </div>
-            <div class="mode-container">
-                <button class="mode-pill active" data-mode="normal" id="mode-normal-btn" title="משחק רגיל ללא התרבות מפלצות">
-                    🛡️ מצב רגיל
-                </button>
-                <button class="mode-pill" data-mode="breeding" id="mode-breeding-btn" title="מפלצת שנשארת 10 שניות יולדת 2 תינוקות שגדלים ויכולים להוליד בעצמם!">
-                    👶 מצב התרבות מפלצות (תינוקות)
-                </button>
-            </div>
-            <div id="mode-description-hint" style="font-size: 12.5px; color: #94a3b8; margin-top: 6px;">
-                🛡️ <b>מצב רגיל:</b> מפלצות רגילות אינן יולדות תינוקות.
-            </div>
         </div>
 
         <!-- Difficulty Selection -->
@@ -4924,38 +4865,15 @@ function getLuckChanceText(level) {
 }
 
 class Monster {
-    constructor(species, isBaby = false, parent = null) {
+    constructor(species) {
         this.species = species;
-        this.isBaby = isBaby;
-        this.grownUp = false;
-        this.boardTime = 0;       // זמן שהות על הלוח במצב רגיל (פריימים)
-        this.grownTime = 0;       // זמן שהות על הלוח מאז שגדל למפלצת בוגרת (פריימים)
-        this.babyGrowthTimer = 0; // זמן גדילה כתינוק
-        this.babyGrowthDuration = 10 * 60; // 10 שניות לגדילה מתינוק למפלצת בוגרת
-        this.hasGivenBirth = false;
-        this.birthCooldown = 0;
-
-        const baseHp = Math.max(1, Math.round(species.hp * monsterHpMultiplierSetting));
-        this.targetRadius = species.radius;
-        this.targetMaxHp = baseHp;
-
-        if (this.isBaby && parent) {
-            // תינוק קטן יותר מהמפלצת שהולידה אותו
-            this.radius = Math.max(7, Math.round(parent.radius * 0.55));
-            this.maxHp = Math.max(1, Math.round(parent.maxHp * 0.5));
-            this.hp = this.maxHp;
-            this.speed = (species.speed * monsterSpeedMultiplierSetting) * 1.05;
-            this.touchDmg = Math.max(1, Math.round((species.touchDmg || 0) * monsterTouchDamageMultiplierSetting * 0.5));
-        } else {
-            this.maxHp = baseHp;
-            this.hp = this.maxHp;
-            this.radius = species.radius;
-            this.speed = species.speed * monsterSpeedMultiplierSetting;
-            this.touchDmg = Math.max(0, Math.round((species.touchDmg || 0) * monsterTouchDamageMultiplierSetting));
-        }
-
+        this.maxHp = Math.max(1, Math.round(species.hp * monsterHpMultiplierSetting));
+        this.hp = this.maxHp;
+        this.radius = species.radius;
+        this.speed = species.speed * monsterSpeedMultiplierSetting;
         this.color = species.color;
         this.type = species.type;
+        this.touchDmg = Math.max(0, Math.round((species.touchDmg || 0) * monsterTouchDamageMultiplierSetting));
         this.shootCd = species.shootCd ? Math.max(10, Math.round(species.shootCd / monsterFireRateMultiplierSetting)) : 0;
         this.shootTimer = Math.floor(Math.random() * (this.shootCd || 60));
         this.frozenTimer = 0; // זמן הקפאה של מכשף קרח
@@ -4968,51 +4886,17 @@ class Monster {
         this.xpToNext = (10 + species.id * 3) * 2;
         this.evolveGlowTimer = 0;
 
-        if (this.isBaby && parent) {
-            // מיקום ליד המפלצת ההורה
-            const ang = Math.random() * Math.PI * 2;
-            const dist = parent.radius + 16;
-            this.x = Math.max(25, Math.min(canvas.width - 25, parent.x + Math.cos(ang) * dist));
-            this.y = Math.max(25, Math.min(canvas.height - 25, parent.y + Math.sin(ang) * dist));
+        // Spawn on random edge
+        if (Math.random() < 0.5) {
+            this.x = Math.random() < 0.5 ? -30 : canvas.width + 30;
+            this.y = Math.random() * canvas.height;
         } else {
-            // Spawn on random edge
-            if (Math.random() < 0.5) {
-                this.x = Math.random() < 0.5 ? -30 : canvas.width + 30;
-                this.y = Math.random() * canvas.height;
-            } else {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() < 0.5 ? -30 : canvas.height + 30;
-            }
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() < 0.5 ? -30 : canvas.height + 30;
         }
 
         discoveredSpeciesIds.add(species.id);
         if (discoveredTypesEl) discoveredTypesEl.innerText = discoveredSpeciesIds.size;
-    }
-
-    giveBirth() {
-        if (!gameBreedingModeActive || !this.alive) return;
-        if (monsters.length >= 45) return; // הגנת ביצועים למניעת עומס יתר על הדפדפן
-
-        this.hasGivenBirth = true;
-        this.birthCooldown = 15 * 60; // 15 שניות צינון
-
-        // יצירת 2 תינוקות קטנים מאותו הסוג בדיוק
-        for (let b = 0; b < 2; b++) {
-            const baby = new Monster(this.species, true, this);
-            const ang = (b === 0 ? -1.1 : 1.1) + (Math.random() - 0.5) * 0.4;
-            const dist = this.radius + 18;
-            baby.x = Math.max(25, Math.min(canvas.width - 25, this.x + Math.cos(ang) * dist));
-            baby.y = Math.max(25, Math.min(canvas.height - 25, this.y + Math.sin(ang) * dist));
-            monsters.push(baby);
-
-            for (let p = 0; p < 7; p++) {
-                particles.push(new Particle(baby.x, baby.y, '#f472b6', 2.8, 1.8, 16));
-                particles.push(new Particle(baby.x, baby.y, '#38bdf8', 2.2, 1.4, 14));
-            }
-        }
-
-        sfx.playLevelUp();
-        addFloatingText(this.x, this.y - 25, "👶 נולדו 2 תינוקות!", "#f472b6");
     }
 
     update() {
@@ -5057,60 +4941,6 @@ class Monster {
                 const pushY = (this.y - player.y) / (distToPlayer || 1);
                 this.x = player.x + pushX * wallDist;
                 this.y = player.y + pushY * wallDist;
-            }
-        }
-
-        // מנגנון מצב התרבות מפלצות (Breeding Mode)
-        if (typeof gameBreedingModeActive !== 'undefined' && gameBreedingModeActive && this.alive) {
-            const isInBoard = (this.x >= 10 && this.x <= canvas.width - 10 && this.y >= 10 && this.y <= canvas.height - 10);
-            if (isInBoard) {
-                if (this.isBaby) {
-                    this.babyGrowthTimer++;
-                    const growthRatio = Math.min(1, this.babyGrowthTimer / this.babyGrowthDuration);
-                    const startRadius = Math.max(7, Math.round(this.targetRadius * 0.55));
-                    this.radius = Math.max(7, Math.round(startRadius + (this.targetRadius - startRadius) * growthRatio));
-
-                    // כשהתינוק משלים 10 שניות (600 פריימים), הוא גדל והופך למפלצת בוגרת!
-                    if (this.babyGrowthTimer >= this.babyGrowthDuration) {
-                        this.isBaby = false;
-                        this.grownUp = true;
-                        this.radius = this.targetRadius;
-                        this.maxHp = this.targetMaxHp;
-                        this.hp = Math.min(this.maxHp, this.hp + Math.round(this.targetMaxHp * 0.5));
-                        this.grownTime = 0;
-                        this.hasGivenBirth = false;
-
-                        addFloatingText(this.x, this.y - 25, "גדלתי למפלצת בוגרת! 👾✨", "#a855f7");
-                        for (let p = 0; p < 10; p++) {
-                            particles.push(new Particle(this.x, this.y, '#c084fc', 3.2, 2.0, 18));
-                        }
-                        sfx.playLevelUp();
-                    }
-                } else if (this.grownUp) {
-                    // מפלצת שגדלה מתינוקת למפלצת בוגרת:
-                    // "גם הם יכולים להוליד אים הוא היה 15 שניות על הלוח שהוא גדול"
-                    this.grownTime++;
-                    if (!this.hasGivenBirth && this.grownTime >= 15 * 60) {
-                        this.giveBirth();
-                    } else if (this.hasGivenBirth) {
-                        if (this.birthCooldown > 0) this.birthCooldown--;
-                        else if (this.grownTime >= (15 * 60 * 2)) {
-                            this.giveBirth();
-                        }
-                    }
-                } else {
-                    // מפלצת בוגרת מקורית:
-                    // "אם נשארת יותר מ-10 שניות על הלוח, אז נולד לה שני תינוקות קטנים"
-                    this.boardTime = (this.boardTime || 0) + 1;
-                    if (!this.hasGivenBirth && this.boardTime >= 10 * 60) {
-                        this.giveBirth();
-                    } else if (this.hasGivenBirth) {
-                        if (this.birthCooldown > 0) this.birthCooldown--;
-                        else if (this.boardTime >= 10 * 60 + 15 * 60) {
-                            this.giveBirth();
-                        }
-                    }
-                }
             }
         }
 
@@ -5499,20 +5329,8 @@ class Monster {
         ctx.fillStyle = this.type === 'boss' ? '#f59e0b' : '#ef4444';
         ctx.fillRect(-barW / 2, hpY, barW * hpPct, barH);
 
-        // אם המפלצת היא תינוק במצב התרבות - מד גדילה ורוד מתחת למד החיים
-        if (this.isBaby) {
-            const growBarH = 3;
-            const growPct = Math.min(1, this.babyGrowthTimer / this.babyGrowthDuration);
-            const babyBarY = isNearTopEdge ? (this.radius + 15) : (-this.radius - 8);
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-            ctx.fillRect(-barW / 2, babyBarY, barW, growBarH);
-            ctx.fillStyle = '#f472b6';
-            ctx.fillRect(-barW / 2, babyBarY, barW * growPct, growBarH);
-            ctx.strokeStyle = 'rgba(244, 114, 182, 0.7)';
-            ctx.lineWidth = 0.5;
-            ctx.strokeRect(-barW / 2, babyBarY, barW, growBarH);
-        } else if (this.xp > 0 && this.species.id < MAX_WAVES) {
-            // מד אחוזי התפתחות קריסטלי איזמרגד (אם המפלצת צברה ניסיון מעל 0)
+        // מד אחוזי התפתחות קריסטלי איזמרגד (אם המפלצת צברה ניסיון מעל 0)
+        if (this.xp > 0 && this.species.id < MAX_WAVES) {
             const xpBarH = 3;
             const xpPct = Math.min(1, this.xp / this.xpToNext);
             ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
@@ -5528,12 +5346,7 @@ class Monster {
         ctx.fillStyle = '#cbd5e1';
         ctx.font = '10px Tahoma';
         ctx.textAlign = 'center';
-        if (this.isBaby) {
-            const growthPct = Math.min(99, Math.floor((this.babyGrowthTimer / this.babyGrowthDuration) * 100));
-            ctx.fillStyle = '#f472b6';
-            ctx.font = 'bold 9.5px Tahoma';
-            ctx.fillText(`👶 תינוק רמה ${this.species.id} (${growthPct}%)`, 0, tagY);
-        } else if (this.xp > 0 && this.species.id < MAX_WAVES) {
+        if (this.xp > 0 && this.species.id < MAX_WAVES) {
             const pct = Math.min(99, Math.floor((this.xp / this.xpToNext) * 100));
             ctx.fillText(`רמה ${this.species.id} ${this.species.name} (${pct}%)`, 0, tagY);
         } else {
@@ -7409,11 +7222,6 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false) {
     startWave(waveNum);
     updateHUD();
 
-    const badgeContainer = document.getElementById('hud-breeding-badge-container');
-    if (badgeContainer) {
-        badgeContainer.style.display = gameBreedingModeActive ? 'flex' : 'none';
-    }
-
     if (activateChat && isTestMode) {
         setChatPlaysMode(true, true);
     } else {
@@ -7922,38 +7730,6 @@ document.querySelectorAll('.diff-pill').forEach(btn => {
     };
 });
 
-// בחירת מצב משחק (רגיל / התרבות מפלצות ותינוקות)
-let gameBreedingModeActive = false;
-
-function setGameMode(mode) {
-    gameBreedingModeActive = (mode === 'breeding');
-    document.querySelectorAll('.mode-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.mode === mode);
-    });
-    const hintEl = document.getElementById('mode-description-hint');
-    if (hintEl) {
-        if (gameBreedingModeActive) {
-            hintEl.innerHTML = '👶 <b>מצב התרבות מפלצות פעיל!</b> מפלצת שנשארת 10 שניות על הלוח יולדת 2 תינוקות. התינוקות גדלים, ואחרי 15 שניות כבוגרות יולדות גם הן!';
-            hintEl.style.color = '#f472b6';
-        } else {
-            hintEl.innerHTML = '🛡️ <b>מצב רגיל:</b> מפלצות רגילות אינן יולדות תינוקות.';
-            hintEl.style.color = '#94a3b8';
-        }
-    }
-    const badgeContainer = document.getElementById('hud-breeding-badge-container');
-    if (badgeContainer) {
-        badgeContainer.style.display = gameBreedingModeActive ? 'flex' : 'none';
-    }
-}
-
-document.querySelectorAll('.mode-pill').forEach(btn => {
-    btn.onclick = () => {
-        setGameMode(btn.dataset.mode);
-        sfx.init();
-        sfx.playHit();
-    };
-});
-
 // חיבור כל 11 המדדים (סליידרים, תיבות הקלדת מספר, וכפתורי בחירה מהירה)
 function bindSliderControl(sliderClass, inputClass, presetClass, dataAttr, setterFn) {
     document.querySelectorAll(sliderClass).forEach(slider => {
@@ -8213,8 +7989,6 @@ function goToHomeScreen() {
     if (slidersModal) slidersModal.classList.add('hidden');
     if (abilitiesHud) abilitiesHud.classList.add('hidden');
     if (chatPanel) chatPanel.classList.add('hidden');
-    const badgeContainer = document.getElementById('hud-breeding-badge-container');
-    if (badgeContainer) badgeContainer.style.display = 'none';
     setChatPlaysMode(false, false);
 
     // ניקוי מלא של שדה הקרב
