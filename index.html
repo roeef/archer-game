@@ -2,7 +2,10 @@
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>משחק הקשת: 50 סוגי מפלצות</title>
     <style>
         * {
@@ -1723,6 +1726,9 @@
             <button id="open-test-modal-btn" class="btn" style="padding: 13px 26px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); cursor: pointer;">
                 🧪 בדיקת משחק
             </button>
+        </div>
+        <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
+            ✨ גרסה מעודכנת באוויר (v2.6) | מסך מותאם מלא, ג'ויסטיק נייד וכפתורים מהירים
         </div>
     </div>
 
@@ -9100,14 +9106,22 @@ const closeTestModalBtn = document.getElementById('close-test-modal-btn');
 const testChatPlaysBtn = document.getElementById('test-chat-plays-btn');
 
 if (openTestModalBtn && testModeModal) {
-    openTestModalBtn.onclick = () => {
+    openTestModalBtn.onclick = (e) => {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
         testModeModal.classList.remove('hidden');
         sfx.init();
         sfx.playHit();
     };
 }
 if (closeTestModalBtn && testModeModal) {
-    closeTestModalBtn.onclick = () => {
+    closeTestModalBtn.onclick = (e) => {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
         testModeModal.classList.add('hidden');
         sfx.init();
         sfx.playHit();
@@ -9117,7 +9131,11 @@ if (closeTestModalBtn && testModeModal) {
 // כפתור התחל משחק (משחק רגיל: תמיד מגל 1, ללא צ'אט וללא קפיצות)
 const startBtn = document.getElementById('start-btn');
 if (startBtn) {
-    startBtn.onclick = () => {
+    startBtn.onclick = (e) => {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
         isTestMode = false;
         jumpToWave(1, false, false);
     };
