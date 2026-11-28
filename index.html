@@ -2392,6 +2392,7 @@ let particles = [];
 let floatingTexts = [];
 let xpOrbs = [];
 let decoys = [];
+let hauntedWalls = [];
 let discoveredSpeciesIds = new Set();
 
 // Weapons System & Coins (קנייה ולבישת נשקים)
@@ -3240,6 +3241,25 @@ class Player {
         // Boundaries
         this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x));
         this.y = Math.max(this.radius, Math.min(canvas.height - this.radius, this.y));
+
+        // התנגשות קירות רדופים (השחקן נחסם אך רוחות הרפאים עוברות דרכם בחופשיות!)
+        if (typeof hauntedWalls !== 'undefined' && hauntedWalls.length > 0) {
+            for (let hw of hauntedWalls) {
+                const closeX = Math.max(hw.x, Math.min(this.x, hw.x + hw.w));
+                const closeY = Math.max(hw.y, Math.min(this.y, hw.y + hw.h));
+                const dist = Math.hypot(this.x - closeX, this.y - closeY);
+                if (dist < this.radius) {
+                    hw.hitFlash = 15;
+                    const overlapX = (this.radius + hw.w / 2) - Math.abs(this.x - (hw.x + hw.w / 2));
+                    const overlapY = (this.radius + hw.h / 2) - Math.abs(this.y - (hw.y + hw.h / 2));
+                    if (overlapX < overlapY) {
+                        this.x += (this.x > hw.x + hw.w / 2) ? overlapX : -overlapX;
+                    } else {
+                        this.y += (this.y > hw.y + hw.h / 2) ? overlapY : -overlapY;
+                    }
+                }
+            }
+        }
 
         // Aim angle towards mouse
         this.angle = Math.atan2(mouse.y - this.y, mouse.x - this.x);
@@ -5999,6 +6019,336 @@ function spawnDecoys(count = 3) {
 }
 
 /* -------------------------------------------------------------
+   DYNAMIC BIOME BACKGROUND SYSTEM (רקע זירה דינמי מותאם לגל ולמפלצת)
+------------------------------------------------------------- */
+const BIOMES = {
+    forest: {
+        name: "יער ירוק",
+        icon: "🌲",
+        bg: ['#062312', '#021309'],
+        grid: 'rgba(74, 222, 128, 0.08)',
+        accent: '#4ade80',
+        particleColor: 'rgba(134, 239, 172, 0.45)',
+        type: 'foliage'
+    },
+    cave: {
+        name: "מערה סלעית",
+        icon: "🦇",
+        bg: ['#131722', '#090b10'],
+        grid: 'rgba(148, 163, 184, 0.08)',
+        accent: '#94a3b8',
+        particleColor: 'rgba(203, 213, 225, 0.35)',
+        type: 'stone'
+    },
+    swamp: {
+        name: "ביצה עכורה",
+        icon: "🌿",
+        bg: ['#122208', '#081404'],
+        grid: 'rgba(132, 204, 22, 0.1)',
+        accent: '#84cc16',
+        particleColor: 'rgba(163, 230, 53, 0.4)',
+        type: 'acid'
+    },
+    graveyard: {
+        name: "בית קברות וערפל",
+        icon: "🪦",
+        bg: ['#151221', '#0b0913'],
+        grid: 'rgba(168, 85, 247, 0.09)',
+        accent: '#a855f7',
+        particleColor: 'rgba(192, 132, 252, 0.35)',
+        type: 'mist'
+    },
+    volcano: {
+        name: "שדה לבה והר געש",
+        icon: "🌋",
+        bg: ['#280808', '#140303'],
+        grid: 'rgba(239, 68, 68, 0.14)',
+        accent: '#f97316',
+        particleColor: 'rgba(251, 146, 60, 0.55)',
+        type: 'magma'
+    },
+    desert: {
+        name: "מדבר זהוב",
+        icon: "🏜️",
+        bg: ['#3b2207', '#1f1003'],
+        grid: 'rgba(234, 179, 8, 0.13)',
+        accent: '#eab308',
+        particleColor: 'rgba(253, 224, 71, 0.45)',
+        type: 'sand'
+    },
+    ruins: {
+        name: "חורבות עתיקות",
+        icon: "🏛️",
+        bg: ['#181c24', '#0d0f14'],
+        grid: 'rgba(226, 232, 240, 0.09)',
+        accent: '#cbd5e1',
+        particleColor: 'rgba(241, 245, 249, 0.35)',
+        type: 'stone'
+    },
+    ice: {
+        name: "טונדרה קפואה",
+        icon: "❄️",
+        bg: ['#072438', '#02111b'],
+        grid: 'rgba(56, 189, 248, 0.14)',
+        accent: '#38bdf8',
+        particleColor: 'rgba(186, 230, 253, 0.65)',
+        type: 'snow'
+    },
+    ocean: {
+        name: "ים סוער וסופת ברקים",
+        icon: "⚡🌊",
+        bg: ['#071f3a', '#030c17'],
+        grid: 'rgba(96, 165, 250, 0.12)',
+        accent: '#60a5fa',
+        particleColor: 'rgba(147, 197, 253, 0.5)',
+        type: 'water'
+    },
+    cyber: {
+        name: "מבצר פלדה וטכנולוגיה",
+        icon: "⚙️",
+        bg: ['#0f172a', '#020617'],
+        grid: 'rgba(6, 182, 212, 0.14)',
+        accent: '#06b6d4',
+        particleColor: 'rgba(34, 211, 238, 0.4)',
+        type: 'tech'
+    },
+    cosmic: {
+        name: "חלל קוסמי וערפיליות",
+        icon: "🌌",
+        bg: ['#0b081d', '#030209'],
+        grid: 'rgba(192, 132, 252, 0.12)',
+        accent: '#c084fc',
+        particleColor: 'rgba(250, 204, 21, 0.6)',
+        type: 'stars'
+    },
+    abyss: {
+        name: "תהום השאול",
+        icon: "💀",
+        bg: ['#160410', '#080106'],
+        grid: 'rgba(244, 63, 94, 0.12)',
+        accent: '#f43f5e',
+        particleColor: 'rgba(251, 113, 133, 0.4)',
+        type: 'void'
+    },
+    emperor: {
+        name: "היכל קיסר הריק",
+        icon: "👑✨",
+        bg: ['#241903', '#100a01'],
+        grid: 'rgba(250, 204, 21, 0.22)',
+        accent: '#fde047',
+        particleColor: 'rgba(254, 240, 138, 0.75)',
+        type: 'royal'
+    }
+};
+
+function getWaveBiome(waveNum) {
+    const w = parseInt(waveNum) || 1;
+    if (w >= 50) return BIOMES.emperor;
+    if (w >= 45) return BIOMES.abyss;
+    if (w >= 31) return BIOMES.cosmic;
+    if (w >= 26) return (w % 2 === 0) ? BIOMES.abyss : BIOMES.volcano;
+
+    switch (w) {
+        case 1: return BIOMES.forest; // סליים ירוק
+        case 2: return BIOMES.cave; // עטלף מערות
+        case 3: return BIOMES.swamp; // גובלין יורה
+        case 4: return BIOMES.graveyard; // זומבי רקוב
+        case 5: return BIOMES.volcano; // מכשף אש צעיר
+        case 6: return BIOMES.desert; // עקרב מדבר 🏜️ (מדבר זהוב לפי בקשת המשתמש!)
+        case 7: return BIOMES.ruins; // שלד קשת
+        case 8: return BIOMES.swamp; // עכביש רעיל
+        case 9: return BIOMES.cave; // גולם אבן
+        case 10: return BIOMES.graveyard; // רוח רפאים
+        case 11: return BIOMES.ruins; // אורק לוחם
+        case 12: return BIOMES.ice; // קוסם קרח ❄️
+        case 13: return BIOMES.forest; // זאב צללים
+        case 14: return BIOMES.desert; // חרפושית קוצים מדברית 🏜️
+        case 15: return BIOMES.volcano; // שד להבות 🌋
+        case 16: return BIOMES.cyber; // נינג'ת צללים
+        case 17: return BIOMES.ocean; // סירנת ברקים ⚡🌊
+        case 18: return BIOMES.cave; // מינוטאור
+        case 19: return BIOMES.swamp; // מכשף ארסי
+        case 20: return BIOMES.ruins; // גנרל שלדים
+        case 21: return BIOMES.volcano; // שד מהירות
+        case 22: return BIOMES.cyber; // ארכי-מג
+        case 23: return BIOMES.volcano; // ענק לבה
+        case 24: return BIOMES.abyss; // מתנקש תהום
+        case 25: return BIOMES.graveyard; // ליץ' האלמוות
+        default: return (w % 2 === 0) ? BIOMES.desert : BIOMES.volcano;
+    }
+}
+
+let biomeAmbientParticles = [];
+function initBiomeParticles(biome) {
+    biomeAmbientParticles = [];
+    const count = 28;
+    for (let i = 0; i < count; i++) {
+        biomeAmbientParticles.push({
+            x: Math.random() * (canvas ? canvas.width : 1000),
+            y: Math.random() * (canvas ? canvas.height : 700),
+            size: 1.5 + Math.random() * 2.5,
+            alpha: 0.2 + Math.random() * 0.5,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: (Math.random() - 0.5) * 0.4,
+            pulse: Math.random() * Math.PI * 2
+        });
+    }
+}
+
+function drawArenaBackground(isPausedMode = false) {
+    const biome = getWaveBiome(currentWave);
+    
+    // מפל רקע מעגלי עשיר מותאם לאזור
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const maxR = Math.max(canvas.width, canvas.height) * 0.75;
+    const grad = ctx.createRadialGradient(cx, cy, 50, cx, cy, maxR);
+    grad.addColorStop(0, biome.bg[0]);
+    grad.addColorStop(1, biome.bg[1]);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // רשת רצפה צבעונית מותאמת לאזור
+    ctx.strokeStyle = biome.grid;
+    ctx.lineWidth = 1;
+    for (let x = 0; x < canvas.width; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+
+    // אלמנטים גרפיים ייחודיים לפי סוג האזור
+    ctx.save();
+    if (biome.type === 'sand') {
+        // מדבר: קווי דיונות חול זהובות גליות ורוח מדבר
+        ctx.strokeStyle = 'rgba(234, 179, 8, 0.16)';
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i < 4; i++) {
+            const yBase = 90 + i * 150;
+            ctx.beginPath();
+            ctx.moveTo(0, yBase);
+            ctx.bezierCurveTo(canvas.width * 0.25, yBase - 24, canvas.width * 0.65, yBase + 24, canvas.width, yBase - 6);
+            ctx.stroke();
+        }
+        // צלליות דיונות ואבני מדבר
+        ctx.fillStyle = 'rgba(202, 138, 4, 0.12)';
+        ctx.beginPath();
+        ctx.ellipse(90, canvas.height - 50, 45, 14, -0.1, 0, Math.PI * 2);
+        ctx.ellipse(canvas.width - 110, 70, 50, 16, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (biome.type === 'magma') {
+        // שדה לבה: סדקי אדמה בוערים באדום-כתום
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.28)';
+        ctx.lineWidth = 2.2;
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.moveTo(80, canvas.height - 40); ctx.lineTo(150, canvas.height - 85); ctx.lineTo(230, canvas.height - 65); ctx.lineTo(310, canvas.height - 110);
+        ctx.moveTo(canvas.width - 70, 80); ctx.lineTo(canvas.width - 140, 120); ctx.lineTo(canvas.width - 200, 105); ctx.lineTo(canvas.width - 270, 150);
+        ctx.stroke();
+    } else if (biome.type === 'snow') {
+        // טונדרה: גבישי קרח וסדקי כפור
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(60, 60); ctx.lineTo(120, 110); ctx.lineTo(190, 80);
+        ctx.moveTo(canvas.width - 80, canvas.height - 60); ctx.lineTo(canvas.width - 150, canvas.height - 110); ctx.lineTo(canvas.width - 210, canvas.height - 85);
+        ctx.stroke();
+    } else if (biome.type === 'stars' || biome.type === 'royal') {
+        // קוסמי / קיסרי: ערפילית זוהרת במרכז
+        const glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, 270);
+        glow.addColorStop(0, biome.type === 'royal' ? 'rgba(250, 204, 21, 0.1)' : 'rgba(168, 85, 247, 0.1)');
+        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    } else if (biome.type === 'foliage') {
+        // יער: כתמי טבע רעננים
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.08)';
+        ctx.beginPath();
+        ctx.ellipse(100, 100, 60, 25, 0.2, 0, Math.PI * 2);
+        ctx.ellipse(canvas.width - 120, canvas.height - 80, 70, 30, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.restore();
+
+    // חלקיקי אווירה צפים (גרגירי חול במדבר, גיצים בלבה, פתיתי שלג, כוכבים)
+    if (biomeAmbientParticles.length === 0) initBiomeParticles(biome);
+    ctx.save();
+    for (let p of biomeAmbientParticles) {
+        if (!isPausedMode && gameState === 'playing' && !isPaused) {
+            p.pulse += 0.03;
+            if (biome.type === 'sand') {
+                p.x += 1.3; p.y += 0.25; // רוח חול מדברית שנושבת ימינה
+            } else if (biome.type === 'snow') {
+                p.x += 0.3; p.y += 0.8; // שלג יורד
+            } else if (biome.type === 'magma') {
+                p.x += (Math.random() - 0.5) * 0.6; p.y -= 0.8; // גיצי לבה עולים מעלה
+            } else {
+                p.x += p.vx; p.y += p.vy;
+            }
+            if (p.x < 0) p.x = canvas.width;
+            if (p.x > canvas.width) p.x = 0;
+            if (p.y < 0) p.y = canvas.height;
+            if (p.y > canvas.height) p.y = 0;
+        }
+
+        const a = Math.max(0.05, Math.min(1, p.alpha + Math.sin(p.pulse) * 0.15));
+        ctx.fillStyle = biome.particleColor;
+        ctx.globalAlpha = a;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.restore();
+
+    // ציור קירות רדופים (שלב רוחות רפאים: שקופים כמעט, זוהרים בקרבה, רוחות עוברות דרכם!)
+    if (typeof hauntedWalls !== 'undefined' && hauntedWalls.length > 0) {
+        ctx.save();
+        for (let hw of hauntedWalls) {
+            if (hw.hitFlash > 0) hw.hitFlash--;
+            let playerDist = 999;
+            if (player) {
+                const cxClose = Math.max(hw.x, Math.min(player.x, hw.x + hw.w));
+                const cyClose = Math.max(hw.y, Math.min(player.y, hw.y + hw.h));
+                playerDist = Math.hypot(player.x - cxClose, player.y - cyClose);
+            }
+            const proxAlpha = Math.max(0, 1 - playerDist / 130) * 0.45;
+            const flashAlpha = hw.hitFlash > 0 ? 0.6 : 0;
+            const pulseAlpha = 0.08 + Math.sin(frameCount * 0.05) * 0.05;
+            const totalAlpha = Math.min(0.85, pulseAlpha + proxAlpha + flashAlpha);
+
+            ctx.fillStyle = `rgba(168, 85, 247, ${totalAlpha * 0.45})`;
+            ctx.fillRect(hw.x, hw.y, hw.w, hw.h);
+
+            ctx.strokeStyle = `rgba(192, 132, 252, ${totalAlpha})`;
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#a855f7';
+            ctx.shadowBlur = hw.hitFlash > 0 ? 15 : 6;
+            ctx.strokeRect(hw.x, hw.y, hw.w, hw.h);
+
+            if (totalAlpha > 0.22) {
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('👻', hw.x + hw.w / 2, hw.y + hw.h / 2);
+            }
+        }
+        ctx.restore();
+    }
+
+    // תגית אזור בפינה הימנית העליונה של הלוח
+    ctx.save();
+    ctx.font = 'bold 13px Assistant, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = biome.accent;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+    ctx.shadowBlur = 5;
+    ctx.fillText(`${biome.icon} אזור: ${biome.name}`, canvas.width - 16, 24);
+    ctx.restore();
+}
+
+/* -------------------------------------------------------------
    WAVE SYSTEM (30 Waves / Monster Species)
 ------------------------------------------------------------- */
 let waveSpawnTimer = 0;
@@ -6009,19 +6359,33 @@ function startWave(waveNum) {
     waveKillsCurrent = 0;
     waveSpawnCount = 0;
 
+    const biome = getWaveBiome(currentWave);
+    initBiomeParticles(biome);
+
+    // אתחול קירות רדופים בגל רוחות רפאים (רוחות חוצות אותם בחופשיות!)
+    hauntedWalls = [];
+    const currentSpecies = MONSTER_SPECIES[currentWave - 1];
+    if (waveNum === 10 || (currentSpecies && currentSpecies.name.includes("רוח"))) {
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        hauntedWalls.push({ x: cx - 180, y: cy - 140, w: 28, h: 180, hitFlash: 0 });
+        hauntedWalls.push({ x: cx + 150, y: cy - 40, w: 28, h: 180, hitFlash: 0 });
+        hauntedWalls.push({ x: cx - 110, y: cy + 120, w: 220, h: 28, hitFlash: 0 });
+        addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "👻 זהירות: קירות רדופים הופיעו! (רוחות רפאים חוצות דרכם בחופשיות!)", "#c084fc");
+    }
+
     // Kills needed to complete this wave (מותאם לרמת הקושי: קל = חצי, רגיל = רגיל, קשה = כפול)
     const baseKills = 6 + waveNum * 2;
     const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.normal;
     waveKillsNeeded = Math.max(3, Math.round(baseKills * diffConf.multiplier));
-    waveDisplay.innerText = `${currentWave} / ${MAX_WAVES} (${diffConf.name}: ${waveKillsNeeded} מפלצות)`;
+    waveDisplay.innerText = `${currentWave} / ${MAX_WAVES} [${biome.icon} ${biome.name}] (${diffConf.name}: ${waveKillsNeeded} מפלצות)`;
 
     // מפלצת ראשונה יוצאת מיד (תוך 15 פריימים = רבע שנייה) כדי שלעולם לא יהיה מסך שחור וריק ללא מפלצות!
     const baseSpawnRate = Math.max(35, 110 - currentWave * 2);
     const spawnRate = Math.max(20, Math.round(baseSpawnRate * diffConf.spawnRateFactor));
     waveSpawnTimer = Math.max(0, spawnRate - 15);
 
-    const currentSpecies = MONSTER_SPECIES[currentWave - 1];
-    addFloatingText(canvas.width / 2, canvas.height / 2 - 50, `גל ${currentWave}: מפלצת רמה ${currentSpecies.id} - ${currentSpecies.name}! [${diffConf.name} - ${waveKillsNeeded} מפלצות]`, "#f59e0b");
+    addFloatingText(canvas.width / 2, canvas.height / 2 - 50, `גל ${currentWave}: מפלצת רמה ${currentSpecies.id} - ${currentSpecies.name}! [אזור: ${biome.icon} ${biome.name}]`, biome.accent || "#f59e0b");
 
     if (wizardClass) updateAbilitiesHUD();
 }
@@ -7068,6 +7432,7 @@ function resetGame() {
     floatingTexts = [];
     xpOrbs = [];
     decoys = [];
+    hauntedWalls = [];
     coins = [];
     gunFireballs = [];
     thrownDaggers = [];
@@ -8064,6 +8429,7 @@ function goToHomeScreen() {
     floatingTexts = [];
     xpOrbs = [];
     decoys = [];
+    hauntedWalls = [];
     coins = [];
     gunFireballs = [];
     thrownDaggers = [];
@@ -8079,16 +8445,7 @@ function goToHomeScreen() {
     pendingWaveNext = null;
 
     // ציור רקע נקי בקנבס כדי שהמשחק מאחורי מסך הבית יהיה מסודר
-    ctx.fillStyle = '#111420';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x < canvas.width; x += 40) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-    }
-    for (let y = 0; y < canvas.height; y += 40) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-    }
+    drawArenaBackground(true);
 
     // עדכון שיאים
     updateHighScoreDisplays();
@@ -8353,16 +8710,7 @@ function gameLoop() {
             const isWeaponsOpen = weaponsModal && !weaponsModal.classList.contains('hidden');
 
             // ציור מצב מוקפא
-            ctx.fillStyle = '#111420';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
-            ctx.lineWidth = 1;
-            for (let x = 0; x < canvas.width; x += 40) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-            }
-            for (let y = 0; y < canvas.height; y += 40) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-            }
+            drawArenaBackground(true);
             for (let j = 0; j < xpOrbs.length; j++) xpOrbs[j].draw();
             for (let j = 0; j < decoys.length; j++) decoys[j].draw();
             for (let j = 0; j < coins.length; j++) coins[j].draw();
@@ -8389,17 +8737,8 @@ function gameLoop() {
             return;
         }
         if (gameState === 'wizard_select' || gameState === 'upgrade') {
-            // מצייר את הרקע, הקשת והמפלצות כדי שהמסך לעולם לא יהיה שחור בזמן בחירה!
-            ctx.fillStyle = '#111420';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
-            ctx.lineWidth = 1;
-            for (let x = 0; x < canvas.width; x += 40) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-            }
-            for (let y = 0; y < canvas.height; y += 40) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-            }
+            // מצייר את הרקע הדינמי, הקשת והמפלצות כדי שהמסך לעולם לא יהיה שחור בזמן בחירה!
+            drawArenaBackground(true);
             for (let j = 0; j < monsters.length; j++) monsters[j].draw();
             for (let j = 0; j < helperMonsters.length; j++) helperMonsters[j].draw();
             if (player) player.draw();
@@ -8424,25 +8763,8 @@ function gameLoop() {
         if (screenShake < 0.2) screenShake = 0;
     }
 
-    // Clear Canvas
-    ctx.fillStyle = '#111420';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Draw Floor Grid
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x < canvas.width; x += 40) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, canvas.height);
-        ctx.stroke();
-    }
-    for (let y = 0; y < canvas.height; y += 40) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(canvas.width, y);
-        ctx.stroke();
-    }
+    // ציור רקע זירה דינמי לפי הגל הנוכחי (מדבר, לבה, טונדרה, יער, קוסמי ועוד)
+    drawArenaBackground(false);
 
     // Cooldown management
     if (wizardClass) {
@@ -8512,6 +8834,20 @@ function gameLoop() {
         const arr = arrows[i];
         arr.update();
         arr.draw();
+
+        // פגיעת חץ בקיר רדוף (חוסם חיצים אך רוחות רפאים חוצות אותו!)
+        if (arr.alive && typeof hauntedWalls !== 'undefined' && hauntedWalls.length > 0) {
+            for (let hw of hauntedWalls) {
+                if (arr.x >= hw.x && arr.x <= hw.x + hw.w && arr.y >= hw.y && arr.y <= hw.y + hw.h) {
+                    hw.hitFlash = 15;
+                    arr.alive = false;
+                    for (let p = 0; p < 5; p++) {
+                        particles.push(new Particle(arr.x, arr.y, '#c084fc', 2.2, 1.2, 12));
+                    }
+                    break;
+                }
+            }
+        }
 
         // Check arrow collisions with monsters
         for (let j = 0; j < monsters.length; j++) {
