@@ -56,12 +56,26 @@
             user-select: none;
             -webkit-user-select: none;
             display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: flex-start;
+            background: #090d16;
+        }
+
+        /* Clean board container: strictly canvas and pause overlays, zero HUD blocking gameplay */
+        #canvas-wrapper {
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 0;
+            position: relative;
+            overflow: hidden;
+            display: flex;
             align-items: center;
             justify-content: center;
             background: #141824;
         }
 
-        canvas {
+        #canvas-wrapper canvas {
             display: block;
             width: 100%;
             height: 100%;
@@ -78,19 +92,73 @@
             cursor: pointer;
         }
 
-        /* Top HUD */
-        #hud {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            padding: 8px 16px 10px 16px;
+        /* Bottom Control Deck - All stats, joystick and buttons positioned below the game board */
+        #bottom-control-deck {
+            flex-shrink: 0;
+            width: 100%;
+            min-height: 96px;
+            background: #090d16;
+            border-top: 2px solid #1e293b;
+            box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.7);
+            padding: 6px 14px;
+            box-sizing: border-box;
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #deck-left-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        #deck-center-stats {
+            flex: 1 1 auto;
             display: flex;
             flex-direction: column;
             gap: 5px;
-            background: linear-gradient(to bottom, rgba(13, 15, 24, 0.96) 0%, rgba(13, 15, 24, 0.85) 80%, rgba(13, 15, 24, 0) 100%);
-            pointer-events: none;
-            z-index: 10;
+            min-width: 0;
+            max-width: 780px;
+            margin: 0 auto;
+        }
+
+        .deck-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .deck-stat-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13.5px;
+            font-weight: bold;
+            color: #f1f5f9;
+            text-shadow: 1px 1px 3px #000;
+            white-space: nowrap;
+        }
+
+        .deck-buttons-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        #deck-right-abilities {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
         }
 
         .hud-row {
@@ -445,89 +513,85 @@
             font-weight: bold;
         }
 
-        /* Tier display in corner */
+        /* Monster tracker inside bottom deck */
         #monster-tracker {
-            position: absolute;
-            bottom: 15px;
-            left: 20px;
-            font-size: 14px;
+            font-size: 12px;
             color: #94a3b8;
-            pointer-events: none;
             background: rgba(15, 23, 42, 0.7);
-            padding: 6px 14px;
-            border-radius: 20px;
+            padding: 2px 8px;
+            border-radius: 10px;
             border: 1px solid #334155;
+            white-space: nowrap;
         }
 
-        /* Abilities HUD */
+        /* Abilities HUD inside bottom deck */
         #abilities-hud {
-            position: absolute;
-            bottom: 15px;
-            right: 20px;
             display: flex;
-            gap: 12px;
-            z-index: 10;
+            gap: 8px;
+            align-items: center;
         }
 
         #abilities-hud.hidden {
-            display: none;
+            display: none !important;
         }
 
         .ability-slot {
-            background: rgba(15, 23, 42, 0.88);
+            background: rgba(15, 23, 42, 0.92);
             border: 2px solid #334155;
-            border-radius: 12px;
-            padding: 6px 12px;
+            border-radius: 10px;
+            padding: 5px 9px;
             display: flex;
             align-items: center;
-            gap: 8px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
-            min-width: 125px;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+            min-width: 105px;
             cursor: pointer;
             user-select: none;
-            transition: all 0.2s;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            transition: all 0.15s;
         }
 
         .ability-slot:hover {
             transform: translateY(-2px);
             border-color: #64748b;
         }
+        .ability-slot:active {
+            transform: scale(0.93);
+        }
 
-        /* Virtual Joystick for Mobile (בקר ג'ויסטיק וירטואלי לתנועה בטלפון) */
+        /* Virtual Joystick for Mobile in Bottom Deck */
         #virtual-joystick-container {
-            position: absolute;
-            bottom: 25px;
-            left: 25px;
-            width: 120px;
-            height: 120px;
-            z-index: 30;
+            position: relative;
+            width: 86px;
+            height: 86px;
             user-select: none;
             touch-action: none;
             pointer-events: auto;
+            display: none;
         }
 
-        /* Mobile Pause Button (כפתור הקפאת משחק בטלפון) */
+        /* Mobile Pause Button in Bottom Deck */
         #mobile-pause-btn {
-            position: absolute;
-            top: 75px;
-            left: 14px;
-            width: 48px;
-            height: 48px;
+            position: relative;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
-            background: rgba(15, 23, 42, 0.9);
+            background: rgba(15, 23, 42, 0.95);
             border: 2px solid #f59e0b;
-            box-shadow: 0 0 18px rgba(245, 158, 11, 0.5);
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.5);
             color: #fbbf24;
-            font-size: 22px;
+            font-size: 20px;
             display: none;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            z-index: 35;
-            touch-action: manipulation;
+            touch-action: none;
             user-select: none;
             -webkit-user-select: none;
+            pointer-events: auto !important;
             transition: transform 0.15s, background 0.15s;
+            flex-shrink: 0;
         }
         #mobile-pause-btn:active {
             transform: scale(0.9);
@@ -535,24 +599,24 @@
             color: #0f172a;
         }
         #joystick-base {
-            width: 120px;
-            height: 120px;
+            width: 86px;
+            height: 86px;
             border-radius: 50%;
-            background: rgba(15, 23, 42, 0.65);
-            border: 3px solid rgba(56, 189, 248, 0.65);
-            box-shadow: 0 0 22px rgba(56, 189, 248, 0.35), inset 0 0 16px rgba(0, 0, 0, 0.6);
+            background: rgba(15, 23, 42, 0.75);
+            border: 2.5px solid rgba(56, 189, 248, 0.65);
+            box-shadow: 0 0 16px rgba(56, 189, 248, 0.35), inset 0 0 12px rgba(0, 0, 0, 0.6);
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
         }
         #joystick-knob {
-            width: 52px;
-            height: 52px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
             background: radial-gradient(circle at 35% 35%, #38bdf8, #0284c7);
-            border: 2.5px solid #ffffff;
-            box-shadow: 0 0 16px rgba(56, 189, 248, 0.7);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
             position: absolute;
             pointer-events: none;
             transform: translate(0px, 0px);
@@ -560,22 +624,55 @@
 
         /* עיצוב מותאם למסכי מגע ומובייל */
         @media (max-width: 820px), (pointer: coarse) {
-            #abilities-hud {
-                bottom: 25px;
-                right: 18px;
-                flex-direction: column;
-                gap: 10px;
+            #bottom-control-deck {
+                padding: 4px 8px;
+                min-height: 90px;
+                gap: 6px;
+            }
+            .deck-stat-item {
+                font-size: 12px;
+                gap: 4px;
+            }
+            .bar-container {
+                width: 95px;
+                height: 14px;
+            }
+            .bar-text {
+                font-size: 9.5px;
+            }
+            .hud-action-btn {
+                padding: 4px 8px;
+                font-size: 11px;
+            }
+            #virtual-joystick-container {
+                width: 76px;
+                height: 76px;
+            }
+            #joystick-base {
+                width: 76px;
+                height: 76px;
+            }
+            #joystick-knob {
+                width: 32px;
+                height: 32px;
+            }
+            #mobile-pause-btn {
+                width: 38px;
+                height: 38px;
+                font-size: 18px;
             }
             .ability-slot {
-                min-width: 140px;
-                padding: 10px 14px;
-                border-radius: 16px;
-                background: rgba(15, 23, 42, 0.95);
-                border: 2px solid #38bdf8;
-                box-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+                min-width: 92px;
+                padding: 4px 6px;
             }
-            .ability-slot:active {
-                transform: scale(0.92);
+            .ability-icon {
+                font-size: 18px;
+            }
+            .ability-name {
+                font-size: 10.5px;
+            }
+            .ability-timer {
+                font-size: 9.5px;
             }
         }
 
@@ -1626,88 +1723,9 @@
 
 <div id="app-wrapper">
 <div id="game-container">
-    <div id="hud">
-        <!-- Row 1: Player Status, Resources & Weapon -->
-        <div class="hud-row" id="hud-row-top">
-            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <div class="hud-item">
-                    <span>❤️ חיים:</span>
-                    <div class="bar-container">
-                        <div id="hp-fill" class="bar-fill"></div>
-                        <div id="hp-text" class="bar-text">100 / 100</div>
-                    </div>
-                </div>
-
-                <div class="hud-item" style="padding: 0; background: transparent; border: none;">
-                    <div class="level-xp-widget" title="דרגת הקשת ואחוזי התקדמות ניסיון">
-                        <div class="level-octagon">
-                            <svg class="octagon-svg" viewBox="0 0 40 40">
-                                <polygon points="12,2 28,2 38,12 38,28 28,38 12,38 2,28 2,12" 
-                                         fill="rgba(15, 23, 42, 0.95)" 
-                                         stroke="#38bdf8" 
-                                         stroke-width="2.5" 
-                                         stroke-linejoin="round"/>
-                                <polygon points="13,5 27,5 35,13 35,27 27,35 13,35 5,27 5,13" 
-                                         fill="none" 
-                                         stroke="rgba(56, 189, 248, 0.35)" 
-                                         stroke-width="1" />
-                            </svg>
-                            <span id="level-display" class="octagon-level-num">0</span>
-                        </div>
-                        <div class="xp-gauge-container">
-                            <div id="xp-fill" class="bar-fill"></div>
-                            <div id="xp-text" class="bar-text">0%</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <div class="hud-item" id="arrows-hud-container">
-                    <span id="arrows-hud-badge" style="font-weight: bold; color: #38bdf8; background: rgba(56, 189, 248, 0.15); border: 1.5px solid #38bdf8; padding: 2px 8px; border-radius: 12px; font-size: 13px;">🏹 חצים: <span id="arrows-count-display">100</span></span>
-                </div>
-
-                <div class="hud-item" id="explosive-hud-container" style="display: none;">
-                    <span id="explosive-hud-badge" style="font-weight: bold; color: #fb923c; background: rgba(249, 115, 22, 0.15); border: 1px solid #f97316; padding: 2px 8px; border-radius: 12px; font-size: 13px;">💣 פיצוץ מגע: <span id="explosive-count-display">0</span></span>
-                </div>
-
-                <div class="hud-item" id="dagger-quick-hud-container" style="display: none; background: rgba(148, 163, 184, 0.15); border: 1.5px solid #94a3b8; padding: 2px 8px; border-radius: 12px;">
-                    <span id="dagger-quick-hud-badge" style="font-weight: bold; color: #e2e8f0; font-size: 13px;" title="לחיצה ימנית, כפתור צד או מקש F להטלת פגיון בכל עת">🖱️ ימני: 🗡️x0</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Row 2: Game Progress, Difficulty, Breeding Status & Actions -->
-        <div class="hud-row" id="hud-row-bottom">
-            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <div class="hud-item">
-                    <span>👾 גל: <span id="wave-display" style="color: #f59e0b; font-size: 17px;">1 / 50</span></span>
-                </div>
-
-                <div class="hud-item">
-                    <span>🎯 ניקוד: <span id="score-display" style="color: #38bdf8;">0</span></span>
-                    <span style="color: #64748b; font-size: 13px;">|</span>
-                    <span>👑 שיא: <span id="high-score-display" style="color: #facc15;">0</span></span>
-                </div>
-
-                <div class="hud-item">
-                    <span id="diff-hud-badge" style="font-weight: bold; color: #60a5fa; background: rgba(59, 130, 246, 0.15); border: 1px solid #3b82f6; padding: 2px 8px; border-radius: 12px; font-size: 12.5px;">⚙️ רגיל</span>
-                </div>
-            </div>
-
-            <div class="hud-item" style="pointer-events: auto; display: flex; gap: 6px; flex-wrap: wrap;">
-                <button id="hud-pause-btn" class="hud-action-btn" title="הקפאת / המשך משחק (רווח / מגע)" style="background: rgba(245, 158, 11, 0.25); border: 1.5px solid #f59e0b; color: #fbbf24; cursor: pointer;">⏸️ הקפאה</button>
-                <button id="hud-home-btn" class="hud-action-btn" title="חזרה למסך הבית ולשינוי הגדרות" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #38bdf8; color: #38bdf8;">🏠 מסך הבית</button>
-                <button id="toggle-chat-btn" class="hud-action-btn">💬 צ'אט משחק [כבוי]</button>
-                <button id="in-game-wave-btn" class="hud-action-btn">⏩ בחר גל</button>
-                <button id="test-lvlup-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; color: #fff; font-weight: bold; cursor: pointer;" title="עלה דרגה מידית לבדיקת שדרוגים (בדיקה בלבד!)">⭐ +1 דרגה</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="monster-tracker">סוגי מפלצות שהתגלו: <span id="discovered-types">0</span> מתוך 50</div>
-
-    <canvas id="gameCanvas" width="960" height="640"></canvas>
+    <!-- אזור הלוח הנקי לחלוטין - ללא שום מדד או ג'ויסטיק שמסתירים את המשחק! -->
+    <div id="canvas-wrapper">
+        <canvas id="gameCanvas" width="960" height="640"></canvas>
 
     <!-- Start Screen -->
     <div id="start-screen" class="overlay">
@@ -1758,7 +1776,7 @@
             </button>
         </div>
         <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
-            ✨ גרסה מעודכנת (v2.7) | כפתור הקפאת משחק ייעודי לטלפון ⏸️, ג'ויסטיק ומסך מלא
+            ✨ גרסה מעודכנת (v2.8) | לוח משחק נקי לחלוטין 🏹 כל המדדים, הג'ויסטיק וכפתורי ההקפאה ממוקמים למטה | תמיכה בהקפאה רב-מגעית (Multi-Touch) בו-זמנית
         </div>
     </div>
 
@@ -1779,37 +1797,7 @@
         </div>
     </div>
 
-    <!-- Abilities HUD -->
-    <div id="abilities-hud" class="hidden">
-        <div class="ability-slot" id="slot-strong" title="לחץ או הקש W / PgUp / Z / 1">
-            <span class="ability-key" id="strong-key-badge" style="font-size: 11px;">W</span>
-            <span class="ability-icon" id="strong-icon">🔥</span>
-            <div class="ability-info">
-                <div class="ability-name" id="strong-name">יכולת חזקה</div>
-                <div class="ability-timer" id="strong-timer">מוכן!</div>
-            </div>
-        </div>
-        <div class="ability-slot" id="slot-weak" title="לחץ או הקש R / PgDn / X / 2">
-            <span class="ability-key" id="weak-key-badge" style="font-size: 11px;">R</span>
-            <span class="ability-icon" id="weak-icon">☄️</span>
-            <div class="ability-info">
-                <div class="ability-name" id="weak-name">יכולת חלשה</div>
-                <div class="ability-timer" id="weak-timer">מוכן!</div>
-            </div>
-        </div>
-    </div>
 
-    <!-- בקר ג'ויסטיק וירטואלי לתנועה בטלפון / מובייל -->
-    <div id="virtual-joystick-container" style="display: none;">
-        <div id="joystick-base">
-            <div id="joystick-knob"></div>
-        </div>
-    </div>
-
-    <!-- כפתור הקפאת משחק ייעודי לטלפון / מובייל -->
-    <div id="mobile-pause-btn" style="display: none;" title="הקפאת / המשך משחק">
-        <span id="mobile-pause-icon">⏸️</span>
-    </div>
 
     <!-- Weapons Shop Modal Overlay -->
     <div id="weapons-modal-overlay" class="hidden">
@@ -2075,6 +2063,122 @@
             </div>
         </div>
     </div>
+    </div> <!-- end canvas-wrapper -->
+
+    <!-- לוח בקרה ומדדים תחתון - כל המדדים, הג'ויסטיק, כפתורי ההקפאה והיכולות ממוקמים כאן מתחת ללוח המשחק -->
+    <div id="bottom-control-deck">
+        <!-- צד שמאל: כפתור הקפאה מהיר למובייל ובקר ג'ויסטיק וירטואלי -->
+        <div id="deck-left-controls">
+            <button id="mobile-pause-btn" class="hud-action-btn" title="הקפאת / המשך משחק" style="padding: 0;">
+                <span id="mobile-pause-icon">⏸️</span>
+            </button>
+            <div id="virtual-joystick-container">
+                <div id="joystick-base">
+                    <div id="joystick-knob"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- מרכז: כל מדדי המשחק, חיים, ניסיון, דרגה, גל, ניקוד וכפתורי פעולה -->
+        <div id="deck-center-stats">
+            <!-- שורה 1: חיים, דרגה, ניסיון, תחמושת -->
+            <div class="deck-row" id="deck-row-top">
+                <div class="deck-stat-item">
+                    <span>❤️ חיים:</span>
+                    <div class="bar-container">
+                        <div id="hp-fill" class="bar-fill"></div>
+                        <div id="hp-text" class="bar-text">100 / 100</div>
+                    </div>
+                </div>
+
+                <div class="deck-stat-item" style="padding: 0; background: transparent; border: none;">
+                    <div class="level-xp-widget" title="דרגת הקשת ואחוזי התקדמות ניסיון">
+                        <div class="level-octagon">
+                            <svg class="octagon-svg" viewBox="0 0 40 40">
+                                <polygon points="12,2 28,2 38,12 38,28 28,38 12,38 2,28 2,12" 
+                                         fill="rgba(15, 23, 42, 0.95)" 
+                                         stroke="#38bdf8" 
+                                         stroke-width="2.5" 
+                                         stroke-linejoin="round"/>
+                                <polygon points="13,5 27,5 35,13 35,27 27,35 13,35 5,27 5,13" 
+                                         fill="none" 
+                                         stroke="rgba(56, 189, 248, 0.35)" 
+                                         stroke-width="1" />
+                            </svg>
+                            <span id="level-display" class="octagon-level-num">0</span>
+                        </div>
+                        <div class="xp-gauge-container">
+                            <div id="xp-fill" class="bar-fill"></div>
+                            <div id="xp-text" class="bar-text">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="deck-stat-item" id="arrows-hud-container">
+                    <span id="arrows-hud-badge" style="font-weight: bold; color: #38bdf8; background: rgba(56, 189, 248, 0.15); border: 1.5px solid #38bdf8; padding: 2px 8px; border-radius: 12px; font-size: 13px;">🏹 חצים: <span id="arrows-count-display">100</span></span>
+                </div>
+
+                <div class="deck-stat-item" id="explosive-hud-container" style="display: none;">
+                    <span id="explosive-hud-badge" style="font-weight: bold; color: #fb923c; background: rgba(249, 115, 22, 0.15); border: 1px solid #f97316; padding: 2px 8px; border-radius: 12px; font-size: 13px;">💣 פיצוץ: <span id="explosive-count-display">0</span></span>
+                </div>
+
+                <div class="deck-stat-item" id="dagger-quick-hud-container" style="display: none; background: rgba(148, 163, 184, 0.15); border: 1.5px solid #94a3b8; padding: 2px 8px; border-radius: 12px;">
+                    <span id="dagger-quick-hud-badge" style="font-weight: bold; color: #e2e8f0; font-size: 13px;" title="לחיצה ימנית, כפתור צד או מקש F להטלת פגיון בכל עת">🖱️ ימני: 🗡️x0</span>
+                </div>
+            </div>
+
+            <!-- שורה 2: גל, ניקוד, שיא, קושי, מונה מפלצות וכפתורי פעולה -->
+            <div class="deck-row" id="deck-row-bottom">
+                <div class="deck-stat-item">
+                    <span>👾 גל: <span id="wave-display" style="color: #f59e0b; font-size: 15px; font-weight: bold;">1 / 50</span></span>
+                </div>
+
+                <div class="deck-stat-item">
+                    <span>🎯 ניקוד: <span id="score-display" style="color: #38bdf8;">0</span></span>
+                    <span style="color: #64748b; font-size: 12px;">|</span>
+                    <span>👑 שיא: <span id="high-score-display" style="color: #facc15;">0</span></span>
+                </div>
+
+                <div class="deck-stat-item">
+                    <span id="diff-hud-badge" style="font-weight: bold; color: #60a5fa; background: rgba(59, 130, 246, 0.15); border: 1px solid #3b82f6; padding: 2px 8px; border-radius: 12px; font-size: 12px;">⚙️ רגיל</span>
+                </div>
+
+                <div class="deck-stat-item">
+                    <div id="monster-tracker">סוגים: <span id="discovered-types">0</span>/50</div>
+                </div>
+
+                <div class="deck-buttons-wrap">
+                    <button id="hud-pause-btn" class="hud-action-btn" title="הקפאת / המשך משחק (רווח / מגע)" style="background: rgba(245, 158, 11, 0.25); border: 1.5px solid #f59e0b; color: #fbbf24; cursor: pointer;">⏸️ הקפאה</button>
+                    <button id="hud-home-btn" class="hud-action-btn" title="חזרה למסך הבית ולשינוי הגדרות" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #38bdf8; color: #38bdf8;">🏠 בית</button>
+                    <button id="in-game-wave-btn" class="hud-action-btn">⏩ גל</button>
+                    <button id="toggle-chat-btn" class="hud-action-btn">💬 צ'אט</button>
+                    <button id="test-lvlup-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; color: #fff; font-weight: bold; cursor: pointer;" title="עלה דרגה מידית לבדיקת שדרוגים">⭐ +1 דרגה</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- צד ימין: יכולות מכשף (דרגה 12+) -->
+        <div id="deck-right-abilities">
+            <div id="abilities-hud" class="hidden">
+                <div class="ability-slot" id="slot-strong" title="לחץ או הקש W / PgUp / Z / 1">
+                    <span class="ability-key" id="strong-key-badge" style="font-size: 11px;">W</span>
+                    <span class="ability-icon" id="strong-icon">🔥</span>
+                    <div class="ability-info">
+                        <div class="ability-name" id="strong-name">יכולת חזקה</div>
+                        <div class="ability-timer" id="strong-timer">מוכן!</div>
+                    </div>
+                </div>
+                <div class="ability-slot" id="slot-weak" title="לחץ או הקש R / PgDn / X / 2">
+                    <span class="ability-key" id="weak-key-badge" style="font-size: 11px;">R</span>
+                    <span class="ability-icon" id="weak-icon">☄️</span>
+                    <div class="ability-info">
+                        <div class="ability-name" id="weak-name">יכולת חלשה</div>
+                        <div class="ability-timer" id="weak-timer">מוכן!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> <!-- end bottom-control-deck -->
 </div> <!-- end game-container -->
 
 <!-- Chat Plays Panel (Twitch / Live Stream Style) -->
@@ -2538,9 +2642,10 @@ const ctx = canvas.getContext('2d');
 
 let player = null;
 
-// התאמה דינמית מושלמת של הלוח לאורך ולרוחב המסך (ללא מתיחה וללא אפשרות יציאה מהמסך)
+// התאמה דינמית מושלמת של הלוח לאורך ולרוחב המסך (מעל ללוח המדדים והבקרה התחתון, ללא הסתרות!)
 function resizeGameCanvas() {
     const container = document.getElementById('game-container');
+    const deck = document.getElementById('bottom-control-deck');
     if (!container || !canvas) return;
 
     const winW = window.innerWidth;
@@ -2549,10 +2654,12 @@ function resizeGameCanvas() {
     container.style.width = `${winW}px`;
     container.style.height = `${winH}px`;
 
-    const aspect = winW / winH;
+    const deckH = (deck && deck.offsetHeight > 0) ? deck.offsetHeight : (winW <= 820 ? 90 : 96);
+    const availH = Math.max(200, winH - deckH);
+    const aspect = winW / availH;
     let targetW, targetH;
 
-    if (winW >= winH) {
+    if (winW >= availH) {
         // מצב רוחבי (מחשב / טלפון שוכב)
         targetH = 640;
         targetW = Math.round(640 * aspect);
@@ -3490,6 +3597,11 @@ class Player {
     }
 
     update() {
+        // וידוא תקינות קואורדינטות קשת בכל פריים - מונע היעלמות מהלוח לחלוטין!
+        if (typeof this.x !== 'number' || !isFinite(this.x) || isNaN(this.x)) this.x = canvas.width / 2;
+        if (typeof this.y !== 'number' || !isFinite(this.y) || isNaN(this.y)) this.y = canvas.height / 2;
+        if (typeof this.radius !== 'number' || !isFinite(this.radius) || isNaN(this.radius) || this.radius < 6) this.radius = 18;
+
         // Movement עם תמיכה מלאה בכל המקלדות (אנגלית, עברית, חיצים) ומניעת תקיעה בקירות
         let dx = 0;
         let dy = 0;
@@ -3834,9 +3946,13 @@ class Player {
             false // isRifle = false
         ));
 
-        // רתע קל לאחור
-        this.x -= Math.cos(this.angle) * 2;
-        this.y -= Math.sin(this.angle) * 2;
+        // רתע קל לאחור עם חסימת גבולות מיידית
+        if (isFinite(this.angle)) {
+            this.x -= Math.cos(this.angle) * 2;
+            this.y -= Math.sin(this.angle) * 2;
+        }
+        this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x));
+        this.y = Math.max(this.radius, Math.min(canvas.height - this.radius, this.y));
 
         for (let p = 0; p < 8; p++) {
             particles.push(new Particle(
@@ -3875,9 +3991,13 @@ class Player {
             true // isRifle = true (קליע חודר דרך מפלצות, לא שורף, 20 נזק)
         ));
 
-        // רתע לאחור
-        this.x -= Math.cos(this.angle) * 3;
-        this.y -= Math.sin(this.angle) * 3;
+        // רתע לאחור עם חסימת גבולות מיידית
+        if (isFinite(this.angle)) {
+            this.x -= Math.cos(this.angle) * 3;
+            this.y -= Math.sin(this.angle) * 3;
+        }
+        this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x));
+        this.y = Math.max(this.radius, Math.min(canvas.height - this.radius, this.y));
 
         for (let p = 0; p < 10; p++) {
             particles.push(new Particle(
@@ -3942,11 +4062,22 @@ class Player {
     }
 
     draw() {
+        // אימות תקינות קואורדינטות קשת לפני ציור - מונע היעלמות מהלוח לחלוטין!
+        if (typeof this.x !== 'number' || !isFinite(this.x) || isNaN(this.x)) this.x = canvas.width / 2;
+        if (typeof this.y !== 'number' || !isFinite(this.y) || isNaN(this.y)) this.y = canvas.height / 2;
+        if (typeof this.radius !== 'number' || !isFinite(this.radius) || isNaN(this.radius) || this.radius < 6) this.radius = 18;
+        if (typeof this.angle !== 'number' || !isFinite(this.angle) || isNaN(this.angle)) this.angle = 0;
+
+        // חסימת גבולות קשיחה - הקשת תמיד נשאר 100% בתוך הלוח הנראה לעין
+        this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x));
+        this.y = Math.max(this.radius, Math.min(canvas.height - this.radius, this.y));
+
         ctx.save();
         ctx.translate(this.x, this.y);
+        ctx.globalAlpha = 1.0;
 
         if (this.invulnerableTimer > 0 && Math.floor(this.invulnerableTimer / 4) % 2 === 0) {
-            ctx.globalAlpha = 0.35;
+            ctx.globalAlpha = 0.45;
         }
 
         let bodyColor = '#2563eb';
@@ -8752,10 +8883,16 @@ window.addEventListener('contextmenu', e => {
 canvas.addEventListener('mousemove', e => {
     if (chatPlaysActive) return;
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    mouse.x = (e.clientX - rect.left) * scaleX;
-    mouse.y = (e.clientY - rect.top) * scaleY;
+    if (rect.width > 0 && rect.height > 0) {
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const mx = (e.clientX - rect.left) * scaleX;
+        const my = (e.clientY - rect.top) * scaleY;
+        if (isFinite(mx) && isFinite(my)) {
+            mouse.x = Math.max(0, Math.min(canvas.width, mx));
+            mouse.y = Math.max(0, Math.min(canvas.height, my));
+        }
+    }
 });
 
 canvas.addEventListener('mousedown', e => {
@@ -8790,7 +8927,7 @@ const hudPauseBtn = document.getElementById('hud-pause-btn');
 
 function updatePauseButtons() {
     if (mobilePauseBtn) {
-        mobilePauseBtn.innerHTML = isPaused ? '▶️' : '⏸️';
+        mobilePauseBtn.innerHTML = isPaused ? '<span id="mobile-pause-icon">▶️</span>' : '<span id="mobile-pause-icon">⏸️</span>';
         mobilePauseBtn.style.borderColor = isPaused ? '#22c55e' : '#f59e0b';
         mobilePauseBtn.style.color = isPaused ? '#4ade80' : '#fbbf24';
         mobilePauseBtn.style.boxShadow = isPaused ? '0 0 18px rgba(34, 197, 94, 0.6)' : '0 0 18px rgba(245, 158, 11, 0.5)';
@@ -8815,28 +8952,39 @@ function togglePauseGame() {
     updatePauseButtons();
 }
 
-if (mobilePauseBtn) {
-    mobilePauseBtn.onclick = (e) => {
+// פונקציית חיבור רב-מגע (Multi-touch) מיידית - פועלת מיידית גם כשאצבע אחרת מחזיקה ג'ויסטיק או יורה!
+function bindInstantMultiTouch(el, callback) {
+    if (!el) return;
+    let lastTriggerTime = 0;
+    const trigger = (e) => {
+        const now = Date.now();
+        if (now - lastTriggerTime < 220) {
+            if (e && e.cancelable) e.preventDefault();
+            return;
+        }
+        lastTriggerTime = now;
         if (e) {
-            e.preventDefault();
+            if (e.cancelable) e.preventDefault();
             e.stopPropagation();
         }
-        togglePauseGame();
+        callback();
     };
-}
-if (hudPauseBtn) {
-    hudPauseBtn.onclick = (e) => {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-        togglePauseGame();
-    };
+    el.addEventListener('touchstart', trigger, { passive: false });
+    el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') trigger(e);
+    });
+    el.addEventListener('click', trigger);
 }
 
+bindInstantMultiTouch(mobilePauseBtn, togglePauseGame);
+bindInstantMultiTouch(hudPauseBtn, togglePauseGame);
+
 function syncMobileControls() {
+    const isMobile = isMobileDevice();
+    const isPlaying = (gameState === 'playing');
+
     if (joystickContainer) {
-        if (gameState === 'playing' && isMobileDevice()) {
+        if (isPlaying && isMobile) {
             joystickContainer.style.display = 'block';
         } else {
             joystickContainer.style.display = 'none';
@@ -8845,12 +8993,13 @@ function syncMobileControls() {
             joystickTouchId = null;
         }
     }
+    
+    // כפתור הקפאה יחיד בלבד: בטלפון מציגים את הכפתור העגול ליד הג'ויסטיק, במחשב מציגים את הכפתור בלוח המדדים!
     if (mobilePauseBtn) {
-        if (gameState === 'playing' && isMobileDevice()) {
-            mobilePauseBtn.style.display = 'flex';
-        } else {
-            mobilePauseBtn.style.display = 'none';
-        }
+        mobilePauseBtn.style.display = (isPlaying && isMobile) ? 'flex' : 'none';
+    }
+    if (hudPauseBtn) {
+        hudPauseBtn.style.display = (isPlaying && !isMobile) ? 'inline-flex' : 'none';
     }
 }
 
@@ -8940,10 +9089,16 @@ window.addEventListener('touchcancel', () => {
 
 function updateCanvasTouchAim(touch) {
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    mouse.x = (touch.clientX - rect.left) * scaleX;
-    mouse.y = (touch.clientY - rect.top) * scaleY;
+    if (rect.width > 0 && rect.height > 0) {
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const mx = (touch.clientX - rect.left) * scaleX;
+        const my = (touch.clientY - rect.top) * scaleY;
+        if (isFinite(mx) && isFinite(my)) {
+            mouse.x = Math.max(0, Math.min(canvas.width, mx));
+            mouse.y = Math.max(0, Math.min(canvas.height, my));
+        }
+    }
 }
 
 canvas.addEventListener('touchstart', e => {
@@ -9361,11 +9516,11 @@ document.querySelectorAll('.quick-cmd-btn').forEach(btn => {
     };
 });
 
-// לחיצה על משבצות היכולות ב-HUD להפעלה ישירה
+// לחיצה או נגיעת מולטי-טאץ' על משבצות היכולות בלוח הבקרה להפעלה ישירה
 const slotStrongEl = document.getElementById('slot-strong');
 const slotWeakEl = document.getElementById('slot-weak');
-if (slotStrongEl) slotStrongEl.onclick = () => activateAbility(1);
-if (slotWeakEl) slotWeakEl.onclick = () => activateAbility(2);
+if (slotStrongEl) bindInstantMultiTouch(slotStrongEl, () => activateAbility(1));
+if (slotWeakEl) bindInstantMultiTouch(slotWeakEl, () => activateAbility(2));
 
 // טופס שליחת פקודה עצמאית בצ'אט
 if (chatForm && chatInput) {
