@@ -505,6 +505,35 @@
             touch-action: none;
             pointer-events: auto;
         }
+
+        /* Mobile Pause Button (כפתור הקפאת משחק בטלפון) */
+        #mobile-pause-btn {
+            position: absolute;
+            top: 75px;
+            left: 14px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.9);
+            border: 2px solid #f59e0b;
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.5);
+            color: #fbbf24;
+            font-size: 22px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 35;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: transform 0.15s, background 0.15s;
+        }
+        #mobile-pause-btn:active {
+            transform: scale(0.9);
+            background: #f59e0b;
+            color: #0f172a;
+        }
         #joystick-base {
             width: 120px;
             height: 120px;
@@ -1667,6 +1696,7 @@
             </div>
 
             <div class="hud-item" style="pointer-events: auto; display: flex; gap: 6px; flex-wrap: wrap;">
+                <button id="hud-pause-btn" class="hud-action-btn" title="הקפאת / המשך משחק (רווח / מגע)" style="background: rgba(245, 158, 11, 0.25); border: 1.5px solid #f59e0b; color: #fbbf24; cursor: pointer;">⏸️ הקפאה</button>
                 <button id="hud-home-btn" class="hud-action-btn" title="חזרה למסך הבית ולשינוי הגדרות" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #38bdf8; color: #38bdf8;">🏠 מסך הבית</button>
                 <button id="toggle-chat-btn" class="hud-action-btn">💬 צ'אט משחק [כבוי]</button>
                 <button id="in-game-wave-btn" class="hud-action-btn">⏩ בחר גל</button>
@@ -1728,7 +1758,7 @@
             </button>
         </div>
         <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
-            ✨ גרסה מעודכנת באוויר (v2.6) | מסך מותאם מלא, ג'ויסטיק נייד וכפתורים מהירים
+            ✨ גרסה מעודכנת (v2.7) | כפתור הקפאת משחק ייעודי לטלפון ⏸️, ג'ויסטיק ומסך מלא
         </div>
     </div>
 
@@ -1774,6 +1804,11 @@
         <div id="joystick-base">
             <div id="joystick-knob"></div>
         </div>
+    </div>
+
+    <!-- כפתור הקפאת משחק ייעודי לטלפון / מובייל -->
+    <div id="mobile-pause-btn" style="display: none;" title="הקפאת / המשך משחק">
+        <span id="mobile-pause-icon">⏸️</span>
     </div>
 
     <!-- Weapons Shop Modal Overlay -->
@@ -8605,13 +8640,7 @@ window.addEventListener('keydown', e => {
     if (e.code === 'Space') {
         if (gameState === 'playing') {
             e.preventDefault();
-            isPaused = !isPaused;
-            sfx.init();
-            if (isPaused) {
-                sfx.playHit();
-            } else {
-                sfx.playShoot();
-            }
+            togglePauseGame();
         }
     }
 
@@ -8730,6 +8759,10 @@ canvas.addEventListener('mousemove', e => {
 });
 
 canvas.addEventListener('mousedown', e => {
+    if (isPaused && gameState === 'playing') {
+        togglePauseGame();
+        return;
+    }
     sfx.init();
     if (e.button === 0) {
         mouse.isDown = true;
@@ -8752,16 +8785,72 @@ window.addEventListener('mouseup', e => {
 const joystickContainer = document.getElementById('virtual-joystick-container');
 const joystickBase = document.getElementById('joystick-base');
 const joystickKnob = document.getElementById('joystick-knob');
+const mobilePauseBtn = document.getElementById('mobile-pause-btn');
+const hudPauseBtn = document.getElementById('hud-pause-btn');
+
+function updatePauseButtons() {
+    if (mobilePauseBtn) {
+        mobilePauseBtn.innerHTML = isPaused ? '▶️' : '⏸️';
+        mobilePauseBtn.style.borderColor = isPaused ? '#22c55e' : '#f59e0b';
+        mobilePauseBtn.style.color = isPaused ? '#4ade80' : '#fbbf24';
+        mobilePauseBtn.style.boxShadow = isPaused ? '0 0 18px rgba(34, 197, 94, 0.6)' : '0 0 18px rgba(245, 158, 11, 0.5)';
+    }
+    if (hudPauseBtn) {
+        hudPauseBtn.innerHTML = isPaused ? '▶️ המשך' : '⏸️ הקפאה';
+        hudPauseBtn.style.borderColor = isPaused ? '#22c55e' : '#f59e0b';
+        hudPauseBtn.style.color = isPaused ? '#4ade80' : '#fbbf24';
+        hudPauseBtn.style.background = isPaused ? 'rgba(34, 197, 94, 0.25)' : 'rgba(245, 158, 11, 0.25)';
+    }
+}
+
+function togglePauseGame() {
+    if (gameState !== 'playing') return;
+    isPaused = !isPaused;
+    sfx.init();
+    if (isPaused) {
+        sfx.playHit();
+    } else {
+        sfx.playShoot();
+    }
+    updatePauseButtons();
+}
+
+if (mobilePauseBtn) {
+    mobilePauseBtn.onclick = (e) => {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        togglePauseGame();
+    };
+}
+if (hudPauseBtn) {
+    hudPauseBtn.onclick = (e) => {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        togglePauseGame();
+    };
+}
 
 function syncMobileControls() {
-    if (!joystickContainer) return;
-    if (gameState === 'playing' && isMobileDevice()) {
-        joystickContainer.style.display = 'block';
-    } else {
-        joystickContainer.style.display = 'none';
-        joystickVector = { x: 0, y: 0 };
-        if (joystickKnob) joystickKnob.style.transform = 'translate(0px, 0px)';
-        joystickTouchId = null;
+    if (joystickContainer) {
+        if (gameState === 'playing' && isMobileDevice()) {
+            joystickContainer.style.display = 'block';
+        } else {
+            joystickContainer.style.display = 'none';
+            joystickVector = { x: 0, y: 0 };
+            if (joystickKnob) joystickKnob.style.transform = 'translate(0px, 0px)';
+            joystickTouchId = null;
+        }
+    }
+    if (mobilePauseBtn) {
+        if (gameState === 'playing' && isMobileDevice()) {
+            mobilePauseBtn.style.display = 'flex';
+        } else {
+            mobilePauseBtn.style.display = 'none';
+        }
     }
 }
 
@@ -8859,6 +8948,11 @@ function updateCanvasTouchAim(touch) {
 
 canvas.addEventListener('touchstart', e => {
     if (chatPlaysActive) return;
+    if (isPaused && gameState === 'playing') {
+        e.preventDefault();
+        togglePauseGame();
+        return;
+    }
     sfx.init();
 
     // מציאת הנגיעה שמיועדת לכיוון/ירי (שאינה מגע הג'ויסטיק)
@@ -9646,7 +9740,7 @@ function gameLoop() {
                 ctx.fillText('⏸️ המשחק מוקפא', canvas.width / 2, canvas.height / 2 - 15);
                 ctx.font = 'bold 19px Assistant, sans-serif';
                 ctx.fillStyle = '#38bdf8';
-                ctx.fillText('לחץ על מקש רווח (Space) להמשך המשחק', canvas.width / 2, canvas.height / 2 + 25);
+                ctx.fillText('לחץ על מקש רווח (Space) או גע במסך להמשך המשחק ▶️', canvas.width / 2, canvas.height / 2 + 25);
                 ctx.restore();
             }
             return;
