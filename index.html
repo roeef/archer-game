@@ -1781,7 +1781,7 @@
             </div>
         </div>
         <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
-            ✨ גרסה מעודכנת (v3.2) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
+            ✨ גרסה מעודכנת (v3.3) | מעבר דרגות מהיר וקל פי 3 ⚡ (נדרשים רק 2 קריסטלים לעלייה, מגנט מורחב וקצב מהיר!) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
         </div>
     </div>
 
@@ -3574,7 +3574,7 @@ let upgrades = {
     hp: 100,
     xp: 0,
     level: 0,
-    xpToNext: 80,
+    xpToNext: 25, // קל יותר לעבור דרגה - 2 קריסטלי איזמרגד בלבד (במקום 80)
     luck: 0,             // שדרוג מזל (סיכוי של שליש להפיל עוד עיגול ניקוד)
     arrowsLeft: 100,     // מלאי חצים מוגבל התחלתי (100)
     explosiveCount: 0,
@@ -5805,10 +5805,10 @@ class XpOrb {
             const dy = player.y - this.y;
             const dist = Math.hypot(dx, dy);
 
-            // משיכה מגנטית במרחק 3 סנטימטרים או פחות (כ-115 פיקסלים)
-            const MAGNET_RANGE = 115;
+            // משיכה מגנטית מורחבת (כ-150 פיקסלים) לשאיבת קריסטלים קלה ומהירה יותר
+            const MAGNET_RANGE = 150;
             if (dist <= MAGNET_RANGE && dist > 0) {
-                const pullSpeed = Math.min(8.5, Math.max(3.8, (MAGNET_RANGE - dist) * 0.1 + 4.0));
+                const pullSpeed = Math.min(10.5, Math.max(4.5, (MAGNET_RANGE - dist) * 0.12 + 4.8));
                 this.x += (dx / dist) * pullSpeed;
                 this.y += (dy / dist) * pullSpeed;
             }
@@ -7788,10 +7788,13 @@ function handleWaveSpawning() {
 ------------------------------------------------------------- */
 function gainXP(amount) {
     upgrades.xp += amount;
-    if (upgrades.xp >= upgrades.xpToNext) {
+    let levelsGained = 0;
+    while (upgrades.xp >= upgrades.xpToNext) {
         upgrades.xp -= upgrades.xpToNext;
         upgrades.level++;
-        upgrades.xpToNext = Math.floor(upgrades.xpToNext * 1.35);
+        // קצב עלייה קל יותר לדרגות הבאות: 1.18 במקום 1.35
+        upgrades.xpToNext = Math.max(1, Math.floor(upgrades.xpToNext * 1.18));
+        levelsGained++;
         levelDisplay.innerText = upgrades.level;
         sfx.playLevelUp();
 
@@ -7844,6 +7847,12 @@ function gainXP(amount) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🫧 עלית לדרגה 40: נפתח שדרוג 'חצי כיווץ מפלצות' (מכווץ, מאט ומחליש נזק יריות)!", "#c084fc");
         }
 
+    }
+
+    if (levelsGained > 0) {
+        if (levelsGained > 1) {
+            pendingUpgradePoints += (levelsGained - 1);
+        }
         // במקום גל 12 - הופכים למכשף בדרגה 12!
         if (upgrades.level >= 12 && !wizardClassChosen) {
             triggerWizardSelection();
@@ -8760,7 +8769,7 @@ function resetGame(waveToStart = 1) {
         hp: startingHpSetting,
         xp: 0,
         level: 0,
-        xpToNext: 80,
+        xpToNext: 25, // קל יותר לעבור דרגה - 25 XP התחלתי
         luck: 0,
         arrowsLeft: initialArrowsSetting,
         gunAmmo: 30,
@@ -8924,9 +8933,9 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false, startLeve
     if (isTestMode && startLevel > 0) {
         upgrades.level = startLevel;
         levelDisplay.innerText = startLevel;
-        let xpReq = 80;
+        let xpReq = 25;
         for (let i = 0; i < startLevel; i++) {
-            xpReq = Math.floor(xpReq * 1.35);
+            xpReq = Math.max(1, Math.floor(xpReq * 1.18));
         }
         upgrades.xpToNext = xpReq;
         pendingUpgradePoints = startLevel;
@@ -10030,7 +10039,7 @@ function startStageToWin(chosenWave) {
     // לפי בקשת המשתמש: ללא שדרוגים מראש כשמדלגים לשלב שנוצח - בדיוק 0 שדרוגים להשיג, חיים מלאים ורגילים
     upgrades.level = 0;
     upgrades.xp = 0;
-    upgrades.xpToNext = 80;
+    upgrades.xpToNext = 25; // קל יותר לעבור דרגה - מתחיל מ-25
     pendingUpgradePoints = 0;
     wizardClass = null;
     wizardClassChosen = false;
