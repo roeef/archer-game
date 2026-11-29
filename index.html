@@ -1781,7 +1781,7 @@
             </div>
         </div>
         <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
-            ✨ גרסה מעודכנת (v3.1) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
+            ✨ גרסה מעודכנת (v3.2) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
         </div>
     </div>
 
@@ -3692,6 +3692,7 @@ class Player {
 
         // השפעת סכנות וסביבה (דיונות חול מאיטות, קרח מאיץ, סלעי מחסה)
         let biomeSpeedMultiplier = 1.0;
+        this.inShadow = false;
         if (typeof biomeHazards !== 'undefined' && biomeHazards.length > 0) {
             for (let hz of biomeHazards) {
                 if (!hz.active) continue;
@@ -3711,6 +3712,13 @@ class Player {
                     const angle = Math.atan2(this.y - hz.y, this.x - hz.x);
                     this.x = hz.x + Math.cos(angle) * (hz.radius + this.radius);
                     this.y = hz.y + Math.sin(angle) * (hz.radius + this.radius);
+                } else if (hz.type === 'shadow_pool' && distToHz < hz.radius + this.radius) {
+                    // בריכת צללים: השחקן מקבל הסוואה מלאה, תוספת מהירות ובונוס נזק לחיצים
+                    biomeSpeedMultiplier *= 1.25;
+                    this.inShadow = true;
+                    if (Math.random() < 0.25) {
+                        particles.push(new Particle(this.x, this.y, '#818cf8', 2.0, 1.0, 12));
+                    }
                 } else if ((hz.type === 'portal_blue' || hz.type === 'portal_orange') && distToHz < hz.radius + this.radius) {
                     // שערי פורטלים קוונטיים: שיגור מיידי של הקשת לצד השני של הלוח!
                     if (hz.teleportCd <= 0) {
@@ -4450,6 +4458,11 @@ class Arrow {
     draw() {
         ctx.save();
         ctx.translate(this.x, this.y);
+        if (this.inShadow) {
+            ctx.shadowColor = '#818cf8';
+            ctx.shadowBlur = 16;
+            ctx.globalAlpha = 0.65;
+        }
         ctx.rotate(this.angle);
         if (this.sizeScale && this.sizeScale !== 1.0) {
             ctx.scale(this.sizeScale, this.sizeScale);
@@ -6571,6 +6584,36 @@ const BIOME_ABILITIES_CATALOG = [
         desc: 'שיחי פירות מרפא זוהרים שמרפאים 25 חיים לקשת במגע ומתחדשים לאורך הקרב!'
     },
     {
+        key: 'crystal',
+        name: 'מערת קריסטלים ופריזמות',
+        icon: '🦇💎',
+        desc: 'גבישי פריזמה קריסטליים שפגיעת חץ בהם מפצלת אותו ל-3 חיצים זוהרים לכל הכיוונים!'
+    },
+    {
+        key: 'fortress',
+        name: 'מחנה מבוצר וחביות נפץ',
+        icon: '🏹💥',
+        desc: 'חביות חומר נפץ TNT שמתפוצצות ב-160 נזק שטח אדיר מפגיעת חץ או מגע של מפלצת!'
+    },
+    {
+        key: 'mist',
+        name: 'בית קברות ומצבות רדופות',
+        icon: '🪦👻',
+        desc: 'מצבות עתיקות (כולל בגל 4!) שפולטות הדף רפאים סגול (85 נזק) ומעיפות מפלצות אחורה, לצד קירות אשליה!'
+    },
+    {
+        key: 'shadow',
+        name: 'יער צללים ואור ירח',
+        icon: '🐺🌑',
+        desc: 'בריכות צללים מסתוריות שמעניקות לקשת הסוואה (Stealth), תוספת 25%+ מהירות ו-25%+ נזק צללים לחיצים!'
+    },
+    {
+        key: 'acid',
+        name: 'ביצה עכורה ושיקויי רעל',
+        icon: '🕷️🧪',
+        desc: 'פקעות חומצה ושיקויי רעל מבעבעים (שמור במיוחד לעכביש רעיל ומכשף ארסי!) שמתפוצצים ב-150 נזק שטח!'
+    },
+    {
         key: 'tech',
         name: 'מבצר סייבר ושערי פורטלים',
         icon: '🌀🟠',
@@ -6578,27 +6621,21 @@ const BIOME_ABILITIES_CATALOG = [
     },
     {
         key: 'sand',
-        name: 'מדבר זהוב',
+        name: 'מדבר זהוב ודיונות',
         icon: '🏜️',
         desc: 'ערימות חול ודיונות שמאיטות את התנועה ב-35% עם סופות חול זהובות.'
     },
     {
         key: 'magma',
         name: 'שדה לבה והר געש',
-        icon: '🌋',
+        icon: '🌋🔥',
         desc: 'בריכות מאגמה רותחות שפולטות סילוני לבה ואש ששורפים מפלצות ב-100 נזק.'
     },
     {
         key: 'snow',
-        name: 'טונדרה קפואה',
+        name: 'טונדרה קפואה וקרחונים',
         icon: '❄️',
         desc: 'משטחי החלקה על קרח חלקלק שמעניקים תנופה מואצת של 45%+ מהירות.'
-    },
-    {
-        key: 'acid',
-        name: 'ביצה עכורה',
-        icon: '🌿🧪',
-        desc: 'פקעות חומצה רעילות שמתפוצצות מפגיעת חץ או מגע ועושות 150 נזק שטח.'
     },
     {
         key: 'water',
@@ -6608,31 +6645,25 @@ const BIOME_ABILITIES_CATALOG = [
     },
     {
         key: 'stone',
-        name: 'מערה סלעית וחורבות',
+        name: 'חורבות טירה ועמודי שיש',
         icon: '🪨🏛️',
-        desc: 'סלעי מחסה טבעיים שחוסמים כדורים, חיצים ויריות של מפלצות.'
-    },
-    {
-        key: 'mist',
-        name: 'בית קברות וערפל רפאים',
-        icon: '👻🪦',
-        desc: 'קירות רדופים מסתוריים שחוסמים חיצים אך רוחות רפאים חוצות דרכם בחופשיות!'
+        desc: 'עמודי שיש וסלעי מחסה טבעיים שחוסמים כדורים, חיצים ויריות של מפלצות.'
     },
     {
         key: 'stars',
-        name: 'חלל קוסמי וערפיליות',
+        name: 'חלל קוסמי וקרע כבידה',
         icon: '🌌',
         desc: 'קרע כבידה קוסמי שמאיץ חיצים למהירות-על ומפזר ניצוצות כוכבים זוהרים.'
     },
     {
         key: 'void',
-        name: 'תהום השאול והריק',
+        name: 'תהום השאול וחור שחור',
         icon: '💀🕳️',
         desc: 'חור שחור גרוויטציוני ששואב מפלצות למרכז הזירה ומרסק אותן בהדף ריק!'
     },
     {
         key: 'royal',
-        name: 'היכל קיסר הריק',
+        name: 'היכל קיסר הריק ועמודי הילה',
         icon: '👑✨',
         desc: 'עמודי הילה קיסרית שפולטים פעימות קדושות, מרפאים ומגינים על הקשת.'
     }
@@ -6641,14 +6672,17 @@ const BIOME_ABILITIES_CATALOG = [
 // בתחילה של המשחק אין יכולות לרקעים (כולן כבויות כברירת מחדל, השחקן בוחר!)
 let enabledBiomeAbilities = {
     foliage: false,
+    crystal: false,
+    fortress: false,
+    mist: false,
+    shadow: false,
+    acid: false,
     tech: false,
     sand: false,
     magma: false,
     snow: false,
-    acid: false,
     water: false,
     stone: false,
-    mist: false,
     stars: false,
     void: false,
     royal: false
@@ -6732,44 +6766,44 @@ function updateBiomeAbilitiesStatusBadge() {
 
 const BIOMES = {
     forest: {
-        name: "יער ירוק",
-        icon: "🌲",
+        name: "יער ירוק ושיחי מרפא",
+        icon: "🌲🍒",
         bg: ['#062312', '#021309'],
         grid: 'rgba(74, 222, 128, 0.08)',
         accent: '#4ade80',
         particleColor: 'rgba(134, 239, 172, 0.45)',
         type: 'foliage'
     },
-    cave: {
-        name: "מערה סלעית",
-        icon: "🦇",
+    crystal_cave: {
+        name: "מערת קריסטלים ופריזמות",
+        icon: "🦇💎",
         bg: ['#131722', '#090b10'],
-        grid: 'rgba(148, 163, 184, 0.08)',
-        accent: '#94a3b8',
-        particleColor: 'rgba(203, 213, 225, 0.35)',
-        type: 'stone'
+        grid: 'rgba(56, 189, 248, 0.1)',
+        accent: '#38bdf8',
+        particleColor: 'rgba(203, 213, 225, 0.4)',
+        type: 'crystal'
     },
-    swamp: {
-        name: "ביצה עכורה",
-        icon: "🌿",
-        bg: ['#122208', '#081404'],
-        grid: 'rgba(132, 204, 22, 0.1)',
-        accent: '#84cc16',
-        particleColor: 'rgba(163, 230, 53, 0.4)',
-        type: 'acid'
+    fortress: {
+        name: "מחנה מבוצר וחביות נפץ",
+        icon: "🏹💥",
+        bg: ['#22160d', '#100a05'],
+        grid: 'rgba(249, 115, 22, 0.1)',
+        accent: '#f97316',
+        particleColor: 'rgba(251, 146, 60, 0.45)',
+        type: 'fortress'
     },
     graveyard: {
-        name: "בית קברות וערפל",
-        icon: "🪦",
+        name: "בית קברות ומצבות רדופות",
+        icon: "🪦👻",
         bg: ['#151221', '#0b0913'],
-        grid: 'rgba(168, 85, 247, 0.09)',
+        grid: 'rgba(168, 85, 247, 0.1)',
         accent: '#a855f7',
-        particleColor: 'rgba(192, 132, 252, 0.35)',
+        particleColor: 'rgba(192, 132, 252, 0.4)',
         type: 'mist'
     },
     volcano: {
         name: "שדה לבה והר געש",
-        icon: "🌋",
+        icon: "🌋🔥",
         bg: ['#280808', '#140303'],
         grid: 'rgba(239, 68, 68, 0.14)',
         accent: '#f97316',
@@ -6777,7 +6811,7 @@ const BIOMES = {
         type: 'magma'
     },
     desert: {
-        name: "מדבר זהוב",
+        name: "מדבר זהוב ודיונות",
         icon: "🏜️",
         bg: ['#3b2207', '#1f1003'],
         grid: 'rgba(234, 179, 8, 0.13)',
@@ -6786,22 +6820,40 @@ const BIOMES = {
         type: 'sand'
     },
     ruins: {
-        name: "חורבות עתיקות",
-        icon: "🏛️",
+        name: "חורבות טירה ועמודי שיש",
+        icon: "🏛️🛡️",
         bg: ['#181c24', '#0d0f14'],
         grid: 'rgba(226, 232, 240, 0.09)',
         accent: '#cbd5e1',
         particleColor: 'rgba(241, 245, 249, 0.35)',
         type: 'stone'
     },
+    swamp: {
+        name: "ביצה עכורה ושיקויי רעל",
+        icon: "🕷️🧪",
+        bg: ['#122208', '#081404'],
+        grid: 'rgba(132, 204, 22, 0.12)',
+        accent: '#84cc16',
+        particleColor: 'rgba(163, 230, 53, 0.45)',
+        type: 'acid'
+    },
     ice: {
-        name: "טונדרה קפואה",
+        name: "טונדרה קפואה ומשטחי קרח",
         icon: "❄️",
         bg: ['#072438', '#02111b'],
         grid: 'rgba(56, 189, 248, 0.14)',
         accent: '#38bdf8',
         particleColor: 'rgba(186, 230, 253, 0.65)',
         type: 'snow'
+    },
+    shadow_woods: {
+        name: "יער צללים ואור ירח",
+        icon: "🐺🌑",
+        bg: ['#0c0f24', '#050612'],
+        grid: 'rgba(99, 102, 241, 0.11)',
+        accent: '#818cf8',
+        particleColor: 'rgba(165, 180, 252, 0.45)',
+        type: 'shadow'
     },
     ocean: {
         name: "ים סוער וסופת ברקים",
@@ -6813,8 +6865,8 @@ const BIOMES = {
         type: 'water'
     },
     cyber: {
-        name: "מבצר פלדה וטכנולוגיה",
-        icon: "⚙️",
+        name: "מבצר סייבר ושערי פורטלים",
+        icon: "🌀🟠",
         bg: ['#0f172a', '#020617'],
         grid: 'rgba(6, 182, 212, 0.14)',
         accent: '#06b6d4',
@@ -6822,8 +6874,8 @@ const BIOMES = {
         type: 'tech'
     },
     cosmic: {
-        name: "חלל קוסמי וערפיליות",
-        icon: "🌌",
+        name: "חלל קוסמי וקרע כבידה",
+        icon: "🌌✨",
         bg: ['#0b081d', '#030209'],
         grid: 'rgba(192, 132, 252, 0.12)',
         accent: '#c084fc',
@@ -6831,8 +6883,8 @@ const BIOMES = {
         type: 'stars'
     },
     abyss: {
-        name: "תהום השאול",
-        icon: "💀",
+        name: "תהום השאול וחור שחור",
+        icon: "💀🕳️",
         bg: ['#160410', '#080106'],
         grid: 'rgba(244, 63, 94, 0.12)',
         accent: '#f43f5e',
@@ -6840,7 +6892,7 @@ const BIOMES = {
         type: 'void'
     },
     emperor: {
-        name: "היכל קיסר הריק",
+        name: "היכל קיסר הריק ועמודי הילה",
         icon: "👑✨",
         bg: ['#241903', '#100a01'],
         grid: 'rgba(250, 204, 21, 0.22)',
@@ -6852,41 +6904,58 @@ const BIOMES = {
 
 function getWaveBiome(waveNum) {
     const w = parseInt(waveNum) || 1;
-    if (w >= 50) return BIOMES.emperor;
-    if (w >= 45) return BIOMES.abyss;
-    if (w >= 31) return BIOMES.cosmic;
-    if (w >= 26) return (w % 2 === 0) ? BIOMES.abyss : BIOMES.volcano;
+    if (w >= 50) return BIOMES.emperor; // קיסר הריק (גל 50) 👑✨
 
     switch (w) {
-        case 1: return BIOMES.forest; // סליים ירוק
-        case 2: return BIOMES.cave; // עטלף מערות
-        case 3: return BIOMES.swamp; // גובלין יורה
-        case 4: return BIOMES.graveyard; // זומבי רקוב
-        case 5: return BIOMES.volcano; // מכשף אש צעיר
-        case 6: return BIOMES.desert; // עקרב מדבר 🏜️ (מדבר זהוב לפי בקשת המשתמש!)
-        case 7: return BIOMES.ruins; // שלד קשת
-        case 8: return BIOMES.swamp; // עכביש רעיל
-        case 9: return BIOMES.cave; // גולם אבן
-        case 10: return BIOMES.graveyard; // רוח רפאים
-        case 11: return BIOMES.ruins; // אורק לוחם
-        case 12: return BIOMES.ice; // קוסם קרח ❄️
-        case 13: return BIOMES.forest; // זאב צללים
-        case 14: return BIOMES.desert; // חרפושית קוצים מדברית 🏜️
-        case 15: return BIOMES.volcano; // שד להבות 🌋
-        case 16: return BIOMES.cyber; // נינג'ת צללים (מבצר סייבר עם שערי פורטלים 🌀🟠!)
-        case 17: return BIOMES.ocean; // סירנת ברקים ⚡🌊
-        case 18: return BIOMES.cave; // מינוטאור
-        case 19: return BIOMES.swamp; // מכשף ארסי
-        case 20: return BIOMES.ruins; // גנרל שלדים
-        case 21: return BIOMES.volcano; // שד מהירות
-        case 22: return BIOMES.cyber; // גל סייבר ופורטלים 🌀🟠
-        case 28: return BIOMES.cyber; // גל סייבר ופורטלים 🌀🟠
-        case 33: return BIOMES.cyber; // גל סייבר ופורטלים 🌀🟠
-        case 42: return BIOMES.cyber; // גל סייבר ופורטלים 🌀🟠
-        case 22: return BIOMES.cyber; // ארכי-מג
-        case 23: return BIOMES.volcano; // ענק לבה
-        case 24: return BIOMES.abyss; // מתנקש תהום
-        case 25: return BIOMES.graveyard; // ליץ' האלמוות
+        case 1: return BIOMES.forest; // סליים ירוק: יער פיות ושיחי מרפא 🌲🍒
+        case 2: return BIOMES.crystal_cave; // עטלף מערות: מערת קריסטלים ופריזמות מפצלות חצים 🦇💎
+        case 3: return BIOMES.fortress; // גובלין יורה: מחנה מבוצר וחביות TNT מתפוצצות 🏹💥
+        case 4: return BIOMES.graveyard; // זומבי רקוב: בית קברות ומצבות רדופות עם הדף רפאים 🪦👻
+        case 5: return BIOMES.volcano; // מכשף אש צעיר: שדה לבה והר געש 🌋🔥
+        case 6: return BIOMES.desert; // עקרב מדבר: מדבר זהוב ודיונות חול מאיטות 🏜️
+        case 7: return BIOMES.ruins; // שלד קשת: חורבות טירה ועמודי שיש חוסמי יריות 🏛️🛡️
+        case 8: return BIOMES.swamp; // עכביש רעיל: ביצת חומצה ושיקויי רעל (בדיוק כפי שהמשתמש דרש!) 🕷️🧪
+        case 9: return BIOMES.crystal_cave; // גולם אבן: מערת קריסטלים ופריזמות 💎
+        case 10: return BIOMES.graveyard; // רוח רפאים: בית קברות, מצבות רדופות וקירות אשליה 🪦👻
+        case 11: return BIOMES.fortress; // אורק לוחם: מחנה קרב וחביות נפץ 💥🪵
+        case 12: return BIOMES.ice; // קוסם קרח: טונדרה קפואה ומשטחי קרח חלקלקים ❄️
+        case 13: return BIOMES.shadow_woods; // זאב צללים: יער צללים ואור ירח עם בריכות הסוואה (לא שיקויים!) 🐺🌑
+        case 14: return BIOMES.desert; // חרפושית קוצים: מדבר זהוב ודיונות חול 🏜️
+        case 15: return BIOMES.volcano; // שד להבות: הר געש וסילוני לבה רותחים 🌋🔥
+        case 16: return BIOMES.cyber; // נינג'ת צללים: מבצר סייבר ושערי פורטלים קוונטיים (כחול וכתום) 🌀🟠
+        case 17: return BIOMES.ocean; // סירנת ברקים: ים סוער וסופת ברקים מחשמלת ⚡🌊
+        case 18: return BIOMES.crystal_cave; // מינוטאור זועם: מערת סלעים ופריזמות קריסטל 🐂💎
+        case 19: return BIOMES.swamp; // מכשף ארסי: ביצה עכורה ושיקויי רעל 🌿🧪
+        case 20: return BIOMES.ruins; // גנרל שלדים: חורבות טירה עתיקה ועמודי מחסה 🏛️
+        case 21: return BIOMES.volcano; // שד מהירות: שדה לבה והר געש 🌋
+        case 22: return BIOMES.cyber; // ארכי-מג חשמלי: מבצר סייבר ושערי פורטלים 🌀🟠
+        case 23: return BIOMES.volcano; // ענק לבה: סילוני לבה רותחים 🌋
+        case 24: return BIOMES.abyss; // מתנקש תהום: תהום השאול וחור שחור גרוויטציוני 💀🕳️
+        case 25: return BIOMES.graveyard; // ליץ' האלמוות: בית קברות, מצבות רדופות והדף רפאים 🪦💀
+        case 26: return BIOMES.shadow_woods; // בז שדים טורף: יער צללים והסוואה 🐺🌑
+        case 27: return BIOMES.fortress; // תותחן אפל: מחנה מבוצר וחביות חומר נפץ 💥
+        case 28: return BIOMES.cyber; // קולוסוס טיטאן: שערי פורטלים קוונטיים 🌀🟠
+        case 29: return BIOMES.shadow_woods; // הצל הזולל: יער צללים ואור ירח 🌑
+        case 30: return BIOMES.volcano; // דרקון השאול לורד האופל: הר געש ולהבות תופת 🐉🔥
+        case 31: return BIOMES.cosmic; // רוח סערה קוסמית: חלל קוסמי וקרע כבידה 🌌
+        case 32: return BIOMES.cosmic; // צלף כוכבים אפל: חלל קוסמי וערפיליות 🌌
+        case 33: return BIOMES.cyber; // בזלת קריפטונית: מבצר סייבר ושערי פורטלים 🌀🟠
+        case 34: return BIOMES.desert; // עקרב פלזמה: מדבר זהוב ודיונות 🏜️
+        case 35: return BIOMES.cosmic; // לורד פלזמה קוסמי: קרע כבידה וערפיליות 🌌
+        case 36: return BIOMES.abyss; // רודף חלל: תהום השאול וחור שחור 💀🕳️
+        case 37: return BIOMES.abyss; // ארכי-קוסם אבדון: חור שחור גרוויטציוני 🕳️
+        case 38: return BIOMES.fortress; // טיטאן מגנטרון: מחנה מבוצר וחביות TNT 💥
+        case 39: return BIOMES.volcano; // שד להבת נצח: שדה לבה גועש 🌋
+        case 40: return BIOMES.abyss; // מלך השאול הנצחי: חור שחור גרוויטציוני שואב 💀🕳️
+        case 41: return BIOMES.shadow_woods; // סייף צללי כוכבים: יער צללים והסוואת ירח 🌑
+        case 42: return BIOMES.cyber; // מפציץ אנטי-חומר: שערי פורטלים קוונטיים 🌀🟠
+        case 43: return BIOMES.ocean; // בברק גלקטי: ים סוער וסופת ברקים ⚡🌊
+        case 44: return BIOMES.graveyard; // רוח רפאים עתיקה: בית קברות ומצבות רדופות 🪦👻
+        case 45: return BIOMES.abyss; // שליט הריק האבסולוטי: תהום השאול וחור שחור 💀🕳️
+        case 46: return BIOMES.shadow_woods; // טורף מימדים אפל: יער צללים ואור ירח 🐺🌑
+        case 47: return BIOMES.cosmic; // קשת כוכבי שביט: קרע כבידה קוסמי 🌌
+        case 48: return BIOMES.abyss; // גולם חור שחור קוסמי: חור שחור שואב 🕳️
+        case 49: return BIOMES.abyss; // צל האבדון המוחלט: תהום השאול 💀🕳️
         default: return (w % 2 === 0) ? BIOMES.desert : BIOMES.volcano;
     }
 }
@@ -7077,7 +7146,7 @@ function drawArenaBackground(isPausedMode = false) {
 ------------------------------------------------------------- */
 class BiomeHazard {
     constructor(type, x, y, extra = {}) {
-        this.type = type; // 'sand_dune', 'lava_geyser', 'ice_sheet', 'acid_pod', 'storm_strike', 'cosmic_rift', 'cavern_rock', 'portal_blue', 'portal_orange', 'berry_bush', 'black_hole', 'emperor_pillar'
+        this.type = type; // 'sand_dune', 'lava_geyser', 'ice_sheet', 'acid_pod', 'storm_strike', 'cosmic_rift', 'cavern_rock', 'portal_blue', 'portal_orange', 'berry_bush', 'black_hole', 'emperor_pillar', 'tombstone', 'shadow_pool', 'tnt_barrel', 'crystal_prism'
         this.x = x;
         this.y = y;
         this.radius = extra.radius || 45;
@@ -7091,6 +7160,15 @@ class BiomeHazard {
 
     update() {
         this.pulse += 0.04;
+        
+        // התחדשות חביות TNT ופקעות חומצה לאחר פיצוץ
+        if (!this.active && (this.type === 'tnt_barrel' || this.type === 'acid_pod')) {
+            this.timer++;
+            if (this.timer > 450) {
+                this.active = true;
+                this.timer = 0;
+            }
+        }
         
         if (this.type === 'lava_geyser') {
             this.timer++;
@@ -7465,6 +7543,94 @@ class BiomeHazard {
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('✨ עמוד קיסר קדוש', this.x, this.y - this.radius - 24);
+        } else if (this.type === 'tombstone') {
+            // מצבה רדופה בבית קברות (גל 4, 10 וכו')
+            ctx.fillStyle = '#1e1b4b';
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 2.5;
+            ctx.shadowColor = '#c084fc';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.moveTo(this.x - 18, this.y + 22);
+            ctx.lineTo(this.x - 18, this.y - 8);
+            ctx.arc(this.x, this.y - 8, 18, Math.PI, 0);
+            ctx.lineTo(this.x + 18, this.y + 22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '14px sans-serif';
+            ctx.fillStyle = '#e9d5ff';
+            ctx.textAlign = 'center';
+            ctx.fillText('🪦', this.x, this.y + 4);
+
+            ctx.font = 'bold 11px Assistant, sans-serif';
+            ctx.fillStyle = '#c084fc';
+            ctx.fillText('מצבה רדופה', this.x, this.y - 32);
+        } else if (this.type === 'shadow_pool') {
+            // בריכת צללים והסוואת ירח (עבור זאב צללים)
+            const poolGrad = ctx.createRadialGradient(this.x, this.y, 8, this.x, this.y, this.radius + Math.sin(this.pulse) * 4);
+            poolGrad.addColorStop(0, '#1e1b4b');
+            poolGrad.addColorStop(0.5, 'rgba(49, 46, 129, 0.7)');
+            poolGrad.addColorStop(0.9, 'rgba(15, 23, 42, 0.4)');
+            poolGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.fillStyle = poolGrad;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius + Math.sin(this.pulse) * 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = 'bold 11.5px Assistant, sans-serif';
+            ctx.fillStyle = '#a5b4fc';
+            ctx.textAlign = 'center';
+            ctx.fillText('🌑 בריכת צללים (הסוואה)', this.x, this.y - this.radius - 8);
+        } else if (this.type === 'tnt_barrel') {
+            // חבית חומר נפץ TNT
+            ctx.fillStyle = '#78350f';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 2.5;
+            ctx.shadowColor = '#f97316';
+            ctx.shadowBlur = 10;
+            ctx.stroke();
+
+            ctx.font = 'bold 12px Assistant, sans-serif';
+            ctx.fillStyle = '#fed7aa';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('💥 TNT', this.x, this.y);
+            ctx.font = 'bold 10.5px Assistant, sans-serif';
+            ctx.fillStyle = '#fdba74';
+            ctx.fillText('חבית נפץ', this.x, this.y - this.radius - 8);
+        } else if (this.type === 'crystal_prism') {
+            // גביש פריזמה קריסטלי שמפצל חצים
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.pulse * 0.4);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const a = (i * Math.PI) / 3;
+                const r = this.radius + Math.sin(this.pulse * 2) * 2;
+                const px = Math.cos(a) * r;
+                const py = Math.sin(a) * r;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.font = 'bold 11.5px Assistant, sans-serif';
+            ctx.fillStyle = '#7dd3fc';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('💎 פריזמת חצים', this.x, this.y - this.radius - 8);
         }
         ctx.restore();
     }
@@ -7479,9 +7645,32 @@ function initBiomeHazards(biome, waveNum) {
     const cy = canvas.height / 2;
     
     if (biome.type === 'foliage') {
-        // יער: שיחי פירות מרפא שמרפאים חיים ומתחדשים
+        // יער ירוק: שיחי פירות מרפא שמרפאים חיים ומתחדשים
         biomeHazards.push(new BiomeHazard('berry_bush', cx - 210, cy - 80, { radius: 34 }));
         biomeHazards.push(new BiomeHazard('berry_bush', cx + 210, cy + 80, { radius: 34 }));
+    } else if (biome.type === 'crystal') {
+        // מערת קריסטלים: גבישי פריזמה שמפצלים חצים ל-3 כיוונים!
+        biomeHazards.push(new BiomeHazard('crystal_prism', cx - 190, cy - 40, { radius: 30 }));
+        biomeHazards.push(new BiomeHazard('crystal_prism', cx + 190, cy + 40, { radius: 30 }));
+    } else if (biome.type === 'fortress') {
+        // מחנה מבוצר: חביות חומר נפץ TNT שמתפוצצות ב-160 נזק שטח!
+        biomeHazards.push(new BiomeHazard('tnt_barrel', cx - 200, cy - 70, { radius: 26 }));
+        biomeHazards.push(new BiomeHazard('tnt_barrel', cx + 200, cy + 70, { radius: 26 }));
+        biomeHazards.push(new BiomeHazard('tnt_barrel', cx, cy + 130, { radius: 26 }));
+    } else if (biome.type === 'mist') {
+        // בית קברות (כולל גל 4!): מצבות רדופות שפולטות הדף רפאים בעת פגיעת חץ!
+        biomeHazards.push(new BiomeHazard('tombstone', cx - 190, cy - 50, { radius: 32 }));
+        biomeHazards.push(new BiomeHazard('tombstone', cx + 190, cy + 50, { radius: 32 }));
+        biomeHazards.push(new BiomeHazard('tombstone', cx, cy - 120, { radius: 32 }));
+    } else if (biome.type === 'shadow') {
+        // יער צללים (עבור זאב צללים וכו'): בריכות צללים המעניקות הסוואה (Stealth), מהירות ונזק צללים לחיצים!
+        biomeHazards.push(new BiomeHazard('shadow_pool', cx - 180, cy - 60, { radius: 55 }));
+        biomeHazards.push(new BiomeHazard('shadow_pool', cx + 180, cy + 60, { radius: 55 }));
+    } else if (biome.type === 'acid') {
+        // ביצה ושיקויי רעל (עבור עכביש רעיל ומכשף ארסי!): פקעות חומצה מתפוצצות במגע חץ או מפלצת
+        biomeHazards.push(new BiomeHazard('acid_pod', cx - 180, cy + 90, { radius: 24 }));
+        biomeHazards.push(new BiomeHazard('acid_pod', cx + 180, cy - 80, { radius: 24 }));
+        biomeHazards.push(new BiomeHazard('acid_pod', cx, cy + 140, { radius: 24 }));
     } else if (biome.type === 'tech') {
         // סייבר וטכנולוגיה: שערי פורטלים קוונטיים (כחול וכתום) שמשגרים מקצה לקצה!
         biomeHazards.push(new BiomeHazard('portal_blue', cx - 250, cy, { radius: 36 }));
@@ -7499,16 +7688,11 @@ function initBiomeHazards(biome, waveNum) {
         // טונדרה: 2 משטחי החלקה של קרח חלקלק (+45% מהירות!)
         biomeHazards.push(new BiomeHazard('ice_sheet', cx - 160, cy - 90, { radius: 55 }));
         biomeHazards.push(new BiomeHazard('ice_sheet', cx + 150, cy + 80, { radius: 55 }));
-    } else if (biome.type === 'acid') {
-        // ביצה: 3 פקעות חומצה מתפוצצות במגע חץ או מפלצת
-        biomeHazards.push(new BiomeHazard('acid_pod', cx - 180, cy + 90, { radius: 24 }));
-        biomeHazards.push(new BiomeHazard('acid_pod', cx + 180, cy - 80, { radius: 24 }));
-        biomeHazards.push(new BiomeHazard('acid_pod', cx, cy + 140, { radius: 24 }));
     } else if (biome.type === 'water') {
         // ים וסופה: מוקד מכות ברק
         biomeHazards.push(new BiomeHazard('storm_strike', cx, cy, { radius: 50 }));
     } else if (biome.type === 'stone') {
-        // מערה וחורבות: סלעי מחסה
+        // חורבות עתיקות: עמודי שיש וסלעי מחסה
         biomeHazards.push(new BiomeHazard('cavern_rock', cx - 180, cy, { radius: 36 }));
         biomeHazards.push(new BiomeHazard('cavern_rock', cx + 180, cy, { radius: 36 }));
     } else if (biome.type === 'stars') {
@@ -10566,6 +10750,64 @@ function gameLoop() {
                         particles.push(new Particle(arr.x, arr.y, '#94a3b8', 2, 1, 10));
                     }
                     break;
+                } else if (hz.type === 'tombstone' && dHz < hz.radius + 8) {
+                    // פגיעת חץ במצבה רדופה: פולטת הדף רפאים סגול שמעיף מפלצות וגורם 85 נזק!
+                    arr.alive = false;
+                    sfx.playHit();
+                    for (let p = 0; p < 16; p++) {
+                        particles.push(new Particle(hz.x, hz.y, '#c084fc', 3.2, 2.0, 18));
+                        particles.push(new Particle(hz.x, hz.y, '#e9d5ff', 2.5, 1.5, 15));
+                    }
+                    addFloatingText(hz.x, hz.y - 20, "👻 הדף רפאים! (85 נזק)", "#c084fc");
+                    if (typeof monsters !== 'undefined') {
+                        for (let m of monsters) {
+                            if (m.alive && Math.hypot(m.x - hz.x, m.y - hz.y) < 130) {
+                                m.takeDamage(85);
+                                m.x += (m.x - hz.x) * 0.28;
+                                m.y += (m.y - hz.y) * 0.28;
+                            }
+                        }
+                    }
+                    break;
+                } else if (hz.type === 'tnt_barrel' && dHz < hz.radius + 8) {
+                    // פגיעת חץ בחבית TNT: פיצוץ אדיר ב-160 נזק שטח!
+                    hz.active = false;
+                    sfx.playExplosion();
+                    visualExplosions.push(new VisualExplosion(hz.x, hz.y, 110, '#f97316'));
+                    for (let p = 0; p < 24; p++) {
+                        particles.push(new Particle(hz.x, hz.y, '#f97316', 4.0, 2.5, 22));
+                        particles.push(new Particle(hz.x, hz.y, '#ef4444', 3.5, 2.0, 20));
+                        particles.push(new Particle(hz.x, hz.y, '#eab308', 3.0, 1.8, 18));
+                    }
+                    addFloatingText(hz.x, hz.y - 25, "💥 פיצוץ TNT! (160 נזק)", "#f97316");
+                    if (typeof monsters !== 'undefined') {
+                        for (let m of monsters) {
+                            if (m.alive && Math.hypot(m.x - hz.x, m.y - hz.y) < 140) {
+                                m.takeDamage(160);
+                                m.x += (m.x - hz.x) * 0.35;
+                                m.y += (m.y - hz.y) * 0.35;
+                            }
+                        }
+                    }
+                    arr.alive = false;
+                    break;
+                } else if (hz.type === 'crystal_prism' && dHz < hz.radius + 10 && !arr.prismSplit) {
+                    // פגיעת חץ בפריזמת קריסטל: משכפלת אותו ל-2 חיצים זוהרים נוספים!
+                    arr.prismSplit = true;
+                    sfx.playHit();
+                    for (let p = 0; p < 10; p++) {
+                        particles.push(new Particle(hz.x, hz.y, '#38bdf8', 2.5, 1.5, 14));
+                        particles.push(new Particle(hz.x, hz.y, '#ec4899', 2.5, 1.5, 14));
+                    }
+                    const a1 = arr.angle - 0.42;
+                    const a2 = arr.angle + 0.42;
+                    const arr1 = new Arrow(arr.x, arr.y, a1, arr.speed, arr.damage, 1);
+                    const arr2 = new Arrow(arr.x, arr.y, a2, arr.speed, arr.damage, 1);
+                    arr1.prismSplit = true;
+                    arr2.prismSplit = true;
+                    arrows.push(arr1);
+                    arrows.push(arr2);
+                    addFloatingText(hz.x, hz.y - 18, "💎 פיצול פריזמה!", "#38bdf8");
                 } else if ((hz.type === 'portal_blue' || hz.type === 'portal_orange') && dHz < hz.radius + 12 && !arr.portalTeleported) {
                     const targetType = (hz.type === 'portal_blue') ? 'portal_orange' : 'portal_blue';
                     const targetPortal = biomeHazards.find(h => h.type === targetType);
