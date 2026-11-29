@@ -1781,7 +1781,7 @@
             </div>
         </div>
         <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
-            ✨ גרסה מעודכנת (v3.0) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
+            ✨ גרסה מעודכנת (v3.1) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
         </div>
     </div>
 
@@ -1962,7 +1962,7 @@
             </div>
             
             <p style="font-size: 13.5px; color: #cbd5e1; margin-top: 0; margin-bottom: 14px; line-height: 1.5;">
-                כאן מוצגים כל השלבים שניצחת! באפשרותך להיכנס לכל שלב שנוצח (או לשלב הבא שנפתח) ולהתחיל אותו <b>מההתחלה שלו</b> במשחק מלא ואמיתי.
+                כאן מוצגים כל השלבים שניצחת! באפשרותך להיכנס לכל שלב שנוצח (או לשלב הבא שנפתח) ולהתחיל אותו <b>מההתחלה שלו</b> – עם חיים מלאים ורגילים, 0 שדרוגים מראש, בדיוק מאותו המקום!
             </p>
 
             <!-- Quick play bar -->
@@ -9840,33 +9840,24 @@ function startStageToWin(chosenWave) {
     isTestMode = false; // משחק חוקי מלא לניצחונות ולשיאים!
     sfx.init();
     
-    // איפוס מלא של הלוח והשחקן לקראת הגל הנבחר
+    // איפוס מלא של הלוח והשחקן: חיים מלאים ורגילים, 0 שדרוגים להשיג, קשת רגיל בסיסי
     resetGame(chosenWave);
     
-    // אם בוחרים שלב מעל גל 1, מעניקים נקודות שדרוג ודרגה בהתאם לשלב כדי לאפשר התמודדות
-    const startingLevel = chosenWave - 1;
-    if (startingLevel > 0) {
-        upgrades.level = startingLevel;
-        levelDisplay.innerText = startingLevel;
-        let xpReq = 80;
-        for (let i = 0; i < startingLevel; i++) {
-            xpReq = Math.floor(xpReq * 1.35);
-        }
-        upgrades.xpToNext = xpReq;
-        pendingUpgradePoints = startingLevel;
+    // לפי בקשת המשתמש: ללא שדרוגים מראש כשמדלגים לשלב שנוצח - בדיוק 0 שדרוגים להשיג, חיים מלאים ורגילים
+    upgrades.level = 0;
+    upgrades.xp = 0;
+    upgrades.xpToNext = 80;
+    pendingUpgradePoints = 0;
+    wizardClass = null;
+    wizardClassChosen = false;
+    
+    // השחקן מקבל חיים מלאים ורגילים
+    if (player) {
+        player.hp = upgrades.maxHp;
     }
     
-    // התחלת הגל בדיוק מההתחלה שלו!
-    startWave(chosenWave);
     updateHUD();
-    
-    if (startingLevel >= 12 && !wizardClassChosen) {
-        triggerWizardSelection();
-    } else if (pendingUpgradePoints > 0) {
-        triggerUpgradeChoice();
-    } else {
-        gameState = 'playing';
-    }
+    gameState = 'playing';
 }
 
 // קריאה לאתחול נתוני השלבים שנוצחו
