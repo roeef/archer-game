@@ -1781,7 +1781,7 @@
             </div>
         </div>
         <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
-            ✨ גרסה מעודכנת (v3.4) | 5 יכולות רקע חדשות (כולל 4 שעוזרות למפלצות! 🗿🩸 טוטם זעם, 🕯️💚 מזבח ריפוי, 🤖🛡️ פיילון מגינים, 🕷️🥚 קן שרצים) וגייזר קיטור 💨♨️ | מעבר דרגות מהיר וקל פי 3 ⚡ (נדרשים רק 2 קריסטלים לעלייה, מגנט מורחב וקצב מהיר!) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
+            ✨ גרסה מעודכנת (v3.5) | רקע מדבר זהוב אותנטי בגל עקרב מדבר 🏜️ (דיונות מאיטות ושחיית חול מהירה לעקרב!) | 5 יכולות רקע חדשות (כולל 4 שעוזרות למפלצות! 🗿🩸 טוטם זעם, 🕯️💚 מזבח ריפוי, 🤖🛡️ פיילון מגינים, 🕷️🥚 קן שרצים) וגייזר קיטור 💨♨️ | מעבר דרגות מהיר וקל פי 3 ⚡ (נדרשים רק 2 קריסטלים לעלייה, מגנט מורחב וקצב מהיר!) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
         </div>
     </div>
 
@@ -5282,7 +5282,14 @@ class Monster {
         const moveDx = closestDecoy ? (closestDecoy.x - this.x) : dx;
         const moveDy = closestDecoy ? (closestDecoy.y - this.y) : dy;
         const moveDist = closestDecoy ? Math.max(1, closestDecoyDist) : dist;
-        const currentMonsterSpeed = (this.bloodRageTimer > 0) ? this.speed * 1.45 : this.speed;
+        let currentMonsterSpeed = (this.bloodRageTimer > 0) ? this.speed * 1.45 : this.speed;
+        if (this.sandBoostTimer > 0) {
+            this.sandBoostTimer--;
+            currentMonsterSpeed *= 1.25;
+            if (Math.random() < 0.25) {
+                particles.push(new Particle(this.x, this.y, '#fde047', 1.8, 1.0, 10));
+            }
+        }
 
         // Movement AI based on behavior type
         if (this.type === 'chaser') {
@@ -6678,9 +6685,9 @@ const BIOME_ABILITIES_CATALOG = [
     },
     {
         key: 'sand',
-        name: 'מדבר זהוב ודיונות',
+        name: 'מדבר זהוב ודיונות (עקרב מדבר!) 🏜️',
         icon: '🏜️',
-        desc: 'ערימות חול ודיונות שמאיטות את התנועה ב-35% עם סופות חול זהובות.'
+        desc: 'ערימות חול ודיונות מדבריות שמאיטות את הקשת ב-35%, בעוד שעקרבי המדבר שוחים בחול ומקבלים תוספת 25%+ מהירות!'
     },
     {
         key: 'magma',
@@ -7049,7 +7056,7 @@ function getWaveBiome(waveNum) {
         case 3: return BIOMES.fortress; // גובלין יורה: מחנה מבוצר וחביות TNT מתפוצצות 🏹💥
         case 4: return BIOMES.graveyard; // זומבי רקוב: בית קברות ומצבות רדופות עם הדף רפאים 🪦👻
         case 5: return BIOMES.volcano; // מכשף אש צעיר: שדה לבה והר געש 🌋🔥
-        case 6: return BIOMES.hive; // עקרב מדבר: כוורת שרצים וקן נחילי עזר (עוזר למפלצות!) 🕷️🥚
+        case 6: return BIOMES.desert; // עקרב מדבר: מדבר זהוב ודיונות חול טובעניות 🏜️
         case 7: return BIOMES.ruins; // שלד קשת: חורבות טירה ועמודי שיש חוסמי יריות 🏛️🛡️
         case 8: return BIOMES.swamp; // עכביש רעיל: ביצת חומצה ושיקויי רעל 🕷️🧪
         case 9: return BIOMES.shield_forge; // גולם אבן: מפעל פלדה ופיילון מגינים (עוזר למפלצות!) 🤖🛡️
@@ -7383,7 +7390,19 @@ class BiomeHazard {
             }
         }
         
-        if (this.type === 'lava_geyser') {
+        if (this.type === 'sand_dune') {
+            // מפלצות מדבר בתוך דיונת החול שוחות בחול ומקבלות +25% מהירות
+            if (typeof monsters !== 'undefined') {
+                for (let m of monsters) {
+                    if (m.alive && Math.hypot(m.x - this.x, m.y - this.y) < this.radius + m.radius) {
+                        if ((m.sandBoostTimer || 0) <= 0 && Math.random() < 0.05) {
+                            addFloatingText(m.x, m.y - 18, "שחיית חול! 🏜️", "#fde047");
+                        }
+                        m.sandBoostTimer = 35;
+                    }
+                }
+            }
+        } else if (this.type === 'lava_geyser') {
             this.timer++;
             if (this.timer > 280) this.state = 'warning';
             if (this.timer > 360) {
