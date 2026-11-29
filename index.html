@@ -1781,7 +1781,7 @@
             </div>
         </div>
         <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
-            ✨ גרסה מעודכנת (v3.3) | מעבר דרגות מהיר וקל פי 3 ⚡ (נדרשים רק 2 קריסטלים לעלייה, מגנט מורחב וקצב מהיר!) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
+            ✨ גרסה מעודכנת (v3.4) | 5 יכולות רקע חדשות (כולל 4 שעוזרות למפלצות! 🗿🩸 טוטם זעם, 🕯️💚 מזבח ריפוי, 🤖🛡️ פיילון מגינים, 🕷️🥚 קן שרצים) וגייזר קיטור 💨♨️ | מעבר דרגות מהיר וקל פי 3 ⚡ (נדרשים רק 2 קריסטלים לעלייה, מגנט מורחב וקצב מהיר!) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
         </div>
     </div>
 
@@ -2808,6 +2808,7 @@ let xpOrbs = [];
 let decoys = [];
 let hauntedWalls = [];
 let biomeHazards = [];
+let broodMinions = [];
 let discoveredSpeciesIds = new Set();
 
 // Weapons System & Coins (קנייה ולבישת נשקים)
@@ -3692,6 +3693,13 @@ class Player {
 
         // השפעת סכנות וסביבה (דיונות חול מאיטות, קרח מאיץ, סלעי מחסה)
         let biomeSpeedMultiplier = 1.0;
+        if (this.steamBoostTimer > 0) {
+            this.steamBoostTimer--;
+            biomeSpeedMultiplier *= 2.0;
+            if (Math.random() < 0.45) {
+                particles.push(new Particle(this.x, this.y, '#f1f5f9', 3.0, 1.5, 14));
+            }
+        }
         this.inShadow = false;
         if (typeof biomeHazards !== 'undefined' && biomeHazards.length > 0) {
             for (let hz of biomeHazards) {
@@ -4583,6 +4591,14 @@ class HelperMonster {
 
     takeDamage(amount) {
         if (!this.alive) return;
+        // מגן כוח מפיילון מגינים (עוזר למפלצות! סופג 50% מכל נזק)
+        if (this.hasEnergyShield) {
+            amount = Math.max(1, Math.round(amount * 0.5));
+            addFloatingText(this.x, this.y - 28, "🛡️ מגן ספג 50%!", "#38bdf8");
+            for (let p = 0; p < 4; p++) {
+                particles.push(new Particle(this.x, this.y, '#38bdf8', 2.5, 1.5, 10));
+            }
+        }
         this.hp -= amount;
         sfx.playHit();
         addFloatingText(this.x, this.y - 15, `עוזר: -${amount}`, "#ef4444");
@@ -5168,6 +5184,14 @@ class Monster {
             this.evolveGlowTimer--;
         }
 
+        // אפקט זעם פראי מטוטם הזעם (עוזר למפלצות! +45% מהירות)
+        if (this.bloodRageTimer > 0) {
+            this.bloodRageTimer--;
+            if (Math.random() < 0.25) {
+                particles.push(new Particle(this.x, this.y, '#ef4444', 2.0, 1.2, 10));
+            }
+        }
+
         // מנגנון בעירה באש (מאקדח אש): בוערת ל-5 שניות, כל שנייה יורדת לחצי מהחיים + לב
         if (this.burnTimer > 0) {
             this.burnTimer--;
@@ -5258,12 +5282,13 @@ class Monster {
         const moveDx = closestDecoy ? (closestDecoy.x - this.x) : dx;
         const moveDy = closestDecoy ? (closestDecoy.y - this.y) : dy;
         const moveDist = closestDecoy ? Math.max(1, closestDecoyDist) : dist;
+        const currentMonsterSpeed = (this.bloodRageTimer > 0) ? this.speed * 1.45 : this.speed;
 
         // Movement AI based on behavior type
         if (this.type === 'chaser') {
             // Rush directly towards target fast!
-            this.x += (moveDx / moveDist) * this.speed;
-            this.y += (moveDy / moveDist) * this.speed;
+            this.x += (moveDx / moveDist) * currentMonsterSpeed;
+            this.y += (moveDy / moveDist) * currentMonsterSpeed;
 
             // Touch Damage check
             if (dist < this.radius + target.radius) {
@@ -5281,8 +5306,8 @@ class Monster {
             const isOutside = (this.x < 15 || this.x > canvas.width - 15 || this.y < 15 || this.y > canvas.height - 15);
             if (isOutside) {
                 // המפלצת נכנסת פנימה ללוח במהירות מובטחת ולעולם לא בורחת אחורה
-                this.x += (moveDx / moveDist) * Math.max(1.8, this.speed);
-                this.y += (moveDy / moveDist) * Math.max(1.8, this.speed);
+                this.x += (moveDx / moveDist) * Math.max(1.8, currentMonsterSpeed);
+                this.y += (moveDy / moveDist) * Math.max(1.8, currentMonsterSpeed);
             } else if (closestDecoy) {
                 // כאשר יש פיתיון פעיל, מפלצת יורה הולכת ישירות אל הפיתיון במקום לשחקן או לאיזמרגדים!
                 this.x += (moveDx / moveDist) * this.speed;
@@ -5306,8 +5331,8 @@ class Monster {
                     const odx = closestOrb.x - this.x;
                     const ody = closestOrb.y - this.y;
                     const odist = Math.max(1, closestOrbDist);
-                    this.x += (odx / odist) * this.speed;
-                    this.y += (ody / odist) * this.speed;
+                    this.x += (odx / odist) * currentMonsterSpeed;
+                    this.y += (ody / odist) * currentMonsterSpeed;
                 } else {
                     // אם אין קריסטלים בזירה - התנהגות רגילה של שמירת מרחק מהמטרה
                     const idealDist = 220;
@@ -5351,8 +5376,8 @@ class Monster {
             }
         } else if (this.type === 'tank' || this.type === 'boss') {
             // Slow relentless march towards target or decoy
-            this.x += (moveDx / moveDist) * this.speed;
-            this.y += (moveDy / moveDist) * this.speed;
+            this.x += (moveDx / moveDist) * currentMonsterSpeed;
+            this.y += (moveDy / moveDist) * currentMonsterSpeed;
 
             if (this.shootCd > 0) {
                 this.shootTimer++;
@@ -5631,6 +5656,38 @@ class Monster {
         
         ctx.fillStyle = this.type === 'boss' ? '#f59e0b' : '#ef4444';
         ctx.fillRect(-barW / 2, hpY, barW * hpPct, barH);
+
+        // הילת זעם פראי (מטוטם זעם)
+        if (this.bloodRageTimer > 0) {
+            ctx.save();
+            ctx.strokeStyle = '#ef4444';
+            ctx.shadowColor = '#dc2626';
+            ctx.shadowBlur = 12;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, this.radius + 5 + Math.sin(frameCount * 0.2) * 2, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.font = 'bold 12px Assistant, sans-serif';
+            ctx.fillStyle = '#ef4444';
+            ctx.textAlign = 'center';
+            ctx.fillText('💢 זעם!', 0, -this.radius - 14);
+            ctx.restore();
+        }
+
+        // בועת מגן אנרגיה (מפיילון מגינים)
+        if (this.hasEnergyShield) {
+            ctx.save();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.shadowColor = '#0284c7';
+            ctx.shadowBlur = 12;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, this.radius + 6, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+            ctx.fill();
+            ctx.restore();
+        }
 
         // מד אחוזי התפתחות קריסטלי איזמרגד (אם המפלצת צברה ניסיון מעל 0)
         if (this.xp > 0 && this.species.id < MAX_WAVES) {
@@ -6666,26 +6723,61 @@ const BIOME_ABILITIES_CATALOG = [
         name: 'היכל קיסר הריק ועמודי הילה',
         icon: '👑✨',
         desc: 'עמודי הילה קיסרית שפולטים פעימות קדושות, מרפאים ומגינים על הקשת.'
+    },
+    {
+        key: 'totem',
+        name: 'שממת אורקים וטוטם זעם 🗿🩸 (עוזר למפלצות!)',
+        icon: '🗿🩸',
+        desc: 'טוטם מלחמה פראי שפועם כל 2.3 שניות ומעניק למפלצות זעם (Blood Rage): +45% מהירות תנועה וזוהר אדום! (הקשת יכול לנפץ אותו בחיצים).'
+    },
+    {
+        key: 'necro',
+        name: 'מקדש אפל ומזבח נשמות 🕯️💚 (עוזר למפלצות!)',
+        icon: '🕯️💀',
+        desc: 'מזבח נשמות אפל שפולט גלי ריפוי ומרפא מפלצות פצועות ב-35 חיים כל 2.5 שניות! (הקשת יכול לפגוע בו ולהרוס אותו).'
+    },
+    {
+        key: 'shield',
+        name: 'מפעל פלדה ופיילון מגינים 🤖🛡️ (עוזר למפלצות!)',
+        icon: '🤖🛡️',
+        desc: 'פיילון טסלה מגנטי שמקרין מגן אנרגיה זוהר על מפלצות קרובות, הסופג ומפחית ב-50% מנזק החיצים! (הריסתו מייצרת פיצוץ EMP משתק).'
+    },
+    {
+        key: 'hive',
+        name: 'כוורת שרצים וקן נחילים 🕷️🥚 (עוזר למפלצות!)',
+        icon: '🕷️🥚',
+        desc: 'קן שרצים פראי שמשריץ זחלי עזר מהירים שמגינים בגופם על המפלצות ובולעים חיצים של הקשת! (ניתן להשמדה).'
+    },
+    {
+        key: 'geyser',
+        name: 'עמק גייזרים ומקפצות קיטור 💨♨️',
+        icon: '💨♨️',
+        desc: 'פתחי קיטור גיאותרמיים שמתפרצים כל 3 שניות: משגרים את הקשת קדימה בתנופה כפולה באוויר ומעיפים מפלצות לאחור עם 55 נזק!'
     }
 ];
 
 // בתחילה של המשחק אין יכולות לרקעים (כולן כבויות כברירת מחדל, השחקן בוחר!)
 let enabledBiomeAbilities = {
-    foliage: false,
-    crystal: false,
-    fortress: false,
-    mist: false,
-    shadow: false,
-    acid: false,
-    tech: false,
-    sand: false,
-    magma: false,
-    snow: false,
-    water: false,
-    stone: false,
-    stars: false,
-    void: false,
-    royal: false
+    foliage: true,
+    crystal: true,
+    fortress: true,
+    mist: true,
+    shadow: true,
+    acid: true,
+    tech: true,
+    sand: true,
+    magma: true,
+    snow: true,
+    water: true,
+    stone: true,
+    stars: true,
+    void: true,
+    royal: true,
+    totem: true,
+    necro: true,
+    shield: true,
+    hive: true,
+    geyser: true
 };
 
 function renderBiomeAbilitiesToggles() {
@@ -6899,6 +6991,51 @@ const BIOMES = {
         accent: '#fde047',
         particleColor: 'rgba(254, 240, 138, 0.75)',
         type: 'royal'
+    },
+    totem: {
+        name: "שממת אורקים וטוטם זעם",
+        icon: "🗿🩸",
+        bg: ['#260d0d', '#130505'],
+        grid: 'rgba(239, 68, 68, 0.1)',
+        accent: '#ef4444',
+        particleColor: 'rgba(248, 113, 113, 0.45)',
+        type: 'totem'
+    },
+    necro_altar: {
+        name: "מקדש אפל ומזבח נשמות",
+        icon: "🕯️💀",
+        bg: ['#0f172a', '#050b14'],
+        grid: 'rgba(52, 211, 153, 0.09)',
+        accent: '#10b981',
+        particleColor: 'rgba(52, 211, 153, 0.45)',
+        type: 'necro'
+    },
+    shield_forge: {
+        name: "מפעל פלדה ופיילון מגינים",
+        icon: "🤖🛡️",
+        bg: ['#0f172a', '#09101d'],
+        grid: 'rgba(56, 189, 248, 0.1)',
+        accent: '#38bdf8',
+        particleColor: 'rgba(125, 211, 252, 0.45)',
+        type: 'shield'
+    },
+    hive: {
+        name: "כוורת שרצים וקן נחילים",
+        icon: "🕷️🥚",
+        bg: ['#1c1917', '#0c0a09'],
+        grid: 'rgba(163, 230, 53, 0.08)',
+        accent: '#a3e635',
+        particleColor: 'rgba(190, 242, 100, 0.45)',
+        type: 'hive'
+    },
+    geyser: {
+        name: "עמק גייזרים ומקפצות קיטור",
+        icon: "💨♨️",
+        bg: ['#18181b', '#09090b'],
+        grid: 'rgba(251, 146, 60, 0.08)',
+        accent: '#fb923c',
+        particleColor: 'rgba(254, 215, 170, 0.45)',
+        type: 'geyser'
     }
 };
 
@@ -6912,51 +7049,51 @@ function getWaveBiome(waveNum) {
         case 3: return BIOMES.fortress; // גובלין יורה: מחנה מבוצר וחביות TNT מתפוצצות 🏹💥
         case 4: return BIOMES.graveyard; // זומבי רקוב: בית קברות ומצבות רדופות עם הדף רפאים 🪦👻
         case 5: return BIOMES.volcano; // מכשף אש צעיר: שדה לבה והר געש 🌋🔥
-        case 6: return BIOMES.desert; // עקרב מדבר: מדבר זהוב ודיונות חול מאיטות 🏜️
+        case 6: return BIOMES.hive; // עקרב מדבר: כוורת שרצים וקן נחילי עזר (עוזר למפלצות!) 🕷️🥚
         case 7: return BIOMES.ruins; // שלד קשת: חורבות טירה ועמודי שיש חוסמי יריות 🏛️🛡️
-        case 8: return BIOMES.swamp; // עכביש רעיל: ביצת חומצה ושיקויי רעל (בדיוק כפי שהמשתמש דרש!) 🕷️🧪
-        case 9: return BIOMES.crystal_cave; // גולם אבן: מערת קריסטלים ופריזמות 💎
+        case 8: return BIOMES.swamp; // עכביש רעיל: ביצת חומצה ושיקויי רעל 🕷️🧪
+        case 9: return BIOMES.shield_forge; // גולם אבן: מפעל פלדה ופיילון מגינים (עוזר למפלצות!) 🤖🛡️
         case 10: return BIOMES.graveyard; // רוח רפאים: בית קברות, מצבות רדופות וקירות אשליה 🪦👻
-        case 11: return BIOMES.fortress; // אורק לוחם: מחנה קרב וחביות נפץ 💥🪵
+        case 11: return BIOMES.totem; // אורק לוחם: שממת אורקים וטוטם זעם פראי (עוזר למפלצות!) 🗿🩸
         case 12: return BIOMES.ice; // קוסם קרח: טונדרה קפואה ומשטחי קרח חלקלקים ❄️
-        case 13: return BIOMES.shadow_woods; // זאב צללים: יער צללים ואור ירח עם בריכות הסוואה (לא שיקויים!) 🐺🌑
-        case 14: return BIOMES.desert; // חרפושית קוצים: מדבר זהוב ודיונות חול 🏜️
+        case 13: return BIOMES.shadow_woods; // זאב צללים: יער צללים ובריכות הסוואה 🐺🌑
+        case 14: return BIOMES.hive; // חרפושית קוצים: כוורת שרצים וקן נחילים (עוזר למפלצות!) 🕷️🥚
         case 15: return BIOMES.volcano; // שד להבות: הר געש וסילוני לבה רותחים 🌋🔥
-        case 16: return BIOMES.cyber; // נינג'ת צללים: מבצר סייבר ושערי פורטלים קוונטיים (כחול וכתום) 🌀🟠
+        case 16: return BIOMES.cyber; // נינג'ת צללים: מבצר סייבר ושערי פורטלים קוונטיים 🌀🟠
         case 17: return BIOMES.ocean; // סירנת ברקים: ים סוער וסופת ברקים מחשמלת ⚡🌊
-        case 18: return BIOMES.crystal_cave; // מינוטאור זועם: מערת סלעים ופריזמות קריסטל 🐂💎
+        case 18: return BIOMES.totem; // מינוטאור זועם: טוטם זעם ומהירות (עוזר למפלצות!) 🐂🩸
         case 19: return BIOMES.swamp; // מכשף ארסי: ביצה עכורה ושיקויי רעל 🌿🧪
         case 20: return BIOMES.ruins; // גנרל שלדים: חורבות טירה עתיקה ועמודי מחסה 🏛️
-        case 21: return BIOMES.volcano; // שד מהירות: שדה לבה והר געש 🌋
+        case 21: return BIOMES.geyser; // שד מהירות: עמק גייזרים ומקפצות קיטור 💨♨️
         case 22: return BIOMES.cyber; // ארכי-מג חשמלי: מבצר סייבר ושערי פורטלים 🌀🟠
-        case 23: return BIOMES.volcano; // ענק לבה: סילוני לבה רותחים 🌋
+        case 23: return BIOMES.geyser; // ענק לבה: סילוני קיטור ומקפצות גיאותרמיות 💨♨️
         case 24: return BIOMES.abyss; // מתנקש תהום: תהום השאול וחור שחור גרוויטציוני 💀🕳️
-        case 25: return BIOMES.graveyard; // ליץ' האלמוות: בית קברות, מצבות רדופות והדף רפאים 🪦💀
+        case 25: return BIOMES.necro_altar; // ליץ' האלמוות: מקדש אפל ומזבח ריפוי נשמות (עוזר למפלצות!) 🕯️💚
         case 26: return BIOMES.shadow_woods; // בז שדים טורף: יער צללים והסוואה 🐺🌑
-        case 27: return BIOMES.fortress; // תותחן אפל: מחנה מבוצר וחביות חומר נפץ 💥
-        case 28: return BIOMES.cyber; // קולוסוס טיטאן: שערי פורטלים קוונטיים 🌀🟠
+        case 27: return BIOMES.geyser; // תותחן אפל: עמק גייזרים ומקפצות קיטור 💨♨️
+        case 28: return BIOMES.shield_forge; // קולוסוס טיטאן: פיילון מגני כוח (עוזר למפלצות!) 🤖🛡️
         case 29: return BIOMES.shadow_woods; // הצל הזולל: יער צללים ואור ירח 🌑
         case 30: return BIOMES.volcano; // דרקון השאול לורד האופל: הר געש ולהבות תופת 🐉🔥
         case 31: return BIOMES.cosmic; // רוח סערה קוסמית: חלל קוסמי וקרע כבידה 🌌
         case 32: return BIOMES.cosmic; // צלף כוכבים אפל: חלל קוסמי וערפיליות 🌌
         case 33: return BIOMES.cyber; // בזלת קריפטונית: מבצר סייבר ושערי פורטלים 🌀🟠
-        case 34: return BIOMES.desert; // עקרב פלזמה: מדבר זהוב ודיונות 🏜️
+        case 34: return BIOMES.hive; // עקרב פלזמה: כוורת שרצים וקן נחילים (עוזר למפלצות!) 🕷️🥚
         case 35: return BIOMES.cosmic; // לורד פלזמה קוסמי: קרע כבידה וערפיליות 🌌
         case 36: return BIOMES.abyss; // רודף חלל: תהום השאול וחור שחור 💀🕳️
         case 37: return BIOMES.abyss; // ארכי-קוסם אבדון: חור שחור גרוויטציוני 🕳️
-        case 38: return BIOMES.fortress; // טיטאן מגנטרון: מחנה מבוצר וחביות TNT 💥
+        case 38: return BIOMES.shield_forge; // טיטאן מגנטרון: פיילון מגיני כוח (עוזר למפלצות!) 🤖🛡️
         case 39: return BIOMES.volcano; // שד להבת נצח: שדה לבה גועש 🌋
         case 40: return BIOMES.abyss; // מלך השאול הנצחי: חור שחור גרוויטציוני שואב 💀🕳️
         case 41: return BIOMES.shadow_woods; // סייף צללי כוכבים: יער צללים והסוואת ירח 🌑
         case 42: return BIOMES.cyber; // מפציץ אנטי-חומר: שערי פורטלים קוונטיים 🌀🟠
         case 43: return BIOMES.ocean; // בברק גלקטי: ים סוער וסופת ברקים ⚡🌊
-        case 44: return BIOMES.graveyard; // רוח רפאים עתיקה: בית קברות ומצבות רדופות 🪦👻
+        case 44: return BIOMES.necro_altar; // רוח רפאים עתיקה: מקדש אפל ומזבח ריפוי נשמות (עוזר למפלצות!) 🕯️💚
         case 45: return BIOMES.abyss; // שליט הריק האבסולוטי: תהום השאול וחור שחור 💀🕳️
         case 46: return BIOMES.shadow_woods; // טורף מימדים אפל: יער צללים ואור ירח 🐺🌑
         case 47: return BIOMES.cosmic; // קשת כוכבי שביט: קרע כבידה קוסמי 🌌
         case 48: return BIOMES.abyss; // גולם חור שחור קוסמי: חור שחור שואב 🕳️
         case 49: return BIOMES.abyss; // צל האבדון המוחלט: תהום השאול 💀🕳️
-        default: return (w % 2 === 0) ? BIOMES.desert : BIOMES.volcano;
+        default: return (w % 2 === 0) ? BIOMES.geyser : BIOMES.volcano;
     }
 }
 
@@ -7144,6 +7281,80 @@ function drawArenaBackground(isPausedMode = false) {
 /* -------------------------------------------------------------
    BIOME HAZARDS & INTERACTIVE ABILITIES (יכולות וסכנות סביבתיות לכל אזור)
 ------------------------------------------------------------- */
+/* -------------------------------------------------------------
+   BROOD MINION CLASS (שרצי עזר מביצת השרצים שמגנים על המפלצות)
+------------------------------------------------------------- */
+class BroodMinion {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.radius = 11;
+        this.hp = 22;
+        this.speed = 2.4;
+        this.alive = true;
+        this.color = '#84cc16';
+        this.wobble = Math.random() * Math.PI * 2;
+    }
+
+    update() {
+        if (!this.alive || !player) return;
+        this.wobble += 0.14;
+        const dx = player.x - this.x;
+        const dy = player.y - this.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.1) {
+            this.x += (dx / dist) * this.speed;
+            this.y += (dy / dist) * this.speed;
+        }
+
+        // פגיעה בשחקן (נזק מגע קל 5 חיים)
+        if (dist < player.radius + this.radius) {
+            player.takeDamage(5, this);
+            this.alive = false;
+            for (let p = 0; p < 6; p++) {
+                particles.push(new Particle(this.x, this.y, '#84cc16', 2.5, 1.5, 12));
+            }
+        }
+    }
+
+    takeDamage(amount) {
+        if (!this.alive) return;
+        this.hp -= amount;
+        addFloatingText(this.x, this.y - 12, `-${amount}`, "#bef264");
+        for (let p = 0; p < 4; p++) {
+            particles.push(new Particle(this.x, this.y, '#a3e635', 2.5, 1.5, 10));
+        }
+        if (this.hp <= 0) {
+            this.alive = false;
+            addFloatingText(this.x, this.y - 14, "נרמס! 💥", "#84cc16");
+            sfx.playHit();
+        }
+    }
+
+    draw() {
+        if (!this.alive) return;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.fillStyle = '#65a30d';
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#a3e635';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // עיניים אדומות ורגלי שרץ
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(-3, -2, 2, 0, Math.PI * 2);
+        ctx.arc(3, -2, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+    }
+}
+
 class BiomeHazard {
     constructor(type, x, y, extra = {}) {
         this.type = type; // 'sand_dune', 'lava_geyser', 'ice_sheet', 'acid_pod', 'storm_strike', 'cosmic_rift', 'cavern_rock', 'portal_blue', 'portal_orange', 'berry_bush', 'black_hole', 'emperor_pillar', 'tombstone', 'shadow_pool', 'tnt_barrel', 'crystal_prism'
@@ -7156,6 +7367,8 @@ class BiomeHazard {
         this.pulse = Math.random() * Math.PI * 2;
         this.teleportCd = 0; // מניעת לולאת שיגור אינסופית בפורטלים
         this.berries = (type === 'berry_bush') ? 3 : 0; // פירות יער לשיחי מרפא
+        this.hp = (type === 'rage_totem') ? 120 : (type === 'healing_altar') ? 140 : (type === 'shield_pylon') ? 110 : (type === 'brood_nest') ? 120 : 0;
+        this.maxHp = this.hp;
     }
 
     update() {
@@ -7286,6 +7499,102 @@ class BiomeHazard {
                     addFloatingText(player.x, player.y - 30, "🛡️ מגן והבראה! (+25)", "#4ade80");
                     updateHUD();
                 }
+            }
+        } else if (this.type === 'rage_totem') {
+            // טוטם זעם (עוזר למפלצות!): פועם כל 140 פריימים ומעניק למפלצות +45% מהירות
+            this.timer++;
+            if (this.timer > 140 && this.active) {
+                this.timer = 0;
+                for (let p = 0; p < 12; p++) {
+                    particles.push(new Particle(this.x, this.y, '#ef4444', 3.0, 2.0, 18));
+                }
+                if (typeof monsters !== 'undefined') {
+                    for (let m of monsters) {
+                        if (m.alive && Math.hypot(m.x - this.x, m.y - this.y) < 320) {
+                            m.bloodRageTimer = 160;
+                            addFloatingText(m.x, m.y - 20, "זעם פראי! 🩸 (+45% מהירות)", "#ef4444");
+                        }
+                    }
+                }
+            }
+        } else if (this.type === 'healing_altar') {
+            // מזבח ריפוי נשמות (עוזר למפלצות!): מרפא מפלצות פצועות ב-35 חיים כל 150 פריימים
+            this.timer++;
+            if (this.timer > 150 && this.active) {
+                this.timer = 0;
+                for (let p = 0; p < 12; p++) {
+                    particles.push(new Particle(this.x, this.y, '#10b981', 3.0, 2.0, 18));
+                }
+                if (typeof monsters !== 'undefined') {
+                    for (let m of monsters) {
+                        if (m.alive && m.hp < m.maxHp && Math.hypot(m.x - this.x, m.y - this.y) < 260) {
+                            const healAmount = Math.min(35, m.maxHp - m.hp);
+                            m.hp += healAmount;
+                            addFloatingText(m.x, m.y - 22, `+${healAmount} 💚 (ריפוי מפלצת)`, "#4ade80");
+                            for (let p = 0; p < 4; p++) {
+                                particles.push(new Particle(m.x, m.y, '#4ade80', 2.0, 1.5, 12));
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (this.type === 'shield_pylon') {
+            // פיילון מגינים (עוזר למפלצות!): מספק מגן כוח שבולע 50% נזק למפלצות בטווח 230 פיקסלים
+            if (this.active && typeof monsters !== 'undefined') {
+                for (let m of monsters) {
+                    if (m.alive && Math.hypot(m.x - this.x, m.y - this.y) < 230) {
+                        m.hasEnergyShield = true;
+                    }
+                }
+            }
+        } else if (this.type === 'brood_nest') {
+            // קן שרצים (עוזר למפלצות!): משריץ שרצי עזר מהירים שמגינים על המפלצות ובולעים חיצים
+            this.timer++;
+            if (this.timer > 220 && this.active) {
+                this.timer = 0;
+                const liveCount = (typeof broodMinions !== 'undefined') ? broodMinions.filter(b => b.alive).length : 0;
+                if (liveCount < 4) {
+                    broodMinions.push(new BroodMinion(this.x + (Math.random() - 0.5) * 20, this.y + (Math.random() - 0.5) * 20));
+                    addFloatingText(this.x, this.y - 25, "שרץ חדש בקע! 🕷️", "#a3e635");
+                    for (let p = 0; p < 8; p++) {
+                        particles.push(new Particle(this.x, this.y, '#84cc16', 2.5, 1.5, 14));
+                    }
+                }
+            }
+        } else if (this.type === 'steam_geyser') {
+            // גייזר קיטור ומקפצה גיאותרמית: משגר שחקן קדימה ומעיף מפלצות לאחור
+            this.timer++;
+            if (this.timer > 180) this.state = 'warning';
+            if (this.timer > 230) {
+                this.state = 'erupting';
+                if (this.timer === 231) {
+                    sfx.playFlame();
+                    for (let p = 0; p < 20; p++) {
+                        particles.push(new Particle(this.x, this.y, '#f1f5f9', 3.5, 2.5, 22));
+                        particles.push(new Particle(this.x, this.y, '#cbd5e1', 3.0, 2.0, 20));
+                    }
+                }
+                // שחקן נהנה מתנופת על
+                if (player && Math.hypot(player.x - this.x, player.y - this.y) < this.radius + player.radius) {
+                    player.steamBoostTimer = 65;
+                    player.invulnerableTimer = 55;
+                    addFloatingText(player.x, player.y - 25, "מקפצת קיטור! 💨 תנופה אווירית!", "#38bdf8");
+                }
+                // מפלצות מועפות לאחור עם נזק הדף
+                if (typeof monsters !== 'undefined') {
+                    for (let m of monsters) {
+                        if (m.alive && Math.hypot(m.x - this.x, m.y - this.y) < this.radius + m.radius) {
+                            m.takeDamage(55);
+                            m.x += (m.x - this.x) * 0.45;
+                            m.y += (m.y - this.y) * 0.45;
+                            addFloatingText(m.x, m.y - 18, "-55 💨 הדף קיטור!", "#e2e8f0");
+                        }
+                    }
+                }
+            }
+            if (this.timer > 280) {
+                this.timer = 0;
+                this.state = 'idle';
             }
         }
     }
@@ -7631,6 +7940,234 @@ class BiomeHazard {
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText('💎 פריזמת חצים', this.x, this.y - this.radius - 8);
+        } else if (this.type === 'rage_totem') {
+            // טוטם זעם פראי למפלצות 🗿🩸
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            const pulseScale = 1.0 + Math.sin(this.pulse * 3) * 0.08;
+            ctx.scale(pulseScale, pulseScale);
+
+            // עמוד הטוטם
+            ctx.fillStyle = this.active ? '#3f1111' : '#1f2937';
+            ctx.strokeStyle = this.active ? '#ef4444' : '#64748b';
+            ctx.lineWidth = 2.5;
+            if (this.active) {
+                ctx.shadowColor = '#dc2626';
+                ctx.shadowBlur = 14;
+            }
+            ctx.beginPath();
+            ctx.rect(-18, -26, 36, 52);
+            ctx.fill();
+            ctx.stroke();
+
+            // עיני רונות זוהרות
+            ctx.fillStyle = this.active ? '#fca5a5' : '#475569';
+            ctx.beginPath();
+            ctx.arc(-8, -12, 3, 0, Math.PI * 2);
+            ctx.arc(8, -12, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // סמל זעם
+            ctx.font = '16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(this.active ? '🩸' : '🗿', 0, 8);
+
+            // מד חיים לטוטם
+            if (this.active && this.hp < this.maxHp) {
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(-20, -38, 40, 5);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(-20, -38, 40 * (this.hp / this.maxHp), 5);
+            }
+            ctx.restore();
+
+            ctx.font = 'bold 11px Assistant, sans-serif';
+            ctx.fillStyle = this.active ? '#f87171' : '#94a3b8';
+            ctx.textAlign = 'center';
+            ctx.fillText(this.active ? '🗿 טוטם זעם (+45% מהירות)' : 'טוטם מנופץ 💥', this.x, this.y - this.radius - 8);
+        } else if (this.type === 'healing_altar') {
+            // מזבח ריפוי נשמות למפלצות 🕯️💚
+            ctx.save();
+            ctx.translate(this.x, this.y);
+
+            // בסיס המזבח
+            ctx.fillStyle = this.active ? 'rgba(16, 185, 129, 0.25)' : 'rgba(30, 41, 59, 0.4)';
+            ctx.beginPath();
+            ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = this.active ? '#064e3b' : '#1e293b';
+            ctx.strokeStyle = this.active ? '#10b981' : '#64748b';
+            ctx.lineWidth = 2.5;
+            if (this.active) {
+                ctx.shadowColor = '#10b981';
+                ctx.shadowBlur = 12;
+            }
+            ctx.beginPath();
+            ctx.rect(-22, -18, 44, 36);
+            ctx.fill();
+            ctx.stroke();
+
+            // 3 להבות נרות
+            ctx.fillStyle = this.active ? '#34d399' : '#475569';
+            ctx.beginPath();
+            ctx.arc(-14, -24, 3, 0, Math.PI * 2);
+            ctx.arc(0, -26, 3.5, 0, Math.PI * 2);
+            ctx.arc(14, -24, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = '16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(this.active ? '🕯️' : '💀', 0, 0);
+
+            // מד חיים למזבח
+            if (this.active && this.hp < this.maxHp) {
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(-20, -34, 40, 5);
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(-20, -34, 40 * (this.hp / this.maxHp), 5);
+            }
+            ctx.restore();
+
+            ctx.font = 'bold 11px Assistant, sans-serif';
+            ctx.fillStyle = this.active ? '#6ee7b7' : '#94a3b8';
+            ctx.textAlign = 'center';
+            ctx.fillText(this.active ? '🕯️ מזבח ריפוי מפלצות' : 'מזבח הרוס 💥', this.x, this.y - this.radius - 8);
+        } else if (this.type === 'shield_pylon') {
+            // פיילון מגינים למפלצות 🤖🛡️
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            const rot = this.pulse * 1.5;
+
+            // כיפת טווח מגן
+            if (this.active) {
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+                ctx.beginPath();
+                ctx.arc(0, 0, 230, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+
+            // גוף הפיילון
+            ctx.fillStyle = this.active ? '#0c4a6e' : '#1e293b';
+            ctx.strokeStyle = this.active ? '#38bdf8' : '#64748b';
+            ctx.lineWidth = 2.5;
+            if (this.active) {
+                ctx.shadowColor = '#0284c7';
+                ctx.shadowBlur = 12;
+            }
+            ctx.beginPath();
+            ctx.arc(0, 0, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // טבעות מסתובבות
+            if (this.active) {
+                ctx.strokeStyle = '#7dd3fc';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 0, 24, rot, rot + Math.PI * 1.2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(0, 0, 24, rot + Math.PI, rot + Math.PI * 2.2);
+                ctx.stroke();
+            }
+
+            ctx.font = '14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(this.active ? '⚡' : '⚙️', 0, 0);
+
+            // מד חיים לפיילון
+            if (this.active && this.hp < this.maxHp) {
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(-20, -32, 40, 5);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(-20, -32, 40 * (this.hp / this.maxHp), 5);
+            }
+            ctx.restore();
+
+            ctx.font = 'bold 11px Assistant, sans-serif';
+            ctx.fillStyle = this.active ? '#38bdf8' : '#94a3b8';
+            ctx.textAlign = 'center';
+            ctx.fillText(this.active ? '🛡️ פיילון מגינים (50% הגנה)' : 'פיילון מושבת 💥', this.x, this.y - this.radius - 8);
+        } else if (this.type === 'brood_nest') {
+            // קן שרצים פראי 🕷️🥚
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            const wobble = Math.sin(this.pulse * 2.5) * 2;
+
+            ctx.fillStyle = this.active ? 'rgba(163, 230, 53, 0.22)' : 'rgba(41, 37, 36, 0.4)';
+            ctx.beginPath();
+            ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = this.active ? '#365314' : '#1c1917';
+            ctx.strokeStyle = this.active ? '#a3e635' : '#78716c';
+            ctx.lineWidth = 2.5;
+            if (this.active) {
+                ctx.shadowColor = '#84cc16';
+                ctx.shadowBlur = 10;
+            }
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 24 + wobble, 18 - wobble, 0.1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // פקעות זוהרות
+            ctx.fillStyle = this.active ? '#d9f99d' : '#57534e';
+            ctx.beginPath();
+            ctx.arc(-8, -4, 4, 0, Math.PI * 2);
+            ctx.arc(6, -6, 5, 0, Math.PI * 2);
+            ctx.arc(2, 6, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // מד חיים לקן
+            if (this.active && this.hp < this.maxHp) {
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(-20, -32, 40, 5);
+                ctx.fillStyle = '#a3e635';
+                ctx.fillRect(-20, -32, 40 * (this.hp / this.maxHp), 5);
+            }
+            ctx.restore();
+
+            ctx.font = 'bold 11px Assistant, sans-serif';
+            ctx.fillStyle = this.active ? '#bef264' : '#a8a29e';
+            ctx.textAlign = 'center';
+            ctx.fillText(this.active ? '🕷️ קן שרצים מגן' : 'קן מושמד 💥', this.x, this.y - this.radius - 8);
+        } else if (this.type === 'steam_geyser') {
+            // גייזר קיטור ומקפצה גיאותרמית 💨♨️
+            ctx.save();
+            ctx.translate(this.x, this.y);
+
+            // סדק בסלע
+            ctx.fillStyle = 'rgba(251, 146, 60, 0.2)';
+            ctx.beginPath();
+            ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = this.state === 'erupting' ? '#fdba74' : (this.state === 'warning' ? '#fb923c' : '#78716c');
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 26, 16, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (this.state === 'erupting') {
+                ctx.fillStyle = 'rgba(241, 245, 249, 0.75)';
+                ctx.beginPath();
+                ctx.arc(0, -10, this.radius + 12, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            ctx.font = 'bold 11px Assistant, sans-serif';
+            ctx.fillStyle = '#fed7aa';
+            ctx.textAlign = 'center';
+            ctx.fillText(this.state === 'erupting' ? '💨 התפרצות קיטור!' : (this.state === 'warning' ? '⚠️ קיטור רותח!' : '♨️ גייזר קיטור'), this.x, this.y - this.radius - 6);
         }
         ctx.restore();
     }
@@ -7638,6 +8175,7 @@ class BiomeHazard {
 
 function initBiomeHazards(biome, waveNum) {
     biomeHazards = [];
+    broodMinions = [];
     if (!enabledBiomeAbilities || !enabledBiomeAbilities[biome.type]) {
         return; // יכולות הרקע לאזור זה כבויות כרגע לפי בחירת המשתמש!
     }
@@ -7705,6 +8243,24 @@ function initBiomeHazards(biome, waveNum) {
         // היכל קיסר: עמודי הילת קיסר מעניקי מגן וריפוי
         biomeHazards.push(new BiomeHazard('emperor_pillar', cx - 190, cy, { radius: 36 }));
         biomeHazards.push(new BiomeHazard('emperor_pillar', cx + 190, cy, { radius: 36 }));
+    } else if (biome.type === 'totem') {
+        // שממת אורקים: טוטם זעם פראי שמעניק +45% מהירות וזעם למפלצות!
+        biomeHazards.push(new BiomeHazard('rage_totem', cx, cy + 110, { radius: 32 }));
+    } else if (biome.type === 'necro') {
+        // מקדש אפל: מזבח נשמות אפל שמרפא מפלצות פצועות ב-35 חיים!
+        biomeHazards.push(new BiomeHazard('healing_altar', cx, cy - 100, { radius: 34 }));
+    } else if (biome.type === 'shield') {
+        // מפעל פלדה: פיילון מגינים שמקרין מגן כוח (50% הפחתת נזק) למפלצות!
+        biomeHazards.push(new BiomeHazard('shield_pylon', cx - 190, cy, { radius: 30 }));
+        biomeHazards.push(new BiomeHazard('shield_pylon', cx + 190, cy, { radius: 30 }));
+    } else if (biome.type === 'hive') {
+        // כוורת שרצים: קן שרצים פראי שמשריץ זחלי מגן שבולעים חיצים!
+        biomeHazards.push(new BiomeHazard('brood_nest', cx - 180, cy - 80, { radius: 35 }));
+        biomeHazards.push(new BiomeHazard('brood_nest', cx + 180, cy + 80, { radius: 35 }));
+    } else if (biome.type === 'geyser') {
+        // עמק גייזרים: מקפצות קיטור גיאותרמיות שמשגרות את השחקן קדימה ומעיפות מפלצות!
+        biomeHazards.push(new BiomeHazard('steam_geyser', cx - 170, cy + 70, { radius: 38 }));
+        biomeHazards.push(new BiomeHazard('steam_geyser', cx + 170, cy - 70, { radius: 38 }));
     }
 }
 
@@ -8814,6 +9370,7 @@ function resetGame(waveToStart = 1) {
     decoys = [];
     hauntedWalls = [];
     biomeHazards = [];
+    broodMinions = [];
     coins = [];
     gunFireballs = [];
     thrownDaggers = [];
@@ -10308,6 +10865,7 @@ function goToHomeScreen() {
     decoys = [];
     hauntedWalls = [];
     biomeHazards = [];
+    broodMinions = [];
     coins = [];
     gunFireballs = [];
     thrownDaggers = [];
@@ -10800,6 +11358,35 @@ function gameLoop() {
                     }
                     arr.alive = false;
                     break;
+                } else if ((hz.type === 'rage_totem' || hz.type === 'healing_altar' || hz.type === 'shield_pylon' || hz.type === 'brood_nest') && hz.active && dHz < hz.radius + 12) {
+                    // פגיעת חץ בסכנות הניתנות להשמדה (טוטם, מזבח, פיילון, קן)
+                    hz.hp = Math.max(0, hz.hp - arr.damage);
+                    sfx.playHit();
+                    addFloatingText(hz.x, hz.y - 20, `-${arr.damage}`, "#f87171");
+                    for (let p = 0; p < 6; p++) {
+                        particles.push(new Particle(hz.x, hz.y, '#f87171', 2.5, 1.5, 12));
+                    }
+                    if (hz.hp <= 0) {
+                        hz.active = false;
+                        if (hz.type === 'rage_totem') {
+                            addFloatingText(hz.x, hz.y - 28, "הטוטם נופץ! 💥 (המפלצות נרגעו)", "#ef4444");
+                            for (let m of monsters) m.bloodRageTimer = 0;
+                        } else if (hz.type === 'healing_altar') {
+                            addFloatingText(hz.x, hz.y - 28, "מזבח הריפוי נהרס! 💥", "#10b981");
+                        } else if (hz.type === 'shield_pylon') {
+                            addFloatingText(hz.x, hz.y - 28, "פיצוץ EMP! ⚡ המגינים הושבתו!", "#38bdf8");
+                            for (let m of monsters) {
+                                m.hasEnergyShield = false;
+                                if (Math.hypot(m.x - hz.x, m.y - hz.y) < 180) {
+                                    m.frozenTimer = 75; // הלם חשמלי
+                                }
+                            }
+                        } else if (hz.type === 'brood_nest') {
+                            addFloatingText(hz.x, hz.y - 28, "קן השרצים חוסל! 💥", "#a3e635");
+                        }
+                    }
+                    arr.alive = false;
+                    break;
                 } else if (hz.type === 'crystal_prism' && dHz < hz.radius + 10 && !arr.prismSplit) {
                     // פגיעת חץ בפריזמת קריסטל: משכפלת אותו ל-2 חיצים זוהרים נוספים!
                     arr.prismSplit = true;
@@ -10839,6 +11426,24 @@ function gameLoop() {
                 }
             }
         }
+
+        // בדיקת פגיעה בשרצי עזר (קן שרצים שמגן על מפלצות)
+        if (typeof broodMinions !== 'undefined') {
+            for (let j = 0; j < broodMinions.length; j++) {
+                const bm = broodMinions[j];
+                if (!bm.alive) continue;
+                const d = Math.hypot(arr.x - bm.x, arr.y - bm.y);
+                if (d < bm.radius + 8) {
+                    bm.takeDamage(arr.damage);
+                    arr.pierce--;
+                    if (arr.pierce <= 0) {
+                        arr.alive = false;
+                        break;
+                    }
+                }
+            }
+        }
+        if (!arr.alive) continue;
 
         // Check arrow collisions with monsters
         for (let j = 0; j < monsters.length; j++) {
@@ -10912,6 +11517,23 @@ function gameLoop() {
         fb.update();
         fb.draw();
         if (!fb.alive) homingFireballs.splice(i, 1);
+    }
+
+    // איפוס מגני כוח של מפלצות בכל פריים (יתחדשו רק אם הן ליד פיילון פעיל)
+    if (typeof monsters !== 'undefined') {
+        for (let m of monsters) {
+            m.hasEnergyShield = false;
+        }
+    }
+
+    // 3.9. Update & Draw Brood Minions (שרצי עזר של קן השרצים)
+    if (typeof broodMinions !== 'undefined') {
+        for (let i = broodMinions.length - 1; i >= 0; i--) {
+            const bm = broodMinions[i];
+            bm.update();
+            bm.draw();
+            if (!bm.alive) broodMinions.splice(i, 1);
+        }
     }
 
     // 4. Update & Draw Monsters
