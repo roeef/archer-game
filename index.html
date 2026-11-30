@@ -1781,7 +1781,7 @@
             </div>
         </div>
         <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
-            ✨ גרסה מעודכנת (v4.0) | רקע מדבר זהוב אותנטי בגל עקרב מדבר 🏜️ (דיונות מאיטות ושחיית חול מהירה לעקרב!) | 5 יכולות רקע חדשות (כולל 4 שעוזרות למפלצות! 🗿🩸 טוטם זעם, 🕯️💚 מזבח ריפוי, 🤖🛡️ פיילון מגינים, 🕷️🥚 קן שרצים) וגייזר קיטור 💨♨️ | מעבר דרגות מהיר וקל פי 3 ⚡ (נדרשים רק 2 קריסטלים לעלייה, מגנט מורחב וקצב מהיר!) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
+            ✨ גרסה מעודכנת (v4.1) | רקע מדבר זהוב אותנטי בגל עקרב מדבר 🏜️ (דיונות מאיטות ושחיית חול מהירה לעקרב!) | 5 יכולות רקע חדשות (כולל 4 שעוזרות למפלצות! 🗿🩸 טוטם זעם, 🕯️💚 מזבח ריפוי, 🤖🛡️ פיילון מגינים, 🕷️🥚 קן שרצים) וגייזר קיטור 💨♨️ | מעבר דרגות מהיר וקל פי 3 ⚡ (נדרשים רק 2 קריסטלים לעלייה, מגנט מורחב וקצב מהיר!) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
         </div>
     </div>
 
@@ -2084,10 +2084,11 @@
                     <button class="level-pill" data-level="30">דרגה 30 (הקטנה 🫧)</button>
                     <button class="level-pill" data-level="35">דרגה 35 (הגדלת חץ 🏹)</button>
                     <button class="level-pill" data-level="40">דרגה 40 (כיווץ 🫧)</button>
-                    <button class="level-pill" data-level="45">דרגה 45 (חץ אינסופי ♾️)</button>
-                    <button class="level-pill" data-level="50">דרגה 50 (מגה חץ 🏹💥)</button>
+                    <button class="level-pill" data-level="45">דרגה 45 (מגה חץ 🏹💥)</button>
+                    <button class="level-pill" data-level="50">דרגה 50 (חץ אינסופי ♾️)</button>
                     <button class="level-pill" data-level="55">דרגה 55 (צבא גובלינים 🧌⚔️)</button>
                     <button class="level-pill" data-level="60">דרגה 60 (מזל מפלצתי 🍀👹)</button>
+                    <button class="level-pill" data-level="65">דרגה 65 (פיתיון מגן 🪤🛡️)</button>
                     <button class="level-pill" data-level="70">דרגה 70 (לוחם על ⚡)</button>
                     <button class="level-pill" data-level="85">דרגה 85 (מאסטר 🌟)</button>
                     <button class="level-pill" data-level="100" style="color: #fbbf24; font-weight: bold; border-color: #f59e0b;">דרגה 100 👑🔥</button>
@@ -2814,6 +2815,8 @@ let particles = [];
 let floatingTexts = [];
 let xpOrbs = [];
 let decoys = [];
+    shieldDecoys = [];
+let shieldDecoys = [];
 let hauntedWalls = [];
 let biomeHazards = [];
 let broodMinions = [];
@@ -3608,7 +3611,8 @@ let upgrades = {
         self_shrink: 0,
         shrink_arrows: 0,
         helper_army: 0,
-        monster_luck: 0
+        monster_luck: 0,
+        shield_decoy: 0
     }
 };
 
@@ -6571,6 +6575,85 @@ function triggerPlayerTouchExplosion(touchingMonster) {
 }
 
 /* -------------------------------------------------------------
+   SHIELD DECOY SYSTEM (פיתיון מגן - 20 פיתיונות מקיפים בדרגה 65)
+------------------------------------------------------------- */
+class ShieldDecoy {
+    constructor(index = 0, total = 20) {
+        this.angle = (index / total) * Math.PI * 2;
+        this.orbitRadius = 75;
+        this.radius = 13;
+        this.alive = true;
+        this.pulse = Math.random() * Math.PI * 2;
+        this.x = (typeof player !== 'undefined' && player) ? player.x + Math.cos(this.angle) * this.orbitRadius : canvas.width / 2;
+        this.y = (typeof player !== 'undefined' && player) ? player.y + Math.sin(this.angle) * this.orbitRadius : canvas.height / 2;
+    }
+
+    update() {
+        if (!this.alive) return;
+        this.pulse += 0.08;
+        this.angle += 0.032;
+
+        if (player) {
+            this.x = player.x + Math.cos(this.angle) * this.orbitRadius;
+            this.y = player.y + Math.sin(this.angle) * this.orbitRadius;
+        }
+
+        // בדיקת מגע עם מפלצות - חיסול מיידי של המפלצת והיעלמות פיתיון המגן
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            const dist = Math.hypot(m.x - this.x, m.y - this.y);
+            if (dist < m.radius + this.radius) {
+                this.alive = false;
+                m.takeDamage(999999);
+                addFloatingText(m.x, m.y - 20, "פיתיון מגן חיסל! 🪤💥", "#38bdf8");
+                sfx.playExplosion();
+                screenShake = Math.max(screenShake, 5);
+                for (let p = 0; p < 14; p++) {
+                    particles.push(new Particle(this.x, this.y, '#38bdf8', 3.5, 2.5, 20));
+                    particles.push(new Particle(this.x, this.y, '#f59e0b', 3, 2, 16));
+                }
+                break;
+            }
+        }
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 12;
+
+        ctx.fillStyle = '#0369a1';
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowBlur = 0;
+        ctx.fillText('🪤', 0, 0);
+        ctx.restore();
+    }
+}
+
+function spawnShieldDecoys(count = 20) {
+    for (let i = 0; i < count; i++) {
+        shieldDecoys.push(new ShieldDecoy());
+    }
+    const total = shieldDecoys.length;
+    for (let i = 0; i < total; i++) {
+        shieldDecoys[i].angle = (i / total) * Math.PI * 2;
+        shieldDecoys[i].orbitRadius = 70 + Math.floor(i / 20) * 26;
+    }
+}
+
+/* -------------------------------------------------------------
    DECOY SYSTEM (שדרוג פיתיון - נפתח בדרגה 12)
 ------------------------------------------------------------- */
 class Decoy {
@@ -8936,13 +9019,13 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 17. חץ חודר אינסופי (נפתח בדרגה 45)
+    // 17. חץ חודר אינסופי (נפתח בדרגה 50)
     {
         id: 'infinite_pierce',
         name: 'חץ חודר אינסופי ♾️',
-        unlockLevel: 45,
+        unlockLevel: 50,
         isLegendary: true,
-        tierName: 'נפתח בדרגה 45',
+        tierName: 'נפתח בדרגה 50',
         badgeClass: 'badge-legendary',
         isMaxed: () => false,
         getDesc: () => {
@@ -8962,13 +9045,13 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 18. מגה חץ (נפתח בדרגה 50)
+    // 18. מגה חץ (נפתח בדרגה 45)
     {
         id: 'multishot_tier2',
         name: 'מגה חץ 🏹💥',
-        unlockLevel: 50,
+        unlockLevel: 45,
         isLegendary: true,
-        tierName: 'נפתח בדרגה 50',
+        tierName: 'נפתח בדרגה 45',
         badgeClass: 'badge-legendary',
         isMaxed: () => false,
         getDesc: () => {
@@ -9053,6 +9136,33 @@ const UPGRADE_POOL = [
             for (let i = 0; i < 12; i++) {
                 particles.push(new Particle(px, py, '#10b981', 3.5, 2.2, 20));
             }
+            sfx.playLevelUp();
+            updateHUD();
+        }
+    },
+    // 21. פיתיון מגן (נפתח בדרגה 65)
+    {
+        id: 'shield_decoy',
+        name: 'פיתיון מגן 🪤🛡️',
+        unlockLevel: 65,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 65',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => false,
+        getDesc: () => {
+            const cnt = (upgrades.counts && upgrades.counts.shield_decoy) || 0;
+            const activeCount = (typeof shieldDecoys !== 'undefined') ? shieldDecoys.length : 0;
+            return `מפזר <b>20 פיתיונות מגן</b> שמקיפים אותך וזזים איתך לכל מקום!<br>הפיתיונות נעלמים <b>אך ורק כשמפלצת נוגעת בהם, ומחסלים אותה מיד</b>!<br>מגנים פעילים סביבך כרגע: <b>${activeCount} פיתיונות</b>.<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: עוד <b>+20 פיתיונות מגן מחסלים</b>!`;
+        },
+        icon: '🪤🛡️',
+        apply: () => {
+            spawnShieldDecoys(20);
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.shield_decoy = (upgrades.counts.shield_decoy || 0) + 1;
+            const cnt = upgrades.counts.shield_decoy;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 35, `🪤🛡️ +20 פיתיונות מגן סביבך! (רמה ${cnt})`, "#38bdf8");
             sfx.playLevelUp();
             updateHUD();
         }
@@ -9581,7 +9691,8 @@ function resetGame(waveToStart = 1) {
             self_shrink: 0,
             shrink_arrows: 0,
         helper_army: 0,
-        monster_luck: 0
+        monster_luck: 0,
+        shield_decoy: 0
         }
     };
     score = 0;
@@ -9599,6 +9710,7 @@ function resetGame(waveToStart = 1) {
     floatingTexts = [];
     xpOrbs = [];
     decoys = [];
+    shieldDecoys = [];
     hauntedWalls = [];
     biomeHazards = [];
     broodMinions = [];
@@ -9685,10 +9797,11 @@ function populateLevelDropdown() {
         else if (lvl === 30) note = ' 🫧 (הקטנה עצמית)';
         else if (lvl === 35) note = ' 🏹 (הגדלת חץ מיידית +30%)';
         else if (lvl === 40) note = ' 🫧 (חצי כיווץ מפלצות)';
-        else if (lvl === 45) note = ' ♾️ (חץ חודר אינסופי)';
-        else if (lvl === 50) note = ' 🏹💥 (מגה חץ +5 חצים!)';
+        else if (lvl === 45) note = ' 🏹💥 (מגה חץ +5 חצים!)';
+        else if (lvl === 50) note = ' ♾️ (חץ חודר אינסופי)';
         else if (lvl === 55) note = ' 🧌⚔️ (צבא גובלינים דרגה 5!)';
         else if (lvl === 60) note = ' 🍀👹 (מזל מפלצתי - פי 9 מזל בבת אחת!)';
+        else if (lvl === 65) note = ' 🪤🛡️ (פיתיון מגן - 20 מגני לכידה מחסלים!)';
         else if (lvl === 70) note = ' ⚡ (לוחם על אגדי)';
         else if (lvl === 85) note = ' 🌟 (מאסטר עילאי)';
         else if (lvl === 100) note = ' 👑🔥 (דרגת שיא 100 מקסימלית!)';
@@ -11131,6 +11244,7 @@ function goToHomeScreen() {
     floatingTexts = [];
     xpOrbs = [];
     decoys = [];
+    shieldDecoys = [];
     hauntedWalls = [];
     biomeHazards = [];
     broodMinions = [];
@@ -11510,6 +11624,14 @@ function gameLoop() {
         dec.update();
         dec.draw();
         if (!dec.alive) decoys.splice(i, 1);
+    }
+
+    // פיתיונות מגן מקיפים ומחסלים מפלצות
+    for (let i = shieldDecoys.length - 1; i >= 0; i--) {
+        const sd = shieldDecoys[i];
+        sd.update();
+        sd.draw();
+        if (!sd.alive) shieldDecoys.splice(i, 1);
     }
 
     // 2.2. Update & Draw Coins (מטבעות כסף מהמפלצות)
