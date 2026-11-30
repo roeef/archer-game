@@ -284,12 +284,20 @@
         /* Overlay Screens */
         
         #start-screen {
-            z-index: 100 !important;
+            z-index: 25 !important;
             pointer-events: auto !important;
             touch-action: auto !important;
         }
         #start-screen * {
             pointer-events: auto;
+        }
+
+        #stage-select-victory-modal,
+        #biome-abilities-modal,
+        #test-mode-modal,
+        #worlds-modal,
+        #reset-confirm-modal {
+            z-index: 1000 !important;
         }
 
         .overlay {
@@ -1751,7 +1759,14 @@
         </div>
 
         <!-- Difficulty Selection -->
-        <div style="margin-top: 10px; text-align: center;">
+        <!-- Reset Game Button (Above Difficulty) -->
+        <div style="margin-top: 8px; margin-bottom: 6px; text-align: center;">
+            <button id="open-reset-confirm-btn" class="btn" style="padding: 7px 18px; font-size: 13px; font-weight: bold; background: linear-gradient(135deg, #ef4444, #991b1b); border: 1.5px solid #f87171; border-radius: 16px; box-shadow: 0 0 12px rgba(239, 68, 68, 0.4); cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                🔄 איפוס משחק והתחלה מחדש
+            </button>
+        </div>
+
+        <div style="margin-top: 4px; text-align: center;">
             <div style="font-size: 14px; font-weight: bold; color: #38bdf8; margin-bottom: 6px;">
                 ⚙️ בחר רמת קושי למשחק:
             </div>
@@ -1788,6 +1803,15 @@
                 <button id="open-test-modal-btn" class="btn" style="padding: 13px 22px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); cursor: pointer;">
                     🧪 בדיקת משחק
                 </button>
+            </div>
+            <!-- כפתור פתיחת משחק חדש / ניהול עולמות מתחת לבדיקת משחק -->
+            <div style="margin-top: 4px; text-align: center;">
+                <button id="open-worlds-modal-btn" class="btn" style="padding: 10px 24px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #8b5cf6, #3b82f6); border: 2px solid #c084fc; border-radius: 20px; box-shadow: 0 0 16px rgba(139, 92, 246, 0.4); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                    🌍 פתיחת משחק חדש (ניהול עולמות ומשתמשים)
+                </button>
+                <div style="margin-top: 4px; font-size: 13px; color: #a5f3fc; font-weight: bold;">
+                    עולם פעיל כרגע: <span id="active-world-name-display" style="color: #facc15; font-size: 14px;">עולם ראשי</span>
+                </div>
             </div>
             <div id="start-screen-beaten-badge" style="font-size: 13.5px; font-weight: bold; color: #4ade80; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(74, 222, 128, 0.35); padding: 5px 16px; border-radius: 20px; box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);">
                 🏆 שלבים שניצחת: <span id="start-screen-beaten-count">0</span> / 50
@@ -1962,7 +1986,7 @@
     </div>
 
     <!-- מודל בחירת שלב בשביל לנצח (הצגת שלבים שנוצחו וכניסה מתחילתם) -->
-    <div id="stage-select-victory-modal" class="overlay hidden" style="z-index: 55;">
+    <div id="stage-select-victory-modal" class="overlay hidden" style="z-index: 1000 !important;">
         <div style="background: #0f172a; border: 2px solid #22c55e; border-radius: 18px; padding: 22px 24px; max-width: 620px; width: 94%; box-shadow: 0 0 35px rgba(34, 197, 94, 0.4); text-align: right; box-sizing: border-box; max-height: 90vh; overflow-y: auto;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 10px; margin-bottom: 14px;">
                 <h2 style="color: #4ade80; margin: 0; font-size: 21px; display: flex; align-items: center; gap: 8px;">
@@ -1998,7 +2022,7 @@
     </div>
 
     <!-- מודל בחירת יכולות לרקעים (נפתח בלחיצה על 'רוצים יכולות לרקעים לחצו כאן') -->
-    <div id="biome-abilities-modal" class="overlay hidden" style="z-index: 55;">
+    <div id="biome-abilities-modal" class="overlay hidden" style="z-index: 1000 !important;">
         <div style="background: #0f172a; border: 2px solid #38bdf8; border-radius: 18px; padding: 22px 24px; max-width: 540px; width: 92%; box-shadow: 0 0 35px rgba(56, 189, 248, 0.4); text-align: right; box-sizing: border-box; max-height: 90vh; overflow-y: auto;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 10px; margin-bottom: 14px;">
                 <h2 style="color: #38bdf8; margin: 0; font-size: 21px; display: flex; align-items: center; gap: 8px;">
@@ -2034,7 +2058,7 @@
     </div>
 
     <!-- חלון בדיקת משחק (קפיצה לשלבים ומשחק עם צ'אט) -->
-    <div id="test-mode-modal" class="overlay hidden" style="z-index: 45;">
+    <div id="test-mode-modal" class="overlay hidden" style="z-index: 1000 !important;">
         <div style="background: #0f172a; border: 2px solid #c084fc; border-radius: 16px; padding: 22px 26px; max-width: 520px; width: 92%; box-shadow: 0 0 35px rgba(192, 132, 252, 0.4); text-align: right; box-sizing: border-box;">
             <h2 style="color: #c084fc; margin-top: 0; margin-bottom: 6px; text-align: center; font-size: 22px;">
                 🧪 בדיקת משחק (מצב בדיקה ופיתוח)
@@ -2094,12 +2118,12 @@
                     <button class="level-pill" data-level="30">דרגה 30 (הקטנה 🫧)</button>
                     <button class="level-pill" data-level="35">דרגה 35 (הגדלת חץ 🏹)</button>
                     <button class="level-pill" data-level="40">דרגה 40 (כיווץ 🫧)</button>
-                    <button class="level-pill" data-level="45">דרגה 45 (מגה חץ 🏹💥)</button>
-                    <button class="level-pill" data-level="50">דרגה 50 (חץ אינסופי ♾️)</button>
-                    <button class="level-pill" data-level="55">דרגה 55 (צבא גובלינים 🧌⚔️)</button>
-                    <button class="level-pill" data-level="60">דרגה 60 (מזל מפלצתי 🍀👹)</button>
-                    <button class="level-pill" data-level="65">דרגה 65 (פיתיון מגן 🪤🛡️)</button>
-                    <button class="level-pill" data-level="70">דרגה 70 (לוחם על ⚡)</button>
+                    <button class="level-pill" data-level="45">דרגה 45 (אריזת חצים כפולה 📦📦)</button>
+                    <button class="level-pill" data-level="50">דרגה 50 (מגה חץ 🏹💥)</button>
+                    <button class="level-pill" data-level="55">דרגה 55 (חץ אינסופי ♾️)</button>
+                    <button class="level-pill" data-level="60">דרגה 60 (צבא גובלינים 🧌⚔️)</button>
+                    <button class="level-pill" data-level="65">דרגה 65 (מזל מפלצתי 🍀👹)</button>
+                    <button class="level-pill" data-level="70">דרגה 70 (פיתיון מגן 🪤🛡️)</button>
                     <button class="level-pill" data-level="85">דרגה 85 (מאסטר 🌟)</button>
                     <button class="level-pill" data-level="100" style="color: #fbbf24; font-weight: bold; border-color: #f59e0b;">דרגה 100 👑🔥</button>
                 </div>
@@ -2118,6 +2142,67 @@
             <!-- סגור וחזור -->
             <div style="text-align: center;">
                 <button id="close-test-modal-btn" class="btn" style="padding: 8px 24px; font-size: 13.5px; background: #334155; border: 1px solid #64748b; cursor: pointer;">
+                    ✓ סגור וחזור למסך הבית
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- תפריט אישור איפוס משחק (מעל רמות הקושי) -->
+    <div id="reset-confirm-modal" class="overlay hidden" style="z-index: 1200; background: rgba(5, 7, 15, 0.92);">
+        <div style="background: #1e1b4b; border: 2.5px solid #ef4444; border-radius: 18px; padding: 24px 28px; max-width: 480px; width: 92%; text-align: center; box-shadow: 0 0 35px rgba(239, 68, 68, 0.6); box-sizing: border-box;">
+            <div style="font-size: 38px; margin-bottom: 8px;">⚠️</div>
+            <h2 style="color: #f87171; margin-top: 0; margin-bottom: 8px; font-size: 21px;">איפוס משחק והתחלה מחדש</h2>
+            <p style="color: #cbd5e1; font-size: 14px; margin-bottom: 20px; line-height: 1.6;">
+                האם אתה בטוח שברצונך לאפס את הנתונים, השלבים שנוצחו והשיאים בעולם הפעיל?
+            </p>
+            <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                <button id="confirm-reset-btn" class="btn" style="padding: 10px 24px; font-size: 14.5px; font-weight: bold; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1.5px solid #fca5a5; cursor: pointer;">
+                    🗑️ כן, אפס עולם זה
+                </button>
+                <button id="cancel-reset-btn" class="btn" style="padding: 10px 24px; font-size: 14.5px; font-weight: bold; background: #334155; border: 1.5px solid #64748b; cursor: pointer;">
+                    ✖️ בטל וחזור למשחק
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- תפריט פתיחת משחק חדש וניהול עולמות / משתמשים -->
+    <div id="worlds-modal" class="overlay hidden" style="z-index: 1000; background: rgba(5, 7, 15, 0.94);">
+        <div style="background: #0f172a; border: 2px solid #8b5cf6; border-radius: 18px; padding: 22px 24px; max-width: 580px; width: 94%; box-shadow: 0 0 35px rgba(139, 92, 246, 0.4); text-align: right; box-sizing: border-box; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h2 style="color: #c084fc; margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px;">
+                    🌍 ניהול עולמות ומשתמשים חדשים
+                </h2>
+                <button id="close-worlds-modal-x" class="btn" style="padding: 4px 10px; font-size: 14px; background: #334155; border: 1px solid #64748b; cursor: pointer;">✕</button>
+            </div>
+            <p style="font-size: 13px; color: #94a3b8; margin-top: 0; margin-bottom: 14px; line-height: 1.5;">
+                פתח משחק חדש עם פרופיל נפרד לחלוטין! ההתקדמות של העולמות האחרים נשמרת תמיד.
+            </p>
+            
+            <!-- יצירת עולם חדש -->
+            <div style="background: rgba(139, 92, 246, 0.12); border: 1.5px solid rgba(192, 132, 252, 0.35); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;">
+                <div style="font-size: 14px; font-weight: bold; color: #e9d5ff; margin-bottom: 8px;">
+                    ✨ פתיחת עולם / משתמש חדש:
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <input type="text" id="new-world-name-input" placeholder="הקלד שם לעולם החדש (למשל: העולם של דני)..." style="flex: 1; min-width: 200px; padding: 9px 14px; border-radius: 10px; border: 1px solid #7c3aed; background: #1e1b4b; color: #ffffff; font-size: 14px; outline: none; text-align: right; direction: rtl;">
+                    <button id="create-world-btn" class="btn" style="padding: 9px 18px; font-size: 14px; font-weight: bold; background: linear-gradient(135deg, #10b981, #059669); border: 1.5px solid #34d399; cursor: pointer; white-space: nowrap;">
+                        ➕ צור והתחל לשחק
+                    </button>
+                </div>
+            </div>
+
+            <!-- רשימת עולמות קיימים -->
+            <div style="font-size: 14px; font-weight: bold; color: #38bdf8; margin-bottom: 8px;">
+                📂 העולמות שלך:
+            </div>
+            <div id="worlds-list-container" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;">
+                <!-- מוזן דינמית ב-JS -->
+            </div>
+
+            <div style="text-align: center;">
+                <button id="close-worlds-modal-btn" class="btn" style="padding: 8px 24px; font-size: 13.5px; background: #334155; border: 1px solid #64748b; cursor: pointer;">
                     ✓ סגור וחזור למסך הבית
                 </button>
             </div>
@@ -2921,8 +3006,38 @@ let waveKillsNeeded = 0;
 let waveKillsCurrent = 0;
 let score = 0;
 let highScore = 0;
+
+/* -------------------------------------------------------------
+   WORLDS & PROFILES MANAGER ("פתיחת משחק חדש / ניהול עולמות")
+------------------------------------------------------------- */
+let activeWorldId = 'world_main';
+let worldsList = [
+    { id: 'world_main', name: 'עולם ראשי', createdAt: 0 }
+];
+
+function getWorldStorageKey(key) {
+    if (!activeWorldId || activeWorldId === 'world_main') {
+        return key;
+    }
+    return `${key}_${activeWorldId}`;
+}
+
 try {
-    const savedHighScore = localStorage.getItem('archer_game_high_score');
+    const savedWorlds = localStorage.getItem('archer_game_worlds_list');
+    if (savedWorlds) {
+        const parsed = JSON.parse(savedWorlds);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+            worldsList = parsed;
+        }
+    }
+    const savedActive = localStorage.getItem('archer_game_active_world_id');
+    if (savedActive && worldsList.some(w => w.id === savedActive)) {
+        activeWorldId = savedActive;
+    }
+} catch (e) {}
+
+try {
+    const savedHighScore = localStorage.getItem(getWorldStorageKey('archer_game_high_score'));
     if (savedHighScore !== null) {
         const parsed = parseInt(savedHighScore, 10);
         if (!isNaN(parsed) && parsed >= 0) highScore = parsed;
@@ -2934,7 +3049,7 @@ function updateHighScore() {
     if (score > highScore) {
         highScore = score;
         try {
-            localStorage.setItem('archer_game_high_score', highScore.toString());
+            localStorage.setItem(getWorldStorageKey('archer_game_high_score'), highScore.toString());
         } catch (e) {}
     }
     updateHighScoreDisplays();
@@ -3621,7 +3736,9 @@ let upgrades = {
         shrink_arrows: 0,
         helper_army: 0,
         monster_luck: 0,
-        shield_decoy: 0
+        shield_decoy: 0,
+        double_ammo_pack: 0,
+        damage_x5: 0
     }
 };
 
@@ -8519,6 +8636,18 @@ function gainXP(amount) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🏹 עלית לדרגה 35: נפתח שדרוג 'הגדלת חץ מיידית' (+30% גודל חץ)! ", "#38bdf8");
         } else if (upgrades.level === 40) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🫧 עלית לדרגה 40: נפתח שדרוג 'חצי כיווץ מפלצות' (מכווץ, מאט ומחליש נזק יריות)!", "#c084fc");
+        } else if (upgrades.level === 45) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "📦📦 עלית לדרגה 45: נפתח שדרוג 'אריזת חצים כפולה' (+1,000 חצים בבת אחת)!", "#38bdf8");
+        } else if (upgrades.level === 50) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🏹💥 עלית לדרגה 50: נפתח שדרוג 'מגה חץ' (+5 חצים נוספים במקביל)!", "#fbbf24");
+        } else if (upgrades.level === 55) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "♾️ עלית לדרגה 55: נפתח שדרוג 'חץ חודר אינסופי' (חדירה אינסופית לכל המפלצות במסך)!", "#38bdf8");
+        } else if (upgrades.level === 60) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🧌⚔️ עלית לדרגה 60: נפתח שדרוג 'צבא גובלינים דרגה 5' (צבא שלם של עוזרים חזקים)!", "#facc15");
+        } else if (upgrades.level === 65) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🍀👹 עלית לדרגה 65: נפתח שדרוג 'מזל מפלצתי' (שווה ערך ל-9 רמות מזל בבת אחת)!", "#10b981");
+        } else if (upgrades.level === 70) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🪤🛡️💥 עלית לדרגה 70: נפתחו שדרוגי על: 'פיתיון מגן' (20 מגנים) ו-'נזק מפלצתי פי 5' (x5 נזק חצים)!", "#ec4899");
         }
 
     }
@@ -9028,39 +9157,40 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 17. חץ חודר אינסופי (נפתח בדרגה 50)
+    // 17. אריזת חצים כפולה (נפתח בדרגה 45)
     {
-        id: 'infinite_pierce',
-        name: 'חץ חודר אינסופי ♾️',
-        unlockLevel: 50,
+        id: 'double_ammo_pack',
+        name: 'אריזת חצים כפולה 📦📦',
+        unlockLevel: 45,
         isLegendary: true,
-        tierName: 'נפתח בדרגה 50',
+        tierName: 'נפתח בדרגה 45',
         badgeClass: 'badge-legendary',
         isMaxed: () => false,
         getDesc: () => {
-            const active = !!(upgrades.infinitePierce || (upgrades.counts && upgrades.counts.infinite_pierce));
-            return `החצים שלך נטענים באנרגיה קוסמית וחודרים דרך <b>כל המפלצות במסך בלי לעצור עד אינסוף</b>! ♾️🎯<br>החץ ממשיך לטוס עד קצה המסך ולא נעלם בפגיעות!<br>מצב: ${active ? '<b>פעיל תמיד (אינסוף חדירות)!</b>' : '<b>נרכש פעם אחת ומעניק חדירה בלתי מוגבלת!</b>'}`;
+            const cnt = (upgrades.counts && upgrades.counts.double_ammo_pack) || 0;
+            const curArrows = (upgrades.arrowsLeft !== undefined) ? upgrades.arrowsLeft : 100;
+            return `אספקה ענקית של <b>+1,000 חצים</b> לקשת שלך בבת אחת!<br>מלאי נוכחי: <b>🏹 ${curArrows}</b> חצים.<br>נרכש: <b>${cnt} פעמים</b> (+${cnt * 1000} חצים).<br>ברמה הבאה: עוד <b>+1,000 חצים נוספים</b>!`;
         },
-        icon: '🎯♾️',
+        icon: '📦📦',
         apply: () => {
-            upgrades.infinitePierce = true;
-            upgrades.piercing = Infinity;
+            upgrades.arrowsLeft = (upgrades.arrowsLeft || 0) + 1000;
             upgrades.counts = upgrades.counts || {};
-            upgrades.counts.infinite_pierce = 1;
+            upgrades.counts.double_ammo_pack = (upgrades.counts.double_ammo_pack || 0) + 1;
+            const cnt = upgrades.counts.double_ammo_pack;
             const px = player ? player.x : canvas.width / 2;
             const py = player ? player.y : canvas.height / 2;
-            addFloatingText(px, py - 35, "♾️ חדירה אינסופית הופעלה! החצים לא עוצרים לעולם!", "#38bdf8");
+            addFloatingText(px, py - 35, `+1,000 🏹 חצים! (רמה ${cnt} - סה"כ ${upgrades.arrowsLeft} חצים)`, "#38bdf8");
             sfx.playLevelUp();
             updateHUD();
         }
     },
-    // 18. מגה חץ (נפתח בדרגה 45)
+    // 18. מגה חץ (נפתח בדרגה 50)
     {
         id: 'multishot_tier2',
         name: 'מגה חץ 🏹💥',
-        unlockLevel: 45,
+        unlockLevel: 50,
         isLegendary: true,
-        tierName: 'נפתח בדרגה 45',
+        tierName: 'נפתח בדרגה 50',
         badgeClass: 'badge-legendary',
         isMaxed: () => false,
         getDesc: () => {
@@ -9082,13 +9212,39 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 19. צבא גובלינים דרגה 5 (נפתח בדרגה 55)
+    // 19. חץ חודר אינסופי (נפתח בדרגה 55)
     {
-        id: 'helper_army',
-        name: 'צבא גובלינים דרגה 5 🧌⚔️',
+        id: 'infinite_pierce',
+        name: 'חץ חודר אינסופי ♾️',
         unlockLevel: 55,
         isLegendary: true,
         tierName: 'נפתח בדרגה 55',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => false,
+        getDesc: () => {
+            const active = !!(upgrades.infinitePierce || (upgrades.counts && upgrades.counts.infinite_pierce));
+            return `החצים שלך נטענים באנרגיה קוסמית וחודרים דרך <b>כל המפלצות במסך בלי לעצור עד אינסוף</b>! ♾️🎯<br>החץ ממשיך לטוס עד קצה המסך ולא נעלם בפגיעות!<br>מצב: ${active ? '<b>פעיל תמיד (אינסוף חדירות)!</b>' : '<b>נרכש פעם אחת ומעניק חדירה בלתי מוגבלת!</b>'}`;
+        },
+        icon: '🎯♾️',
+        apply: () => {
+            upgrades.infinitePierce = true;
+            upgrades.piercing = Infinity;
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.infinite_pierce = 1;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 35, "♾️ חדירה אינסופית הופעלה! החצים לא עוצרים לעולם!", "#38bdf8");
+            sfx.playLevelUp();
+            updateHUD();
+        }
+    },
+    // 20. צבא גובלינים דרגה 5 (נפתח בדרגה 60)
+    {
+        id: 'helper_army',
+        name: 'צבא גובלינים דרגה 5 🧌⚔️',
+        unlockLevel: 60,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 60',
         badgeClass: 'badge-legendary',
         isMaxed: () => false,
         getDesc: () => {
@@ -9117,13 +9273,13 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 20. מזל מפלצתי (נפתח בדרגה 60)
+    // 21. מזל מפלצתי (נפתח בדרגה 65)
     {
         id: 'monster_luck',
         name: 'מזל מפלצתי 🍀👹',
-        unlockLevel: 60,
+        unlockLevel: 65,
         isLegendary: true,
-        tierName: 'נפתח בדרגה 60',
+        tierName: 'נפתח בדרגה 65',
         badgeClass: 'badge-legendary',
         isMaxed: () => false,
         getDesc: () => {
@@ -9149,13 +9305,13 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 21. פיתיון מגן (נפתח בדרגה 65)
+    // 22. פיתיון מגן (נפתח בדרגה 70)
     {
         id: 'shield_decoy',
         name: 'פיתיון מגן 🪤🛡️',
-        unlockLevel: 65,
+        unlockLevel: 70,
         isLegendary: true,
-        tierName: 'נפתח בדרגה 65',
+        tierName: 'נפתח בדרגה 70',
         badgeClass: 'badge-legendary',
         isMaxed: () => false,
         getDesc: () => {
@@ -9175,6 +9331,37 @@ const UPGRADE_POOL = [
             sfx.playLevelUp();
             updateHUD();
         }
+    },
+    // 23. נזק מפלצתי פי 5 (נפתח בדרגה 70)
+    {
+        id: 'damage_x5',
+        name: 'נזק מפלצתי פי 5 🏹💥',
+        unlockLevel: 70,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 70',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => false,
+        getDesc: () => {
+            const cnt = (upgrades.counts && upgrades.counts.damage_x5) || 0;
+            const curDmg = upgrades.arrowDamage;
+            const nextDmg = curDmg * 5;
+            return `מכפיל את נזק כל החצים שלך <b>פי 5 (x5)</b> בבת אחת (במקום רק +25%)!<br>נזק חץ כרגע: <b>💥 ${curDmg}</b>.<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: נזק מוכפל פי 5 ומזנק ל-<b>💥 ${nextDmg}</b>!`;
+        },
+        icon: '🏹💥⚡',
+        apply: () => {
+            upgrades.arrowDamage *= 5;
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.damage_x5 = (upgrades.counts.damage_x5 || 0) + 1;
+            const cnt = upgrades.counts.damage_x5;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 35, `💥 נזק חצים פי 5! (סה"כ ${upgrades.arrowDamage} נזק)`, "#ef4444");
+            for (let i = 0; i < 15; i++) {
+                particles.push(new Particle(px, py, '#ef4444', 4, 3, 20));
+            }
+            sfx.playLevelUp();
+            updateHUD();
+        }
     }
 ];
 
@@ -9187,7 +9374,6 @@ function triggerUpgradeChoice() {
     // מציג את השדרוגים: מסנן שדרוגי מחלקה שאינם תואמים למכשף הנוכחי
     const list = UPGRADE_POOL.filter(upg => {
         if (upg.requiredClass && wizardClass && upg.requiredClass !== wizardClass) return false;
-        if (upg.maxPlayerLevel !== undefined && upgrades.level >= upg.maxPlayerLevel) return false;
         return true;
     });
 
@@ -9277,7 +9463,6 @@ function triggerUpgradeChoice() {
             if (gameState !== 'upgrade') return;
             const available = UPGRADE_POOL.filter(upg => {
                 if (upg.requiredClass && wizardClass && upg.requiredClass !== wizardClass) return false;
-                if (upg.maxPlayerLevel !== undefined && upgrades.level >= upg.maxPlayerLevel) return false;
                 return upg.unlockWave ? (currentWave >= upg.unlockWave) : (upgrades.level >= upg.unlockLevel);
             });
             if (available.length > 0) {
@@ -9709,7 +9894,9 @@ function resetGame(waveToStart = 1) {
             shrink_arrows: 0,
         helper_army: 0,
         monster_luck: 0,
-        shield_decoy: 0
+        shield_decoy: 0,
+        double_ammo_pack: 0,
+        damage_x5: 0
         }
     };
     score = 0;
@@ -9814,12 +10001,12 @@ function populateLevelDropdown() {
         else if (lvl === 30) note = ' 🫧 (הקטנה עצמית)';
         else if (lvl === 35) note = ' 🏹 (הגדלת חץ מיידית +30%)';
         else if (lvl === 40) note = ' 🫧 (חצי כיווץ מפלצות)';
-        else if (lvl === 45) note = ' 🏹💥 (מגה חץ +5 חצים!)';
-        else if (lvl === 50) note = ' ♾️ (חץ חודר אינסופי)';
-        else if (lvl === 55) note = ' 🧌⚔️ (צבא גובלינים דרגה 5!)';
-        else if (lvl === 60) note = ' 🍀👹 (מזל מפלצתי - פי 9 מזל בבת אחת!)';
-        else if (lvl === 65) note = ' 🪤🛡️ (פיתיון מגן - 20 מגני לכידה מחסלים!)';
-        else if (lvl === 70) note = ' ⚡ (לוחם על אגדי)';
+        else if (lvl === 45) note = ' 📦📦 (אריזת חצים כפולה - 1,000 חצים!)';
+        else if (lvl === 50) note = ' 🏹💥 (מגה חץ +5 חצים!)';
+        else if (lvl === 55) note = ' ♾️ (חץ חודר אינסופי)';
+        else if (lvl === 60) note = ' 🧌⚔️ (צבא גובלינים דרגה 5!)';
+        else if (lvl === 65) note = ' 🍀👹 (מזל מפלצתי - פי 9 מזל בבת אחת!)';
+        else if (lvl === 70) note = ' 🪤🛡️ (פיתיון מגן - 20 מגני לכידה מחסלים!)';
         else if (lvl === 85) note = ' 🌟 (מאסטר עילאי)';
         else if (lvl === 100) note = ' 👑🔥 (דרגת שיא 100 מקסימלית!)';
         opt.innerText = `דרגה ${lvl}${note}`;
@@ -10802,12 +10989,14 @@ let maxBeatenWave = 0;
 let beatenWaves = new Set();
 
 function initBeatenWaves() {
+    maxBeatenWave = 0;
+    beatenWaves.clear();
     try {
-        const savedMax = localStorage.getItem('archer_game_max_beaten_wave');
+        const savedMax = localStorage.getItem(getWorldStorageKey('archer_game_max_beaten_wave'));
         if (savedMax !== null) {
             maxBeatenWave = Math.max(0, parseInt(savedMax) || 0);
         }
-        const savedBeaten = localStorage.getItem('archer_game_beaten_waves');
+        const savedBeaten = localStorage.getItem(getWorldStorageKey('archer_game_beaten_waves'));
         if (savedBeaten) {
             const arr = JSON.parse(savedBeaten);
             if (Array.isArray(arr)) {
@@ -10832,11 +11021,176 @@ function markWaveAsBeaten(waveNum) {
         maxBeatenWave = waveNum;
     }
     try {
-        localStorage.setItem('archer_game_max_beaten_wave', maxBeatenWave.toString());
-        localStorage.setItem('archer_game_beaten_waves', JSON.stringify(Array.from(beatenWaves)));
+        localStorage.setItem(getWorldStorageKey('archer_game_max_beaten_wave'), maxBeatenWave.toString());
+        localStorage.setItem(getWorldStorageKey('archer_game_beaten_waves'), JSON.stringify(Array.from(beatenWaves)));
     } catch (e) {}
     updateBeatenWavesUI();
     addFloatingText(canvas.width / 2, canvas.height / 2 - 90, `🎉 גל ${waveNum} נוצח בהצלחה! השלב הבא נפתח!`, '#4ade80');
+}
+
+function saveWorldsMetadata() {
+    try {
+        localStorage.setItem('archer_game_worlds_list', JSON.stringify(worldsList));
+        localStorage.setItem('archer_game_active_world_id', activeWorldId);
+    } catch (e) {}
+}
+
+function getActiveWorldName() {
+    const cur = worldsList.find(w => w.id === activeWorldId);
+    return cur ? cur.name : 'עולם ראשי';
+}
+
+function updateActiveWorldDisplay() {
+    const el = document.getElementById('active-world-name-display');
+    if (el) el.innerText = getActiveWorldName();
+}
+
+function createNewWorld(worldName) {
+    const trimmed = (worldName || '').trim();
+    const finalName = trimmed || `עולם ${worldsList.length + 1}`;
+    const newId = 'world_' + Date.now();
+    worldsList.push({
+        id: newId,
+        name: finalName,
+        createdAt: Date.now()
+    });
+    saveWorldsMetadata();
+    switchActiveWorld(newId);
+}
+
+function switchActiveWorld(worldId) {
+    const target = worldsList.find(w => w.id === worldId);
+    if (!target) return;
+    activeWorldId = target.id;
+    saveWorldsMetadata();
+    
+    // טעינת נתוני העולם הנבחר
+    initBeatenWaves();
+    try {
+        const savedScore = localStorage.getItem(getWorldStorageKey('archer_game_high_score'));
+        highScore = savedScore ? (parseInt(savedScore) || 0) : 0;
+    } catch (e) {
+        highScore = 0;
+    }
+    updateHighScoreDisplays();
+    updateActiveWorldDisplay();
+    renderWorldsList();
+    
+    // איפוס המשחק הנוכחי
+    resetGame();
+    if (startScreen) startScreen.classList.remove('hidden');
+    if (gameOverScreen) gameOverScreen.classList.add('hidden');
+    if (victoryScreen) victoryScreen.classList.add('hidden');
+    
+    addFloatingText(canvas.width / 2, canvas.height / 2 - 60, `🌍 עברת ל: "${target.name}"!`, "#38bdf8");
+}
+
+function deleteWorld(worldId) {
+    if (worldsList.length <= 1) {
+        alert('לא ניתן למחוק את העולם היחיד שנשאר!');
+        return;
+    }
+    const idx = worldsList.findIndex(w => w.id === worldId);
+    if (idx === -1) return;
+    const name = worldsList[idx].name;
+    if (!confirm(`האם אתה בטוח שברצונך למחוק לצמיתות את העולם "${name}"?`)) {
+        return;
+    }
+    try {
+        localStorage.removeItem(`archer_game_high_score_${worldId}`);
+        localStorage.removeItem(`archer_game_max_beaten_wave_${worldId}`);
+        localStorage.removeItem(`archer_game_beaten_waves_${worldId}`);
+    } catch (e) {}
+    
+    worldsList.splice(idx, 1);
+    if (activeWorldId === worldId) {
+        activeWorldId = worldsList[0].id;
+    }
+    saveWorldsMetadata();
+    switchActiveWorld(activeWorldId);
+}
+
+function resetActiveWorldProgress() {
+    try {
+        localStorage.removeItem(getWorldStorageKey('archer_game_high_score'));
+        localStorage.removeItem(getWorldStorageKey('archer_game_max_beaten_wave'));
+        localStorage.removeItem(getWorldStorageKey('archer_game_beaten_waves'));
+    } catch (e) {}
+    maxBeatenWave = 0;
+    beatenWaves.clear();
+    highScore = 0;
+    updateBeatenWavesUI();
+    updateHighScoreDisplays();
+    resetGame();
+    addFloatingText(canvas.width / 2, canvas.height / 2 - 60, `🔄 העולם "${getActiveWorldName()}" אופס בהצלחה!`, "#ef4444");
+}
+
+function renderWorldsList() {
+    const container = document.getElementById('worlds-list-container');
+    if (!container) return;
+    container.innerHTML = '';
+    
+    worldsList.forEach(w => {
+        const isActive = (w.id === activeWorldId);
+        let worldMaxBeaten = 0;
+        let worldHighScore = 0;
+        try {
+            const kMax = (w.id === 'world_main') ? 'archer_game_max_beaten_wave' : `archer_game_max_beaten_wave_${w.id}`;
+            const kScore = (w.id === 'world_main') ? 'archer_game_high_score' : `archer_game_high_score_${w.id}`;
+            worldMaxBeaten = parseInt(localStorage.getItem(kMax)) || 0;
+            worldHighScore = parseInt(localStorage.getItem(kScore)) || 0;
+        } catch (e) {}
+
+        const card = document.createElement('div');
+        card.style.cssText = `display: flex; justify-content: space-between; align-items: center; background: ${isActive ? 'rgba(59, 130, 246, 0.22)' : 'rgba(30, 41, 59, 0.7)'}; border: 1.5px solid ${isActive ? '#60a5fa' : '#475569'}; border-radius: 12px; padding: 10px 14px; gap: 8px; flex-wrap: wrap;`;
+
+        const info = document.createElement('div');
+        info.innerHTML = `
+            <div style="font-size: 15px; font-weight: bold; color: ${isActive ? '#facc15' : '#ffffff'}; display: flex; align-items: center; gap: 6px;">
+                ${isActive ? '👑' : '🌍'} ${w.name} ${isActive ? '<span style="font-size: 11.5px; background: #2563eb; color: #fff; padding: 2px 7px; border-radius: 10px;">פעיל כעת</span>' : ''}
+            </div>
+            <div style="font-size: 12.5px; color: #94a3b8; margin-top: 3px;">
+                🏆 שלבים שנוצחו: <b>${worldMaxBeaten} / 50</b> | ⭐ שיא: <b>${worldHighScore}</b>
+            </div>
+        `;
+        card.appendChild(info);
+
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display: flex; gap: 6px; align-items: center;';
+
+        if (!isActive) {
+            const playBtn = document.createElement('button');
+            playBtn.className = 'btn';
+            playBtn.style.cssText = 'padding: 6px 14px; font-size: 13px; font-weight: bold; background: #0284c7; border: 1px solid #38bdf8; cursor: pointer;';
+            playBtn.innerText = '▶️ שחק בעולם זה';
+            playBtn.onclick = () => {
+                switchActiveWorld(w.id);
+                const modal = document.getElementById('worlds-modal');
+                if (modal) modal.classList.add('hidden');
+            };
+            actions.appendChild(playBtn);
+
+            if (worldsList.length > 1) {
+                const delBtn = document.createElement('button');
+                delBtn.className = 'btn';
+                delBtn.style.cssText = 'padding: 6px 10px; font-size: 13px; background: #991b1b; border: 1px solid #ef4444; cursor: pointer;';
+                delBtn.innerText = '🗑️';
+                delBtn.title = 'מחק עולם זה';
+                delBtn.onclick = () => {
+                    deleteWorld(w.id);
+                };
+                actions.appendChild(delBtn);
+            }
+        } else {
+            const curBadge = document.createElement('span');
+            curBadge.style.cssText = 'font-size: 13px; font-weight: bold; color: #4ade80; padding: 5px 12px; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(74, 222, 128, 0.3); border-radius: 12px;';
+            curBadge.innerText = '✓ אתה כאן';
+            actions.appendChild(curBadge);
+        }
+
+        card.appendChild(actions);
+        container.appendChild(card);
+    });
 }
 
 function updateBeatenWavesUI() {
@@ -11009,6 +11363,83 @@ if (startBtn) {
     });
 }
 
+// אתחול תצוגת מנהל העולמות והמשתמשים
+updateActiveWorldDisplay();
+
+// כפתורי איפוס משחק (מעל רמות הקושי)
+const openResetConfirmBtn = document.getElementById('open-reset-confirm-btn');
+const resetConfirmModal = document.getElementById('reset-confirm-modal');
+const confirmResetBtn = document.getElementById('confirm-reset-btn');
+const cancelResetBtn = document.getElementById('cancel-reset-btn');
+
+if (openResetConfirmBtn && resetConfirmModal) {
+    bindReliableClick(openResetConfirmBtn, () => {
+        resetConfirmModal.classList.remove('hidden');
+        sfx.init();
+        sfx.playHit();
+    });
+}
+if (cancelResetBtn && resetConfirmModal) {
+    cancelResetBtn.onclick = () => {
+        resetConfirmModal.classList.add('hidden');
+        sfx.init();
+        sfx.playHit();
+    };
+}
+if (confirmResetBtn && resetConfirmModal) {
+    confirmResetBtn.onclick = () => {
+        resetActiveWorldProgress();
+        resetConfirmModal.classList.add('hidden');
+        sfx.init();
+        sfx.playLevelUp();
+    };
+}
+
+// כפתורי פתיחת משחק חדש / ניהול עולמות ומשתמשים (מתחת לבדיקת משחק)
+const openWorldsModalBtn = document.getElementById('open-worlds-modal-btn');
+const worldsModal = document.getElementById('worlds-modal');
+const closeWorldsModalBtn = document.getElementById('close-worlds-modal-btn');
+const closeWorldsModalX = document.getElementById('close-worlds-modal-x');
+const createWorldBtn = document.getElementById('create-world-btn');
+const newWorldNameInput = document.getElementById('new-world-name-input');
+
+if (openWorldsModalBtn && worldsModal) {
+    bindReliableClick(openWorldsModalBtn, () => {
+        renderWorldsList();
+        worldsModal.classList.remove('hidden');
+        sfx.init();
+        sfx.playHit();
+    });
+}
+if (closeWorldsModalBtn && worldsModal) {
+    closeWorldsModalBtn.onclick = () => {
+        worldsModal.classList.add('hidden');
+        sfx.init();
+        sfx.playHit();
+    };
+}
+if (closeWorldsModalX && worldsModal) {
+    closeWorldsModalX.onclick = () => {
+        worldsModal.classList.add('hidden');
+        sfx.init();
+        sfx.playHit();
+    };
+}
+if (createWorldBtn && newWorldNameInput) {
+    createWorldBtn.onclick = () => {
+        const name = newWorldNameInput.value.trim();
+        if (!name) {
+            alert('אנא הקלד שם לעולם החדש');
+            return;
+        }
+        createNewWorld(name);
+        newWorldNameInput.value = '';
+        if (worldsModal) worldsModal.classList.add('hidden');
+        sfx.init();
+        sfx.playLevelUp();
+    };
+}
+
 // כפתורי בחירת שלב בשביל לנצח ממסכי סיום וניצחון
 const gameOverStageSelectBtn = document.getElementById('game-over-stage-select-btn');
 if (gameOverStageSelectBtn) {
@@ -11104,7 +11535,6 @@ if (quickAutoUpgradesBtn) {
             pendingUpgradePoints--;
             const available = UPGRADE_POOL.filter(upg => {
                 if (upg.requiredClass && wizardClass && upg.requiredClass !== wizardClass) return false;
-                if (upg.maxPlayerLevel !== undefined && upgrades.level >= upg.maxPlayerLevel) return false;
                 return upg.unlockWave ? (currentWave >= upg.unlockWave) : (upgrades.level >= upg.unlockLevel);
             });
             if (available.length > 0) {
