@@ -1781,7 +1781,7 @@
             </div>
         </div>
         <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
-            ✨ גרסה מעודכנת (v3.9) | רקע מדבר זהוב אותנטי בגל עקרב מדבר 🏜️ (דיונות מאיטות ושחיית חול מהירה לעקרב!) | 5 יכולות רקע חדשות (כולל 4 שעוזרות למפלצות! 🗿🩸 טוטם זעם, 🕯️💚 מזבח ריפוי, 🤖🛡️ פיילון מגינים, 🕷️🥚 קן שרצים) וגייזר קיטור 💨♨️ | מעבר דרגות מהיר וקל פי 3 ⚡ (נדרשים רק 2 קריסטלים לעלייה, מגנט מורחב וקצב מהיר!) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
+            ✨ גרסה מעודכנת (v4.0) | רקע מדבר זהוב אותנטי בגל עקרב מדבר 🏜️ (דיונות מאיטות ושחיית חול מהירה לעקרב!) | 5 יכולות רקע חדשות (כולל 4 שעוזרות למפלצות! 🗿🩸 טוטם זעם, 🕯️💚 מזבח ריפוי, 🤖🛡️ פיילון מגינים, 🕷️🥚 קן שרצים) וגייזר קיטור 💨♨️ | מעבר דרגות מהיר וקל פי 3 ⚡ (נדרשים רק 2 קריסטלים לעלייה, מגנט מורחב וקצב מהיר!) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
         </div>
     </div>
 
@@ -2087,6 +2087,7 @@
                     <button class="level-pill" data-level="45">דרגה 45 (חץ אינסופי ♾️)</button>
                     <button class="level-pill" data-level="50">דרגה 50 (מגה חץ 🏹💥)</button>
                     <button class="level-pill" data-level="55">דרגה 55 (צבא גובלינים 🧌⚔️)</button>
+                    <button class="level-pill" data-level="60">דרגה 60 (מזל מפלצתי 🍀👹)</button>
                     <button class="level-pill" data-level="70">דרגה 70 (לוחם על ⚡)</button>
                     <button class="level-pill" data-level="85">דרגה 85 (מאסטר 🌟)</button>
                     <button class="level-pill" data-level="100" style="color: #fbbf24; font-weight: bold; border-color: #f59e0b;">דרגה 100 👑🔥</button>
@@ -3606,7 +3607,8 @@ let upgrades = {
         arrow_enlarge: 0,
         self_shrink: 0,
         shrink_arrows: 0,
-        helper_army: 0
+        helper_army: 0,
+        monster_luck: 0
     }
 };
 
@@ -9022,6 +9024,38 @@ const UPGRADE_POOL = [
             sfx.playLevelUp();
             updateHUD();
         }
+    },
+    // 20. מזל מפלצתי (נפתח בדרגה 60)
+    {
+        id: 'monster_luck',
+        name: 'מזל מפלצתי 🍀👹',
+        unlockLevel: 60,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 60',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => false,
+        getDesc: () => {
+            const cnt = (upgrades.counts && upgrades.counts.monster_luck) || 0;
+            const curLuck = upgrades.luck || 0;
+            const nextLuck = curLuck + 9;
+            const chanceTxt = getLuckChanceText(curLuck);
+            return `שדרוג על של מזל השווה ערך ל-<b>9 שדרוגי מזל בבת אחת (+9 מזל)</b>!<br>מפלצות מפילות כמות מפלצתית של קריסטלי איזמרגד!<br>רמת מזל כוללת כרגע: <b>דרגה ${curLuck}</b> (${chanceTxt}).<br>נרכש: <b>${cnt} פעמים</b> (+${cnt * 9} מזל מפלצתי).<br>ברמה הבאה: עוד <b>+9 רמות מזל</b> (סה"כ דרגה ${nextLuck}!)`;
+        },
+        icon: '🍀👹',
+        apply: () => {
+            upgrades.luck = (upgrades.luck || 0) + 9;
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.monster_luck = (upgrades.counts.monster_luck || 0) + 1;
+            const cnt = upgrades.counts.monster_luck;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 35, `🍀👹 מזל מפלצתי! +9 רמות מזל! (סה"כ דרגה ${upgrades.luck})`, "#10b981");
+            for (let i = 0; i < 12; i++) {
+                particles.push(new Particle(px, py, '#10b981', 3.5, 2.2, 20));
+            }
+            sfx.playLevelUp();
+            updateHUD();
+        }
     }
 ];
 
@@ -9546,7 +9580,8 @@ function resetGame(waveToStart = 1) {
             arrow_enlarge: 0,
             self_shrink: 0,
             shrink_arrows: 0,
-        helper_army: 0
+        helper_army: 0,
+        monster_luck: 0
         }
     };
     score = 0;
@@ -9653,6 +9688,7 @@ function populateLevelDropdown() {
         else if (lvl === 45) note = ' ♾️ (חץ חודר אינסופי)';
         else if (lvl === 50) note = ' 🏹💥 (מגה חץ +5 חצים!)';
         else if (lvl === 55) note = ' 🧌⚔️ (צבא גובלינים דרגה 5!)';
+        else if (lvl === 60) note = ' 🍀👹 (מזל מפלצתי - פי 9 מזל בבת אחת!)';
         else if (lvl === 70) note = ' ⚡ (לוחם על אגדי)';
         else if (lvl === 85) note = ' 🌟 (מאסטר עילאי)';
         else if (lvl === 100) note = ' 👑🔥 (דרגת שיא 100 מקסימלית!)';
