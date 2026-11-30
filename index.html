@@ -2125,6 +2125,7 @@
                     <button class="level-pill" data-level="65">דרגה 65 (מזל מפלצתי 🍀👹)</button>
                     <button class="level-pill" data-level="70">דרגה 70 (פיתיון מגן 🪤🛡️)</button>
                     <button class="level-pill" data-level="75">דרגה 75 (פיצוץ מגע והתקפה 💣💥)</button>
+                    <button class="level-pill" data-level="80">דרגה 80 (מתקפת בוסים 🤖⚔️)</button>
                     <button class="level-pill" data-level="85">דרגה 85 (מאסטר 🌟)</button>
                     <button class="level-pill" data-level="100" style="color: #fbbf24; font-weight: bold; border-color: #f59e0b;">דרגה 100 👑🔥</button>
                 </div>
@@ -3740,7 +3741,8 @@ let upgrades = {
         shield_decoy: 0,
         double_ammo_pack: 0,
         damage_x5: 0,
-        explosive_touch_tier2: 0
+        explosive_touch_tier2: 0,
+        boss_attack: 0
     }
 };
 
@@ -5004,10 +5006,13 @@ class MechanicalBossHelper {
         ctx.strokeRect(-barW / 2, -this.radius - 14, barW, barH);
 
         // תג שם מעל הראש
-        ctx.fillStyle = '#38bdf8';
+        const bossTitle = (this.isArmoredBoss || this.level >= 10) 
+            ? `👑🤖 בוס משוריין רמה ${this.level}` 
+            : `🤖 בוס מכני`;
+        ctx.fillStyle = (this.isArmoredBoss || this.level >= 10) ? '#facc15' : '#38bdf8';
         ctx.font = 'bold 9.5px Tahoma';
         ctx.textAlign = 'center';
-        ctx.fillText(`🤖 בוס מכני (${Math.ceil(this.hp)}/${this.maxHp})`, 0, -this.radius - 18);
+        ctx.fillText(`${bossTitle} (${Math.ceil(this.hp)}/${this.maxHp})`, 0, -this.radius - 18);
 
         ctx.restore();
     }
@@ -8652,6 +8657,8 @@ function gainXP(amount) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🪤🛡️💥 עלית לדרגה 70: נפתחו שדרוגי על: 'פיתיון מגן' (20 מגנים) ו-'נזק מפלצתי פי 5' (x5 נזק חצים)!", "#ec4899");
         } else if (upgrades.level === 75) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "💣💥⚡ עלית לדרגה 75: נפתח שדרוג על 'פיצוץ מגע והתקפה' (+10 פיצוצי מגע והתקפה לאוסף)!", "#f97316");
+        } else if (upgrades.level === 80) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🤖⚔️ עלית לדרגה 80: נפתח שדרוג על 'מתקפת בוסים' (מזמן בוס מכני דרגה 10 עם 3,500 חיים ונזק 290)!", "#06b6d4");
         }
 
     }
@@ -9396,6 +9403,52 @@ const UPGRADE_POOL = [
             sfx.playExplosion();
             updateHUD();
         }
+    },
+    // 25. מתקפת בוסים (נפתח בדרגה 80)
+    {
+        id: 'boss_attack',
+        name: 'מתקפת בוסים 🤖⚔️',
+        unlockLevel: 80,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 80',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => false,
+        getDesc: () => {
+            const bosses = helperMonsters.filter(h => h instanceof MechanicalBossHelper);
+            const cnt = (upgrades.counts && upgrades.counts.boss_attack) || 0;
+            const nextCount = cnt + 1;
+            return `מזמן <b>בוס מכני משוריין ברמה 10</b> (עם 3,500 חיים ונזק מגע אדיר של 290)!<br>כל רכישה של שדרוג זה <b>מזמנת עוד בוס מכני דרגה 10 נוסף</b> שיוצר צי בוסים ענק שלוחם עבורך!<br>בוסים מכניים בצבא כרגע: <b>${bosses.length} בוסים</b>.<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: גיוס <b>בוס מכני דרגה 10 נוסף</b> (סה"כ ${nextCount} בוסים)!`;
+        },
+        icon: '🤖⚔️',
+        apply: () => {
+            const b = new MechanicalBossHelper();
+            b.level = 10;
+            b.maxHp = 3500;
+            b.hp = 3500;
+            b.touchDamage = 290;
+            b.speed = 3.6;
+            b.radius = 28;
+            b.color = '#334155';
+            b.isArmoredBoss = true;
+            if (player) {
+                const angle = Math.random() * Math.PI * 2;
+                b.x = player.x + Math.cos(angle) * 55;
+                b.y = player.y + Math.sin(angle) * 55;
+            }
+            helperMonsters.push(b);
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.boss_attack = (upgrades.counts.boss_attack || 0) + 1;
+            const cnt = upgrades.counts.boss_attack;
+            const totalBosses = helperMonsters.filter(h => h instanceof MechanicalBossHelper).length;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 35, `🤖⚔️ בוס מכני דרגה 10 הצטרף! (סה"כ ${totalBosses} בוסים)`, "#06b6d4");
+            for (let i = 0; i < 16; i++) {
+                particles.push(new Particle(b.x, b.y, '#06b6d4', 4, 3, 20));
+            }
+            sfx.playLevelUp();
+            updateHUD();
+        }
     }
 ];
 
@@ -9931,7 +9984,8 @@ function resetGame(waveToStart = 1) {
         shield_decoy: 0,
         double_ammo_pack: 0,
         damage_x5: 0,
-        explosive_touch_tier2: 0
+        explosive_touch_tier2: 0,
+        boss_attack: 0
         }
     };
     score = 0;
@@ -10043,6 +10097,7 @@ function populateLevelDropdown() {
         else if (lvl === 65) note = ' 🍀👹 (מזל מפלצתי - פי 9 מזל בבת אחת!)';
         else if (lvl === 70) note = ' 🪤🛡️ (פיתיון מגן - 20 מגני לכידה מחסלים!)';
         else if (lvl === 75) note = ' 💣💥 (פיצוץ מגע והתקפה - +10 פיצוצים!)';
+        else if (lvl === 80) note = ' 🤖⚔️ (מתקפת בוסים - בוס מכני דרגה 10!)';
         else if (lvl === 85) note = ' 🌟 (מאסטר עילאי)';
         else if (lvl === 100) note = ' 👑🔥 (דרגת שיא 100 מקסימלית!)';
         opt.innerText = `דרגה ${lvl}${note}`;
