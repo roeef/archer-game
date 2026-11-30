@@ -282,6 +282,16 @@
         }
 
         /* Overlay Screens */
+        
+        #start-screen {
+            z-index: 100 !important;
+            pointer-events: auto !important;
+            touch-action: auto !important;
+        }
+        #start-screen * {
+            pointer-events: auto;
+        }
+
         .overlay {
             position: absolute;
             top: 0;
@@ -1769,10 +1779,13 @@
         <!-- כפתורי בחירת שלב בשביל לנצח ובדיקת משחק מתחת לרמת הקושי -->
         <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 16px; margin-bottom: 12px;">
             <div style="display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap;">
-                <button id="start-btn" class="btn" style="padding: 14px 34px; font-size: 20px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); border: 2.5px solid #4ade80; box-shadow: 0 0 25px rgba(34, 197, 94, 0.65); letter-spacing: 0.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                <button id="quick-play-btn" class="btn" style="padding: 14px 34px; font-size: 20px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); border: 2.5px solid #4ade80; box-shadow: 0 0 25px rgba(34, 197, 94, 0.65); letter-spacing: 0.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                    ▶️ שחק עכשיו (התחל מגל 1)
+                </button>
+                <button id="start-btn" class="btn" style="padding: 13px 22px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #0284c7, #2563eb); border: 1.5px solid #38bdf8; box-shadow: 0 0 18px rgba(14, 165, 233, 0.45); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
                     🎯 בחר שלב בשביל לנצח
                 </button>
-                <button id="open-test-modal-btn" class="btn" style="padding: 13px 24px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); cursor: pointer;">
+                <button id="open-test-modal-btn" class="btn" style="padding: 13px 22px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); cursor: pointer;">
                     🧪 בדיקת משחק
                 </button>
             </div>
@@ -1781,7 +1794,7 @@
             </div>
         </div>
         <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
-            ✨ גרסה מעודכנת (v4.1) | רקע מדבר זהוב אותנטי בגל עקרב מדבר 🏜️ (דיונות מאיטות ושחיית חול מהירה לעקרב!) | 5 יכולות רקע חדשות (כולל 4 שעוזרות למפלצות! 🗿🩸 טוטם זעם, 🕯️💚 מזבח ריפוי, 🤖🛡️ פיילון מגינים, 🕷️🥚 קן שרצים) וגייזר קיטור 💨♨️ | מעבר דרגות מהיר וקל פי 3 ⚡ (נדרשים רק 2 קריסטלים לעלייה, מגנט מורחב וקצב מהיר!) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
+            ✨ גרסה מעודכנת (v4.3) | רקע מדבר זהוב אותנטי בגל עקרב מדבר 🏜️ (דיונות מאיטות ושחיית חול מהירה לעקרב!) | 5 יכולות רקע חדשות (כולל 4 שעוזרות למפלצות! 🗿🩸 טוטם זעם, 🕯️💚 מזבח ריפוי, 🤖🛡️ פיילון מגינים, 🕷️🥚 קן שרצים) וגייזר קיטור 💨♨️ | מעבר דרגות מהיר וקל פי 3 ⚡ (נדרשים רק 2 קריסטלים לעלייה, מגנט מורחב וקצב מהיר!) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
         </div>
     </div>
 
@@ -9176,7 +9189,11 @@ function triggerUpgradeChoice() {
     upgradeModal.scrollTop = 0; // תמיד מחזיר גלילה לראש החלון
 
     // מציג את השדרוגים: מסנן שדרוגי מחלקה שאינם תואמים למכשף הנוכחי
-    const list = UPGRADE_POOL.filter(upg => !upg.requiredClass || !wizardClass || upg.requiredClass === wizardClass);
+    const list = UPGRADE_POOL.filter(upg => {
+        if (upg.requiredClass && wizardClass && upg.requiredClass !== wizardClass) return false;
+        if (upg.maxPlayerLevel !== undefined && upgrades.level >= upg.maxPlayerLevel) return false;
+        return true;
+    });
 
     // ממיין כך ששדרוגים פתוחים וזמינים לבחירה מוצגים ראשונים, ולאחר מכן שדרוגים נעולים
     list.sort((a, b) => {
@@ -9262,7 +9279,11 @@ function triggerUpgradeChoice() {
     if (chatPlaysActive) {
         setTimeout(() => {
             if (gameState !== 'upgrade') return;
-            const available = UPGRADE_POOL.filter(upg => (!upg.isMaxed || !upg.isMaxed()) && (upg.unlockWave ? (currentWave >= upg.unlockWave) : (upgrades.level >= upg.unlockLevel)));
+            const available = UPGRADE_POOL.filter(upg => {
+                if (upg.requiredClass && wizardClass && upg.requiredClass !== wizardClass) return false;
+                if (upg.maxPlayerLevel !== undefined && upgrades.level >= upg.maxPlayerLevel) return false;
+                return upg.unlockWave ? (currentWave >= upg.unlockWave) : (upgrades.level >= upg.unlockLevel);
+            });
             if (available.length > 0) {
                 const chosen = available[Math.floor(Math.random() * available.length)];
                 chosen.apply();
@@ -10569,11 +10590,11 @@ window.addEventListener('touchend', e => {
 
 // בחירת רמת קושי (קל / רגיל / קשה)
 document.querySelectorAll('.diff-pill').forEach(btn => {
-    btn.onclick = () => {
+    bindReliableClick(btn, () => {
         setDifficulty(btn.dataset.diff);
         sfx.init();
         sfx.playHit();
-    };
+    });
 });
 
 // חיבור כל 11 המדדים (סליידרים, תיבות הקלדת מספר, וכפתורי בחירה מהירה)
@@ -10759,15 +10780,11 @@ const closeTestModalBtn = document.getElementById('close-test-modal-btn');
 const testChatPlaysBtn = document.getElementById('test-chat-plays-btn');
 
 if (openTestModalBtn && testModeModal) {
-    openTestModalBtn.onclick = (e) => {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
+    bindReliableClick(openTestModalBtn, () => {
         testModeModal.classList.remove('hidden');
         sfx.init();
         sfx.playHit();
-    };
+    });
 }
 if (closeTestModalBtn && testModeModal) {
     closeTestModalBtn.onclick = (e) => {
@@ -10963,15 +10980,37 @@ function startStageToWin(chosenWave) {
 // קריאה לאתחול נתוני השלבים שנוצחו
 initBeatenWaves();
 // כפתור בחר שלב בשביל לנצח (פותח את חלון בחירת השלבים שניצחת)
+
+// פונקציית לחיצה מהירה וסופר-אמינה שתומכת במגע ובמחשב בלי לפספס לחיצות לעולם
+function bindReliableClick(element, callback) {
+    if (!element) return;
+    let lastTime = 0;
+    const trigger = (e) => {
+        const now = Date.now();
+        if (now - lastTime < 320) return;
+        lastTime = now;
+        if (e && e.type === 'touchend' && e.cancelable) {
+            e.preventDefault();
+        }
+        callback(e);
+    };
+    element.onclick = trigger;
+    element.addEventListener('touchend', trigger, { passive: false });
+}
+
+// כפתור שחק עכשיו ישיר מגל 1
+const quickPlayBtn = document.getElementById('quick-play-btn');
+if (quickPlayBtn) {
+    bindReliableClick(quickPlayBtn, () => {
+        resetGame(1);
+    });
+}
+
 const startBtn = document.getElementById('start-btn');
 if (startBtn) {
-    startBtn.onclick = (e) => {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
+    bindReliableClick(startBtn, () => {
         openStageSelectVictoryModal();
-    };
+    });
 }
 
 // כפתורי בחירת שלב בשביל לנצח ממסכי סיום וניצחון
@@ -11068,8 +11107,8 @@ if (quickAutoUpgradesBtn) {
         while (pendingUpgradePoints > 0) {
             pendingUpgradePoints--;
             const available = UPGRADE_POOL.filter(upg => {
-                // כל השדרוגים אינסופיים ללא הגבלת מקסימום
                 if (upg.requiredClass && wizardClass && upg.requiredClass !== wizardClass) return false;
+                if (upg.maxPlayerLevel !== undefined && upgrades.level >= upg.maxPlayerLevel) return false;
                 return upg.unlockWave ? (currentWave >= upg.unlockWave) : (upgrades.level >= upg.unlockLevel);
             });
             if (available.length > 0) {
