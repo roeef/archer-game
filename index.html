@@ -1781,7 +1781,7 @@
             </div>
         </div>
         <div style="margin-top: 6px; font-size: 12.5px; color: #38bdf8; font-weight: bold; background: rgba(14, 165, 233, 0.15); padding: 5px 14px; border-radius: 14px; border: 1px solid #0284c7;">
-            ✨ גרסה מעודכנת (v3.5) | רקע מדבר זהוב אותנטי בגל עקרב מדבר 🏜️ (דיונות מאיטות ושחיית חול מהירה לעקרב!) | 5 יכולות רקע חדשות (כולל 4 שעוזרות למפלצות! 🗿🩸 טוטם זעם, 🕯️💚 מזבח ריפוי, 🤖🛡️ פיילון מגינים, 🕷️🥚 קן שרצים) וגייזר קיטור 💨♨️ | מעבר דרגות מהיר וקל פי 3 ⚡ (נדרשים רק 2 קריסטלים לעלייה, מגנט מורחב וקצב מהיר!) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
+            ✨ גרסה מעודכנת (v3.6) | רקע מדבר זהוב אותנטי בגל עקרב מדבר 🏜️ (דיונות מאיטות ושחיית חול מהירה לעקרב!) | 5 יכולות רקע חדשות (כולל 4 שעוזרות למפלצות! 🗿🩸 טוטם זעם, 🕯️💚 מזבח ריפוי, 🤖🛡️ פיילון מגינים, 🕷️🥚 קן שרצים) וגייזר קיטור 💨♨️ | מעבר דרגות מהיר וקל פי 3 ⚡ (נדרשים רק 2 קריסטלים לעלייה, מגנט מורחב וקצב מהיר!) | לכל הרקעים יש יכולות ייחודיות 🌟 כולל רקע סייבר עם שערי פורטלים קוונטיים 🌀🟠 המשגרים מקצה לקצה! | כפתור הקפאה יחיד ומדויק
         </div>
     </div>
 
@@ -3578,6 +3578,7 @@ let upgrades = {
     xpToNext: 25, // קל יותר לעבור דרגה - 2 קריסטלי איזמרגד בלבד (במקום 80)
     luck: 0,             // שדרוג מזל (סיכוי של שליש להפיל עוד עיגול ניקוד)
     arrowsLeft: 100,     // מלאי חצים מוגבל התחלתי (100)
+    infinitePierce: false,
     explosiveCount: 0,
     arrowSizeScale: 1.0, // הגדלת חץ מיידית (+30% בכל רכישה)
     counts: {
@@ -4442,7 +4443,8 @@ class Arrow {
         this.angle = angle;
         this.speed = speed;
         this.damage = damage;
-        this.pierce = pierce;
+        this.infinitePierce = (typeof upgrades !== 'undefined' && upgrades.infinitePierce) || (pierce === Infinity);
+        this.pierce = this.infinitePierce ? Infinity : pierce;
         this.hitTargets = new Set();
         this.alive = true;
         this.sizeScale = (typeof upgrades !== 'undefined' && upgrades.arrowSizeScale) || 1.0;
@@ -4453,7 +4455,9 @@ class Arrow {
         this.y += Math.sin(this.angle) * this.speed;
 
         // Particle trail
-        if (Math.random() < 0.4) {
+        if (this.infinitePierce && Math.random() < 0.6) {
+            particles.push(new Particle(this.x, this.y, '#38bdf8', 2.8, 0.45, 14));
+        } else if (Math.random() < 0.4) {
             particles.push(new Particle(this.x, this.y, '#fef08a', 2, 0.4, 10));
         }
 
@@ -4466,7 +4470,10 @@ class Arrow {
     draw() {
         ctx.save();
         ctx.translate(this.x, this.y);
-        if (this.inShadow) {
+        if (this.infinitePierce) {
+            ctx.shadowColor = '#06b6d4';
+            ctx.shadowBlur = 16;
+        } else if (this.inShadow) {
             ctx.shadowColor = '#818cf8';
             ctx.shadowBlur = 16;
             ctx.globalAlpha = 0.65;
@@ -8444,22 +8451,28 @@ const UPGRADE_POOL = [
         id: 'ammo_pack', 
         name: 'אריזת חצים', 
         unlockLevel: 0,
+        maxLevel: 5,
         tierName: 'נפתח בדרגה 0',
         badgeClass: 'badge-basic',
+        isMaxed: () => ((upgrades.counts && upgrades.counts.ammo_pack) || 0) >= 5,
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.ammo_pack) || 0;
             const curArrows = (upgrades.arrowsLeft !== undefined) ? upgrades.arrowsLeft : 100;
-            const gain = (typeof arrowUpgradeGainSetting !== 'undefined' && arrowUpgradeGainSetting) ? arrowUpgradeGainSetting : 60;
-            return `אספקה מידית של <b>+${gain} חצים</b> נוספים לקשת שלך (חינם ללא עלות כסף)!<br>מלאי נוכחי: <b>🏹 ${curArrows}</b> חצים.<br>נבחר: <b>${cnt} פעמים</b>.`;
+            const gainTiers = [60, 90, 130, 180, 250];
+            const gain = gainTiers[Math.min(cnt, 4)];
+            const nextGain = gainTiers[Math.min(cnt + 1, 4)];
+            return `אספקה מידית של <b>+${gain} חצים</b> נוספים לקשת שלך!<br>מלאי נוכחי: <b>🏹 ${curArrows}</b> חצים.<br>רמה: <b>${cnt}/5</b>.<br>${cnt < 5 ? `ברמה ${cnt + 1}: אספקה משודרגת של <b>+${nextGain} חצים</b>!` : `<b>רמה מקסימלית! ⭐</b>`}`;
         }, 
         icon: '📦', 
         apply: () => {
-            const gain = (typeof arrowUpgradeGainSetting !== 'undefined' && arrowUpgradeGainSetting) ? arrowUpgradeGainSetting : 60;
+            const cnt = (upgrades.counts && upgrades.counts.ammo_pack) || 0;
+            const gainTiers = [60, 90, 130, 180, 250];
+            const gain = gainTiers[Math.min(cnt, 4)];
             upgrades.arrowsLeft = (upgrades.arrowsLeft || 0) + gain;
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.ammo_pack = (upgrades.counts.ammo_pack || 0) + 1;
             if (player) {
-                addFloatingText(player.x, player.y - 25, `+${gain} 🏹 חצים!`, "#38bdf8");
+                addFloatingText(player.x, player.y - 25, `+${gain} 🏹 חצים! (רמה ${upgrades.counts.ammo_pack}/5)`, "#38bdf8");
             }
             sfx.playLevelUp();
             updateHUD();
@@ -8470,18 +8483,28 @@ const UPGRADE_POOL = [
         id: 'movespeed', 
         name: 'מגפי קלות', 
         unlockLevel: 1,
+        maxLevel: 5,
         tierName: 'נפתח בדרגה 1',
         badgeClass: 'badge-basic',
+        isMaxed: () => ((upgrades.counts && upgrades.counts.movespeed) || 0) >= 5,
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.movespeed) || 0;
             const curSpeed = (upgrades.moveSpeed * playerSpeedMultiplierSetting).toFixed(1);
-            return `תוספת מהירות תנועה <b>+0.5</b>.<br>מהירות כרגע: <b>${curSpeed}</b> (בסיס: ${upgrades.moveSpeed.toFixed(1)}).<br>נקנו: <b>${cnt} זוגות</b> (בונוס שנצבר: +${(cnt * 0.5).toFixed(1)}).`;
+            const speedGains = [0.5, 0.6, 0.7, 0.8, 1.0];
+            const gain = speedGains[Math.min(cnt, 4)];
+            return `תוספת מהירות תנועה <b>+${gain}</b>.<br>מהירות כרגע: <b>${curSpeed}</b> (בסיס: ${upgrades.moveSpeed.toFixed(1)}).<br>רמה: <b>${cnt}/5</b>.<br>${cnt < 5 ? `ברמה ${cnt + 1}: מהירות מוגברת <b>+${speedGains[cnt]}</b>!` : `<b>רמה מקסימלית! ⭐</b>`}`;
         }, 
         icon: '👟', 
         apply: () => {
-            upgrades.moveSpeed += 0.5;
+            const cnt = (upgrades.counts && upgrades.counts.movespeed) || 0;
+            const speedGains = [0.5, 0.6, 0.7, 0.8, 1.0];
+            const gain = speedGains[Math.min(cnt, 4)];
+            upgrades.moveSpeed += gain;
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.movespeed = (upgrades.counts.movespeed || 0) + 1;
+            if (player) addFloatingText(player.x, player.y - 25, `+${gain} מהירות! (רמה ${upgrades.counts.movespeed}/5)`, "#38bdf8");
+            sfx.playLevelUp();
+            updateHUD();
         }
     },
     // 2. קשת מהירה (נפתח בדרגה 2)
@@ -8489,19 +8512,29 @@ const UPGRADE_POOL = [
         id: 'speed', 
         name: 'קשת מהירה', 
         unlockLevel: 2,
+        maxLevel: 5,
         tierName: 'נפתח בדרגה 2',
         badgeClass: 'badge-good',
+        isMaxed: () => ((upgrades.counts && upgrades.counts.speed) || 0) >= 5,
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.speed) || 0;
             const curDelay = getPlayerFireDelay();
             const curRps = (60 / curDelay).toFixed(1);
-            return `מגביר קצב ירי ב-15%.<br>מהירות כרגע: <b>${curRps} יריות/שנייה</b> (השהיה: ${curDelay} פריימים).<br>נקנה: <b>${cnt} פעמים</b>.`;
+            const rateGains = [15, 18, 20, 22, 25];
+            const gain = rateGains[Math.min(cnt, 4)];
+            return `מגביר קצב ירי ב-<b>${gain}%</b>.<br>מהירות כרגע: <b>${curRps} יריות/שנייה</b> (השהיה: ${curDelay} פריימים).<br>רמה: <b>${cnt}/5</b>.<br>${cnt < 5 ? `ברמה ${cnt + 1}: האצת קצב ירי ב-<b>${rateGains[cnt]}%</b>!` : `<b>רמה מקסימלית! ⭐</b>`}`;
         }, 
         icon: '⚡', 
         apply: () => {
-            upgrades.fireDelay = Math.max(5, Math.round(upgrades.fireDelay * 0.85));
+            const cnt = (upgrades.counts && upgrades.counts.speed) || 0;
+            const factors = [0.85, 0.82, 0.80, 0.78, 0.75];
+            const factor = factors[Math.min(cnt, 4)];
+            upgrades.fireDelay = Math.max(4, Math.round(upgrades.fireDelay * factor));
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.speed = (upgrades.counts.speed || 0) + 1;
+            if (player) addFloatingText(player.x, player.y - 25, `קצב ירי הואץ! ⚡ (רמה ${upgrades.counts.speed}/5)`, "#fbbf24");
+            sfx.playLevelUp();
+            updateHUD();
         }
     },
     // 3. חיצים חדים (נפתח בדרגה 3)
@@ -8509,19 +8542,29 @@ const UPGRADE_POOL = [
         id: 'damage', 
         name: 'חיצים חדים', 
         unlockLevel: 3,
+        maxLevel: 5,
         tierName: 'נפתח בדרגה 3',
         badgeClass: 'badge-advanced',
+        isMaxed: () => ((upgrades.counts && upgrades.counts.damage) || 0) >= 5,
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.damage) || 0;
             const curBase = upgrades.arrowDamage;
             const curActual = Math.round(curBase * playerArrowDamageMultiplierSetting);
-            return `מעלה נזק חצים ב-25%.<br>נזק כרגע: <b>${curActual}</b> (בסיס: ${curBase}).<br>נקנה: <b>${cnt} פעמים</b>.`;
+            const dmgGains = [25, 30, 35, 40, 50];
+            const gain = dmgGains[Math.min(cnt, 4)];
+            return `מעלה נזק חצים ב-<b>${gain}%</b>.<br>נזק כרגע: <b>${curActual}</b> (בסיס: ${curBase}).<br>רמה: <b>${cnt}/5</b>.<br>${cnt < 5 ? `ברמה ${cnt + 1}: תוספת נזק עוצמתית של <b>+${dmgGains[cnt]}%</b>!` : `<b>רמה מקסימלית! ⭐</b>`}`;
         }, 
         icon: '🗡️', 
         apply: () => {
-            upgrades.arrowDamage = Math.round(upgrades.arrowDamage * 1.25);
+            const cnt = (upgrades.counts && upgrades.counts.damage) || 0;
+            const mults = [1.25, 1.30, 1.35, 1.40, 1.50];
+            const mult = mults[Math.min(cnt, 4)];
+            upgrades.arrowDamage = Math.round(upgrades.arrowDamage * mult);
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.damage = (upgrades.counts.damage || 0) + 1;
+            if (player) addFloatingText(player.x, player.y - 25, `+נזק חצים! 🗡️ (רמה ${upgrades.counts.damage}/5)`, "#f87171");
+            sfx.playLevelUp();
+            updateHUD();
         }
     },
     // 4. חץ חודר (נפתח בדרגה 4)
@@ -8529,17 +8572,26 @@ const UPGRADE_POOL = [
         id: 'pierce', 
         name: 'חץ חודר', 
         unlockLevel: 4,
+        maxLevel: 5,
         tierName: 'נפתח בדרגה 4',
         badgeClass: 'badge-advanced',
+        isMaxed: () => ((upgrades.counts && upgrades.counts.pierce) || 0) >= 5,
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.pierce) || 0;
-            return `חצים חודרים מפלצת נוספת בשורה.<br>חדירה כרגע: <b>${upgrades.piercing} מפלצות</b>.<br>נקנה: <b>${cnt} פעמים</b>.`;
+            const curP = upgrades.infinitePierce ? 'אינסוף ♾️' : `${upgrades.piercing} מפלצות`;
+            const nextBonus = (cnt >= 2) ? 2 : 1;
+            return `חצים חודרים מפלצות נוספות בשורה.<br>חדירה כרגע: <b>${curP}</b>.<br>רמה: <b>${cnt}/5</b>.<br>${cnt < 5 ? `ברמה ${cnt + 1}: תוספת של <b>+${nextBonus} חדירות</b> בשורה!` : `<b>רמה מקסימלית! ⭐</b>`}`;
         }, 
         icon: '🎯', 
         apply: () => {
-            upgrades.piercing++;
+            const cnt = (upgrades.counts && upgrades.counts.pierce) || 0;
+            const bonus = (cnt >= 2) ? 2 : 1;
+            upgrades.piercing += bonus;
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.pierce = (upgrades.counts.pierce || 0) + 1;
+            if (player) addFloatingText(player.x, player.y - 25, `+${bonus} חדירת מפלצות! 🎯 (רמה ${upgrades.counts.pierce}/5)`, "#38bdf8");
+            sfx.playLevelUp();
+            updateHUD();
         }
     },
     // 5. חיים ובריאות (נפתח בדרגה 5)
@@ -8547,24 +8599,32 @@ const UPGRADE_POOL = [
         id: 'heal_and_health', 
         name: 'חיים ובריאות', 
         unlockLevel: 5,
+        maxLevel: 5,
         isLegendary: true,
         tierName: 'נפתח בדרגה 5',
         badgeClass: 'badge-legendary',
+        isMaxed: () => ((upgrades.counts && upgrades.counts.heal_and_health) || 0) >= 5,
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.heal_and_health) || 0;
             const curHp = Math.ceil(upgrades.hp);
             const curMax = upgrades.maxHp;
-            return `מרפא 60 חיים ומעלה מקס ב-35.<br>חיים כרגע: <b>${curHp}/${curMax}</b>.<br>נקנה: <b>${cnt} פעמים</b> (+${cnt * 35} מקס שנצבר).`;
+            const nextLvl = cnt + 1;
+            return `מעלה מקסימום חיים ב-<b>+120</b> ומרפא מיד <b>+100 חיים</b>! ❤️<br>חיים כרגע: <b>${curHp}/${curMax}</b>.<br>רמה: <b>${cnt}/5</b> (בונוס מקס שנצבר: +${cnt * 120}).<br>${cnt < 5 ? `ברמה ${nextLvl}: עוד <b>+120 למקס ו-+100 ריפוי!</b>` : `<b>רמה מקסימלית הושגה! ⭐</b>`}`;
         }, 
         icon: '❤️', 
         apply: () => {
-            upgrades.maxHp += 35;
-            upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + 60);
+            upgrades.maxHp += 120;
+            if (player) player.maxHp = upgrades.maxHp;
+            upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + 100);
+            if (player) player.hp = upgrades.hp;
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.heal_and_health = (upgrades.counts.heal_and_health || 0) + 1;
+            const lvl = upgrades.counts.heal_and_health;
             const px = player ? player.x : canvas.width / 2;
             const py = player ? player.y : canvas.height / 2;
-            addFloatingText(px, py - 30, "+35 מקס חיים וריפוי! ❤️", "#ef4444");
+            addFloatingText(px, py - 30, `+120 מקס חיים ו-+100 ריפוי! ❤️ (רמה ${lvl}/5)`, "#ef4444");
+            sfx.playLevelUp();
+            updateHUD();
         }
     },
     // 6. הרחבת חצים (נפתח בדרגה 5)
@@ -8572,23 +8632,30 @@ const UPGRADE_POOL = [
         id: 'multishot', 
         name: 'הרחבת חצים', 
         unlockLevel: 5,
+        maxLevel: 5,
         isLegendary: true,
         tierName: 'נפתח בדרגה 5',
         badgeClass: 'badge-legendary',
+        isMaxed: () => ((upgrades.counts && upgrades.counts.multishot) || 0) >= 5,
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.multishot) || 0;
-            return `יורה חץ נוסף במקביל בכל ירייה!<br>חצים בירייה כרגע: <b>${upgrades.multiShot} חצים</b> במקביל.<br>נקנה: <b>${cnt} פעמים</b>.`;
+            return `יורה חץ נוסף במקביל בכל ירייה!<br>חצים בירייה כרגע: <b>${upgrades.multiShot} חצים</b> במקביל.<br>רמה: <b>${cnt}/5</b>.<br>${cnt < 5 ? `ברמה ${cnt + 1}: ירי של <b>${upgrades.multiShot + 1} חצים</b> במקביל!` : `<b>רמה מקסימלית! ⭐</b>`}`;
         }, 
         icon: '🏹', 
         apply: () => {
             upgrades.multiShot++;
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.multishot = (upgrades.counts.multishot || 0) + 1;
+            if (player) addFloatingText(player.x, player.y - 25, `+1 חץ במקביל! 🏹 (רמה ${upgrades.counts.multishot}/5)`, "#fbbf24");
+            sfx.playLevelUp();
+            updateHUD();
         }
     },
     // 7. מפלצת לעזרה (נפתח בדרגה 6)
     { 
-        id: 'helper_monster', 
+        id: 'helper_monster',
+        maxLevel: 5,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.helper_monster) || 0) >= 5, 
         name: 'מפלצת לעזרה', 
         unlockLevel: 6,
         isLegendary: true,
@@ -8625,7 +8692,9 @@ const UPGRADE_POOL = [
     },
     // 8. עליית חיים למקס (נפתח בדרגה 8)
     { 
-        id: 'max_hp_boost', 
+        id: 'max_hp_boost',
+        maxLevel: 5,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.max_hp_boost) || 0) >= 5, 
         name: 'עליית חיים למקס', 
         unlockLevel: 8,
         isLegendary: true,
@@ -8650,7 +8719,9 @@ const UPGRADE_POOL = [
     },
     // 9. מזל (נפתח בדרגה 10)
     { 
-        id: 'luck', 
+        id: 'luck',
+        maxLevel: 3,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.luck) || 0) >= 3, 
         name: 'מזל 🍀', 
         unlockLevel: 10,
         isLegendary: true,
@@ -8676,6 +8747,8 @@ const UPGRADE_POOL = [
     // 10. פיתיון (נפתח בדרגה 12)
     {
         id: 'decoy',
+        maxLevel: 3,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.decoy) || 0) >= 3,
         name: 'פיתיון 🪤',
         unlockLevel: 12,
         isLegendary: true,
@@ -8698,6 +8771,8 @@ const UPGRADE_POOL = [
     // 11. פיצוץ מגע (נפתח בדרגה 15)
     {
         id: 'explosive_touch',
+        maxLevel: 4,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.explosive_touch) || 0) >= 4,
         name: 'פיצוץ מגע 💣',
         unlockLevel: 15,
         isLegendary: true,
@@ -8722,6 +8797,8 @@ const UPGRADE_POOL = [
     // 11. לב עולה (נפתח בדרגה 20)
     {
         id: 'rising_heart',
+        maxLevel: 3,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.rising_heart) || 0) >= 3,
         name: 'לב עולה 💖',
         unlockLevel: 20,
         isLegendary: true,
@@ -8748,6 +8825,8 @@ const UPGRADE_POOL = [
     // 12. בוס מכני (נפתח בדרגה 25)
     {
         id: 'mechanical_boss',
+        maxLevel: 3,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.mechanical_boss) || 0) >= 3,
         name: 'בוס מכני 🤖',
         unlockLevel: 25,
         isLegendary: true,
@@ -8787,6 +8866,8 @@ const UPGRADE_POOL = [
     // 13. הקטנה עצמית (נפתח בדרגה 30)
     {
         id: 'self_shrink',
+        maxLevel: 3,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.self_shrink) || 0) >= 3,
         name: 'הקטנה עצמית 🫧',
         unlockLevel: 30,
         isLegendary: true,
@@ -8818,6 +8899,8 @@ const UPGRADE_POOL = [
     // 15. הגדלת חץ מיידית (נפתח בדרגה 35)
     {
         id: 'arrow_enlarge',
+        maxLevel: 5,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.arrow_enlarge) || 0) >= 5,
         name: 'הגדלת חץ מיידית 🏹',
         unlockLevel: 35,
         isLegendary: true,
@@ -8845,6 +8928,8 @@ const UPGRADE_POOL = [
     // 16. חצי כיווץ מפלצות (נפתח בדרגה 40)
     {
         id: 'shrink_arrows',
+        maxLevel: 5,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.shrink_arrows) || 0) >= 5,
         name: 'חצי כיווץ מפלצות 🫧',
         unlockLevel: 40,
         isLegendary: true,
@@ -8856,13 +8941,71 @@ const UPGRADE_POOL = [
             return `כל פגיעת חץ מקטינה את המפלצת ב-<b>20%</b>, מאטה את מהירותה ומפחיתה את נזק היריות שלה!<br>המפלצות מוחלשות ומכווצות בכל פגיעה!<br>נקנה: <b>${cnt} פעמים</b> (עוצמת כיווץ בכל פגיעה: -${factor}%).`;
         },
         icon: '🫧',
+        maxLevel: 5,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.shrink_arrows) || 0) >= 5,
         apply: () => {
             upgrades.shrinkArrows = (upgrades.shrinkArrows || 0) + 1;
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.shrink_arrows = (upgrades.counts.shrink_arrows || 0) + 1;
             const px = player ? player.x : canvas.width / 2;
             const py = player ? player.y : canvas.height / 2;
-            addFloatingText(px, py - 35, `🫧 חצי כיווץ רמה ${upgrades.shrinkArrows}! חצים מכווצים, מאטים ומחלישים מפלצות!`, "#c084fc");
+            addFloatingText(px, py - 35, `🫧 חצי כיווץ רמה ${upgrades.shrinkArrows}/5! חצים מכווצים, מאטים ומחלישים מפלצות!`, "#c084fc");
+            sfx.playLevelUp();
+            updateHUD();
+        }
+    },
+    // 17. חץ חודר אינסופי (נפתח בדרגה 45)
+    {
+        id: 'infinite_pierce',
+        name: 'חץ חודר אינסופי ♾️',
+        unlockLevel: 45,
+        maxLevel: 1,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 45',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => ((upgrades.counts && upgrades.counts.infinite_pierce) || 0) >= 1,
+        getDesc: () => {
+            const active = !!(upgrades.infinitePierce || (upgrades.counts && upgrades.counts.infinite_pierce));
+            return `החצים שלך נטענים באנרגיה קוסמית וחודרים דרך <b>כל המפלצות במסך בלי לעצור עד אינסוף</b>! ♾️🎯<br>החץ ממשיך לטוס עד קצה המסך ולא נעלם בפגיעות!<br>מצב: ${active ? '<b>פעיל תמיד (אינסוף חדירות)! 🌟</b>' : '<b>נרכש פעם אחת ומעניק חדירה בלתי מוגבלת!</b>'}`;
+        },
+        icon: '🎯♾️',
+        apply: () => {
+            upgrades.infinitePierce = true;
+            upgrades.piercing = Infinity;
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.infinite_pierce = 1;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 35, "♾️ חדירה אינסופית הופעלה! החצים לא עוצרים לעולם!", "#38bdf8");
+            sfx.playLevelUp();
+            updateHUD();
+        }
+    },
+    // 18. הרחבת חצים עילאית (נפתח בדרגה 50)
+    {
+        id: 'multishot_tier2',
+        name: 'הרחבת חצים עילאית 🏹✨',
+        unlockLevel: 50,
+        maxLevel: 5,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 50',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => ((upgrades.counts && upgrades.counts.multishot_tier2) || 0) >= 5,
+        getDesc: () => {
+            const cnt = (upgrades.counts && upgrades.counts.multishot_tier2) || 0;
+            const nextLvl = cnt + 1;
+            const curBonus = cnt * 3;
+            return `שדרוג על של הרחבת חצים! מוסיף <b>+3 חצים במקביל</b> בכל רמה!<br>חצים במקביל כרגע: <b>${upgrades.multiShot} חצים</b> (בונוס עילאי: +${curBonus}).<br>${cnt < 5 ? `ברמה ${nextLvl}: <b>+3 חצים נוספים</b> (סה"כ ${upgrades.multiShot + 3} חצים בירייה)!` : `<b>רמה מקסימלית הושגה! 🌟</b>`}`;
+        },
+        icon: '🏹✨',
+        apply: () => {
+            upgrades.multiShot += 3;
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.multishot_tier2 = (upgrades.counts.multishot_tier2 || 0) + 1;
+            const lvl = upgrades.counts.multishot_tier2;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 35, `🏹 +3 חצים במקביל! (רמה ${lvl}/5 - סה"כ ${upgrades.multiShot} חצים)`, "#fbbf24");
             sfx.playLevelUp();
             updateHUD();
         }
@@ -8902,11 +9045,26 @@ function triggerUpgradeChoice() {
     }
 
     list.forEach(upg => {
-        const isMaxed = !!(upg.isMaxed && upg.isMaxed());
+        const curLevel = (upgrades.counts && upgrades.counts[upg.id]) || 0;
+        const maxLevel = upg.maxLevel || 5;
+        const isMaxed = !!(upg.isMaxed ? upg.isMaxed() : (upg.maxLevel && curLevel >= upg.maxLevel));
         const isLocked = isMaxed || (upg.unlockWave ? (currentWave < upg.unlockWave) : (upgrades.level < upg.unlockLevel));
+        
         let lockText = upg.unlockWave ? `🔒 נפתח בגל ${upg.unlockWave}` : `🔒 נפתח בדרגה ${upg.unlockLevel}`;
-        if (isMaxed) lockText = '✓ נרכש במלואו (מקסימום 2/2)!';
-        const unlockLabel = isMaxed ? 'רמה מקסימלית' : (upg.unlockWave ? `נפתח בגל ${upg.unlockWave}` : `נפתח בדרגה ${upg.unlockLevel}`);
+        if (isMaxed) lockText = '✓ נרכש במלואו (רמה מקסימלית ⭐)!';
+        const unlockLabel = isMaxed ? 'רמה מקסימלית 🌟' : (upg.unlockWave ? `נפתח בגל ${upg.unlockWave}` : `נפתח בדרגה ${upg.unlockLevel}`);
+
+        // כוכבי דרגה: מציג את הרמה הנוכחית ואת התקדמות הכוכבים
+        let starsHtml = '';
+        if (maxLevel) {
+            let stars = '';
+            for (let s = 1; s <= maxLevel; s++) {
+                stars += (s <= curLevel) ? '⭐' : '☆';
+            }
+            starsHtml = `<div style="font-size: 11px; margin: 2px 0 3px 0; color: #fbbf24; font-weight: bold; letter-spacing: 1px;" title="רמה ${curLevel} מתוך ${maxLevel}">
+                ${stars} <span style="font-size: 10px; color: ${isMaxed ? '#4ade80' : '#cbd5e1'}; font-weight: 600;">(רמה ${curLevel}/${maxLevel})</span>
+            </div>`;
+        }
 
         const card = document.createElement('div');
         card.className = `upgrade-card ${isLocked ? 'locked' : ''} ${upg.isLegendary ? 'legendary' : ''}`;
@@ -8914,10 +9072,14 @@ function triggerUpgradeChoice() {
             <span class="upgrade-badge ${upg.badgeClass}">${unlockLabel}</span>
             <div class="upgrade-icon">${upg.icon}</div>
             <div class="upgrade-name">${upg.name}</div>
+            ${starsHtml}
             <div class="upgrade-desc">${upg.getDesc()}</div>
-            ${isLocked ? 
-                `<div class="upgrade-lock-badge">${lockText}</div>` : 
-                `<div style="font-size: 9.5px; color: #4ade80; margin-top: 3px; font-weight: bold; background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; border-radius: 4px; padding: 2px 4px; width: 90%; box-sizing: border-box;">✓ בחר!</div>`
+            ${isMaxed ?
+                `<div class="upgrade-lock-badge" style="background: rgba(34, 197, 94, 0.15); border-color: #22c55e; color: #4ade80;">✓ נרכש במלואו (רמה מקסימלית)</div>` :
+                (isLocked ? 
+                    `<div class="upgrade-lock-badge">${lockText}</div>` : 
+                    `<div style="font-size: 9.5px; color: #4ade80; margin-top: 3px; font-weight: bold; background: rgba(34, 197, 94, 0.18); border: 1px solid #22c55e; border-radius: 4px; padding: 2px 4px; width: 90%; box-sizing: border-box; text-align: center;">⚡ שדרג לרמה ${curLevel + 1}! (${curLevel + 1}/${maxLevel})</div>`
+                )
             }
         `;
         card.onclick = () => {
@@ -9347,6 +9509,7 @@ function resetGame(waveToStart = 1) {
         xpToNext: 25, // קל יותר לעבור דרגה - 25 XP התחלתי
         luck: 0,
         arrowsLeft: initialArrowsSetting,
+        infinitePierce: false,
         gunAmmo: 30,
         daggers: 0,
         explosiveCount: 0,
@@ -11454,10 +11617,12 @@ function gameLoop() {
                 const d = Math.hypot(arr.x - bm.x, arr.y - bm.y);
                 if (d < bm.radius + 8) {
                     bm.takeDamage(arr.damage);
-                    arr.pierce--;
-                    if (arr.pierce <= 0) {
-                        arr.alive = false;
-                        break;
+                    if (!arr.infinitePierce && arr.pierce !== Infinity) {
+                        arr.pierce--;
+                        if (arr.pierce <= 0) {
+                            arr.alive = false;
+                            break;
+                        }
                     }
                 }
             }
@@ -11492,10 +11657,12 @@ function gameLoop() {
                         }
                     }
 
-                    arr.pierce--;
-                    if (arr.pierce <= 0) {
-                        arr.alive = false;
-                        break;
+                    if (!arr.infinitePierce && arr.pierce !== Infinity) {
+                        arr.pierce--;
+                        if (arr.pierce <= 0) {
+                            arr.alive = false;
+                            break;
+                        }
                     }
                 }
             }
