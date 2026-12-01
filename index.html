@@ -11471,17 +11471,39 @@ function closeStageSelectVictoryModal() {
     if (modal) modal.classList.add('hidden');
 }
 
+function isTomAndNivWorld() {
+    const name = (typeof getActiveWorldName === 'function' ? getActiveWorldName() : '') || '';
+    const hasTom = name.includes('תום') || name.includes('טום');
+    const hasNiv = name.includes('ניב');
+    return hasTom && hasNiv;
+}
+
 function renderStageSelectVictoryList() {
     const container = document.getElementById('stage-select-victory-list');
     if (!container) return;
     container.innerHTML = '';
     
+    const canSkipAnyStage = isTomAndNivWorld();
     const nextUnlocked = Math.min(MAX_WAVES, maxBeatenWave + 1);
+
+    let skipNoticeEl = document.getElementById('tom-niv-skip-notice');
+    if (canSkipAnyStage) {
+        if (!skipNoticeEl) {
+            skipNoticeEl = document.createElement('div');
+            skipNoticeEl.id = 'tom-niv-skip-notice';
+            skipNoticeEl.style.cssText = 'background: rgba(56, 189, 248, 0.16); border: 1.5px solid #38bdf8; color: #e0f2fe; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: bold; text-align: center; margin-bottom: 12px;';
+            skipNoticeEl.innerText = '🔓 דילוג חופשי פעיל בעולם של תום וניב! אפשר ללחוץ ולדלג לכל שלב (1–50) בחופשיות.';
+            container.parentNode.insertBefore(skipNoticeEl, container);
+        }
+        skipNoticeEl.style.display = 'block';
+    } else if (skipNoticeEl) {
+        skipNoticeEl.style.display = 'none';
+    }
     
     for (let w = 1; w <= MAX_WAVES; w++) {
         const isBeaten = beatenWaves.has(w);
         const isCurrent = (w === nextUnlocked);
-        const isUnlocked = isBeaten || isCurrent || (w === 1);
+        const isUnlocked = isBeaten || isCurrent || (w === 1) || canSkipAnyStage;
         
         const species = MONSTER_SPECIES[w - 1] || { name: `מפלצת ${w}` };
         const biome = getWaveBiome(w);
@@ -11511,6 +11533,11 @@ function renderStageSelectVictoryList() {
             card.style.border = '1.5px solid #38bdf8';
             card.style.cursor = 'pointer';
             statusBadge = '<span style="color: #38bdf8; font-size: 11px; font-weight: bold;">🔓 התחלה</span>';
+        } else if (canSkipAnyStage) {
+            card.style.background = 'rgba(56, 189, 248, 0.14)';
+            card.style.border = '1.5px solid #38bdf8';
+            card.style.cursor = 'pointer';
+            statusBadge = '<span style="color: #38bdf8; font-size: 11px; font-weight: bold;">🔓 דלג לשלב!</span>';
         } else {
             card.style.background = 'rgba(15, 23, 42, 0.6)';
             card.style.border = '1px solid rgba(148, 163, 184, 0.2)';
