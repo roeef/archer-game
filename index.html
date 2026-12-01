@@ -9080,20 +9080,20 @@ const UPGRADE_POOL = [
             const curHp = Math.ceil(upgrades.hp);
             const curMax = upgrades.maxHp;
             const nextLvl = cnt + 1;
-            return `מעלה מקסימום חיים ב-<b>+120</b> ומרפא מיד <b>+100 חיים</b>! ❤️<br>חיים כרגע: <b>${curHp}/${curMax}</b>.<br>רמה: <b>${cnt}/5</b> (בונוס מקס שנצבר: +${cnt * 120}).<br>ברמה הבאה: ברמה ${nextLvl}: עוד <b>+120 למקס ו-+100 ריפוי!</b>`;
+            return `מעלה מקסימום חיים ב-<b>+35</b> ומרפא מיד <b>+60 חיים</b>! ❤️<br>חיים כרגע: <b>${curHp}/${curMax}</b>.<br>נרכש: <b>${cnt} פעמים</b> (בונוס מקס שנצבר: +${cnt * 35}).<br>ברמה הבאה: ברמה ${nextLvl}: עוד <b>+35 למקס ו-+60 ריפוי!</b>`;
         }, 
         icon: '❤️', 
         apply: () => {
-            upgrades.maxHp += 120;
+            upgrades.maxHp += 35;
             if (player) player.maxHp = upgrades.maxHp;
-            upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + 100);
+            upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + 60);
             if (player) player.hp = upgrades.hp;
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.heal_and_health = (upgrades.counts.heal_and_health || 0) + 1;
             const lvl = upgrades.counts.heal_and_health;
             const px = player ? player.x : canvas.width / 2;
             const py = player ? player.y : canvas.height / 2;
-            addFloatingText(px, py - 30, `+120 מקס חיים ו-+100 ריפוי! ❤️ (רמה ${lvl}/5)`, "#ef4444");
+            addFloatingText(px, py - 30, `+35 מקס חיים ו-+60 ריפוי! ❤️ (רמה ${lvl})`, "#ef4444");
             sfx.playLevelUp();
             updateHUD();
         }
