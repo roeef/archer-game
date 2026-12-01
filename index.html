@@ -2128,6 +2128,7 @@
                     <button class="level-pill" data-level="80">דרגה 80 (חצים עוקבים 🎯🔍)</button>
                     <button class="level-pill" data-level="85">דרגה 85 (חיים אינסופיים 💖♾️)</button>
                     <button class="level-pill" data-level="90">דרגה 90 (מתקפת בוסים 🤖⚔️)</button>
+                    <button class="level-pill" data-level="95">דרגה 95 (מפלצת האינסוף ♾️👹)</button>
                     <button class="level-pill" data-level="100" style="color: #fbbf24; font-weight: bold; border-color: #f59e0b;">דרגה 100 (כל השדרוגים 0-40 👑🌟)</button>
                 </div>
             </div>
@@ -3747,6 +3748,7 @@ let upgrades = {
         homing_arrows: 0,
         infinite_hp: 0,
         boss_attack: 0,
+        infinity_monster: 0,
         all_upgrades_40: 0
     }
 };
@@ -4603,25 +4605,30 @@ class Arrow {
     }
 
     update() {
-        // חצים עוקבים (נפתח בדרגה 80): כל חץ עוקב אחרי המפלצת הקרובה ביותר אליו שטרם נפגעה ממנו
+        // חצים עוקבים (נפתח בדרגה 80):
+        // רמה 1: עוקב עד הפגיעה הראשונה ואז ממשיך ישר גם אם חודר.
+        // רמה 2+: ממשיך לעקוב אחרי המפלצת הבאה גם אחרי שחודר דרך מפלצות (חץ חודר / חץ חודר אינסופי)!
         if (this.homingLevel > 0) {
             this.life++;
-            let nearest = null;
-            let minDist = Infinity;
-            for (let i = 0; i < monsters.length; i++) {
-                const m = monsters[i];
-                if (!m.alive || this.hitTargets.has(m)) continue;
-                const d = Math.hypot(m.x - this.x, m.y - this.y);
-                if (d < minDist) {
-                    minDist = d;
-                    nearest = m;
+            const canTrackNow = (this.homingLevel >= 2) || (this.hitTargets.size === 0);
+            if (canTrackNow) {
+                let nearest = null;
+                let minDist = Infinity;
+                for (let i = 0; i < monsters.length; i++) {
+                    const m = monsters[i];
+                    if (!m.alive || this.hitTargets.has(m)) continue;
+                    const d = Math.hypot(m.x - this.x, m.y - this.y);
+                    if (d < minDist) {
+                        minDist = d;
+                        nearest = m;
+                    }
                 }
-            }
-            if (nearest) {
-                const desiredAngle = Math.atan2(nearest.y - this.y, nearest.x - this.x);
-                const diff = Math.atan2(Math.sin(desiredAngle - this.angle), Math.cos(desiredAngle - this.angle));
-                const turnRate = Math.min(0.45, 0.14 + (this.homingLevel - 1) * 0.08);
-                this.angle += Math.max(-turnRate, Math.min(turnRate, diff));
+                if (nearest) {
+                    const desiredAngle = Math.atan2(nearest.y - this.y, nearest.x - this.x);
+                    const diff = Math.atan2(Math.sin(desiredAngle - this.angle), Math.cos(desiredAngle - this.angle));
+                    const turnRate = Math.min(0.45, 0.14 + (this.homingLevel - 1) * 0.08);
+                    this.angle += Math.max(-turnRate, Math.min(turnRate, diff));
+                }
             }
             if (this.life > 300) {
                 this.alive = false;
@@ -5050,6 +5057,199 @@ class MechanicalBossHelper {
         ctx.font = 'bold 9.5px Tahoma';
         ctx.textAlign = 'center';
         ctx.fillText(`${bossTitle} (${Math.ceil(this.hp)}/${this.maxHp})`, 0, -this.radius - 18);
+
+        ctx.restore();
+    }
+}
+
+// מפלצת האינסוף (נפתח בדרגה 95) - בת ברית קוסמית עם חיים אינסופיים; רכישות נוספות משדרגות אותה במקום ליצור נוספת!
+class InfinityMonsterHelper {
+    constructor() {
+        this.x = player ? player.x + 50 : canvas.width / 2;
+        this.y = player ? player.y - 50 : canvas.height / 2;
+        this.radius = 26;
+        this.color = '#7c3aed';
+        this.speed = 3.2;
+        this.maxHp = Infinity;
+        this.hp = Infinity;
+        this.damage = 180;
+        this.touchDamage = 150;
+        this.multiShot = 3;
+        this.shootCd = 20;
+        this.shootTimer = 0;
+        this.touchCd = 0;
+        this.shieldMsgCd = 0;
+        this.auraAngle = 0;
+        this.level = 1;
+        this.alive = true;
+    }
+
+    update() {
+        if (!this.alive) return;
+        this.auraAngle += 0.06;
+        if (this.touchCd > 0) this.touchCd--;
+        if (this.shieldMsgCd > 0) this.shieldMsgCd--;
+
+        let nearestEnemy = null;
+        let minDist = Infinity;
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            if (m.x < 15 || m.x > canvas.width - 15 || m.y < 15 || m.y > canvas.height - 15) continue;
+            const dist = Math.hypot(m.x - this.x, m.y - this.y);
+            if (dist < minDist) {
+                minDist = dist;
+                nearestEnemy = m;
+            }
+        }
+
+        if (nearestEnemy) {
+            const dx = nearestEnemy.x - this.x;
+            const dy = nearestEnemy.y - this.y;
+            const dist = Math.max(1, minDist);
+            if (dist > 110) {
+                this.x += (dx / dist) * this.speed;
+                this.y += (dy / dist) * this.speed;
+            } else if (dist < 60) {
+                this.x -= (dx / dist) * (this.speed * 0.5);
+                this.y -= (dy / dist) * (this.speed * 0.5);
+            }
+
+            this.shootTimer++;
+            if (this.shootTimer >= this.shootCd) {
+                this.shootTimer = 0;
+                this.shootAt(nearestEnemy);
+            }
+        } else if (player) {
+            const dx = player.x - this.x;
+            const dy = player.y - this.y;
+            const pDist = Math.hypot(dx, dy);
+            if (pDist > 100) {
+                this.x += (dx / pDist) * this.speed;
+                this.y += (dy / pDist) * this.speed;
+            }
+        }
+
+        // נזק מגע קוסמי למפלצות שמתקרבות אליה
+        let hadCollision = false;
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            const dist = Math.hypot(m.x - this.x, m.y - this.y);
+            if (dist < this.radius + m.radius) {
+                hadCollision = true;
+                if (this.touchCd === 0) {
+                    m.takeDamage(this.touchDamage);
+                    addFloatingText(m.x, m.y - 18, `♾️ אינסוף: -${this.touchDamage}`, "#e879f9");
+                    for (let p = 0; p < 6; p++) {
+                        particles.push(new Particle((this.x + m.x) / 2, (this.y + m.y) / 2, '#facc15', 3.5, 2.5, 16));
+                    }
+                }
+            }
+        }
+        if (hadCollision && this.touchCd === 0) {
+            this.touchCd = 12;
+        }
+
+        this.x = Math.max(30, Math.min(canvas.width - 30, this.x));
+        this.y = Math.max(30, Math.min(canvas.height - 30, this.y));
+    }
+
+    shootAt(target) {
+        if (!target || target.x < 10 || target.x > canvas.width - 10 || target.y < 10 || target.y > canvas.height - 10) {
+            return;
+        }
+        sfx.playShoot();
+        const baseAngle = Math.atan2(target.y - this.y, target.x - this.x);
+        const count = this.multiShot || 3;
+        const spread = 0.14;
+        for (let i = 0; i < count; i++) {
+            const offset = (i - (count - 1) / 2) * spread;
+            helperBullets.push(new HelperBullet(this.x, this.y, baseAngle + offset, 10, this.damage));
+        }
+    }
+
+    takeDamage(amount, source) {
+        if (!this.alive) return;
+        // חיים אינסופיים - לא יכולה למות לעולם!
+        this.hp = Infinity;
+        for (let i = 0; i < 4; i++) {
+            particles.push(new Particle(this.x, this.y, '#e879f9', 3, 2, 12));
+        }
+        if (source && source instanceof Monster && this.touchCd === 0) {
+            source.takeDamage(this.touchDamage);
+            this.touchCd = 12;
+        }
+        if (this.shieldMsgCd === 0) {
+            addFloatingText(this.x, this.y - 24, "♾️ חסינה!", "#facc15");
+            this.shieldMsgCd = 45;
+        }
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+
+        // הילה קוסמית מסתובבת (זהב וסגול)
+        ctx.strokeStyle = '#e879f9';
+        ctx.shadowColor = '#e879f9';
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius + 7, this.auraAngle, this.auraAngle + Math.PI * 1.4);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#facc15';
+        ctx.shadowColor = '#facc15';
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius + 7, this.auraAngle + Math.PI, this.auraAngle + Math.PI * 2.4);
+        ctx.stroke();
+
+        // גוף קוסמי
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#3b0764';
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // כתר / קרניים מוזהבות
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-12, -this.radius + 3);
+        ctx.lineTo(-16, -this.radius - 11);
+        ctx.lineTo(-5, -this.radius - 2);
+        ctx.lineTo(0, -this.radius - 13);
+        ctx.lineTo(5, -this.radius - 2);
+        ctx.lineTo(16, -this.radius - 11);
+        ctx.lineTo(12, -this.radius + 3);
+        ctx.closePath();
+        ctx.fill();
+
+        // עיניים זוהרות
+        ctx.fillStyle = '#38bdf8';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(-8, -5, 4, 0, Math.PI * 2);
+        ctx.arc(8, -5, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // סמל אינסוף זוהר על הגוף
+        ctx.fillStyle = '#fef08a';
+        ctx.font = 'bold 16px Tahoma';
+        ctx.textAlign = 'center';
+        ctx.fillText('∞', 0, 12);
+
+        // מד חיים אינסופי ותג שם
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 10px Tahoma';
+        ctx.textAlign = 'center';
+        ctx.fillText(`♾️👹 מפלצת האינסוף (רמה ${this.level} | ♾️)`, 0, -this.radius - 17);
 
         ctx.restore();
     }
@@ -8700,6 +8900,8 @@ function gainXP(amount) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "💖♾️ עלית לדרגה 85: נפתח שדרוג על 'חיים אינסופיים' (מכפיל מקס חיים פי 3 ומרפא למקסימום)!", "#ec4899");
         } else if (upgrades.level === 90) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🤖⚔️ עלית לדרגה 90: נפתח שדרוג על 'מתקפת בוסים' (מזמן בוס מכני דרגה 10 עם 3,500 חיים ונזק 290)!", "#06b6d4");
+        } else if (upgrades.level === 95) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "♾️👹 עלית לדרגה 95: נפתח שדרוג על 'מפלצת האינסוף' (חיים אינסופיים! כל רכישה נוספת משדרגת אותה)!", "#facc15");
         } else if (upgrades.level === 100) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "👑🌟 עלית לדרגה 100: נפתח שדרוג האולטימייט 'כל השדרוגים (0–40)' בבת אחת!", "#fbbf24");
         }
@@ -9459,12 +9661,21 @@ const UPGRADE_POOL = [
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.homing_arrows) || 0;
             const curHoming = upgrades.homingArrows || 0;
-            return `כל חץ שאתה יורה ננעל אוטומטית ו<b>עוקב אחרי המפלצת הקרובה ביותר אליו</b>!<br>עם חדירה אינסופית החץ ממשיך להתעקל ממפלצת למפלצת!<br>מצב כרגע: <b>${curHoming > 0 ? `פעיל (עוצמת מעקב רמה ${curHoming})` : 'טרם הופעל'}</b>.<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: ${curHoming === 0 ? 'הפעלת <b>מעקב אוטומטי מלא</b> לכל החצים!' : '<b>פניות חדות ומהירות מעוף גבוהה יותר</b> (+1 מהירות חץ)!'}`;
+            let statusText = 'טרם הופעל';
+            let nextText = '<b>רמה 1:</b> כל חץ עוקב אחרי המפלצת הקרובה (ואחרי חדירה ממשיך ישר)!';
+            if (curHoming === 1) {
+                statusText = 'רמה 1 (עוקב עד הפגיעה הראשונה, ואז ממשיך ישר)';
+                nextText = '<b>רמה 2:</b> ממשיך לעקוב ולהתעקל אל המפלצת הבאה <b>גם אחרי חדירה</b> (חץ חודר / חץ חודר אינסופי)!';
+            } else if (curHoming >= 2) {
+                statusText = `רמה ${curHoming} (מעקב שרשרת פעיל גם אחרי חדירה!)`;
+                nextText = '<b>פניות חדות ומהירות מעוף גבוהה יותר</b> (+1 מהירות חץ)!';
+            }
+            return `כל חץ שאתה יורה ננעל אוטומטית ו<b>עוקב אחרי המפלצת הקרובה ביותר אליו</b>!<br>ברמה 1: לאחר חדירה דרך מפלצת החץ ממשיך ישר. <b>ברמה 2+: החץ ממשיך לעקוב אחרי המפלצת הבאה גם אחרי חדירה (עם חץ חודר או חץ חודר אינסופי)!</b><br>מצב כרגע: <b>${statusText}</b>.<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: ${nextText}`;
         },
         icon: '🎯🔍',
         apply: () => {
             upgrades.homingArrows = (upgrades.homingArrows || 0) + 1;
-            if (upgrades.homingArrows > 1) {
+            if (upgrades.homingArrows > 2) {
                 upgrades.arrowSpeed = (upgrades.arrowSpeed || 8) + 1;
             }
             upgrades.counts = upgrades.counts || {};
@@ -9472,7 +9683,12 @@ const UPGRADE_POOL = [
             const cnt = upgrades.counts.homing_arrows;
             const px = player ? player.x : canvas.width / 2;
             const py = player ? player.y : canvas.height / 2;
-            addFloatingText(px, py - 35, `🎯🔍 חצים עוקבים! (רמה ${cnt} - ננעלים על המפלצת הקרובה!)`, "#e879f9");
+            const msg = cnt === 1
+                ? `🎯🔍 חצים עוקבים רמה 1! (עוקב עד פגיעה ראשונה)`
+                : cnt === 2
+                    ? `🎯🔍♾️ חצים עוקבים רמה 2! (ממשיך לעקוב גם אחרי חדירה דרך מפלצות!)`
+                    : `🎯🔍 חצים עוקבים רמה ${cnt}! (פניות חדות ומהירות חץ +1!)`;
+            addFloatingText(px, py - 35, msg, "#e879f9");
             for (let i = 0; i < 16; i++) {
                 particles.push(new Particle(px, py, '#e879f9', 4, 2.8, 22));
             }
@@ -9562,7 +9778,56 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 28. כל השדרוגים (דרגות 0-40) (נפתח בדרגה 100)
+    // 28. מפלצת האינסוף (נפתח בדרגה 95)
+    {
+        id: 'infinity_monster',
+        name: 'מפלצת האינסוף ♾️👹',
+        unlockLevel: 95,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 95',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => false,
+        getDesc: () => {
+            const infMonster = helperMonsters.find(h => h instanceof InfinityMonsterHelper);
+            const cnt = (upgrades.counts && upgrades.counts.infinity_monster) || 0;
+            if (!infMonster) {
+                return `מזמן את <b>מפלצת האינסוף</b> – בת ברית אגדית עם <b>חיים אינסופיים (♾️)</b> שיורה מטחי אנרגיה קוסמיים ומחסלת מפלצות במגע!<br><b>קנייה נוספת לא יוצרת מפלצת שנייה, אלא משדרגת ומעצימה את מפלצת האינסוף הראשונה!</b><br>מצב כרגע: <b>טרם זומנה</b>.<br>נרכש: <b>0 פעמים</b>.`;
+            } else {
+                return `משדרג את <b>מפלצת האינסוף הראשונה</b> שלך (במקום לזמן מפלצת שנייה)!<br>כרגע: <b>רמה ${infMonster.level}</b> (חיים: <b>♾️</b>, נזק ירי: <b>${infMonster.damage}</b>, קליעים במטח: <b>${infMonster.multiShot}</b>, נזק מגע: <b>${infMonster.touchDamage}</b>).<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: רמה ${infMonster.level + 1} (<b>+120 נזק ירי, +100 נזק מגע, +2 קליעים במטח וירי מהיר יותר!</b>)`;
+            }
+        },
+        icon: '♾️👹',
+        apply: () => {
+            const existing = helperMonsters.find(h => h instanceof InfinityMonsterHelper);
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.infinity_monster = (upgrades.counts.infinity_monster || 0) + 1;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            if (!existing) {
+                const inf = new InfinityMonsterHelper();
+                helperMonsters.push(inf);
+                addFloatingText(px, py - 38, `♾️👹 מפלצת האינסוף זומנה! (חיים ♾️ | רמה 1)`, "#facc15");
+                for (let i = 0; i < 24; i++) {
+                    particles.push(new Particle(inf.x, inf.y, i % 2 === 0 ? '#facc15' : '#e879f9', 5, 3, 25));
+                }
+            } else {
+                existing.level++;
+                existing.damage += 120;
+                existing.touchDamage += 100;
+                existing.multiShot = Math.min(15, (existing.multiShot || 3) + 2);
+                existing.shootCd = Math.max(6, (existing.shootCd || 20) - 2);
+                existing.speed = Math.min(5.5, (existing.speed || 3.2) + 0.3);
+                existing.hp = Infinity;
+                addFloatingText(existing.x, existing.y - 38, `♾️👹 מפלצת האינסוף שודרגה לרמה ${existing.level}! (+120 נזק, ${existing.multiShot} קליעים!)`, "#facc15");
+                for (let i = 0; i < 24; i++) {
+                    particles.push(new Particle(existing.x, existing.y, i % 2 === 0 ? '#facc15' : '#e879f9', 5, 3, 25));
+                }
+            }
+            sfx.playLevelUp();
+            updateHUD();
+        }
+    },
+    // 29. כל השדרוגים (דרגות 0-40) (נפתח בדרגה 100)
     {
         id: 'all_upgrades_40',
         name: 'כל השדרוגים (0–40) 👑🌟',
@@ -10143,6 +10408,7 @@ function resetGame(waveToStart = 1) {
             homing_arrows: 0,
             infinite_hp: 0,
             boss_attack: 0,
+            infinity_monster: 0,
             all_upgrades_40: 0
         }
     };
@@ -10258,6 +10524,7 @@ function populateLevelDropdown() {
         else if (lvl === 80) note = ' 🎯🔍 (חצים עוקבים - מעקב אוטומטי אחרי מפלצות!)';
         else if (lvl === 85) note = ' 💖♾️ (חיים אינסופיים - x3 מקס חיים וריפוי מלא!)';
         else if (lvl === 90) note = ' 🤖⚔️ (מתקפת בוסים - בוס מכני דרגה 10!)';
+        else if (lvl === 95) note = ' ♾️👹 (מפלצת האינסוף - בת ברית עם חיים אינסופיים!)';
         else if (lvl === 100) note = ' 👑🌟 (כל השדרוגים 0–40 בבת אחת!)';
         opt.innerText = `דרגה ${lvl}${note}`;
         levelSelectDropdown.appendChild(opt);
