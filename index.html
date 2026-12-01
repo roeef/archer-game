@@ -1897,7 +1897,7 @@
                     </div>
                     <div class="wizard-ability-box">
                         <b style="color: #bae6fd;">🧊 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
-                        <b>"הקפאה כפולה"</b> — מקפיא לחלוטין ל-3 שניות את 2 המפלצות שהכי קרובות אליך!
+                        <b>"הקפאה כפולה"</b> — מקפיא לחלוטין ל-3 שניות את 2 המפלצות שהכי קרובות אליך וגם <b>מוריד להן חיים (נזק כפור חזק)</b>!
                     </div>
                     <button class="btn-wizard-select btn-wizard-ice" id="btn-wizard-ice">בחר מכשף קרח ❄️ [מקש 2]</button>
                 </div>
@@ -1908,7 +1908,7 @@
                     <h3 style="color: #4ade80; font-size: 18px; margin-bottom: 4px;">מכשף צמחים [3]</h3>
                     <div class="wizard-ability-box">
                         <b style="color: #86efac;">💚 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
-                        <b>"ריפוי טיבעי"</b> — מרפא מיידית 80 חיים לקשת שלך בכל הפעלה!
+                        <b>"ריפוי טיבעי"</b> — מרפא מיידית את <b>כל החיים שלך למקס החיים המלא</b> בכל הפעלה!
                     </div>
                     <div class="wizard-ability-box">
                         <b style="color: #bbf7d0;">🌵 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
@@ -5922,18 +5922,19 @@ class Monster {
             return;
         }
 
-        this.xp += orb.value;
+        // כל איזמרגד שמפלצת לוקחת נותן בדיוק 50% לדרגה הבאה (2 איזמרגדים = 100% -> התפתחות למפלצת הבאה בתור!)
+        this.xp += this.xpToNext * 0.5;
 
         // בדיקה האם המפלצת הגיעה ל-100% ויכולה לעלות דרגה
         let leveledUp = false;
-        while (this.species.id < MAX_WAVES && this.xp >= this.xpToNext) {
-            this.xp -= this.xpToNext;
+        while (this.species.id < MAX_WAVES && this.xp >= this.xpToNext - 0.0001) {
+            this.xp = Math.max(0, this.xp - this.xpToNext);
             this.levelUp();
             leveledUp = true;
         }
 
         if (!leveledUp) {
-            const currentPct = Math.min(99, Math.floor((this.xp / this.xpToNext) * 100));
+            const currentPct = Math.min(99, Math.round((this.xp / this.xpToNext) * 100));
             addFloatingText(this.x, this.y - 22, `איזמרגד! ${currentPct}% 💎`, "#34d399");
         }
     }
@@ -6269,8 +6270,19 @@ class XpOrb {
             }
         }
 
-        // מפלצות לעולם לא גונבות קריסטלי איזמרגד ו-XP מהשחקן!
-        // כל ה-XP שמופל מכל מפלצת שחוסלה שייך 100% לשחקן בלבד ונשמר עד איסופו.
+        // איסוף קריסטל איזמרגד על ידי מפלצות במגע: הקריסטל נעלם, המפלצת מקבלת 50% לדרגה ובעלייה מתפתחת למפלצת הבאה!
+        if (this.pickupDelay <= 0 && typeof monsters !== 'undefined') {
+            for (let i = 0; i < monsters.length; i++) {
+                const m = monsters[i];
+                if (!m.alive) continue;
+                const distM = Math.hypot(m.x - this.x, m.y - this.y);
+                if (distM < m.radius + this.radius + 3) {
+                    this.alive = false;
+                    m.absorbXpOrb(this);
+                    return;
+                }
+            }
+        }
     }
 
     draw() {
@@ -10052,11 +10064,12 @@ function activateStrongAbility() {
         addFloatingText(player.x, player.y - 35, "חומה קפואה ל-5 שניות! 🛡️❄️", "#38bdf8");
     } else if (wizardClass === 'plant') {
         sfx.playNature();
-        upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + 80);
-        addFloatingText(player.x, player.y - 35, "+80 חיים! ריפוי טיבעי 🌿", "#22c55e");
+        upgrades.hp = upgrades.maxHp;
+        if (player) player.hp = upgrades.hp;
+        addFloatingText(player.x, player.y - 35, `ריפוי טיבעי למקס חיים (${upgrades.maxHp})! 🌿💚`, "#22c55e");
         updateHUD();
-        for (let i = 0; i < 22; i++) {
-            particles.push(new Particle(player.x, player.y, '#4ade80', 3.5, 2.8, 25));
+        for (let i = 0; i < 28; i++) {
+            particles.push(new Particle(player.x, player.y, '#4ade80', 3.8, 3.0, 26));
         }
     }
 
@@ -10090,11 +10103,16 @@ function activateWeakAbility() {
         livingMonsters.sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));
         const targets = livingMonsters.slice(0, 2);
         if (targets.length > 0) {
+            const freezeDmg = Math.max(70, Math.round((upgrades.arrowDamage || 25) * 2.5));
             targets.forEach(m => {
                 m.frozenTimer = 180; // 3 שניות
-                addFloatingText(m.x, m.y - 15, "קפוא ל-3 שניות! 🧊", "#38bdf8");
+                m.takeDamage(freezeDmg);
+                addFloatingText(m.x, m.y - 18, `קפוא ל-3 שניות! -${freezeDmg} 🧊`, "#38bdf8");
+                for (let p = 0; p < 10; p++) {
+                    particles.push(new Particle(m.x, m.y, '#38bdf8', 3.5, 2.2, 18));
+                }
             });
-            addFloatingText(player.x, player.y - 25, "הקפאה כפולה! ❄️", "#38bdf8");
+            addFloatingText(player.x, player.y - 25, `הקפאה כפולה! (-${freezeDmg} נזק) ❄️`, "#38bdf8");
         } else {
             addFloatingText(player.x, player.y - 25, "אין מפלצות להקפיא!", "#cbd5e1");
             return;
