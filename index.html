@@ -3798,34 +3798,19 @@ class Player {
         if (typeof this.y !== 'number' || !isFinite(this.y) || isNaN(this.y)) this.y = canvas.height / 2;
         if (typeof this.radius !== 'number' || !isFinite(this.radius) || isNaN(this.radius) || this.radius < 6) this.radius = 18;
 
-        // Movement עם תמיכה מלאה בכל המקלדות (אנגלית, עברית, חיצים) ומניעת תקיעה בקירות
+        // Movement עם תמיכה מלאה בכל המקלדות (אנגלית, עברית, חיצים) ללא נעילות או תקיעות
         let dx = 0;
         let dy = 0;
 
-        const movingDown = keys['s'] || keys['S'] || keys['KeyS'] || keys['ArrowDown'] || keys['ד'] || keys['Down'];
-        const movingUp = keys['w'] || keys['W'] || keys['KeyW'] || keys['ArrowUp'] || keys['ו'] || keys['\''] || keys['Up'];
-        const movingLeft = keys['a'] || keys['A'] || keys['KeyA'] || keys['ArrowLeft'] || keys['ש'] || keys['Left'];
-        const movingRight = keys['d'] || keys['D'] || keys['KeyD'] || keys['ArrowRight'] || keys['ג'] || keys['Right'];
+        const movingDown = !!(keys['KeyS'] || keys['ArrowDown'] || keys['s'] || keys['S'] || keys['ד'] || keys['Down']);
+        const movingUp = !!(keys['KeyW'] || keys['ArrowUp'] || keys['w'] || keys['W'] || keys['\''] || keys['Up']);
+        const movingLeft = !!(keys['KeyA'] || keys['ArrowLeft'] || keys['a'] || keys['A'] || keys['ש'] || keys['Left']);
+        const movingRight = !!(keys['KeyD'] || keys['ArrowRight'] || keys['d'] || keys['D'] || keys['ג'] || keys['Right']);
 
-        if (movingDown) {
-            dy += 1;
-            if (this.y <= this.radius + 4) {
-                keys['w'] = false; keys['W'] = false; keys['KeyW'] = false;
-                keys['ArrowUp'] = false; keys['Up'] = false; keys['\''] = false; keys['ו'] = false;
-            }
-        } else if (movingUp) {
-            dy -= 1;
-        }
-
-        if (movingRight) {
-            dx += 1;
-            if (this.x <= this.radius + 4) {
-                keys['a'] = false; keys['A'] = false; keys['KeyA'] = false;
-                keys['ArrowLeft'] = false; keys['Left'] = false; keys['ש'] = false;
-            }
-        } else if (movingLeft) {
-            dx -= 1;
-        }
+        if (movingDown) dy += 1;
+        if (movingUp) dy -= 1;
+        if (movingRight) dx += 1;
+        if (movingLeft) dx -= 1;
 
         if (dx !== 0 && dy !== 0) {
             dx *= 0.7071;
@@ -6813,6 +6798,9 @@ class FloatingText {
 
 function addFloatingText(x, y, text, color) {
     const clampedY = Math.max(32, y); // מבטיח שהכתוביות הצפות לא ייחתכו לעולם מחוץ ללוח למעלה
+    if (floatingTexts.length >= 45) {
+        floatingTexts.shift();
+    }
     floatingTexts.push(new FloatingText(x, clampedY, text, color));
 }
 
@@ -9866,6 +9854,7 @@ const UPGRADE_POOL = [
 ];
 
 function triggerUpgradeChoice() {
+    if (typeof clearMovementKeys === 'function') clearMovementKeys();
     gameState = 'upgrade';
     upgradeModal.classList.remove('hidden');
     upgradeOptionsContainer.innerHTML = '';
@@ -9986,6 +9975,7 @@ function triggerUpgradeChoice() {
 
 function triggerWizardSelection() {
     if (wizardClassChosen) return;
+    if (typeof clearMovementKeys === 'function') clearMovementKeys();
     gameState = 'wizard_select';
     upgradeModal.classList.add('hidden');
     wizardModalOverlay.classList.remove('hidden');
@@ -10869,14 +10859,40 @@ function updateChatPlaysAI() {
 /* -------------------------------------------------------------
    INPUT LISTENERS & BUTTON HOOKS
 ------------------------------------------------------------- */
+function clearMovementKeys() {
+    for (let k in keys) keys[k] = false;
+    mouse.isDown = false;
+    if (typeof resetJoystick === 'function') resetJoystick();
+}
+
+const MOVEMENT_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+
 window.addEventListener('keydown', e => {
-    // מניעת לכידת מקשי חיים/תנועה על ידי כפתורים בדף
-    if (document.activeElement && document.activeElement.tagName === 'BUTTON' && (e.key.startsWith('Arrow') || e.code.startsWith('Key') || e.key === ' ')) {
-        document.activeElement.blur();
+    const activeEl = document.activeElement;
+    const isTypingInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+
+    // מניעת לכידת מקשי תנועה על ידי כפתורים או תיבות בחירה בדף בזמן משחק
+    if (gameState === 'playing' && !isTypingInput && activeEl && (activeEl.tagName === 'BUTTON' || activeEl.tagName === 'SELECT' || activeEl.tagName === 'A')) {
+        if (MOVEMENT_CODES.has(e.code) || e.key.startsWith('Arrow') || e.key === ' ') {
+            activeEl.blur();
+        }
     }
 
-    keys[e.key] = true;
-    keys[e.code] = true;
+    // מניעת גלילת עמוד או קיצורי דפדפן (כמו Ctrl+S / Ctrl+D / Ctrl+A) בזמן ירי ותנועה במשחק
+    if (gameState === 'playing' && !isPaused && !isTypingInput) {
+        if (e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+            e.preventDefault();
+        }
+        if (e.ctrlKey && (MOVEMENT_CODES.has(e.code) || e.code === 'KeyF' || e.code === 'KeyR')) {
+            e.preventDefault();
+        }
+    }
+
+    // שמירת מצב מקשים נקי לפי קוד פיזי (עובד תמיד בעברית, אנגלית, Shift ו-Ctrl ללא תקיעות!)
+    if (!isTypingInput) {
+        keys[e.code] = true;
+        keys[e.key] = true;
+    }
 
     // מקש Ctrl לירי חץ (קול + מניעת פעולות ברירת מחדל של הדפדפן)
     if (e.key === 'Control' || e.code === 'ControlLeft' || e.code === 'ControlRight') {
@@ -10887,7 +10903,7 @@ window.addEventListener('keydown', e => {
     }
 
     // לחיצה על מקש רווח (Space) מקפיאה ומפשירה את המשחק (Pause) בלבד - ללא פתיחת חנות!
-    if (e.code === 'Space') {
+    if (e.code === 'Space' && !e.repeat && !isTypingInput) {
         if (gameState === 'playing') {
             e.preventDefault();
             togglePauseGame();
@@ -10902,12 +10918,12 @@ window.addEventListener('keydown', e => {
     }
 
     // הדלקת/כיבוי מצב צ'אט משחק באמצעות מקש T או C - זמין אך ורק במצב בדיקת משחק (isTestMode)
-    if (isTestMode && (e.key === 't' || e.key === 'T' || e.key === 'א' || e.key === 'c' || e.key === 'C' || e.key === 'ב') && !e.target.matches('input, textarea')) {
+    if (!e.repeat && isTestMode && (e.key === 't' || e.key === 'T' || e.key === 'א' || e.key === 'c' || e.key === 'C' || e.key === 'ב') && !isTypingInput) {
         setChatPlaysMode(!chatPlaysActive, true);
     }
 
     // העלאת דרגה מיידית במצב בדיקת משחק בלחיצה על מקש L (Level Up)
-    if (isTestMode && (e.code === 'KeyL' || e.key === 'l' || e.key === 'L' || e.key === 'ך') && gameState === 'playing' && !e.target.matches('input, textarea')) {
+    if (!e.repeat && isTestMode && (e.code === 'KeyL' || e.key === 'l' || e.key === 'L' || e.key === 'ך') && gameState === 'playing' && !isTypingInput) {
         e.preventDefault();
         gainXP(upgrades.xpToNext - upgrades.xp);
         if (player) {
@@ -10916,13 +10932,13 @@ window.addEventListener('keydown', e => {
     }
 
     // הטלת פגיון מהירה במקלדת באמצעות מקש F
-    if ((e.code === 'KeyF' || e.key === 'f' || e.key === 'F' || e.key === 'כ') && gameState === 'playing' && !isPaused && !chatPlaysActive && !e.target.matches('input, textarea')) {
+    if (!e.repeat && (e.code === 'KeyF' || e.key === 'f' || e.key === 'F' || e.key === 'כ') && gameState === 'playing' && !isPaused && !chatPlaysActive && !isTypingInput) {
         e.preventDefault();
         if (player) player.throwDaggerQuick(mouse.x, mouse.y);
     }
 
     // החלפת נשקים מיידית בין הנשקים שנרכשו (1: קשת, 2: חרב, 3: פגיון, 4: אקדח, 5: רובה)
-    if (gameState === 'playing' && !isPaused && !chatPlaysActive && !e.target.matches('input, textarea')) {
+    if (!e.repeat && gameState === 'playing' && !isPaused && !chatPlaysActive && !isTypingInput) {
         if (e.key === '1' && ownedWeapons.has('bow') && !wizardClass) {
             equipWeapon('bow');
         } else if (e.key === '2' && ownedWeapons.has('sword') && !wizardClass) {
@@ -10937,14 +10953,14 @@ window.addEventListener('keydown', e => {
     }
 
     // בחירת מכשף באמצעות מקשי המספרים 1, 2, 3 כאשר חלון ההתפתחות פתוח
-    if (gameState === 'wizard_select') {
+    if (!e.repeat && gameState === 'wizard_select') {
         if (e.key === '1') selectWizardClass('fire');
         else if (e.key === '2') selectWizardClass('ice');
         else if (e.key === '3') selectWizardClass('plant');
     }
 
     // הפעלת יכולות מכשף בלחיצה על W / PgUp (חזקה) ו-R / PgDn (חלשה) (וכן Z / 1, X / 2)
-    if (wizardClass && gameState === 'playing' && !isPaused && !chatPlaysActive) {
+    if (!e.repeat && wizardClass && gameState === 'playing' && !isPaused && !chatPlaysActive && !isTypingInput) {
         if (e.code === 'KeyW' || e.key === 'w' || e.key === 'W' || e.key === '\'' || e.code === 'PageUp' || e.key === 'PageUp' || e.code === 'KeyZ' || e.key === 'z' || e.key === 'Z' || e.key === 'ז' || e.key === '1') {
             e.preventDefault();
             activateAbility(1);
@@ -10953,7 +10969,7 @@ window.addEventListener('keydown', e => {
             activateAbility(2);
         } 
     }
-});
+}, true);
 
 window.addEventListener('keyup', e => {
     keys[e.key] = false;
@@ -10972,24 +10988,25 @@ window.addEventListener('keyup', e => {
     if (e.code === 'KeyD' || e.key === 'd' || e.key === 'D' || e.key === 'ג') {
         keys['d'] = false; keys['D'] = false; keys['KeyD'] = false; keys['ג'] = false;
     }
-    if (e.key === 'ArrowUp' || e.code === 'ArrowUp') { keys['ArrowUp'] = false; }
-    if (e.key === 'ArrowDown' || e.code === 'ArrowDown') { keys['ArrowDown'] = false; }
-    if (e.key === 'ArrowLeft' || e.code === 'ArrowLeft') { keys['ArrowLeft'] = false; }
-    if (e.key === 'ArrowRight' || e.code === 'ArrowRight') { keys['ArrowRight'] = false; }
+    if (e.key === 'ArrowUp' || e.code === 'ArrowUp' || e.key === 'Up') { keys['ArrowUp'] = false; keys['Up'] = false; }
+    if (e.key === 'ArrowDown' || e.code === 'ArrowDown' || e.key === 'Down') { keys['ArrowDown'] = false; keys['Down'] = false; }
+    if (e.key === 'ArrowLeft' || e.code === 'ArrowLeft' || e.key === 'Left') { keys['ArrowLeft'] = false; keys['Left'] = false; }
+    if (e.key === 'ArrowRight' || e.code === 'ArrowRight' || e.key === 'Right') { keys['ArrowRight'] = false; keys['Right'] = false; }
     if (e.key === 'Control' || e.code === 'ControlLeft' || e.code === 'ControlRight') {
         keys['Control'] = false;
         keys['ControlLeft'] = false;
         keys['ControlRight'] = false;
     }
-});
+}, true);
 
 window.addEventListener('blur', () => {
-    mouse.isDown = false;
-    for (let k in keys) keys[k] = false;
+    clearMovementKeys();
 });
 
-window.addEventListener('focus', () => {
-    for (let k in keys) keys[k] = false;
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        clearMovementKeys();
+    }
 });
 
 // מניעת פתיחת תפריט הדפדפן בלחיצה ימנית על המשחק
@@ -11015,6 +11032,9 @@ canvas.addEventListener('mousemove', e => {
 });
 
 canvas.addEventListener('mousedown', e => {
+    if (document.activeElement && document.activeElement !== document.body && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        document.activeElement.blur();
+    }
     if (isPaused && gameState === 'playing') {
         togglePauseGame();
         return;
@@ -11062,6 +11082,9 @@ function updatePauseButtons() {
 function togglePauseGame() {
     if (gameState !== 'playing') return;
     isPaused = !isPaused;
+    if (isPaused && typeof clearMovementKeys === 'function') {
+        clearMovementKeys();
+    }
     sfx.init();
     if (isPaused) {
         sfx.playHit();
@@ -11098,9 +11121,14 @@ function bindInstantMultiTouch(el, callback) {
 bindInstantMultiTouch(mobilePauseBtn, togglePauseGame);
 bindInstantMultiTouch(hudPauseBtn, togglePauseGame);
 
+let _lastSyncMobile = null;
+let _lastSyncPlaying = null;
 function syncMobileControls() {
     const isMobile = isMobileDevice();
     const isPlaying = (gameState === 'playing');
+    if (isMobile === _lastSyncMobile && isPlaying === _lastSyncPlaying) return;
+    _lastSyncMobile = isMobile;
+    _lastSyncPlaying = isPlaying;
 
     if (joystickContainer) {
         if (isPlaying && isMobile) {
@@ -12985,6 +13013,9 @@ function gameLoop() {
     }
 
     // 7. Update & Draw Particles
+    if (particles.length > 300) {
+        particles.splice(0, particles.length - 300);
+    }
     for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.update();
