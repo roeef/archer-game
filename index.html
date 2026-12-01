@@ -8934,21 +8934,15 @@ const UPGRADE_POOL = [
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.ammo_pack) || 0;
             const curArrows = (upgrades.arrowsLeft !== undefined) ? upgrades.arrowsLeft : 100;
-            const gainTiers = [60, 90, 130, 180, 250];
-            const gain = gainTiers[Math.min(cnt, 4)];
-            const nextGain = gainTiers[Math.min(cnt + 1, 4)];
-            return `אספקה מידית של <b>+${gain} חצים</b> נוספים לקשת שלך!<br>מלאי נוכחי: <b>🏹 ${curArrows}</b> חצים.<br>רמה: <b>${cnt}/5</b>.<br>ברמה הבאה: ברמה ${cnt + 1}: אספקה משודרגת של <b>+${nextGain} חצים</b>!`;
+            return `אספקה מידית של <b>+100 חצים</b> נוספים לקשת שלך!<br>מלאי נוכחי: <b>🏹 ${curArrows}</b> חצים.<br>נרכש: <b>${cnt} פעמים</b> (+${cnt * 100} חצים).<br>ברמה הבאה: עוד <b>+100 חצים נוספים</b>!`;
         }, 
         icon: '📦', 
         apply: () => {
-            const cnt = (upgrades.counts && upgrades.counts.ammo_pack) || 0;
-            const gainTiers = [60, 90, 130, 180, 250];
-            const gain = gainTiers[Math.min(cnt, 4)];
-            upgrades.arrowsLeft = (upgrades.arrowsLeft || 0) + gain;
+            upgrades.arrowsLeft = (upgrades.arrowsLeft || 0) + 100;
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.ammo_pack = (upgrades.counts.ammo_pack || 0) + 1;
             if (player) {
-                addFloatingText(player.x, player.y - 25, `+${gain} 🏹 חצים! (רמה ${upgrades.counts.ammo_pack}/5)`, "#38bdf8");
+                addFloatingText(player.x, player.y - 25, `+100 🏹 חצים! (סה"כ ${upgrades.arrowsLeft})`, "#38bdf8");
             }
             sfx.playLevelUp();
             updateHUD();
