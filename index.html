@@ -4394,19 +4394,107 @@ class Player {
 
         ctx.rotate(this.angle);
 
-        // גוף הדמות
-        ctx.fillStyle = bodyColor;
+        const r = this.radius;
+        const rScale = r / 18;
+        const pt = (typeof frameCount !== 'undefined' ? frameCount : 0);
+        const capeWave = Math.sin(pt * 0.14) * 3.5 * rScale;
+
+        // הילת מכשף קסומה מסתובבת (כשבחרת מכשף אש / קרח / צמחים)
+        if (wizardClass) {
+            ctx.save();
+            ctx.strokeStyle = strokeColor;
+            ctx.shadowColor = strokeColor;
+            ctx.shadowBlur = 16;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(0, 0, r + 6 * rScale, pt * 0.05, pt * 0.05 + Math.PI * 1.4);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // גלימת גיבור מתנפנפת מאחורי הקשת!
+        ctx.save();
+        ctx.fillStyle = hatColor;
+        ctx.shadowColor = strokeColor;
+        ctx.shadowBlur = 10;
         ctx.beginPath();
-        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.moveTo(-r * 0.35, -r * 0.78);
+        ctx.quadraticCurveTo(-r * 1.25, -r * 0.65 + capeWave, -r * 1.55, -r * 0.28 + capeWave);
+        ctx.lineTo(-r * 1.38, capeWave * 0.6);
+        ctx.lineTo(-r * 1.55, r * 0.28 + capeWave);
+        ctx.quadraticCurveTo(-r * 1.25, r * 0.65 + capeWave, -r * 0.35, r * 0.78);
+        ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+        ctx.restore();
+
+        // אשפת חצים על הגב (עם נוצות זהב)
+        ctx.save();
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(-r * 1.02, -r * 0.62, r * 0.45, r * 0.34);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-r * 1.0, -r * 0.56); ctx.lineTo(-r * 1.28, -r * 0.66);
+        ctx.moveTo(-r * 1.0, -r * 0.44); ctx.lineTo(-r * 1.28, -r * 0.46);
+        ctx.stroke();
+        ctx.restore();
+
+        // גוף ושריון הקשת עם הצללה תלת-ממדית
+        const bodyGrad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.12, 0, 0, r);
+        bodyGrad.addColorStop(0, strokeColor);
+        bodyGrad.addColorStop(0.55, bodyColor);
+        bodyGrad.addColorStop(1, hatColor);
+        ctx.shadowColor = strokeColor;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // מגני כתפיים מוזהבים (Pauldrons)
+        ctx.fillStyle = wizardClass === 'ice' ? '#bae6fd' : (wizardClass === 'plant' ? '#86efac' : '#facc15');
+        ctx.beginPath();
+        ctx.ellipse(0, -r * 0.82, r * 0.34, r * 0.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, r * 0.82, r * 0.34, r * 0.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ברדס קשת / כובע מכשף מפורט עם יהלום זוהר
+        ctx.fillStyle = hatColor;
+        ctx.beginPath();
+        ctx.arc(-3 * rScale, 0, r * 0.64, Math.PI * 0.52, Math.PI * 1.48);
+        ctx.lineTo(-r * 1.18, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 1.4;
         ctx.stroke();
 
-        ctx.fillStyle = hatColor;
-        const rScale = this.radius / 18;
+        // יהלום קסם על הברדס/כובע
+        ctx.fillStyle = wizardClass === 'fire' ? '#fef08a' : (wizardClass === 'ice' ? '#ffffff' : (wizardClass === 'plant' ? '#bef264' : '#38bdf8'));
         ctx.beginPath();
-        ctx.arc(-6 * rScale, 0, 7 * rScale, 0, Math.PI * 2);
+        ctx.arc(-4 * rScale, 0, 2.6 * rScale, 0, Math.PI * 2);
+        ctx.fill();
+
+        // עיניים גיבוריות חדות שמביטות לכיוון המטרה
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(r * 0.44, -r * 0.26, 2.7 * rScale, 0, Math.PI * 2);
+        ctx.arc(r * 0.44, r * 0.26, 2.7 * rScale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(r * 0.5, -r * 0.26, 1.3 * rScale, 0, Math.PI * 2);
+        ctx.arc(r * 0.5, r * 0.26, 1.3 * rScale, 0, Math.PI * 2);
         ctx.fill();
 
         // ציור הנשק הלבוש
@@ -4839,56 +4927,110 @@ class HelperMonster {
 
         ctx.save();
         ctx.translate(this.x, this.y);
+        const r = this.radius;
+        const ht = (typeof frameCount !== 'undefined' ? frameCount : 0);
+        const isMaster = !!(this.isMasterHelper || this.level >= 5);
 
-        // עיגול צהוב מסביבו (לפי בקשת המשתמש!)
-        ctx.strokeStyle = '#facc15';
+        // עיגול צהוב זוהר מסביבו שמסמן שהוא בן ברית!
+        ctx.strokeStyle = isMaster ? '#ffd700' : '#facc15';
         ctx.shadowColor = '#eab308';
-        ctx.shadowBlur = 12;
-        ctx.lineWidth = 2.5;
+        ctx.shadowBlur = isMaster ? 18 : 12;
+        ctx.lineWidth = isMaster ? 3 : 2.5;
         ctx.beginPath();
-        ctx.arc(0, 0, this.radius + 6, 0, Math.PI * 2);
+        ctx.arc(0, 0, r + 6, 0, Math.PI * 2);
         ctx.stroke();
 
-        // גוף גובלין צהוב (בדיוק כמו מפלצת גובלין)
+        // אוזני גובלין בן ברית ארוכות וחמודות
         ctx.shadowBlur = 0;
-        ctx.fillStyle = this.color;
+        for (let side of [-1, 1]) {
+            ctx.fillStyle = isMaster ? '#fde047' : '#facc15';
+            ctx.beginPath();
+            ctx.moveTo(side * r * 0.72, -r * 0.22);
+            ctx.lineTo(side * r * 1.48, -r * 0.52);
+            ctx.lineTo(side * r * 0.8, r * 0.22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#a16207';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+        }
+
+        // גוף גובלין עוזר עם הצללה תלת-ממדית מוזהבת
+        const gobGrad = ctx.createRadialGradient(-r * 0.28, -r * 0.28, r * 0.12, 0, 0, r);
+        gobGrad.addColorStop(0, '#fef9c3');
+        gobGrad.addColorStop(0.55, this.color || '#facc15');
+        gobGrad.addColorStop(1, '#a16207');
+        ctx.fillStyle = gobGrad;
         ctx.beginPath();
-        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#ffffff33';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 1.8;
         ctx.stroke();
 
-        // עיניים רגילות של גובלין
-        const eyeOffset = this.radius * 0.35;
+        // בנדנת גיבור כחולה-טורקיז על המצח
+        ctx.fillStyle = isMaster ? '#7c3aed' : '#0284c7';
+        ctx.beginPath();
+        ctx.arc(0, -r * 0.08, r * 0.98, Math.PI * 1.12, Math.PI * 1.88, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+
+        // כתר זהב לגובלין מאסטר (צבא גובלינים דרגה 5!)
+        if (isMaster) {
+            ctx.fillStyle = '#ffd700';
+            ctx.shadowColor = '#facc15';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.5, -r * 0.82);
+            ctx.lineTo(-r * 0.38, -r * 1.28);
+            ctx.lineTo(-r * 0.12, -r * 0.98);
+            ctx.lineTo(0, -r * 1.36);
+            ctx.lineTo(r * 0.12, -r * 0.98);
+            ctx.lineTo(r * 0.38, -r * 1.28);
+            ctx.lineTo(r * 0.5, -r * 0.82);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        // עיניים חדות ויפות (ללא חיוך!)
+        const eyeOffset = r * 0.34;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(-eyeOffset, -eyeOffset * 0.4, 3, 0, Math.PI * 2);
-        ctx.arc(eyeOffset, -eyeOffset * 0.4, 3, 0, Math.PI * 2);
+        ctx.arc(-eyeOffset, -eyeOffset * 0.25, r * 0.22, 0, Math.PI * 2);
+        ctx.arc(eyeOffset, -eyeOffset * 0.25, r * 0.22, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.fillStyle = '#000000';
+        ctx.fillStyle = isMaster ? '#38bdf8' : '#0f172a';
         ctx.beginPath();
-        ctx.arc(-eyeOffset, -eyeOffset * 0.4, 1.5, 0, Math.PI * 2);
-        ctx.arc(eyeOffset, -eyeOffset * 0.4, 1.5, 0, Math.PI * 2);
+        ctx.arc(-eyeOffset, -eyeOffset * 0.25, r * 0.11, 0, Math.PI * 2);
+        ctx.arc(eyeOffset, -eyeOffset * 0.25, r * 0.11, 0, Math.PI * 2);
         ctx.fill();
 
-        // ללא חיוך! (הוסר לפי בקשת המשתמש)
+        // קשת זהב קטנה לצדו של הגובלין
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(r * 0.88, 0, r * 0.5, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
 
         // מד חיים מעל הראש של הגובלין העוזר
         const barW = 28;
         const barH = 4;
         const hpPct = Math.max(0, this.hp / this.maxHp);
+        const topOffset = isMaster ? -r - 20 : -r - 12;
         ctx.fillStyle = 'rgba(0,0,0,0.65)';
-        ctx.fillRect(-barW / 2, -this.radius - 12, barW, barH);
+        ctx.fillRect(-barW / 2, topOffset, barW, barH);
         ctx.fillStyle = '#22c55e';
-        ctx.fillRect(-barW / 2, -this.radius - 12, barW * hpPct, barH);
+        ctx.fillRect(-barW / 2, topOffset, barW * hpPct, barH);
 
         // תג שם מעל הראש
         ctx.fillStyle = '#fef08a';
         ctx.font = 'bold 9px Tahoma';
         ctx.textAlign = 'center';
-        ctx.fillText('גובלין לעזרה', 0, -this.radius - 16);
+        ctx.fillText(isMaster ? `👑 גובלין רמה ${this.level}` : 'גובלין לעזרה', 0, topOffset - 4);
 
         ctx.restore();
     }
@@ -5004,86 +5146,108 @@ class MechanicalBossHelper {
     draw() {
         ctx.save();
         ctx.translate(this.x, this.y);
+        const r = this.radius;
+        const mt = (typeof frameCount !== 'undefined' ? frameCount : 0);
+        const isArmored = !!(this.isArmoredBoss || this.level >= 10);
 
-        // הילה מכנית כחולה/ציאן שמסמנת שהוא בן-ברית
-        ctx.strokeStyle = '#06b6d4';
-        ctx.shadowColor = '#06b6d4';
-        ctx.shadowBlur = 12;
-        ctx.lineWidth = 2.5;
+        // הילת אנרגיה מסתובבת מסביב לבוס המכני
+        ctx.strokeStyle = isArmored ? '#facc15' : '#06b6d4';
+        ctx.shadowColor = isArmored ? '#facc15' : '#06b6d4';
+        ctx.shadowBlur = isArmored ? 18 : 12;
+        ctx.lineWidth = 2.8;
         ctx.beginPath();
-        ctx.arc(0, 0, this.radius + 5, 0, Math.PI * 2);
+        ctx.arc(0, 0, r + 6, mt * 0.05, mt * 0.05 + Math.PI * 1.55);
         ctx.stroke();
 
-        // גוף טיטניום מכני (בגודל חרפושית קוצים, רדיוס 24)
+        // כנפי אנרגיה לבוס משוריין דרגה 10!
+        if (isArmored) {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.32)';
+            for (let side of [-1, 1]) {
+                ctx.beginPath();
+                ctx.moveTo(side * r * 0.7, -r * 0.25);
+                ctx.lineTo(side * r * 1.55, -r * 0.72 + Math.sin(mt * 0.14) * 3);
+                ctx.lineTo(side * r * 1.38, r * 0.25);
+                ctx.lineTo(side * r * 0.7, r * 0.35);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        // גוף מתומן טיטניום משוריין עם הצללה מתכתית
         ctx.shadowBlur = 0;
-        ctx.fillStyle = this.color;
+        const mechGrad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.15, 0, 0, r);
+        mechGrad.addColorStop(0, isArmored ? '#e2e8f0' : '#cbd5e1');
+        mechGrad.addColorStop(0.55, this.color || '#475569');
+        mechGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = mechGrad;
         ctx.beginPath();
-        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-
-        // לוחות שריון מכניים פנימיים
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, this.radius * 0.65, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // קרני דרקון מכניות (מותאמות לגודל 24)
-        ctx.fillStyle = '#06b6d4';
-        ctx.beginPath();
-        ctx.moveTo(-9, -this.radius + 3);
-        ctx.lineTo(-14, -this.radius - 10);
-        ctx.lineTo(-4, -this.radius - 1);
+        for (let i = 0; i < 8; i++) {
+            const a = Math.PI / 8 + (i * Math.PI * 2) / 8;
+            if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+            else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
         ctx.closePath();
         ctx.fill();
+        ctx.strokeStyle = isArmored ? '#facc15' : '#38bdf8';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
 
+        // לוחות שריון פנימיים + כור אנרגיה זוהר בחזה
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.moveTo(9, -this.radius + 3);
-        ctx.lineTo(14, -this.radius - 10);
-        ctx.lineTo(4, -this.radius - 1);
-        ctx.closePath();
-        ctx.fill();
+        ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2);
+        ctx.stroke();
 
-        // עיני לייזר כחולות זוהרות
         ctx.fillStyle = '#38bdf8';
         ctx.shadowColor = '#38bdf8';
-        ctx.shadowBlur = 6;
+        ctx.shadowBlur = 12;
         ctx.beginPath();
-        ctx.arc(-7, -4, 3.5, 0, Math.PI * 2);
-        ctx.arc(7, -4, 3.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(-7, -4, 1.5, 0, Math.PI * 2);
-        ctx.arc(7, -4, 1.5, 0, Math.PI * 2);
+        ctx.arc(0, r * 0.36, r * 0.2, 0, Math.PI * 2);
         ctx.fill();
         ctx.shadowBlur = 0;
 
-        // מד חיים מעל הראש (מותאם לגודל 24)
-        const barW = 38;
+        // קרני דרקון מכניות
+        ctx.fillStyle = isArmored ? '#facc15' : '#06b6d4';
+        for (let side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(side * r * 0.36, -r * 0.85);
+            ctx.lineTo(side * r * 0.72, -r * 1.42);
+            ctx.lineTo(side * r * 0.16, -r * 0.96);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // משקף לייזר עיניים כחול-זוהר
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-r * 0.56, -r * 0.34, r * 1.12, r * 0.3);
+        ctx.fillStyle = isArmored ? '#fef08a' : '#38bdf8';
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 10;
+        ctx.fillRect(-r * 0.48, -r * 0.27, r * 0.38, r * 0.16);
+        ctx.fillRect(r * 0.1, -r * 0.27, r * 0.38, r * 0.16);
+        ctx.shadowBlur = 0;
+
+        // מד חיים מעל הראש
+        const barW = 42;
         const barH = 5;
         const hpPct = Math.max(0, this.hp / this.maxHp);
         ctx.fillStyle = 'rgba(0,0,0,0.75)';
-        ctx.fillRect(-barW / 2, -this.radius - 14, barW, barH);
-        ctx.fillStyle = '#06b6d4';
-        ctx.fillRect(-barW / 2, -this.radius - 14, barW * hpPct, barH);
+        ctx.fillRect(-barW / 2, -r - 16, barW, barH);
+        ctx.fillStyle = isArmored ? '#facc15' : '#06b6d4';
+        ctx.fillRect(-barW / 2, -r - 16, barW * hpPct, barH);
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 1;
-        ctx.strokeRect(-barW / 2, -this.radius - 14, barW, barH);
+        ctx.strokeRect(-barW / 2, -r - 16, barW, barH);
 
         // תג שם מעל הראש
-        const bossTitle = (this.isArmoredBoss || this.level >= 10) 
-            ? `👑🤖 בוס משוריין רמה ${this.level}` 
+        const bossTitle = isArmored
+            ? `👑🤖 בוס משוריין רמה ${this.level}`
             : `🤖 בוס מכני`;
-        ctx.fillStyle = (this.isArmoredBoss || this.level >= 10) ? '#facc15' : '#38bdf8';
+        ctx.fillStyle = isArmored ? '#facc15' : '#38bdf8';
         ctx.font = 'bold 9.5px Tahoma';
         ctx.textAlign = 'center';
-        ctx.fillText(`${bossTitle} (${Math.ceil(this.hp)}/${this.maxHp})`, 0, -this.radius - 18);
+        ctx.fillText(`${bossTitle} (${Math.ceil(this.hp)}/${this.maxHp})`, 0, -r - 20);
 
         ctx.restore();
     }
@@ -5232,9 +5396,42 @@ class InfinityMonsterHelper {
         ctx.arc(0, 0, this.radius + 7, this.auraAngle + Math.PI, this.auraAngle + Math.PI * 2.4);
         ctx.stroke();
 
-        // גוף קוסמי
+        // כנפי אנרגיה קוסמיות שקופות ומנצנצות
+        const wingBeat = Math.sin(this.auraAngle * 2.5) * 0.2;
+        ctx.save();
+        ctx.fillStyle = 'rgba(232, 121, 249, 0.34)';
+        ctx.shadowColor = '#e879f9';
+        ctx.shadowBlur = 14;
+        for (let side of [-1, 1]) {
+            ctx.save();
+            ctx.scale(side, 1);
+            ctx.rotate(wingBeat);
+            ctx.beginPath();
+            ctx.moveTo(this.radius * 0.55, -this.radius * 0.2);
+            ctx.quadraticCurveTo(this.radius * 1.6, -this.radius * 1.15, this.radius * 1.75, -this.radius * 0.15);
+            ctx.quadraticCurveTo(this.radius * 1.25, this.radius * 0.5, this.radius * 0.6, this.radius * 0.35);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+        ctx.restore();
+
+        // כוכבים מסתובבים סביב מפלצת האינסוף
+        for (let s = 0; s < 4; s++) {
+            const sa = this.auraAngle * 1.2 + (s * Math.PI * 2) / 4;
+            ctx.fillStyle = s % 2 === 0 ? '#fef08a' : '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(Math.cos(sa) * (this.radius + 10), Math.sin(sa) * (this.radius + 10), 2.8, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // גוף קוסמי עם גרדיאנט תלת-ממדי זוהר
         ctx.shadowBlur = 0;
-        ctx.fillStyle = '#3b0764';
+        const infGrad = ctx.createRadialGradient(-this.radius * 0.25, -this.radius * 0.25, this.radius * 0.12, 0, 0, this.radius);
+        infGrad.addColorStop(0, '#c084fc');
+        infGrad.addColorStop(0.55, '#581c87');
+        infGrad.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = infGrad;
         ctx.beginPath();
         ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
         ctx.fill();
