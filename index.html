@@ -1777,8 +1777,10 @@
                 <button class="diff-pill" data-diff="master" title="כפול מפלצות בכל גל!">🏆 מאסטר (כפול 2)</button>
                 <button class="diff-pill" data-diff="ultimate_master" title="פי 4 מפלצות בכל גל!">👑 מאסטר אולטימטיבי (כפול 4!)</button>
             </div>
-            <div style="margin-top: 10px; font-size: 16px; font-weight: bold; color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.4);">
-                👑 שיא נקודות נוכחי: <span id="start-high-score">0</span>
+            <div style="margin-top: 10px; font-size: 15.5px; font-weight: bold; color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.4); display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+                <span>👑 שיא נקודות: <span id="start-high-score">0</span></span>
+                <span style="color: #c084fc;">⭐ שיא דרגה: <span id="start-high-level">0</span></span>
+                <span style="color: #38bdf8;">🌊 שיא גל: <span id="start-high-wave">0</span></span>
             </div>
         </div>
 
@@ -1912,7 +1914,8 @@
     <div id="game-over-screen" class="overlay hidden">
         <h1 style="color: #ef4444;">💀 המשחק נגמר!</h1>
         <p>נפלת בקרב... אך הקשת תמיד מוכן למבחן הבא!</p>
-        <p style="font-size: 20px; color: #f59e0b;">הגעת לגל: <span id="final-wave">1</span> | דרגה: <span id="final-level" style="color: #c084fc; font-weight: bold;">0</span> | ניקוד: <span id="final-score">0</span> | 👑 שיא: <span id="final-high-score">0</span></p>
+        <p style="font-size: 19px; color: #f59e0b;">הגעת לגל: <span id="final-wave">1</span> | דרגה: <span id="final-level" style="color: #c084fc; font-weight: bold;">0</span> | ניקוד: <span id="final-score">0</span></p>
+        <p style="font-size: 15.5px; color: #facc15; font-weight: bold; margin-top: 4px;">👑 שיא נקודות: <span id="final-high-score">0</span> | <span style="color: #c084fc;">⭐ שיא דרגה: <span id="final-high-level">0</span></span> | <span style="color: #38bdf8;">🌊 שיא גל: <span id="final-high-wave">0</span></span></p>
         <p id="new-high-score-msg" style="display: none; font-size: 18px; color: #4ade80; font-weight: bold; margin-top: 4px;">🎉 שברת שיא נקודות חדש!</p>
         <div style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
             <button id="restart-btn" class="btn" style="padding: 12px 24px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); color: #ffffff; border: 1.5px solid #4ade80; box-shadow: 0 0 16px rgba(34, 197, 94, 0.45); cursor: pointer;">🔄 התחל מגל 1</button>
@@ -1924,7 +1927,8 @@
     <div id="victory-screen" class="overlay hidden">
         <h1 style="color: #10b981;">🏆 ניצחון מוחץ!</h1>
         <p>הבסת את כל 50 סוגי המפלצות והצלת את הממלכה כולה! אתה אלוף הקשתים האגדי!</p>
-        <p style="font-size: 22px; color: #f59e0b;">הגעת לגל: 50 | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">0</span> | ניקוד סופי: <span id="victory-score">0</span> | 👑 שיא: <span id="victory-high-score">0</span></p>
+        <p style="font-size: 20px; color: #f59e0b;">הגעת לגל: 50 | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">0</span> | ניקוד סופי: <span id="victory-score">0</span></p>
+        <p style="font-size: 15.5px; color: #facc15; font-weight: bold; margin-top: 4px;">👑 שיא נקודות: <span id="victory-high-score">0</span> | <span style="color: #c084fc;">⭐ שיא דרגה: <span id="victory-high-level">0</span></span> | <span style="color: #38bdf8;">🌊 שיא גל: <span id="victory-high-wave">0</span></span></p>
         <p id="victory-new-high-score-msg" style="display: none; font-size: 18px; color: #4ade80; font-weight: bold; margin-top: 4px;">🎉 שברת שיא נקודות חדש!</p>
         <div style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
             <button id="victory-restart-btn" class="btn" style="padding: 12px 24px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); color: #ffffff; border: 1.5px solid #4ade80; box-shadow: 0 0 16px rgba(34, 197, 94, 0.45); cursor: pointer;">🔄 התחל מגל 1</button>
@@ -2267,6 +2271,10 @@
                     <span>🎯 ניקוד: <span id="score-display" style="color: #38bdf8;">0</span></span>
                     <span style="color: #64748b; font-size: 12px;">|</span>
                     <span>👑 שיא: <span id="high-score-display" style="color: #facc15;">0</span></span>
+                    <span style="color: #64748b; font-size: 12px;">|</span>
+                    <span>⭐ שיא דרגה: <span id="high-level-display" style="color: #c084fc;">0</span></span>
+                    <span style="color: #64748b; font-size: 12px;">|</span>
+                    <span>🌊 שיא גל: <span id="high-wave-display" style="color: #38bdf8;">0</span></span>
                 </div>
 
                 <div class="deck-stat-item">
@@ -2991,6 +2999,8 @@ let waveKillsNeeded = 0;
 let waveKillsCurrent = 0;
 let score = 0;
 let highScore = 0;
+let highLevel = 0;
+let highWave = 0;
 
 /* -------------------------------------------------------------
    WORLDS & PROFILES MANAGER ("פתיחת משחק חדש / ניהול עולמות")
@@ -3021,13 +3031,32 @@ try {
     }
 } catch (e) {}
 
-try {
-    const savedHighScore = localStorage.getItem(getWorldStorageKey('archer_game_high_score'));
-    if (savedHighScore !== null) {
-        const parsed = parseInt(savedHighScore, 10);
-        if (!isNaN(parsed) && parsed >= 0) highScore = parsed;
-    }
-} catch (e) {}
+function loadActiveWorldRecords() {
+    highScore = 0;
+    highLevel = 0;
+    highWave = 0;
+    try {
+        const savedHighScore = localStorage.getItem(getWorldStorageKey('archer_game_high_score'));
+        if (savedHighScore !== null) {
+            const parsed = parseInt(savedHighScore, 10);
+            if (!isNaN(parsed) && parsed >= 0) highScore = parsed;
+        }
+        const savedHighLevel = localStorage.getItem(getWorldStorageKey('archer_game_high_level'));
+        if (savedHighLevel !== null) {
+            const parsed = parseInt(savedHighLevel, 10);
+            if (!isNaN(parsed) && parsed >= 0) highLevel = parsed;
+        }
+        const savedHighWave = localStorage.getItem(getWorldStorageKey('archer_game_high_wave'));
+        if (savedHighWave !== null) {
+            const parsed = parseInt(savedHighWave, 10);
+            if (!isNaN(parsed) && parsed >= 0) highWave = parsed;
+        }
+        const savedMaxBeaten = parseInt(localStorage.getItem(getWorldStorageKey('archer_game_max_beaten_wave')) || '0', 10) || 0;
+        if (savedMaxBeaten > highWave) highWave = savedMaxBeaten;
+    } catch (e) {}
+}
+
+loadActiveWorldRecords();
 
 function updateHighScore() {
     if (isTestMode) return; // בדיקת משחק אינה נחשבת לשיא!
@@ -3037,17 +3066,49 @@ function updateHighScore() {
             localStorage.setItem(getWorldStorageKey('archer_game_high_score'), highScore.toString());
         } catch (e) {}
     }
+    const curLvl = (typeof upgrades !== 'undefined' && upgrades) ? (upgrades.level || 0) : 0;
+    if (curLvl > highLevel) {
+        highLevel = curLvl;
+        try {
+            localStorage.setItem(getWorldStorageKey('archer_game_high_level'), highLevel.toString());
+        } catch (e) {}
+    }
+    if (typeof currentWave !== 'undefined' && currentWave > highWave) {
+        highWave = currentWave;
+        try {
+            localStorage.setItem(getWorldStorageKey('archer_game_high_wave'), highWave.toString());
+        } catch (e) {}
+    }
     updateHighScoreDisplays();
 }
 
 function updateHighScoreDisplays() {
     if (highScoreDisplay) highScoreDisplay.innerText = highScore;
+    const highLevelHud = document.getElementById('high-level-display');
+    if (highLevelHud) highLevelHud.innerText = highLevel;
+    const highWaveHud = document.getElementById('high-wave-display');
+    if (highWaveHud) highWaveHud.innerText = highWave;
+
     const startHighEl = document.getElementById('start-high-score');
     if (startHighEl) startHighEl.innerText = highScore;
+    const startHighLvlEl = document.getElementById('start-high-level');
+    if (startHighLvlEl) startHighLvlEl.innerText = highLevel;
+    const startHighWaveEl = document.getElementById('start-high-wave');
+    if (startHighWaveEl) startHighWaveEl.innerText = highWave;
+
     const finalHighEl = document.getElementById('final-high-score');
     if (finalHighEl) finalHighEl.innerText = highScore;
+    const finalHighLvlEl = document.getElementById('final-high-level');
+    if (finalHighLvlEl) finalHighLvlEl.innerText = highLevel;
+    const finalHighWaveEl = document.getElementById('final-high-wave');
+    if (finalHighWaveEl) finalHighWaveEl.innerText = highWave;
+
     const victoryHighEl = document.getElementById('victory-high-score');
     if (victoryHighEl) victoryHighEl.innerText = highScore;
+    const victoryHighLvlEl = document.getElementById('victory-high-level');
+    if (victoryHighLvlEl) victoryHighLvlEl.innerText = highLevel;
+    const victoryHighWaveEl = document.getElementById('victory-high-wave');
+    if (victoryHighWaveEl) victoryHighWaveEl.innerText = highWave;
 }
 let frameCount = 0;
 
@@ -5967,44 +6028,695 @@ class Monster {
         ctx.save();
         ctx.translate(this.x, this.y);
 
-        // Monster Body
-        ctx.fillStyle = this.color;
-        ctx.beginPath();
-        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff33';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        const id = this.species ? this.species.id : 1;
+        const r = this.radius;
+        const t = (typeof frameCount !== 'undefined' ? frameCount : 0) + (this.animSeed || (this.animSeed = Math.random() * 100));
 
-        // Monster Details / Eyes / Spikes
-        ctx.fillStyle = '#ffffff';
-        const eyeOffset = this.radius * 0.35;
-        ctx.beginPath();
-        ctx.arc(-eyeOffset, -eyeOffset * 0.4, 3, 0, Math.PI * 2);
-        ctx.arc(eyeOffset, -eyeOffset * 0.4, 3, 0, Math.PI * 2);
-        ctx.fill();
+        // בחירת סגנון ויזואלי ייחודי ומרהיב לפי סוג המפלצת
+        const drawBody = () => {
+            // עזר לציור מצולע משוכלל (מתומן / משושה / יהלום)
+            const drawPoly = (sides, rad, rotOffset = 0) => {
+                ctx.beginPath();
+                for (let i = 0; i < sides; i++) {
+                    const a = rotOffset + (i * Math.PI * 2) / sides;
+                    const px = Math.cos(a) * rad;
+                    const py = Math.sin(a) * rad;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+            };
 
-        ctx.fillStyle = '#000000';
-        ctx.beginPath();
-        ctx.arc(-eyeOffset, -eyeOffset * 0.4, 1.5, 0, Math.PI * 2);
-        ctx.arc(eyeOffset, -eyeOffset * 0.4, 1.5, 0, Math.PI * 2);
-        ctx.fill();
+            // עזר ליצירת גרדיאנט תלת-ממדי זוהר
+            const makeOrbGrad = (innerColor, midColor, outerColor, rad = r) => {
+                const g = ctx.createRadialGradient(-rad * 0.3, -rad * 0.3, rad * 0.12, 0, 0, rad);
+                g.addColorStop(0, innerColor);
+                g.addColorStop(0.55, midColor);
+                g.addColorStop(1, outerColor);
+                return g;
+            };
 
-        // If chaser, draw aggressive horns/spikes!
-        if (this.type === 'chaser') {
-            ctx.fillStyle = '#ff4444';
+            // 1. רוחות רפאים שקופות וזוהרות (#10, #31, #44) — משנות שקיפות בעדינות ולפעמים כמעט שקופות לגמרי!
+            if (id === 10 || id === 31 || id === 44) {
+                const phaseAlpha = 0.22 + (Math.sin(t * 0.055) + 1) * 0.28; // בין 0.22 (שקוף מאוד ויפה!) ל-0.78
+                const hoverY = Math.sin(t * 0.09) * 3.5;
+                ctx.save();
+                ctx.translate(0, hoverY);
+                ctx.globalAlpha = phaseAlpha;
+                ctx.shadowColor = id === 44 ? '#e0e7ff' : '#38bdf8';
+                ctx.shadowBlur = 20;
+
+                // גוף רוח קלאסי עם זנבות מרחפים מתנועעים למטה
+                ctx.fillStyle = makeOrbGrad('#ffffff', this.color, 'rgba(56, 189, 248, 0.25)', r * 1.15);
+                ctx.beginPath();
+                ctx.arc(0, -r * 0.15, r * 0.92, Math.PI, 0, false);
+                ctx.lineTo(r * 0.92, r * 0.72);
+                const waves = 4;
+                for (let i = waves; i >= 0; i--) {
+                    const wx = -r * 0.92 + (i / waves) * (r * 1.84);
+                    const wy = r * 0.72 + Math.sin(t * 0.16 + i * 1.6) * (r * 0.28) + (i % 2 === 0 ? r * 0.18 : -r * 0.1);
+                    ctx.lineTo(wx, wy);
+                }
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // ניצוצות רפאים מרחפים סביב הרוח
+                for (let w = 0; w < 3; w++) {
+                    const wa = t * 0.05 + (w * Math.PI * 2) / 3;
+                    ctx.fillStyle = 'rgba(224, 242, 254, 0.85)';
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(wa) * (r + 5), Math.sin(wa) * (r * 0.7), 2.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // עיניים זוהרות ומאירות גם כשהרוח שקופה מאוד
+                ctx.globalAlpha = Math.min(1, phaseAlpha + 0.35);
+                ctx.fillStyle = id === 44 ? '#fef08a' : '#ffffff';
+                ctx.shadowColor = '#ffffff';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.ellipse(-r * 0.32, -r * 0.22, r * 0.16, r * 0.22, 0, 0, Math.PI * 2);
+                ctx.ellipse(r * 0.32, -r * 0.22, r * 0.16, r * 0.22, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            // 2. סליים ירוק שקוף ומבריק (#1) — ג'לי נוצץ וקופצני!
+            if (id === 1) {
+                const squishX = 1 + Math.sin(t * 0.14) * 0.1;
+                const squishY = 1 - Math.sin(t * 0.14) * 0.09;
+                ctx.save();
+                ctx.scale(squishX, squishY);
+                ctx.globalAlpha = 0.82;
+                ctx.shadowColor = '#4ade80';
+                ctx.shadowBlur = 14;
+                ctx.fillStyle = makeOrbGrad('#dcfce7', '#4ade80', '#15803d', r);
+                ctx.beginPath();
+                ctx.arc(0, r * 0.08, r * 0.98, Math.PI, 0, false);
+                ctx.quadraticCurveTo(r * 1.05, r * 0.92, 0, r * 0.85);
+                ctx.quadraticCurveTo(-r * 1.05, r * 0.92, -r * 0.98, r * 0.08);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(220, 252, 231, 0.75)';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+
+                // בועות פנימיות והברקת זכוכית
+                ctx.globalAlpha = 0.75;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(-r * 0.38, -r * 0.35, r * 0.24, r * 0.11, -0.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(r * 0.32, r * 0.28, r * 0.12, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.globalAlpha = 1;
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#052e16';
+                ctx.beginPath();
+                ctx.arc(-r * 0.3, 0, r * 0.15, 0, Math.PI * 2);
+                ctx.arc(r * 0.3, 0, r * 0.15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-r * 0.34, -r * 0.05, r * 0.06, 0, Math.PI * 2);
+                ctx.arc(r * 0.26, -r * 0.05, r * 0.06, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            // 3. מפלצות מכונפות (#2 עטלף מערות, #26 בז שדים טורף)
+            if (id === 2 || id === 26) {
+                const flap = Math.sin(t * 0.28) * 0.45;
+                ctx.save();
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 12;
+
+                // כנפיים מתנופפות לשני הצדדים
+                ctx.fillStyle = id === 26 ? '#be123c' : '#6b21a8';
+                for (let side of [-1, 1]) {
+                    ctx.save();
+                    ctx.scale(side, 1);
+                    ctx.rotate(flap);
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.35, 0);
+                    ctx.quadraticCurveTo(r * 1.25, -r * 1.1, r * 1.85, -r * 0.25);
+                    ctx.quadraticCurveTo(r * 1.35, r * 0.35, r * 1.1, r * 0.25);
+                    ctx.quadraticCurveTo(r * 0.75, r * 0.55, r * 0.35, r * 0.2);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // גוף מרכזי
+                ctx.fillStyle = makeOrbGrad('#f5d0fe', this.color, '#3b0764', r * 0.9);
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2);
+                ctx.fill();
+
+                // אוזניים מחודדות
+                ctx.fillStyle = this.color;
+                for (let side of [-1, 1]) {
+                    ctx.beginPath();
+                    ctx.moveTo(side * r * 0.25, -r * 0.65);
+                    ctx.lineTo(side * r * 0.65, -r * 1.28);
+                    ctx.lineTo(side * r * 0.75, -r * 0.45);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // עיניים זוהרות
+                ctx.fillStyle = id === 26 ? '#fef08a' : '#f43f5e';
+                ctx.shadowColor = ctx.fillStyle;
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.arc(-r * 0.3, -r * 0.1, r * 0.16, 0, Math.PI * 2);
+                ctx.arc(r * 0.3, -r * 0.1, r * 0.16, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            // 4. עכביש רעיל (#8) — 8 רגליים זזות ו-4 עיני רעל זוהרות!
+            if (id === 8) {
+                ctx.save();
+                ctx.strokeStyle = '#065f46';
+                ctx.lineWidth = 2.2;
+                for (let side of [-1, 1]) {
+                    for (let leg = 0; leg < 4; leg++) {
+                        const wobble = Math.sin(t * 0.22 + leg * 1.3) * 3;
+                        const baseA = (-0.55 + leg * 0.38);
+                        const x1 = side * Math.cos(baseA) * r * 0.8;
+                        const y1 = Math.sin(baseA) * r * 0.8;
+                        const x2 = side * Math.cos(baseA) * r * 1.35;
+                        const y2 = Math.sin(baseA) * r * 1.25 - 4 + wobble;
+                        const x3 = side * Math.cos(baseA) * r * 1.65;
+                        const y3 = Math.sin(baseA) * r * 1.55 + 4 + wobble;
+                        ctx.beginPath();
+                        ctx.moveTo(x1, y1);
+                        ctx.lineTo(x2, y2);
+                        ctx.lineTo(x3, y3);
+                        ctx.stroke();
+                    }
+                }
+                ctx.shadowColor = '#10b981';
+                ctx.shadowBlur = 12;
+                ctx.fillStyle = makeOrbGrad('#6ee7b7', '#047857', '#022c22', r);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, r * 0.92, r * 0.8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // 4 עיני רעל ירוקות זוהרות
+                ctx.fillStyle = '#a3e635';
+                ctx.shadowColor = '#a3e635';
+                ctx.shadowBlur = 8;
+                [-0.36, -0.14, 0.14, 0.36].forEach((ox, idx) => {
+                    ctx.beginPath();
+                    ctx.arc(r * ox, -r * 0.25 + (idx === 1 || idx === 2 ? -2 : 1), idx === 1 || idx === 2 ? 2.6 : 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.restore();
+                return;
+            }
+
+            // 5. עקרבים (#6 עקרב מדבר, #34 עקרב פלזמה זוהר)
+            if (id === 6 || id === 34) {
+                const isPlasma = (id === 34);
+                ctx.save();
+                ctx.shadowColor = isPlasma ? '#facc15' : '#d97706';
+                ctx.shadowBlur = isPlasma ? 18 : 8;
+                // צבתות קדמיות
+                ctx.strokeStyle = isPlasma ? '#fef08a' : '#ca8a04';
+                ctx.lineWidth = 3;
+                for (let side of [-1, 1]) {
+                    const pinch = Math.sin(t * 0.16) * 0.18;
+                    ctx.beginPath();
+                    ctx.moveTo(side * r * 0.55, -r * 0.55);
+                    ctx.quadraticCurveTo(side * r * 1.25, -r * (1.1 + pinch), side * r * 0.75, -r * 1.35);
+                    ctx.stroke();
+                }
+                // גוף משוריין
+                ctx.fillStyle = makeOrbGrad(isPlasma ? '#ffffff' : '#fef08a', this.color, isPlasma ? '#ca8a04' : '#713f12', r);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, r * 0.85, r * 1.0, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // זנב מעוקל עם עוקץ זוהר
+                ctx.strokeStyle = isPlasma ? '#fde047' : '#a16207';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(0, r * 0.8);
+                ctx.quadraticCurveTo(r * 1.15, r * 0.4, r * 0.45, -r * 0.35 + Math.sin(t * 0.14) * 3);
+                ctx.stroke();
+                ctx.fillStyle = isPlasma ? '#38bdf8' : '#22c55e';
+                ctx.shadowColor = ctx.fillStyle;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(r * 0.45, -r * 0.35 + Math.sin(t * 0.14) * 3, 4, 0, Math.PI * 2);
+                ctx.fill();
+                // עיניים
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(-r * 0.28, -r * 0.45, 2.5, 0, Math.PI * 2);
+                ctx.arc(r * 0.28, -r * 0.45, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            // 6. שלדים (#7 שלד קשת, #20 גנרל שלדים בוס)
+            if (id === 7 || id === 20) {
+                const isBossSkel = (id === 20);
+                ctx.save();
+                ctx.shadowColor = isBossSkel ? '#38bdf8' : '#e2e8f0';
+                ctx.shadowBlur = isBossSkel ? 18 : 8;
+                // גולגולת
+                ctx.fillStyle = makeOrbGrad('#ffffff', '#e2e8f0', '#94a3b8', r);
+                ctx.beginPath();
+                ctx.arc(0, -r * 0.1, r * 0.92, 0, Math.PI * 2);
+                ctx.fill();
+                // לסת תחתונה + שיניים
+                ctx.fillRect(-r * 0.45, r * 0.45, r * 0.9, r * 0.45);
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1.5;
+                for (let tx = -0.25; tx <= 0.25; tx += 0.25) {
+                    ctx.beginPath();
+                    ctx.moveTo(r * tx, r * 0.55);
+                    ctx.lineTo(r * tx, r * 0.9);
+                    ctx.stroke();
+                }
+                // ארובות עיניים אפלות + אישונים זוהרים
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(-r * 0.34, -r * 0.12, r * 0.24, 0, Math.PI * 2);
+                ctx.arc(r * 0.34, -r * 0.12, r * 0.24, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = isBossSkel ? '#ef4444' : '#38bdf8';
+                ctx.shadowColor = ctx.fillStyle;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(-r * 0.34, -r * 0.12, r * 0.1, 0, Math.PI * 2);
+                ctx.arc(r * 0.34, -r * 0.12, r * 0.1, 0, Math.PI * 2);
+                ctx.fill();
+                // כתר דרקוני לגנרל השלדים
+                if (isBossSkel) {
+                    ctx.fillStyle = '#facc15';
+                    ctx.beginPath();
+                    ctx.moveTo(-r * 0.7, -r * 0.8);
+                    ctx.lineTo(-r * 0.85, -r * 1.35);
+                    ctx.lineTo(-r * 0.3, -r * 0.95);
+                    ctx.lineTo(0, -r * 1.45);
+                    ctx.lineTo(r * 0.3, -r * 0.95);
+                    ctx.lineTo(r * 0.85, -r * 1.35);
+                    ctx.lineTo(r * 0.7, -r * 0.8);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+                return;
+            }
+
+            // 7. מכשפים, קוסמים, סירנות וצלפי כוכבים (#5, #12, #17, #19, #22, #25, #32, #37, #42, #47)
+            if (id === 5 || id === 12 || id === 17 || id === 19 || id === 22 || id === 25 || id === 32 || id === 37 || id === 42 || id === 47) {
+                const isIce = (id === 12);
+                const isElectric = (id === 17 || id === 22);
+                const isCosmic = (id === 32 || id === 37 || id === 42 || id === 47);
+                ctx.save();
+                if (isIce) ctx.globalAlpha = 0.82; // קוסם קרח שקוף-קריסטלי!
+
+                // הילה קסומה מסתובבת
+                ctx.strokeStyle = this.color;
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 16;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 0, r + 4 + Math.sin(t * 0.12) * 2, t * 0.05, t * 0.05 + Math.PI * 1.5);
+                ctx.stroke();
+
+                // גוף / גלימה זוהרת
+                ctx.fillStyle = makeOrbGrad('#ffffff', this.color, '#1e1b4b', r);
+                if (isIce || isCosmic) {
+                    drawPoly(6, r, t * 0.02); // צורת קריסטל משושה קסומה!
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r, 0, Math.PI * 2);
+                }
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // כובע מכשף מחודד (או הילת כוכבים)
+                ctx.fillStyle = isCosmic ? '#312e81' : '#0f172a';
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.95, -r * 0.45);
+                ctx.lineTo(0, -r * 1.65);
+                ctx.lineTo(r * 0.95, -r * 0.45);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                // כדורי אנרגיה / ניצוצות מסתובבים סביב המכשף
+                const orbCount = (id === 25 || isCosmic) ? 3 : 2;
+                for (let k = 0; k < orbCount; k++) {
+                    const oa = t * 0.08 + (k * Math.PI * 2) / orbCount;
+                    ctx.fillStyle = isElectric ? '#fef08a' : '#ffffff';
+                    ctx.shadowColor = this.color;
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(oa) * (r + 7), Math.sin(oa) * (r + 7), 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // עיניים זוהרות מתחת לכובע
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = isElectric ? '#fef08a' : (id === 19 ? '#a3e635' : '#38bdf8');
+                ctx.shadowColor = ctx.fillStyle;
+                ctx.shadowBlur = 9;
+                ctx.beginPath();
+                ctx.arc(-r * 0.3, -r * 0.05, r * 0.15, 0, Math.PI * 2);
+                ctx.arc(r * 0.3, -r * 0.05, r * 0.15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            // 8. טנקים, גלמים, קריסטלים, טיטאנים וחור שחור (#9, #14, #18, #23, #28, #33, #38, #43, #48)
+            if (id === 9 || id === 14 || id === 18 || id === 23 || id === 28 || id === 33 || id === 38 || id === 43 || id === 48) {
+                ctx.save();
+                // #48 גולם חור שחור קוסמי — דיסקת ספיחה מסתובבת מרהיבה!
+                if (id === 48) {
+                    ctx.save();
+                    ctx.rotate(t * 0.05);
+                    ctx.strokeStyle = '#a855f7';
+                    ctx.shadowColor = '#c084fc';
+                    ctx.shadowBlur = 22;
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, r * 1.45, r * 0.55, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#facc15';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, r * 1.25, r * 0.42, Math.PI / 3, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    ctx.fillStyle = '#020617';
+                    ctx.shadowColor = '#7c3aed';
+                    ctx.shadowBlur = 24;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r * 0.92, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#e879f9';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                    ctx.restore();
+                    return;
+                }
+
+                // #33 בזלת קריפטונית — קריסטל איזמרגד שקוף וזוהר!
+                if (id === 33) ctx.globalAlpha = 0.85;
+
+                // קוצים חיצוניים לחרפושית קוצים (#14)
+                if (id === 14) {
+                    ctx.fillStyle = '#f59e0b';
+                    for (let i = 0; i < 8; i++) {
+                        const a = (i * Math.PI * 2) / 8 + t * 0.02;
+                        ctx.beginPath();
+                        ctx.moveTo(Math.cos(a - 0.16) * r * 0.85, Math.sin(a - 0.16) * r * 0.85);
+                        ctx.lineTo(Math.cos(a) * r * 1.38, Math.sin(a) * r * 1.38);
+                        ctx.lineTo(Math.cos(a + 0.16) * r * 0.85, Math.sin(a + 0.16) * r * 0.85);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+
+                // קרני שור ענקיות למינוטאור (#18)
+                if (id === 18) {
+                    ctx.strokeStyle = '#fef3c7';
+                    ctx.lineWidth = 5;
+                    for (let side of [-1, 1]) {
+                        ctx.beginPath();
+                        ctx.moveTo(side * r * 0.55, -r * 0.65);
+                        ctx.quadraticCurveTo(side * r * 1.35, -r * 0.9, side * r * 1.15, -r * 1.5);
+                        ctx.stroke();
+                    }
+                }
+
+                // צורת מתומן/משושה משוריינת עם הילה
+                const glowCol = id === 23 ? '#f97316' : (id === 33 ? '#34d399' : (id === 43 ? '#38bdf8' : this.color));
+                ctx.shadowColor = glowCol;
+                ctx.shadowBlur = (id === 23 || id === 33 || id === 43) ? 18 : 10;
+                ctx.fillStyle = makeOrbGrad(id === 23 ? '#fef08a' : '#cbd5e1', this.color, '#0f172a', r);
+                drawPoly(id === 33 ? 6 : 8, r, Math.PI / 8);
+                ctx.fill();
+                ctx.strokeStyle = id === 23 ? '#fb923c' : (id === 33 ? '#6ee7b7' : '#94a3b8');
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                // ליבה זוהרת פנימית (לבה / קריסטל / כור טיטאן / קוונטום)
+                ctx.strokeStyle = id === 23 ? '#f97316' : (id === 33 ? '#a7f3d0' : '#38bdf8');
+                ctx.lineWidth = 1.8;
+                drawPoly(id === 33 ? 6 : 8, r * 0.58, Math.PI / 8 + (id === 43 ? t * 0.04 : 0));
+                ctx.stroke();
+
+                // עיניים מאירות
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = id === 23 ? '#fef08a' : (id === 33 ? '#a7f3d0' : (id === 28 || id === 38 || id === 43 ? '#38bdf8' : '#ef4444'));
+                ctx.shadowColor = ctx.fillStyle;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(-r * 0.34, -r * 0.16, r * 0.14, 0, Math.PI * 2);
+                ctx.arc(r * 0.34, -r * 0.16, r * 0.14, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            // 9. מפלצות צללים וריק שקופות וזריזות (#13, #16, #24, #29, #36, #41, #46, #49)
+            if (id === 13 || id === 16 || id === 24 || id === 29 || id === 36 || id === 41 || id === 46 || id === 49) {
+                const shimmerAlpha = 0.52 + (Math.sin(t * 0.12) + 1) * 0.2; // חצי-שקוף אפל ומנצנץ!
+                const eyeCol = (id === 41) ? '#22d3ee' : (id === 36 ? '#a78bfa' : '#f43f5e');
+                ctx.save();
+                ctx.globalAlpha = shimmerAlpha;
+                ctx.shadowColor = eyeCol;
+                ctx.shadowBlur = 16;
+
+                // צורת יהלום חדה ומהירה עם שובל צללים
+                ctx.fillStyle = makeOrbGrad(eyeCol, this.color, '#020617', r * 1.1);
+                drawPoly(4, r * 1.12, Math.PI / 4 + Math.sin(t * 0.08) * 0.12);
+                ctx.fill();
+                ctx.strokeStyle = eyeCol;
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                // עיניים חתוליות זוהרות באפלה
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = eyeCol;
+                ctx.shadowBlur = 12;
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.45, -r * 0.15);
+                ctx.lineTo(-r * 0.12, -r * 0.02);
+                ctx.lineTo(-r * 0.42, r * 0.06);
+                ctx.closePath();
+                ctx.moveTo(r * 0.45, -r * 0.15);
+                ctx.lineTo(r * 0.12, -r * 0.02);
+                ctx.lineTo(r * 0.42, r * 0.06);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            // 10. בוסים דמוניים, דרקונים וקיסר היקום (#15, #21, #30, #35, #39, #40, #45, #50)
+            if (id === 15 || id === 21 || id === 30 || id === 35 || id === 39 || id === 40 || id === 45 || id === 50) {
+                const isEmperor = (id === 50);
+                const isBigBoss = (this.type === 'boss');
+                ctx.save();
+
+                // #50 קיסר הריק ושליט היקום — מנדלה כוכבית מוזהבת מסתובבת!
+                if (isEmperor) {
+                    ctx.save();
+                    ctx.rotate(t * 0.03);
+                    ctx.strokeStyle = '#ffd700';
+                    ctx.shadowColor = '#facc15';
+                    ctx.shadowBlur = 26;
+                    ctx.lineWidth = 3;
+                    drawPoly(8, r * 1.38, 0);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#e879f9';
+                    drawPoly(8, r * 1.24, Math.PI / 8);
+                    ctx.stroke();
+                    ctx.restore();
+                } else if (isBigBoss) {
+                    // טבעת אנרגיה מסתובבת לבוסים
+                    ctx.strokeStyle = this.color;
+                    ctx.shadowColor = this.color;
+                    ctx.shadowBlur = 20;
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r + 7 + Math.sin(t * 0.1) * 2.5, t * 0.04, t * 0.04 + Math.PI * 1.6);
+                    ctx.stroke();
+                }
+
+                // כנפי להבה / אנרגיה לבוסים (#15, #30, #40, #45, #50)
+                if (isBigBoss) {
+                    const wf = Math.sin(t * 0.15) * 0.18;
+                    ctx.fillStyle = isEmperor ? 'rgba(250, 204, 21, 0.35)' : (id === 45 ? 'rgba(168, 85, 247, 0.4)' : 'rgba(239, 68, 68, 0.42)');
+                    for (let side of [-1, 1]) {
+                        ctx.save();
+                        ctx.scale(side, 1);
+                        ctx.rotate(wf);
+                        ctx.beginPath();
+                        ctx.moveTo(r * 0.6, -r * 0.2);
+                        ctx.quadraticCurveTo(r * 1.55, -r * 1.05, r * 1.65, -r * 0.1);
+                        ctx.quadraticCurveTo(r * 1.25, r * 0.45, r * 0.65, r * 0.35);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                }
+
+                // גוף ליבה זוהר
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = isBigBoss ? 22 : 14;
+                ctx.fillStyle = makeOrbGrad(isEmperor ? '#ffffff' : '#fef08a', this.color, isEmperor ? '#7c3aed' : '#450a0a', r);
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = isEmperor ? '#ffffff' : '#fef08a';
+                ctx.lineWidth = isBigBoss ? 2.5 : 1.6;
+                ctx.stroke();
+
+                // קרני שד / דרקון מעוקלות
+                ctx.fillStyle = isEmperor ? '#fef08a' : '#f97316';
+                for (let side of [-1, 1]) {
+                    ctx.beginPath();
+                    ctx.moveTo(side * r * 0.42, -r * 0.72);
+                    ctx.quadraticCurveTo(side * r * 1.15, -r * 1.2, side * r * 0.85, -r * 1.5);
+                    ctx.lineTo(side * r * 0.2, -r * 0.88);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // כתר מלכותי לבוסים עליונים (#40, #45, #50)
+                if (id === 40 || id === 45 || id === 50) {
+                    ctx.fillStyle = '#ffd700';
+                    ctx.beginPath();
+                    ctx.moveTo(-r * 0.48, -r * 0.85);
+                    ctx.lineTo(-r * 0.38, -r * 1.32);
+                    ctx.lineTo(-r * 0.14, -r * 1.02);
+                    ctx.lineTo(0, -r * 1.44);
+                    ctx.lineTo(r * 0.14, -r * 1.02);
+                    ctx.lineTo(r * 0.38, -r * 1.32);
+                    ctx.lineTo(r * 0.48, -r * 0.85);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // עיניים בוערות
+                ctx.fillStyle = isEmperor ? '#38bdf8' : '#fef08a';
+                ctx.shadowColor = '#ffffff';
+                ctx.shadowBlur = 12;
+                ctx.beginPath();
+                ctx.arc(-r * 0.32, -r * 0.15, r * 0.17, 0, Math.PI * 2);
+                ctx.arc(r * 0.32, -r * 0.15, r * 0.17, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#7f1d1d';
+                ctx.beginPath();
+                ctx.arc(-r * 0.32, -r * 0.15, r * 0.07, 0, Math.PI * 2);
+                ctx.arc(r * 0.32, -r * 0.15, r * 0.07, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            // 11. לוחמים, גובלין, זומבי, אורק ותותחן (#3, #4, #11, #27 וכל מפלצת אחרת)
+            ctx.save();
+            ctx.shadowColor = this.color;
+            ctx.shadowBlur = 10;
+
+            // אוזניים מחודדות לגובלין (#3) ולאורק (#11)
+            if (id === 3 || id === 11) {
+                ctx.fillStyle = this.color;
+                for (let side of [-1, 1]) {
+                    ctx.beginPath();
+                    ctx.moveTo(side * r * 0.78, -r * 0.2);
+                    ctx.lineTo(side * r * 1.4, -r * 0.5);
+                    ctx.lineTo(side * r * 0.8, r * 0.25);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+
+            // גוף עם תאורה תלת-ממדית
+            ctx.fillStyle = makeOrbGrad('#ffffff', this.color, '#0f172a', r);
             ctx.beginPath();
-            ctx.moveTo(-this.radius * 0.8, -this.radius * 0.6);
-            ctx.lineTo(-this.radius * 1.3, -this.radius * 1.2);
-            ctx.lineTo(-this.radius * 0.3, -this.radius * 0.8);
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
             ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
 
-            ctx.beginPath();
-            ctx.moveTo(this.radius * 0.8, -this.radius * 0.6);
-            ctx.lineTo(this.radius * 1.3, -this.radius * 1.2);
-            ctx.lineTo(this.radius * 0.3, -this.radius * 0.8);
-            ctx.fill();
-        }
+            // ניבים לאורק (#11)
+            if (id === 11) {
+                ctx.fillStyle = '#fefce8';
+                for (let side of [-1, 1]) {
+                    ctx.beginPath();
+                    ctx.moveTo(side * r * 0.38, r * 0.45);
+                    ctx.lineTo(side * r * 0.26, r * 0.08);
+                    ctx.lineTo(side * r * 0.14, r * 0.45);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+
+            // צלקת תפורה לזומבי (#4)
+            if (id === 4) {
+                ctx.strokeStyle = '#3f6212';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.4, -r * 0.55);
+                ctx.lineTo(r * 0.3, -r * 0.42);
+                ctx.stroke();
+            }
+
+            // משקף לייזר לתותחן אפל (#27)
+            if (id === 27) {
+                ctx.fillStyle = '#38bdf8';
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 12;
+                ctx.fillRect(-r * 0.58, -r * 0.25, r * 1.16, r * 0.3);
+            } else {
+                // עיניים מלאות הבעה עם ברק
+                const eyeOffset = r * 0.34;
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(-eyeOffset, -eyeOffset * 0.35, r * 0.2, 0, Math.PI * 2);
+                ctx.arc(eyeOffset, -eyeOffset * 0.35, r * 0.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = id === 4 ? '#ef4444' : '#0f172a';
+                ctx.beginPath();
+                ctx.arc(-eyeOffset, -eyeOffset * 0.35, r * 0.1, 0, Math.PI * 2);
+                ctx.arc(eyeOffset, -eyeOffset * 0.35, r * 0.1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        };
+
+        drawBody();
 
         // Floating Health Bar & Level Badge
         const barW = this.radius * 2.2;
@@ -8734,6 +9446,7 @@ function startWave(waveNum) {
     currentWave = waveNum;
     waveKillsCurrent = 0;
     waveSpawnCount = 0;
+    updateHighScore();
 
     const biome = getWaveBiome(currentWave);
     initBiomeParticles(biome);
@@ -10315,6 +11028,7 @@ function updateHUD() {
 
 function triggerGameOver() {
     gameState = 'gameover';
+    updateHighScore();
     document.getElementById('final-wave').innerText = currentWave;
     const finalLevelEl = document.getElementById('final-level');
     if (finalLevelEl) finalLevelEl.innerText = upgrades.level;
@@ -10330,6 +11044,7 @@ function triggerGameOver() {
 
 function triggerVictory() {
     gameState = 'victory';
+    updateHighScore();
     const victoryLevelEl = document.getElementById('victory-level');
     if (victoryLevelEl) victoryLevelEl.innerText = upgrades.level;
     document.getElementById('victory-score').innerText = isTestMode ? '0 (מצב בדיקה 🧪)' : score;
@@ -11626,12 +12341,7 @@ function switchActiveWorld(worldId) {
     
     // טעינת נתוני העולם הנבחר
     initBeatenWaves();
-    try {
-        const savedScore = localStorage.getItem(getWorldStorageKey('archer_game_high_score'));
-        highScore = savedScore ? (parseInt(savedScore) || 0) : 0;
-    } catch (e) {
-        highScore = 0;
-    }
+    loadActiveWorldRecords();
     updateHighScoreDisplays();
     updateActiveWorldDisplay();
     renderWorldsList();
@@ -11658,6 +12368,8 @@ function deleteWorld(worldId) {
     }
     try {
         localStorage.removeItem(`archer_game_high_score_${worldId}`);
+        localStorage.removeItem(`archer_game_high_level_${worldId}`);
+        localStorage.removeItem(`archer_game_high_wave_${worldId}`);
         localStorage.removeItem(`archer_game_max_beaten_wave_${worldId}`);
         localStorage.removeItem(`archer_game_beaten_waves_${worldId}`);
     } catch (e) {}
@@ -11673,12 +12385,16 @@ function deleteWorld(worldId) {
 function resetActiveWorldProgress() {
     try {
         localStorage.removeItem(getWorldStorageKey('archer_game_high_score'));
+        localStorage.removeItem(getWorldStorageKey('archer_game_high_level'));
+        localStorage.removeItem(getWorldStorageKey('archer_game_high_wave'));
         localStorage.removeItem(getWorldStorageKey('archer_game_max_beaten_wave'));
         localStorage.removeItem(getWorldStorageKey('archer_game_beaten_waves'));
     } catch (e) {}
     maxBeatenWave = 0;
     beatenWaves.clear();
     highScore = 0;
+    highLevel = 0;
+    highWave = 0;
     updateBeatenWavesUI();
     updateHighScoreDisplays();
     resetGame();
@@ -11694,11 +12410,17 @@ function renderWorldsList() {
         const isActive = (w.id === activeWorldId);
         let worldMaxBeaten = 0;
         let worldHighScore = 0;
+        let worldHighLevel = 0;
+        let worldHighWave = 0;
         try {
             const kMax = (w.id === 'world_main') ? 'archer_game_max_beaten_wave' : `archer_game_max_beaten_wave_${w.id}`;
             const kScore = (w.id === 'world_main') ? 'archer_game_high_score' : `archer_game_high_score_${w.id}`;
+            const kLevel = (w.id === 'world_main') ? 'archer_game_high_level' : `archer_game_high_level_${w.id}`;
+            const kWave = (w.id === 'world_main') ? 'archer_game_high_wave' : `archer_game_high_wave_${w.id}`;
             worldMaxBeaten = parseInt(localStorage.getItem(kMax)) || 0;
             worldHighScore = parseInt(localStorage.getItem(kScore)) || 0;
+            worldHighLevel = parseInt(localStorage.getItem(kLevel)) || 0;
+            worldHighWave = Math.max(worldMaxBeaten, parseInt(localStorage.getItem(kWave)) || 0);
         } catch (e) {}
 
         const card = document.createElement('div');
@@ -11710,7 +12432,7 @@ function renderWorldsList() {
                 ${isActive ? '👑' : '🌍'} ${w.name} ${isActive ? '<span style="font-size: 11.5px; background: #2563eb; color: #fff; padding: 2px 7px; border-radius: 10px;">פעיל כעת</span>' : ''}
             </div>
             <div style="font-size: 12.5px; color: #94a3b8; margin-top: 3px;">
-                🏆 שלבים שנוצחו: <b>${worldMaxBeaten} / 50</b> | ⭐ שיא: <b>${worldHighScore}</b>
+                👑 שיא נקודות: <b>${worldHighScore}</b> | ⭐ שיא דרגה: <b>${worldHighLevel}</b> | 🌊 שיא גל: <b>${worldHighWave}/50</b>
             </div>
         `;
         card.appendChild(info);
