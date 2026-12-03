@@ -4701,11 +4701,10 @@ class Arrow {
 
     update() {
         // חצים עוקבים (נפתח בדרגה 80):
-        // רמה 1: עוקב עד הפגיעה הראשונה ואז ממשיך ישר גם אם חודר.
-        // רמה 2+: ממשיך לעקוב אחרי המפלצת הבאה גם אחרי שחודר דרך מפלצות (חץ חודר / חץ חודר אינסופי)!
+        // רמה N = החץ עוקב עד N מפלצות (hitTargets.size < homingLevel), ואחרי המפלצת ה-N הוא מפסיק לעקוב וממשיך ישר!
         if (this.homingLevel > 0) {
             this.life++;
-            const canTrackNow = (this.homingLevel >= 2) || (this.hitTargets.size === 0);
+            const canTrackNow = (this.hitTargets.size < this.homingLevel);
             if (canTrackNow) {
                 let nearest = null;
                 let minDist = Infinity;
@@ -11041,33 +11040,27 @@ const UPGRADE_POOL = [
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.homing_arrows) || 0;
             const curHoming = upgrades.homingArrows || 0;
-            let statusText = 'טרם הופעל';
-            let nextText = '<b>רמה 1:</b> כל חץ עוקב אחרי המפלצת הקרובה (ואחרי חדירה ממשיך ישר)!';
-            if (curHoming === 1) {
-                statusText = 'רמה 1 (עוקב עד הפגיעה הראשונה, ואז ממשיך ישר)';
-                nextText = '<b>רמה 2:</b> ממשיך לעקוב ולהתעקל אל המפלצת הבאה <b>גם אחרי חדירה</b> (חץ חודר / חץ חודר אינסופי)!';
-            } else if (curHoming >= 2) {
-                statusText = `רמה ${curHoming} (מעקב שרשרת פעיל גם אחרי חדירה!)`;
-                nextText = '<b>פניות חדות ומהירות מעוף גבוהה יותר</b> (+1 מהירות חץ)!';
-            }
-            return `כל חץ שאתה יורה ננעל אוטומטית ו<b>עוקב אחרי המפלצת הקרובה ביותר אליו</b>!<br>ברמה 1: לאחר חדירה דרך מפלצת החץ ממשיך ישר. <b>ברמה 2+: החץ ממשיך לעקוב אחרי המפלצת הבאה גם אחרי חדירה (עם חץ חודר או חץ חודר אינסופי)!</b><br>מצב כרגע: <b>${statusText}</b>.<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: ${nextText}`;
+            const statusText = curHoming === 0
+                ? 'טרם הופעל'
+                : (curHoming === 1
+                    ? 'רמה 1 (עוקב אחרי מפלצת 1 ואז ממשיך ישר)'
+                    : `רמה ${curHoming} (עוקב עד ${curHoming} מפלצות ואז ממשיך ישר)`);
+            const nextText = curHoming === 0
+                ? '<b>רמה 1:</b> כל חץ עוקב אחרי מפלצת 1 (ואחריה ממשיך ישר)!'
+                : `<b>רמה ${curHoming + 1}:</b> כל חץ ממשיך לעקוב עד <b>${curHoming + 1} מפלצות</b> (עם חץ חודר / אינסופי) ואז ממשיך ישר!`;
+            return `כל חץ שאתה יורה עוקב אחרי המפלצת הקרובה לפי מספר הרכישות:<br>רמה 1 = מפלצת 1, רמה 2 = עד 2 מפלצות, רמה 3 = עד 3 מפלצות וכן הלאה — ואחרי המפלצת האחרונה החץ <b>מפסיק לעקוב וממשיך ישר</b>!<br>מצב כרגע: <b>${statusText}</b>.<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: ${nextText}`;
         },
         icon: '🎯🔍',
         apply: () => {
             upgrades.homingArrows = (upgrades.homingArrows || 0) + 1;
-            if (upgrades.homingArrows > 2) {
-                upgrades.arrowSpeed = (upgrades.arrowSpeed || 8) + 1;
-            }
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.homing_arrows = (upgrades.counts.homing_arrows || 0) + 1;
             const cnt = upgrades.counts.homing_arrows;
             const px = player ? player.x : canvas.width / 2;
             const py = player ? player.y : canvas.height / 2;
             const msg = cnt === 1
-                ? `🎯🔍 חצים עוקבים רמה 1! (עוקב עד פגיעה ראשונה)`
-                : cnt === 2
-                    ? `🎯🔍♾️ חצים עוקבים רמה 2! (ממשיך לעקוב גם אחרי חדירה דרך מפלצות!)`
-                    : `🎯🔍 חצים עוקבים רמה ${cnt}! (פניות חדות ומהירות חץ +1!)`;
+                ? `🎯🔍 חצים עוקבים רמה 1! (עוקב אחרי מפלצת 1 ואז ממשיך ישר)`
+                : `🎯🔍 חצים עוקבים רמה ${cnt}! (עוקב עד ${cnt} מפלצות ואז ממשיך ישר!)`;
             addFloatingText(px, py - 35, msg, "#e879f9");
             for (let i = 0; i < 16; i++) {
                 particles.push(new Particle(px, py, '#e879f9', 4, 2.8, 22));
