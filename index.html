@@ -735,7 +735,9 @@
         }
 
         /* Wizard Evolution Modal Overlay & Container */
-        #wizard-modal-overlay {
+        #wizard-modal-overlay,
+        #wizard-tier2-modal-overlay,
+        #wizard-tier3-modal-overlay {
             position: absolute;
             top: 0;
             left: 0;
@@ -750,44 +752,52 @@
             padding: 12px;
         }
 
-        #wizard-modal-overlay.hidden {
+        #wizard-modal-overlay.hidden,
+        #wizard-tier2-modal-overlay.hidden,
+        #wizard-tier3-modal-overlay.hidden {
             display: none !important;
         }
 
-        #wizard-modal {
+        #wizard-modal,
+        #wizard-tier2-modal,
+        #wizard-tier3-modal {
             background: #0f172a;
             border: 2px solid #f59e0b;
             border-radius: 16px;
-            padding: 14px 18px;
+            padding: 14px 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
             box-shadow: 0 0 50px rgba(245, 158, 11, 0.45), 0 0 90px rgba(0, 0, 0, 0.95);
-            width: 980px;
+            width: 880px;
             max-width: 98%;
             max-height: 96%;
             overflow-y: auto;
         }
 
+        #wizard-tier2-modal {
+            border-color: #06b6d4;
+            box-shadow: 0 0 50px rgba(6, 182, 212, 0.45), 0 0 90px rgba(0, 0, 0, 0.95);
+        }
+
+        #wizard-tier3-modal {
+            border-color: #a855f7;
+            box-shadow: 0 0 55px rgba(168, 85, 247, 0.55), 0 0 90px rgba(0, 0, 0, 0.95);
+        }
+
         .wizard-cards {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
+            display: flex;
+            gap: 12px;
             width: 100%;
             margin-top: 10px;
         }
 
-        @media (max-width: 720px) {
-            .wizard-cards {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
         .wizard-card {
+            flex: 1;
             background: #1e293b;
             border: 2px solid #334155;
             border-radius: 12px;
-            padding: 9px 9px;
+            padding: 10px 10px;
             cursor: pointer;
             transition: all 0.2s;
             display: flex;
@@ -798,7 +808,7 @@
         }
 
         .wizard-card:hover {
-            transform: translateY(-4px);
+            transform: translateY(-5px);
         }
 
         .wizard-card.fire {
@@ -828,56 +838,27 @@
             background: linear-gradient(180deg, #1e293b, #143522);
         }
 
-        .wizard-card.water {
-            border-color: #06b6d4;
-        }
-
-        .wizard-card.water:hover {
-            box-shadow: 0 0 25px rgba(6, 182, 212, 0.55);
-            background: linear-gradient(180deg, #1e293b, #113547);
-        }
-
-        .wizard-card.wind {
-            border-color: #2dd4bf;
-        }
-
-        .wizard-card.wind:hover {
-            box-shadow: 0 0 25px rgba(45, 212, 191, 0.55);
-            background: linear-gradient(180deg, #1e293b, #133b39);
-        }
-
-        .wizard-card.earth {
-            border-color: #d97706;
-        }
-
-        .wizard-card.earth:hover {
-            box-shadow: 0 0 25px rgba(217, 119, 6, 0.55);
-            background: linear-gradient(180deg, #1e293b, #3b2814);
-        }
-
         .wizard-ability-box {
             background: rgba(0,0,0,0.35);
             border-radius: 8px;
-            padding: 6px 8px;
-            margin-top: 6px;
+            padding: 8px 10px;
+            margin-top: 8px;
             width: 100%;
             text-align: right;
             font-size: 11px;
-            line-height: 1.4;
+            line-height: 1.45;
         }
 
         .btn-wizard-select {
-            margin-top: auto;
-            padding-top: 8px;
+            margin-top: 12px;
             width: 100%;
-            padding: 8px 10px;
-            font-size: 12.5px;
+            padding: 9px 12px;
+            font-size: 13px;
             font-weight: bold;
             border-radius: 8px;
             border: none;
             cursor: pointer;
             transition: all 0.2s;
-            margin-top: 10px;
         }
 
         .btn-wizard-fire {
@@ -910,35 +891,37 @@
             background: linear-gradient(135deg, #4ade80, #16a34a);
         }
 
-        .btn-wizard-water {
-            background: linear-gradient(135deg, #0891b2, #0e7490);
-            color: #fff;
-            box-shadow: 0 2px 10px rgba(6, 182, 212, 0.4);
-        }
-        .btn-wizard-water:hover {
-            transform: scale(1.03);
-            background: linear-gradient(135deg, #22d3ee, #0891b2);
-        }
+        /* Tier 2 Wizards (דרגה 20: מים, רוח, אדמה) */
+        .wizard-card.water { border-color: #0ea5e9; }
+        .wizard-card.water:hover { box-shadow: 0 0 25px rgba(14, 165, 233, 0.6); background: linear-gradient(180deg, #1e293b, #0c2f47); }
+        .btn-wizard-water { background: linear-gradient(135deg, #0ea5e9, #0369a1); color: #fff; box-shadow: 0 2px 10px rgba(14, 165, 233, 0.45); }
+        .btn-wizard-water:hover { transform: scale(1.03); background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
 
-        .btn-wizard-wind {
-            background: linear-gradient(135deg, #0d9488, #0f766e);
-            color: #fff;
-            box-shadow: 0 2px 10px rgba(45, 212, 191, 0.4);
-        }
-        .btn-wizard-wind:hover {
-            transform: scale(1.03);
-            background: linear-gradient(135deg, #2dd4bf, #0d9488);
-        }
+        .wizard-card.wind { border-color: #2dd4bf; }
+        .wizard-card.wind:hover { box-shadow: 0 0 25px rgba(45, 212, 191, 0.6); background: linear-gradient(180deg, #1e293b, #113b3a); }
+        .btn-wizard-wind { background: linear-gradient(135deg, #14b8a6, #0f766e); color: #fff; box-shadow: 0 2px 10px rgba(20, 184, 166, 0.45); }
+        .btn-wizard-wind:hover { transform: scale(1.03); background: linear-gradient(135deg, #5eead4, #14b8a6); }
 
-        .btn-wizard-earth {
-            background: linear-gradient(135deg, #d97706, #b45309);
-            color: #fff;
-            box-shadow: 0 2px 10px rgba(217, 119, 6, 0.4);
-        }
-        .btn-wizard-earth:hover {
-            transform: scale(1.03);
-            background: linear-gradient(135deg, #f59e0b, #d97706);
-        }
+        .wizard-card.earth { border-color: #d97706; }
+        .wizard-card.earth:hover { box-shadow: 0 0 25px rgba(217, 119, 6, 0.6); background: linear-gradient(180deg, #1e293b, #3c2612); }
+        .btn-wizard-earth { background: linear-gradient(135deg, #d97706, #92400e); color: #fff; box-shadow: 0 2px 10px rgba(217, 119, 6, 0.45); }
+        .btn-wizard-earth:hover { transform: scale(1.03); background: linear-gradient(135deg, #fbbf24, #d97706); }
+
+        /* Tier 3 Wizards (דרגה 30: טכנולוגיה, שלדים, אלכימאי) */
+        .wizard-card.tech { border-color: #22d3ee; }
+        .wizard-card.tech:hover { box-shadow: 0 0 28px rgba(34, 211, 238, 0.65); background: linear-gradient(180deg, #1e293b, #0e3447); }
+        .btn-wizard-tech { background: linear-gradient(135deg, #06b6d4, #0e7490); color: #fff; box-shadow: 0 2px 12px rgba(6, 182, 212, 0.5); }
+        .btn-wizard-tech:hover { transform: scale(1.03); background: linear-gradient(135deg, #67e8f9, #06b6d4); }
+
+        .wizard-card.necromancer { border-color: #c084fc; }
+        .wizard-card.necromancer:hover { box-shadow: 0 0 28px rgba(192, 132, 252, 0.65); background: linear-gradient(180deg, #1e293b, #2e1647); }
+        .btn-wizard-necromancer { background: linear-gradient(135deg, #9333ea, #581c87); color: #fff; box-shadow: 0 2px 12px rgba(147, 51, 234, 0.5); }
+        .btn-wizard-necromancer:hover { transform: scale(1.03); background: linear-gradient(135deg, #c084fc, #9333ea); }
+
+        .wizard-card.alchemy { border-color: #a3e635; }
+        .wizard-card.alchemy:hover { box-shadow: 0 0 28px rgba(163, 230, 53, 0.65); background: linear-gradient(180deg, #1e293b, #243c14); }
+        .btn-wizard-alchemy { background: linear-gradient(135deg, #84cc16, #4d7c0f); color: #fff; box-shadow: 0 2px 12px rgba(132, 204, 22, 0.5); }
+        .btn-wizard-alchemy:hover { transform: scale(1.03); background: linear-gradient(135deg, #bef264, #84cc16); }
 
         /* App Wrapper */
         #app-wrapper {
@@ -1925,96 +1908,159 @@
     <div id="wizard-modal-overlay" class="hidden">
         <div id="wizard-modal">
             <h1 style="font-size: 28px; color: #f59e0b; margin-bottom: 4px;">🧙‍♂️ התפתחות מכשף - דרגה 12!</h1>
-            <p style="font-size: 14px; margin-bottom: 6px; color: #cbd5e1; max-width: 820px;">עלית לדרגה 12! בחר את נתיב הקסם שלך (לחץ על כרטיס או הקש <b>1</b> עד <b>6</b> במקלדת):</p>
+            <p style="font-size: 14px; margin-bottom: 8px; color: #cbd5e1; max-width: 780px;">עלית לדרגה 12! בחר את נתיב הקסם שלך (לחץ על כרטיס או הקש <b>1</b>, <b>2</b>, או <b>3</b> במקלדת):</p>
             <div class="wizard-cards">
                 <!-- Fire Wizard -->
                 <div class="wizard-card fire" id="card-wizard-fire">
-                    <div style="font-size: 32px; margin-bottom: 2px;">🔥</div>
-                    <h3 style="color: #f87171; font-size: 16px; margin-bottom: 4px;">מכשף אש [1]</h3>
+                    <div style="font-size: 38px; margin-bottom: 4px;">🔥</div>
+                    <h3 style="color: #f87171; font-size: 18px; margin-bottom: 4px;">מכשף אש [1]</h3>
                     <div class="wizard-ability-box">
-                        <b style="color: #fca5a5;">💥 יכולת חזקה [W / Z] (20 שנ'):</b><br>
+                        <b style="color: #fca5a5;">💥 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
                         <b>"הדף אש"</b> — יוצר עיגול אש ענק מתרחב שמחסל והורג מיידית כל מפלצת שנוגעת בו!
                     </div>
                     <div class="wizard-ability-box">
-                        <b style="color: #fdba74;">☄️ יכולת חלשה [R / X] (8 שנ'):</b><br>
+                        <b style="color: #fdba74;">☄️ יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
                         <b>"כדור אש מתביית"</b> — יורה כדור אש שעוקב אחרי אחת המפלצות, מחסל אותה במכה ונעלם!
                     </div>
-                    <button class="btn-wizard-select btn-wizard-fire" id="btn-wizard-fire">בחר מכשף אש 🔥 [1]</button>
+                    <button class="btn-wizard-select btn-wizard-fire" id="btn-wizard-fire">בחר מכשף אש 🔥 [מקש 1]</button>
                 </div>
 
                 <!-- Ice Wizard -->
                 <div class="wizard-card ice" id="card-wizard-ice">
-                    <div style="font-size: 32px; margin-bottom: 2px;">❄️</div>
-                    <h3 style="color: #38bdf8; font-size: 16px; margin-bottom: 4px;">מכשף קרח [2]</h3>
+                    <div style="font-size: 38px; margin-bottom: 4px;">❄️</div>
+                    <h3 style="color: #38bdf8; font-size: 18px; margin-bottom: 4px;">מכשף קרח [2]</h3>
                     <div class="wizard-ability-box">
-                        <b style="color: #7dd3fc;">🛡️ יכולת חזקה [W / Z] (20 שנ'):</b><br>
+                        <b style="color: #7dd3fc;">🛡️ יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
                         <b>"חומה קפואה"</b> — יוצר חומה של גבישי קרח מסביבך למשך 5 שניות שמפלצות לא יכולות לעבור!
                     </div>
                     <div class="wizard-ability-box">
-                        <b style="color: #bae6fd;">🧊 יכולת חלשה [R / X] (8 שנ'):</b><br>
+                        <b style="color: #bae6fd;">🧊 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
                         <b>"הקפאה כפולה"</b> — מקפיא לחלוטין ל-3 שניות את 2 המפלצות שהכי קרובות אליך וגם <b>מוריד להן 50 חיים</b>!
                     </div>
-                    <button class="btn-wizard-select btn-wizard-ice" id="btn-wizard-ice">בחר מכשף קרח ❄️ [2]</button>
+                    <button class="btn-wizard-select btn-wizard-ice" id="btn-wizard-ice">בחר מכשף קרח ❄️ [מקש 2]</button>
                 </div>
 
                 <!-- Plant Wizard -->
                 <div class="wizard-card plant" id="card-wizard-plant">
-                    <div style="font-size: 32px; margin-bottom: 2px;">🌿</div>
-                    <h3 style="color: #4ade80; font-size: 16px; margin-bottom: 4px;">מכשף צמחים [3]</h3>
+                    <div style="font-size: 38px; margin-bottom: 4px;">🌿</div>
+                    <h3 style="color: #4ade80; font-size: 18px; margin-bottom: 4px;">מכשף צמחים [3]</h3>
                     <div class="wizard-ability-box">
-                        <b style="color: #86efac;">💚 יכולת חזקה [W / Z] (20 שנ'):</b><br>
+                        <b style="color: #86efac;">💚 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
                         <b>"ריפוי טיבעי"</b> — מרפא מיידית את <b>כל החיים שלך למקס החיים המלא</b> בכל הפעלה!
                     </div>
                     <div class="wizard-ability-box">
-                        <b style="color: #bbf7d0;">🌵 יכולת חלשה [R / X] (8 שנ'):</b><br>
+                        <b style="color: #bbf7d0;">🌵 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
                         <b>"5 יחידות קוצים"</b> — שותל 5 מלכודות קוצים על הלוח; מפלצת שדורכת עליהן חוטפת 25% נזק והקוץ נעלם!
                     </div>
-                    <button class="btn-wizard-select btn-wizard-plant" id="btn-wizard-plant">בחר מכשף צמחים 🌿 [3]</button>
+                    <button class="btn-wizard-select btn-wizard-plant" id="btn-wizard-plant">בחר מכשף צמחים 🌿 [מקש 3]</button>
                 </div>
+            </div>
+        </div>
+    </div>
 
+    <!-- Wizard Tier 2 Replacement Modal Overlay (דרגה 20: החלף מכשף) -->
+    <div id="wizard-tier2-modal-overlay" class="hidden">
+        <div id="wizard-tier2-modal">
+            <h1 style="font-size: 28px; color: #38bdf8; margin-bottom: 4px;">🔄🧙‍♂️ החלף מכשף - דרגה 20!</h1>
+            <p style="font-size: 14px; margin-bottom: 8px; color: #cbd5e1; max-width: 780px;">עלית לדרגה 20! החלף את המכשף הקיים שלך במכשף חזק יותר (לחץ על כרטיס או הקש <b>1</b>, <b>2</b>, או <b>3</b> במקלדת):</p>
+            <div class="wizard-cards">
                 <!-- Water Wizard -->
                 <div class="wizard-card water" id="card-wizard-water">
-                    <div style="font-size: 32px; margin-bottom: 2px;">🌊</div>
-                    <h3 style="color: #22d3ee; font-size: 16px; margin-bottom: 4px;">מכשף מים [4]</h3>
+                    <div style="font-size: 38px; margin-bottom: 4px;">🌊</div>
+                    <h3 style="color: #38bdf8; font-size: 18px; margin-bottom: 4px;">מכשף מים [1]</h3>
                     <div class="wizard-ability-box">
-                        <b style="color: #67e8f9;">🌊 יכולת חזקה [W / Z] (20 שנ'):</b><br>
-                        <b>"צונאמי"</b> — גל צונאמי ענק שדוחף מפלצות לאחור, מוריד <b>120 נזק</b> ומנקה את כל יריות האויב!
+                        <b style="color: #7dd3fc;">🌊 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
+                        <b>"צונאמי"</b> — גל מים ענק שוטף את כל הזירה, דוחף מפלצות אחורה, גורם נזק כבד ומוחק את כל היריות של המפלצות!
                     </div>
                     <div class="wizard-ability-box">
-                        <b style="color: #a5f3fc;">💧 יכולת חלשה [R / X] (8 שנ'):</b><br>
-                        <b>"זרם מים 4 כיוונים"</b> — יורה 4 זרמי מים חזקים למעלה, למטה ולצדדים שמורידים <b>150 חיים</b>!
+                        <b style="color: #bae6fd;">💧 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
+                        <b>"זרמי מים (4 כיוונים)"</b> — יורה 4 זרמים דקים של מים בבת אחת: למעלה, למטה, ימינה ושמאלה — כל פגיעה מורידה <b>75 חיים</b>!
                     </div>
-                    <button class="btn-wizard-select btn-wizard-water" id="btn-wizard-water">בחר מכשף מים 🌊 [4]</button>
+                    <button class="btn-wizard-select btn-wizard-water" id="btn-wizard-water">החלף למכשף מים 🌊 [מקש 1]</button>
                 </div>
 
                 <!-- Wind Wizard -->
                 <div class="wizard-card wind" id="card-wizard-wind">
-                    <div style="font-size: 32px; margin-bottom: 2px;">🌪️</div>
-                    <h3 style="color: #5eead4; font-size: 16px; margin-bottom: 4px;">מכשף רוח [5]</h3>
+                    <div style="font-size: 38px; margin-bottom: 4px;">🌪️</div>
+                    <h3 style="color: #2dd4bf; font-size: 18px; margin-bottom: 4px;">מכשף רוח [2]</h3>
                     <div class="wizard-ability-box">
-                        <b style="color: #99f6e4;">🌪️ יכולת חזקה [W / Z] (20 שנ'):</b><br>
-                        <b>"טורנדו ענק"</b> — טורנדו סוער ל-5 שניות ששואב ומעיף מפלצות ומוריד להן נזק רוח רצוף!
+                        <b style="color: #5eead4;">🌪️ יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
+                        <b>"טורנדו ענק"</b> — מערבולת רוח ענקית שמסתובבת ברחבי הזירה ל-6 שניות, שואבת מפלצות פנימה, מסחררת ומעיפה אותן עם נזק מתמשך!
                     </div>
                     <div class="wizard-ability-box">
-                        <b style="color: #ccfbf1;">💨 יכולת חלשה [R / X] (8 שנ'):</b><br>
-                        <b>"זינוק רוח"</b> — מעניק מהירות עצומה (<b>פי 2.5 מהירות</b>) למשך <b>3 שניות</b> להתחמקות מהירה!
+                        <b style="color: #99f6e4;">💨 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
+                        <b>"זינוק רוח"</b> — פרץ מהירות אדיר שמכפיל את מהירות התנועה שלך <b>פי 2.5</b> למשך 3 שניות!
                     </div>
-                    <button class="btn-wizard-select btn-wizard-wind" id="btn-wizard-wind">בחר מכשף רוח 🌪️ [5]</button>
+                    <button class="btn-wizard-select btn-wizard-wind" id="btn-wizard-wind">החלף למכשף רוח 🌪️ [מקש 2]</button>
                 </div>
 
                 <!-- Earth Wizard -->
                 <div class="wizard-card earth" id="card-wizard-earth">
-                    <div style="font-size: 32px; margin-bottom: 2px;">🪨</div>
-                    <h3 style="color: #fbbf24; font-size: 16px; margin-bottom: 4px;">מכשף אדמה [6]</h3>
+                    <div style="font-size: 38px; margin-bottom: 4px;">🪨</div>
+                    <h3 style="color: #fbbf24; font-size: 18px; margin-bottom: 4px;">מכשף אדמה [3]</h3>
                     <div class="wizard-ability-box">
-                        <b style="color: #fcd34d;">🌋 יכולת חזקה [W / Z] (20 שנ'):</b><br>
-                        <b>"רעידת אדמה"</b> — מרעיד את כל הלוח, מוריד <b>120 נזק</b> לכל המפלצות ויורה סלעים לכל הכיוונים!
+                        <b style="color: #fcd34d;">🌋 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
+                        <b>"רעידת אדמה"</b> — מרעידה את כל הזירה, גורמת נזק כבד לכל המפלצות על המסך ומעיפה אבנים לכל הכיוונים!
                     </div>
                     <div class="wizard-ability-box">
-                        <b style="color: #fde68a;">🧱 יכולת חלשה [R / X] (8 שנ'):</b><br>
-                        <b>"חומת סלעים"</b> — מציב <b>3 סלעי מגן</b> סביבך למשך <b>6 שניות</b> שחוסמים מפלצות ויריות אויב!
+                        <b style="color: #fde68a;">🪨 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
+                        <b>"חומת סלעים"</b> — מזמנת 3 סלעים גדולים סביבך ל-6 שניות שחוסמים יריות של מפלצות וגם חוסמים מפלצות!
                     </div>
-                    <button class="btn-wizard-select btn-wizard-earth" id="btn-wizard-earth">בחר מכשף אדמה 🪨 [6]</button>
+                    <button class="btn-wizard-select btn-wizard-earth" id="btn-wizard-earth">החלף למכשף אדמה 🪨 [מקש 3]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wizard Tier 3 Replacement Modal Overlay (דרגה 30: החלף מכשף 2) -->
+    <div id="wizard-tier3-modal-overlay" class="hidden">
+        <div id="wizard-tier3-modal">
+            <h1 style="font-size: 28px; color: #c084fc; margin-bottom: 4px;">⚡🧙‍♂️ החלף מכשף 2 - דרגה 30!</h1>
+            <p style="font-size: 14px; margin-bottom: 8px; color: #cbd5e1; max-width: 780px;">עלית לדרגה 30! החלף את המכשף הקיים שלך במכשף עילית חזק עוד יותר (לחץ על כרטיס או הקש <b>1</b>, <b>2</b>, או <b>3</b> במקלדת):</p>
+            <div class="wizard-cards">
+                <!-- Tech Wizard -->
+                <div class="wizard-card tech" id="card-wizard-tech">
+                    <div style="font-size: 38px; margin-bottom: 4px;">🤖</div>
+                    <h3 style="color: #22d3ee; font-size: 18px; margin-bottom: 4px;">מכשף טכנולוגיה [1]</h3>
+                    <div class="wizard-ability-box">
+                        <b style="color: #67e8f9;">🔫 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
+                        <b>"תותח אוטומטי"</b> — מציב על הלוח תותח לייזר אוטומטי שיורה בקצב מהיר על מפלצות למשך 10 שניות!
+                    </div>
+                    <div class="wizard-ability-box">
+                        <b style="color: #a5f3fc;">⚡ יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
+                        <b>"פצצת EMP"</b> — גל אלקטרומגנטי שמשתק את הירי של כל המפלצות היורות למשך 4 שניות!
+                    </div>
+                    <button class="btn-wizard-select btn-wizard-tech" id="btn-wizard-tech">החלף למכשף טכנולוגיה 🤖 [מקש 1]</button>
+                </div>
+
+                <!-- Necromancer Wizard -->
+                <div class="wizard-card necromancer" id="card-wizard-necromancer">
+                    <div style="font-size: 38px; margin-bottom: 4px;">💀</div>
+                    <h3 style="color: #c084fc; font-size: 18px; margin-bottom: 4px;">מכשף שלדים [2]</h3>
+                    <div class="wizard-ability-box">
+                        <b style="color: #d8b4fe;">💀 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
+                        <b>"צבא אל-מתים"</b> — מזמן 4 שלדים זמניים ל-12 שניות שנלחמים במפלצות ועוזרים לך לחסל אותן!
+                    </div>
+                    <div class="wizard-ability-box">
+                        <b style="color: #e9d5ff;">👻 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
+                        <b>"שאיבת נשמה"</b> — גונב <b>40 חיים</b> מהמפלצת הקרובה ביותר ומרפא אותך ב-<b>+40 חיים</b>!
+                    </div>
+                    <button class="btn-wizard-select btn-wizard-necromancer" id="btn-wizard-necromancer">החלף למכשף שלדים 💀 [מקש 2]</button>
+                </div>
+
+                <!-- Alchemy Wizard -->
+                <div class="wizard-card alchemy" id="card-wizard-alchemy">
+                    <div style="font-size: 38px; margin-bottom: 4px;">🧪</div>
+                    <h3 style="color: #a3e635; font-size: 18px; margin-bottom: 4px;">מכשף אלכימאי [3]</h3>
+                    <div class="wizard-ability-box">
+                        <b style="color: #bef264;">⚗️ יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
+                        <b>"שיקוי ענקים"</b> — למשך 7 שניות <b>הנזק וקצב הירי שלך מוכפלים פי 2 (x2)</b>!
+                    </div>
+                    <div class="wizard-ability-box">
+                        <b style="color: #d9f99d;">🧪 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
+                        <b>"בקבוק שיקוי אקראי"</b> — האטה / הקפאה / פיצוץ (<b>עובדים רק על מפלצות!</b>) או ריפוי (<b>עובד רק על עצמך!</b>).
+                    </div>
+                    <button class="btn-wizard-select btn-wizard-alchemy" id="btn-wizard-alchemy">החלף למכשף אלכימאי 🧪 [מקש 3]</button>
                 </div>
             </div>
         </div>
@@ -2955,6 +3001,8 @@ const upgradeModal = document.getElementById('upgrade-modal');
 const upgradeOptionsContainer = document.getElementById('upgrade-options');
 const wizardModal = document.getElementById('wizard-modal');
 const wizardModalOverlay = document.getElementById('wizard-modal-overlay');
+const wizardTier2ModalOverlay = document.getElementById('wizard-tier2-modal-overlay');
+const wizardTier3ModalOverlay = document.getElementById('wizard-tier3-modal-overlay');
 const abilitiesHud = document.getElementById('abilities-hud');
 
 // רכיבי מערכת צ'אט משחק ודילוג גלים
@@ -3090,9 +3138,12 @@ const WEAPONS_CATALOG = [
     }
 ];
 
-// Wizard Class & Abilities System (דרגה 12)
-let wizardClass = null; // null, 'fire', 'ice', 'plant', 'water', 'wind', 'earth'
+// Wizard Class & Abilities System (דרגה 12, דרגה 20 - החלף מכשף, דרגה 30 - החלף מכשף 2)
+let wizardClass = null; // null, 'fire', 'ice', 'plant', 'water', 'wind', 'earth', 'tech', 'necromancer', 'alchemy'
 let wizardClassChosen = false;
+let wizardTier2Chosen = false;
+let wizardTier3Chosen = false;
+let activeWizardSelectTier = 1; // 1 = דרגה 12, 2 = דרגה 20, 3 = דרגה 30
 let strongCooldownTimer = 0;
 const STRONG_COOLDOWN_MAX = 20 * 60; // 20s = 1200 frames
 let weakCooldownTimer = 0;
@@ -3102,12 +3153,21 @@ let iceWallTimer = 0;          // 5s ice barrier
 let thornTraps = [];           // ThornTrap array
 let fireShockwaves = [];       // FireShockwave array
 let homingFireballs = [];      // HomingFireball array
-let tsunamiWaves = [];         // TsunamiWave array (מכשף מים)
-let waterJets = [];            // WaterJet array (מכשף מים - 4 כיוונים 150 נזק)
-let windTornadoes = [];        // WindTornado array (מכשף רוח)
-let windSurgeTimer = 0;        // 3s = 180 frames 2.5x speed (מכשף רוח)
-let earthRocks = [];           // EarthRockWall array (מכשף אדמה - 3 סלעים 6 שניות)
-let earthQuakeRocks = [];      // EarthQuakeBoulder array (מכשף אדמה - סלעים מעופפים)
+
+// Tier 2 & Tier 3 Wizard Abilities state
+let waterJets = [];            // מכשף מים (חלשה): 4 זרמי מים דקים (75 נזק)
+let tsunamiWaves = [];         // מכשף מים (חזקה): צונאמי ענק
+let tornadoes = [];            // מכשף רוח (חזקה): טורנדו ענק
+let windRushTimer = 0;         // מכשף רוח (חלשה): זינוק רוח (x2.5 מהירות ל-3 שניות)
+let flyingRocks = [];          // מכשף אדמה (חזקה): אבנים עפות מרעידת אדמה
+let rockWalls = [];            // מכשף אדמה (חלשה): 3 סלעים מגנים ל-6 שניות
+let techTurrets = [];          // מכשף טכנולוגיה (חזקה): תותח לייזר אוטומטי ל-10 שניות
+let techLasers = [];           // קרני לייזר של התותח האוטומטי
+let empWaves = [];             // גלי EMP חזותיים
+let skeletonAllies = [];       // מכשף שלדים (חזקה): 4 שלדים בני-ברית ל-12 שניות
+let soulSiphonBeams = [];      // מכשף שלדים (חלשה): קרן שאיבת נשמה
+let giantPotionTimer = 0;      // מכשף אלכימאי (חזקה): שיקוי ענקים (x2 נזק ו-x2 קצב ירי ל-7 שניות)
+let alchemyEffects = [];       // אפקטים חזותיים של שיקויי האלכימאי
 
 let currentWave = 1;
 const MAX_WAVES = 50;
@@ -3792,7 +3852,8 @@ function toggleArrowsLink(forceState) {
 }
 
 function getPlayerFireDelay() {
-    return Math.max(3, Math.round(upgrades.fireDelay / playerFireRateMultiplierSetting));
+    const giantMult = (typeof giantPotionTimer !== 'undefined' && giantPotionTimer > 0) ? 2.0 : 1.0;
+    return Math.max(2, Math.round(upgrades.fireDelay / (playerFireRateMultiplierSetting * giantMult)));
 }
 
 /* -------------------------------------------------------------
@@ -3988,17 +4049,18 @@ class Player {
 
         // השפעת סכנות וסביבה (דיונות חול מאיטות, קרח מאיץ, סלעי מחסה)
         let biomeSpeedMultiplier = 1.0;
+        if (typeof windRushTimer !== 'undefined' && windRushTimer > 0) {
+            biomeSpeedMultiplier *= 2.5;
+            if (Math.random() < 0.65) {
+                particles.push(new Particle(this.x, this.y, '#2dd4bf', 3.2, 1.8, 14));
+                particles.push(new Particle(this.x, this.y, '#ccfbf1', 2.2, 1.2, 10));
+            }
+        }
         if (this.steamBoostTimer > 0) {
             this.steamBoostTimer--;
             biomeSpeedMultiplier *= 2.0;
             if (Math.random() < 0.45) {
                 particles.push(new Particle(this.x, this.y, '#f1f5f9', 3.0, 1.5, 14));
-            }
-        }
-        if (windSurgeTimer > 0) {
-            biomeSpeedMultiplier *= 2.5;
-            if (Math.random() < 0.65) {
-                particles.push(new Particle(this.x, this.y, '#5eead4', 3.2, 1.8, 14));
             }
         }
         this.inShadow = false;
@@ -4119,7 +4181,8 @@ class Player {
     }
 
     attack() {
-        const speedMult = playerArrowSpeedMultiplierSetting * playerFireRateMultiplierSetting * (upgrades.arrowSpeed / 8.0) * (upgrades.fireRate || 1.0);
+        const giantRateMult = (typeof giantPotionTimer !== 'undefined' && giantPotionTimer > 0) ? 2.0 : 1.0;
+        const speedMult = playerArrowSpeedMultiplierSetting * playerFireRateMultiplierSetting * (upgrades.arrowSpeed / 8.0) * (upgrades.fireRate || 1.0) * giantRateMult;
 
         if (currentWeapon === 'sword') {
             this.swingSword(speedMult);
@@ -4249,7 +4312,8 @@ class Player {
         if (currentWeapon !== 'sword') return;
 
         // מדד נזק הקשת ושדרוגי חיצים מכפילים ישירות את נזק החרב!
-        const dmgMult = playerArrowDamageMultiplierSetting * (upgrades.arrowDamage / 20.0);
+        const giantDmgMult = (typeof giantPotionTimer !== 'undefined' && giantPotionTimer > 0) ? 2.0 : 1.0;
+        const dmgMult = playerArrowDamageMultiplierSetting * (upgrades.arrowDamage / 20.0) * giantDmgMult;
         const bladeLen = this.radius * 4.6; // חרב ענקית - מוארכת פי 2 (טווח עצום פי 2)!
         const baseSwing = 20;
         const basePassive = 5;
@@ -4376,7 +4440,8 @@ class Player {
         sfx.playGunshot();
 
         // רובה: 20 נזק, חודר דרך כל המפלצות, ללא שריפה
-        const dmgMult = playerArrowDamageMultiplierSetting * (upgrades.arrowDamage / 20.0);
+        const giantDmgMult = (typeof giantPotionTimer !== 'undefined' && giantPotionTimer > 0) ? 2.0 : 1.0;
+        const dmgMult = playerArrowDamageMultiplierSetting * (upgrades.arrowDamage / 20.0) * giantDmgMult;
         const bulletDmg = Math.max(1, Math.round(20 * dmgMult)); // 20 נזק בסיס
         const bulletSpeed = 12.0 * playerArrowSpeedMultiplierSetting;
 
@@ -4424,7 +4489,8 @@ class Player {
 
         const spread = 0.16;
         const arrowSpd = upgrades.arrowSpeed * playerArrowSpeedMultiplierSetting;
-        const arrowDmg = Math.max(1, Math.round(upgrades.arrowDamage * playerArrowDamageMultiplierSetting));
+        const giantDmgMult = (typeof giantPotionTimer !== 'undefined' && giantPotionTimer > 0) ? 2.0 : 1.0;
+        const arrowDmg = Math.max(1, Math.round(upgrades.arrowDamage * playerArrowDamageMultiplierSetting * giantDmgMult));
 
         for (let i = 0; i < count; i++) {
             const offset = (count > 1) ? (i - (count - 1) / 2) * spread : 0;
@@ -4504,23 +4570,70 @@ class Player {
             bowColor = '#84cc16';
             wizardLabel = '🌿 מכשף צמחים';
         } else if (wizardClass === 'water') {
-            bodyColor = '#0891b2';
-            strokeColor = '#22d3ee';
-            hatColor = '#164e63';
-            bowColor = '#38bdf8';
+            bodyColor = '#0369a1';
+            strokeColor = '#38bdf8';
+            hatColor = '#082f49';
+            bowColor = '#0ea5e9';
             wizardLabel = '🌊 מכשף מים';
         } else if (wizardClass === 'wind') {
             bodyColor = '#0d9488';
             strokeColor = '#5eead4';
-            hatColor = '#115e59';
-            bowColor = '#99f6e4';
+            hatColor = '#134e4a';
+            bowColor = '#2dd4bf';
             wizardLabel = '🌪️ מכשף רוח';
         } else if (wizardClass === 'earth') {
             bodyColor = '#b45309';
             strokeColor = '#fbbf24';
-            hatColor = '#78350f';
+            hatColor = '#451a03';
             bowColor = '#d97706';
             wizardLabel = '🪨 מכשף אדמה';
+        } else if (wizardClass === 'tech') {
+            bodyColor = '#0891b2';
+            strokeColor = '#22d3ee';
+            hatColor = '#164e63';
+            bowColor = '#67e8f9';
+            wizardLabel = '🤖 מכשף טכנולוגיה';
+        } else if (wizardClass === 'necromancer') {
+            bodyColor = '#7e22ce';
+            strokeColor = '#c084fc';
+            hatColor = '#3b0764';
+            bowColor = '#e879f9';
+            wizardLabel = '💀 מכשף שלדים';
+        } else if (wizardClass === 'alchemy') {
+            bodyColor = '#65a30d';
+            strokeColor = '#bef264';
+            hatColor = '#365314';
+            bowColor = '#a3e635';
+            wizardLabel = '🧪 מכשף אלכימאי';
+        }
+
+        // הילות אקטיביות של זינוק רוח ושיקוי ענקים
+        if (typeof windRushTimer !== 'undefined' && windRushTimer > 0) {
+            ctx.save();
+            ctx.strokeStyle = '#5eead4';
+            ctx.shadowColor = '#2dd4bf';
+            ctx.shadowBlur = 18;
+            ctx.lineWidth = 3;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath();
+            ctx.arc(0, 0, this.radius + 11, (typeof frameCount !== 'undefined' ? frameCount : 0) * 0.18, (typeof frameCount !== 'undefined' ? frameCount : 0) * 0.18 + Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+        if (typeof giantPotionTimer !== 'undefined' && giantPotionTimer > 0) {
+            ctx.save();
+            ctx.strokeStyle = '#a3e635';
+            ctx.shadowColor = '#bef264';
+            ctx.shadowBlur = 22;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, this.radius + 12 + Math.sin((typeof frameCount !== 'undefined' ? frameCount : 0) * 0.25) * 3, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#bef264';
+            ctx.font = 'bold 10px Tahoma';
+            ctx.textAlign = 'center';
+            ctx.fillText(`⚗️ x2 (${Math.ceil(giantPotionTimer / 60)}s)`, 0, this.radius + 18);
+            ctx.restore();
         }
 
         if (wizardLabel) {
@@ -5845,130 +5958,49 @@ class ThornTrap {
     }
 }
 
-// יכולת חזקה [W/Z]: גל צונאמי ענק (מכשף מים)
-class TsunamiWave {
-    constructor(x, y) {
-        this.x = x;
-        this.y = y;
-        this.radius = 22;
-        this.maxRadius = 460;
-        this.speed = 9.5;
-        this.hitMonsters = new Set();
-        this.alive = true;
-    }
+// ===== יכולות מכשפים דרגה 20 (מים, רוח, אדמה) ודרגה 30 (טכנולוגיה, שלדים, אלכימאי) =====
 
-    update() {
-        this.radius += this.speed;
-        if (this.radius >= this.maxRadius) {
-            this.alive = false;
-        }
-
-        // קצף וטיפות מים לאורך הגל
-        for (let i = 0; i < 5; i++) {
-            const a = Math.random() * Math.PI * 2;
-            const px = this.x + Math.cos(a) * this.radius;
-            const py = this.y + Math.sin(a) * this.radius;
-            particles.push(new Particle(px, py, i % 2 === 0 ? '#22d3ee' : '#e0f2fe', 3.5, 1.0, 14));
-        }
-
-        // ניקוי כל יריות האויב שנוגעות בגל הצונאמי
-        for (let i = monsterBullets.length - 1; i >= 0; i--) {
-            const b = monsterBullets[i];
-            if (!b.alive) continue;
-            const distB = Math.hypot(b.x - this.x, b.y - this.y);
-            if (distB <= this.radius + 24) {
-                b.alive = false;
-                particles.push(new Particle(b.x, b.y, '#67e8f9', 3.0, 1.5, 12));
-            }
-        }
-
-        // דחיפה חזקה לאחור + 120 נזק מים לכל מפלצת
-        for (let j = 0; j < monsters.length; j++) {
-            const m = monsters[j];
-            if (!m.alive || this.hitMonsters.has(m)) continue;
-            const dx = m.x - this.x;
-            const dy = m.y - this.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < this.radius + m.radius + 10) {
-                this.hitMonsters.add(m);
-                const pushAngle = Math.atan2(dy, dx);
-                const pushForce = 115;
-                m.x = Math.max(m.radius, Math.min(canvas.width - m.radius, m.x + Math.cos(pushAngle) * pushForce));
-                m.y = Math.max(m.radius, Math.min(canvas.height - m.radius, m.y + Math.sin(pushAngle) * pushForce));
-                m.takeDamage(120);
-                addFloatingText(m.x, m.y - 18, "צונאמי! -120 🌊", "#22d3ee");
-                for (let k = 0; k < 10; k++) {
-                    particles.push(new Particle(m.x, m.y, '#38bdf8', 3.5, 2.2, 16));
-                }
-            }
-        }
-    }
-
-    draw() {
-        const alpha = Math.max(0.15, 1 - (this.radius / this.maxRadius) * 0.75);
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.strokeStyle = '#0284c7';
-        ctx.shadowColor = '#22d3ee';
-        ctx.shadowBlur = 20;
-        ctx.lineWidth = 14;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#67e8f9';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius + 3, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#f0f9ff';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius + 6, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-    }
-}
-
-// יכולת חלשה [R/X]: זרם מים (4 כיוונים - למעלה, למטה, ימינה, שמאלה) שמוריד 150 חיים (מכשף מים)
+// מכשף מים (יכולת חלשה): זרם מים דק (למעלה, למטה, ימינה, שמאלה) — מוריד בדיוק 75 חיים!
 class WaterJet {
     constructor(x, y, angle) {
         this.x = x;
         this.y = y;
         this.angle = angle;
-        this.speed = 13.5;
-        this.radius = 16;
-        this.damage = 150;
-        this.life = 90;
+        this.dx = Math.cos(angle);
+        this.dy = Math.sin(angle);
+        this.speed = 15.5;
+        this.length = 44;
+        this.width = 5; // זרם דק!
+        this.damage = 75;
         this.hitMonsters = new Set();
         this.alive = true;
     }
 
     update() {
-        this.x += Math.cos(this.angle) * this.speed;
-        this.y += Math.sin(this.angle) * this.speed;
-        this.life--;
+        this.x += this.dx * this.speed;
+        this.y += this.dy * this.speed;
 
-        if (this.life <= 0 || this.x < -40 || this.x > canvas.width + 40 || this.y < -40 || this.y > canvas.height + 40) {
+        if (this.x < -80 || this.x > canvas.width + 80 || this.y < -80 || this.y > canvas.height + 80) {
             this.alive = false;
             return;
         }
 
-        if (Math.random() < 0.7) {
-            particles.push(new Particle(this.x, this.y, Math.random() < 0.5 ? '#22d3ee' : '#e0f2fe', 3.0, 1.2, 12));
+        if (Math.random() < 0.45) {
+            particles.push(new Particle(this.x, this.y, '#38bdf8', 2.0, 0.8, 10));
         }
 
+        const tailX = this.x - this.dx * this.length;
+        const tailY = this.y - this.dy * this.length;
         for (let j = 0; j < monsters.length; j++) {
             const m = monsters[j];
             if (!m.alive || this.hitMonsters.has(m)) continue;
-            const dist = Math.hypot(m.x - this.x, m.y - this.y);
-            if (dist < m.radius + this.radius + 4) {
+            const d = distToSegment({ x: tailX, y: tailY }, { x: this.x, y: this.y }, { x: m.x, y: m.y });
+            if (d <= m.radius + 6) {
                 this.hitMonsters.add(m);
-                m.takeDamage(this.damage);
-                addFloatingText(m.x, m.y - 18, `זרם מים! -${this.damage} 💧`, "#22d3ee");
-                for (let k = 0; k < 10; k++) {
-                    particles.push(new Particle(m.x, m.y, '#06b6d4', 3.5, 2.4, 16));
+                m.takeDamage(this.damage); // בדיוק 75 חיים!
+                addFloatingText(m.x, m.y - 18, `זרם מים: -75 💧`, "#38bdf8");
+                for (let p = 0; p < 8; p++) {
+                    particles.push(new Particle(m.x, m.y, '#7dd3fc', 2.8, 1.8, 14));
                 }
             }
         }
@@ -5978,55 +6010,131 @@ class WaterJet {
         ctx.save();
         ctx.translate(this.x, this.y);
         ctx.rotate(this.angle);
-
-        // שובל זרם מים ארוך ובוהק
-        const grad = ctx.createLinearGradient(-46, 0, 18, 0);
-        grad.addColorStop(0, 'rgba(6, 182, 212, 0)');
-        grad.addColorStop(0.55, 'rgba(34, 211, 238, 0.85)');
+        const grad = ctx.createLinearGradient(-this.length, 0, 0, 0);
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.05)');
+        grad.addColorStop(0.5, '#0ea5e9');
         grad.addColorStop(1, '#e0f2fe');
-
-        ctx.shadowColor = '#22d3ee';
-        ctx.shadowBlur = 14;
-        ctx.fillStyle = grad;
+        ctx.strokeStyle = grad;
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 12;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = this.width;
         ctx.beginPath();
-        ctx.moveTo(-46, -6);
-        ctx.lineTo(10, -13);
-        ctx.arc(10, 0, 13, -Math.PI / 2, Math.PI / 2);
-        ctx.lineTo(-46, 6);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(-this.length, 0);
+        ctx.lineTo(0, 0);
+        ctx.stroke();
 
-        // קצף לבן בחזית הזרם
-        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(12, 0, 6, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(-this.length * 0.55, 0);
+        ctx.lineTo(0, 0);
+        ctx.stroke();
         ctx.restore();
     }
 }
 
-// יכולת חזקה [W/Z]: טורנדו ענק שרודף, שואב ומעיף מפלצות (מכשף רוח)
-class WindTornado {
+// מכשף מים (יכולת חזקה): צונאמי ענק שוטף את המסך, דוחף מפלצות אחורה, גורם נזק ומוחק יריות!
+class TsunamiWave {
+    constructor(dir = 1) {
+        this.dir = dir >= 0 ? 1 : -1;
+        this.x = this.dir === 1 ? -60 : canvas.width + 60;
+        this.width = 75;
+        this.speed = 11.5;
+        this.hitMonsters = new Set();
+        this.alive = true;
+    }
+
+    update() {
+        this.x += this.dir * this.speed;
+        if ((this.dir === 1 && this.x > canvas.width + 100) || (this.dir === -1 && this.x < -100)) {
+            this.alive = false;
+            return;
+        }
+
+        // קצף מים לאורך הגל
+        for (let i = 0; i < 4; i++) {
+            particles.push(new Particle(this.x + (Math.random() - 0.5) * 30, Math.random() * canvas.height, '#bae6fd', 3.5, 1.5, 16));
+        }
+
+        // מחיקת כל היריות של המפלצות שנוגעות בגל (וגם ניקוי כל היריות במסך בהדרגה)
+        for (let i = monsterBullets.length - 1; i >= 0; i--) {
+            const b = monsterBullets[i];
+            if (Math.abs(b.x - this.x) < this.width * 0.9) {
+                b.alive = false;
+                particles.push(new Particle(b.x, b.y, '#7dd3fc', 2.5, 1.2, 12));
+            }
+        }
+
+        // דחיפה ונזק כבד למפלצות
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            if (Math.abs(m.x - this.x) < this.width * 0.7 + m.radius) {
+                // דחיפה רציפה אחורה בכיוון הגל
+                m.x += this.dir * 13;
+                m.x = Math.max(m.radius, Math.min(canvas.width - m.radius, m.x));
+                if (!this.hitMonsters.has(m)) {
+                    this.hitMonsters.add(m);
+                    const waveDmg = Math.max(120, Math.round(m.maxHp * 0.45));
+                    m.takeDamage(waveDmg);
+                    addFloatingText(m.x, m.y - 20, `צונאמי! -${waveDmg} 🌊`, "#38bdf8");
+                }
+            }
+        }
+    }
+
+    draw() {
+        ctx.save();
+        const grad = ctx.createLinearGradient(this.x - this.dir * this.width, 0, this.x + this.dir * 25, 0);
+        grad.addColorStop(0, 'rgba(3, 105, 161, 0.0)');
+        grad.addColorStop(0.55, 'rgba(14, 165, 233, 0.72)');
+        grad.addColorStop(0.88, 'rgba(125, 211, 252, 0.9)');
+        grad.addColorStop(1, 'rgba(240, 249, 255, 0.95)');
+        ctx.fillStyle = grad;
+        const leftX = this.dir === 1 ? this.x - this.width : this.x - 25;
+        ctx.fillRect(leftX, 0, this.width + 25, canvas.height);
+
+        // קו קצף גלי בחזית הצונאמי
+        ctx.strokeStyle = '#ffffff';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        for (let y = 0; y <= canvas.height; y += 22) {
+            const wx = this.x + this.dir * (14 + Math.sin(y * 0.06 + (typeof frameCount !== 'undefined' ? frameCount : 0) * 0.25) * 10);
+            if (y === 0) ctx.moveTo(wx, y);
+            else ctx.lineTo(wx, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+
+// מכשף רוח (יכולת חזקה): טורנדו ענק מסתובב בזירה, שואב מפלצות ומעיף אותן!
+class GiantTornado {
     constructor(x, y) {
         this.x = x;
         this.y = y;
-        this.radius = 40;
-        this.pullRadius = 190;
-        this.speed = 3.2;
-        this.life = 300; // 5 שניות
-        this.tick = 0;
+        this.radius = 48;
+        this.pullRadius = 185;
+        this.life = 360; // 6 שניות
+        this.maxLife = 360;
+        this.vx = (Math.random() - 0.5) * 4;
+        this.vy = (Math.random() - 0.5) * 4;
+        this.tickCounter = 0;
         this.alive = true;
     }
 
     update() {
         this.life--;
-        this.tick++;
+        this.tickCounter++;
         if (this.life <= 0) {
             this.alive = false;
             return;
         }
 
-        // מעקב אחרי המפלצת הקרובה ביותר
+        // נמשך בעדינות לכיוון המפלצת הקרובה ביותר כדי לנקות את הזירה
         let target = null;
         let minDist = Infinity;
         for (let j = 0; j < monsters.length; j++) {
@@ -6035,207 +6143,99 @@ class WindTornado {
             const d = Math.hypot(m.x - this.x, m.y - this.y);
             if (d < minDist) { minDist = d; target = m; }
         }
+        if (target && minDist > 10) {
+            this.vx += ((target.x - this.x) / minDist) * 0.28;
+            this.vy += ((target.y - this.y) / minDist) * 0.28;
+        }
+        const spd = Math.hypot(this.vx, this.vy);
+        if (spd > 4.2) {
+            this.vx = (this.vx / spd) * 4.2;
+            this.vy = (this.vy / spd) * 4.2;
+        }
+        this.x += this.vx;
+        this.y += this.vy;
 
-        if (target && minDist > 12) {
-            this.x += ((target.x - this.x) / minDist) * this.speed;
-            this.y += ((target.y - this.y) / minDist) * this.speed;
-        } else {
-            this.x += Math.cos(this.tick * 0.05) * 1.8;
-            this.y += Math.sin(this.tick * 0.05) * 1.8;
+        if (this.x < 50 || this.x > canvas.width - 50) this.vx *= -1;
+        if (this.y < 50 || this.y > canvas.height - 50) this.vy *= -1;
+        this.x = Math.max(45, Math.min(canvas.width - 45, this.x));
+        this.y = Math.max(45, Math.min(canvas.height - 45, this.y));
+
+        if (Math.random() < 0.55) {
+            const a = Math.random() * Math.PI * 2;
+            const d = Math.random() * this.radius;
+            particles.push(new Particle(this.x + Math.cos(a) * d, this.y + Math.sin(a) * d, '#5eead4', 2.4, 1.5, 14));
         }
 
-        this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x));
-        this.y = Math.max(this.radius, Math.min(canvas.height - this.radius, this.y));
-
-        // חלקיקי רוח מסתובבים
-        if (Math.random() < 0.7) {
-            const a = this.tick * 0.35 + Math.random() * Math.PI * 2;
-            const pr = 10 + Math.random() * 45;
-            particles.push(new Particle(this.x + Math.cos(a) * pr, this.y + Math.sin(a) * pr, '#99f6e4', 2.8, 1.4, 14));
-        }
-
-        // שאיבה, סיבוב והעפה של מפלצות + נזק רוח רצוף
-        const doDamageTick = (this.tick % 20 === 0);
+        // שאיבה, סחרור והעפה של מפלצות + נזק מתמשך
         for (let j = 0; j < monsters.length; j++) {
             const m = monsters[j];
             if (!m.alive) continue;
             const dx = this.x - m.x;
             const dy = this.y - m.y;
             const dist = Math.hypot(dx, dy);
-            if (dist < this.pullRadius + m.radius) {
-                const angle = Math.atan2(dy, dx);
-                const pullStrength = 3.8 * (1 - dist / (this.pullRadius + m.radius + 30)) + 1.2;
-                // שאיבה למרכז + סיבוב טנגנציאלי
-                const swirlAngle = angle + Math.PI / 2;
-                m.x += Math.cos(angle) * pullStrength + Math.cos(swirlAngle) * 3.2;
-                m.y += Math.sin(angle) * pullStrength + Math.sin(swirlAngle) * 3.2;
+            if (dist < this.pullRadius && dist > 1) {
+                const pullStrength = (1 - dist / this.pullRadius) * 6.5 + 1.8;
+                // משיכה פנימה + סיבוב טנגנציאלי
+                const nx = dx / dist;
+                const ny = dy / dist;
+                m.x += nx * pullStrength - ny * 4.5;
+                m.y += ny * pullStrength + nx * 4.5;
                 m.x = Math.max(m.radius, Math.min(canvas.width - m.radius, m.x));
                 m.y = Math.max(m.radius, Math.min(canvas.height - m.radius, m.y));
 
-                if (doDamageTick && dist < this.radius + m.radius + 45) {
-                    const dmg = 35;
+                if (dist < this.radius + m.radius + 14 && this.tickCounter % 15 === 0) {
+                    const dmg = Math.max(45, Math.round(upgrades.arrowDamage * 1.6));
                     m.takeDamage(dmg);
-                    addFloatingText(m.x, m.y - 16, `טורנדו! -${dmg} 🌪️`, "#5eead4");
+                    // העפה החוצה בסוף הסיבוב
+                    if (Math.random() < 0.35) {
+                        const flingA = Math.random() * Math.PI * 2;
+                        m.x = Math.max(m.radius, Math.min(canvas.width - m.radius, m.x + Math.cos(flingA) * 55));
+                        m.y = Math.max(m.radius, Math.min(canvas.height - m.radius, m.y + Math.sin(flingA) * 55));
+                    }
                 }
             }
         }
     }
 
     draw() {
-        const rot = this.tick * 0.22;
-        const alpha = this.life < 40 ? this.life / 40 : 1;
         ctx.save();
         ctx.translate(this.x, this.y);
+        const t = (typeof frameCount !== 'undefined' ? frameCount : 0) * 0.22;
+        const alpha = Math.min(1, this.life / 40);
         ctx.globalAlpha = alpha;
 
-        // הילת רוח חיצונית
-        ctx.strokeStyle = 'rgba(94, 234, 212, 0.35)';
+        // שדה שאיבה חיצוני עדין
+        ctx.strokeStyle = 'rgba(45, 212, 191, 0.25)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(0, 0, this.pullRadius * 0.55, rot, rot + Math.PI * 1.4);
+        ctx.arc(0, 0, this.pullRadius * 0.65, 0, Math.PI * 2);
         ctx.stroke();
 
-        // טבעות ספירלה מסתובבות
-        const rings = [
-            { r: 44, w: 4, c: '#14b8a6', offset: 0 },
-            { r: 32, w: 4.5, c: '#5eead4', offset: 1.1 },
-            { r: 21, w: 4, c: '#ccfbf1', offset: 2.3 },
-            { r: 10, w: 3, c: '#ffffff', offset: 3.5 }
-        ];
-        ctx.shadowColor = '#2dd4bf';
-        ctx.shadowBlur = 14;
-        for (const ring of rings) {
-            ctx.strokeStyle = ring.c;
-            ctx.lineWidth = ring.w;
+        // טבעות ספירלה של הטורנדו
+        for (let ring = 0; ring < 5; ring++) {
+            const r = 14 + ring * 10;
+            ctx.strokeStyle = ring % 2 === 0 ? '#5eead4' : '#ccfbf1';
+            ctx.shadowColor = '#14b8a6';
+            ctx.shadowBlur = 14;
+            ctx.lineWidth = 4 - ring * 0.5;
             ctx.beginPath();
-            ctx.arc(0, 0, ring.r, rot + ring.offset, rot + ring.offset + Math.PI * 1.45);
+            ctx.arc(0, 0, r, t + ring * 1.1, t + ring * 1.1 + Math.PI * 1.45);
             ctx.stroke();
         }
         ctx.restore();
     }
 }
 
-// יכולת חלשה [R/X]: חומת סלעים - 3 סלעים שחוסמים מפלצות ויריות אויב למשך 6 שניות (מכשף אדמה)
-class EarthRockWall {
-    constructor(x, y) {
-        this.x = x;
-        this.y = y;
-        this.radius = 28;
-        this.life = 360; // 6 שניות
-        this.maxLife = 360;
-        this.alive = true;
-    }
-
-    update() {
-        this.life--;
-        if (this.life <= 0) {
-            this.alive = false;
-            for (let i = 0; i < 10; i++) {
-                particles.push(new Particle(this.x, this.y, '#a16207', 3.0, 1.8, 16));
-            }
-            return;
-        }
-
-        // חסימת מפלצות
-        for (let j = 0; j < monsters.length; j++) {
-            const m = monsters[j];
-            if (!m.alive) continue;
-            const dx = m.x - this.x;
-            const dy = m.y - this.y;
-            const dist = Math.hypot(dx, dy);
-            const minDist = this.radius + m.radius;
-            if (dist < minDist) {
-                const angle = Math.atan2(dy, dx);
-                m.x = Math.max(m.radius, Math.min(canvas.width - m.radius, this.x + Math.cos(angle) * minDist));
-                m.y = Math.max(m.radius, Math.min(canvas.height - m.radius, this.y + Math.sin(angle) * minDist));
-            }
-        }
-
-        // חסימת יריות אויב
-        for (let i = monsterBullets.length - 1; i >= 0; i--) {
-            const b = monsterBullets[i];
-            if (!b.alive) continue;
-            const distB = Math.hypot(b.x - this.x, b.y - this.y);
-            if (distB < this.radius + (b.radius || 5)) {
-                b.alive = false;
-                for (let k = 0; k < 5; k++) {
-                    particles.push(new Particle(b.x, b.y, '#d97706', 2.6, 1.6, 12));
-                }
-            }
-        }
-    }
-
-    draw() {
-        const alpha = this.life < 60 ? Math.max(0.25, this.life / 60) : 1;
-        ctx.save();
-        ctx.translate(this.x, this.y);
-        ctx.globalAlpha = alpha;
-
-        // צל סלע
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        ctx.beginPath();
-        ctx.ellipse(3, 8, this.radius * 0.95, this.radius * 0.65, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // מצולע סלע טבעי
-        const pts = [
-            [-0.95, -0.2], [-0.55, -0.88], [0.25, -0.95], [0.92, -0.45],
-            [0.95, 0.35], [0.45, 0.9], [-0.45, 0.88], [-0.92, 0.45]
-        ];
-        ctx.fillStyle = '#78716c';
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        pts.forEach((p, idx) => {
-            const px = p[0] * this.radius;
-            const py = p[1] * this.radius;
-            if (idx === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-        });
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // הדגשה עליונה וסדקים בסלע
-        ctx.fillStyle = '#a8a29e';
-        ctx.beginPath();
-        ctx.moveTo(-12, -16);
-        ctx.lineTo(8, -18);
-        ctx.lineTo(14, -4);
-        ctx.lineTo(-8, -2);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.strokeStyle = '#44403c';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-8, 2);
-        ctx.lineTo(2, 10);
-        ctx.lineTo(11, 5);
-        ctx.stroke();
-
-        // מד זמן עדין מסביב לסלע
-        const pct = this.life / this.maxLife;
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, this.radius + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
-        ctx.stroke();
-        ctx.restore();
-    }
-}
-
-// סלע מעופף מתוך רעידת אדמה (מכשף אדמה)
-class EarthQuakeBoulder {
+// מכשף אדמה (יכולת חזקה): אבן עפה מרעידת אדמה לכל הכיוונים
+class FlyingRock {
     constructor(x, y, angle) {
         this.x = x;
         this.y = y;
         this.angle = angle;
-        this.speed = 9.0;
+        this.speed = 9.5;
         this.radius = 12;
-        this.damage = 85;
-        this.life = 75;
         this.rot = Math.random() * Math.PI * 2;
+        this.damage = Math.max(85, Math.round(upgrades.arrowDamage * 2.5));
         this.hitMonsters = new Set();
         this.alive = true;
     }
@@ -6243,28 +6243,24 @@ class EarthQuakeBoulder {
     update() {
         this.x += Math.cos(this.angle) * this.speed;
         this.y += Math.sin(this.angle) * this.speed;
-        this.rot += 0.25;
-        this.life--;
+        this.rot += 0.2;
 
-        if (this.life <= 0 || this.x < -30 || this.x > canvas.width + 30 || this.y < -30 || this.y > canvas.height + 30) {
+        if (this.x < -40 || this.x > canvas.width + 40 || this.y < -40 || this.y > canvas.height + 40) {
             this.alive = false;
             return;
-        }
-
-        if (Math.random() < 0.4) {
-            particles.push(new Particle(this.x, this.y, '#d97706', 2.4, 0.9, 12));
         }
 
         for (let j = 0; j < monsters.length; j++) {
             const m = monsters[j];
             if (!m.alive || this.hitMonsters.has(m)) continue;
-            const dist = Math.hypot(m.x - this.x, m.y - this.y);
-            if (dist < m.radius + this.radius + 3) {
+            if (Math.hypot(m.x - this.x, m.y - this.y) < m.radius + this.radius) {
                 this.hitMonsters.add(m);
                 m.takeDamage(this.damage);
-                addFloatingText(m.x, m.y - 16, `סלע! -${this.damage} 🪨`, "#fbbf24");
-                for (let k = 0; k < 8; k++) {
-                    particles.push(new Particle(m.x, m.y, '#b45309', 3.0, 2.0, 14));
+                m.x = Math.max(m.radius, Math.min(canvas.width - m.radius, m.x + Math.cos(this.angle) * 28));
+                m.y = Math.max(m.radius, Math.min(canvas.height - m.radius, m.y + Math.sin(this.angle) * 28));
+                addFloatingText(m.x, m.y - 16, `-${this.damage} 🪨`, "#fbbf24");
+                for (let p = 0; p < 6; p++) {
+                    particles.push(new Particle(this.x, this.y, '#d97706', 2.8, 1.8, 14));
                 }
             }
         }
@@ -6278,15 +6274,325 @@ class EarthQuakeBoulder {
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(-11, -4);
-        ctx.lineTo(-4, -11);
-        ctx.lineTo(8, -9);
-        ctx.lineTo(12, 2);
-        ctx.lineTo(4, 11);
-        ctx.lineTo(-9, 8);
+        ctx.moveTo(-10, -6);
+        ctx.lineTo(2, -12);
+        ctx.lineTo(12, -3);
+        ctx.lineTo(8, 10);
+        ctx.lineTo(-7, 11);
+        ctx.lineTo(-12, 2);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+        ctx.restore();
+    }
+}
+
+// מכשף אדמה (יכולת חלשה): סלע מחסה (3 סלעים ל-6 שניות) שחוסם יריות ומפלצות!
+class RockWall {
+    constructor(x, y) {
+        this.x = Math.max(30, Math.min(canvas.width - 30, x));
+        this.y = Math.max(30, Math.min(canvas.height - 30, y));
+        this.radius = 25;
+        this.life = 360; // 6 שניות
+        this.maxLife = 360;
+        this.alive = true;
+    }
+
+    update() {
+        this.life--;
+        if (this.life <= 0) {
+            this.alive = false;
+            for (let p = 0; p < 8; p++) {
+                particles.push(new Particle(this.x, this.y, '#a16207', 2.8, 1.5, 16));
+            }
+        }
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.globalAlpha = Math.min(1, this.life / 35);
+        const grad = ctx.createRadialGradient(-6, -6, 4, 0, 0, this.radius);
+        grad.addColorStop(0, '#d6d3d1');
+        grad.addColorStop(0.55, '#78716c');
+        grad.addColorStop(1, '#44403c');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i < 7; i++) {
+            const a = (i * Math.PI * 2) / 7;
+            const rad = this.radius * (i % 2 === 0 ? 1.0 : 0.86);
+            if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // סדקי סלע + מד זמן
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 10px Tahoma';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🪨 ${Math.ceil(this.life / 60)}s`, 0, -this.radius - 6);
+        ctx.restore();
+    }
+}
+
+// מכשף טכנולוגיה (יכולת חזקה): תותח לייזר אוטומטי ל-10 שניות!
+class TechTurret {
+    constructor(x, y) {
+        this.x = Math.max(30, Math.min(canvas.width - 30, x));
+        this.y = Math.max(30, Math.min(canvas.height - 30, y));
+        this.radius = 20;
+        this.angle = 0;
+        this.life = 600; // 10 שניות
+        this.maxLife = 600;
+        this.fireCd = 0;
+        this.alive = true;
+    }
+
+    update() {
+        this.life--;
+        if (this.life <= 0) {
+            this.alive = false;
+            for (let p = 0; p < 12; p++) {
+                particles.push(new Particle(this.x, this.y, '#22d3ee', 3, 1.8, 16));
+            }
+            return;
+        }
+
+        if (this.fireCd > 0) this.fireCd--;
+
+        let target = null;
+        let minDist = Infinity;
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            const d = Math.hypot(m.x - this.x, m.y - this.y);
+            if (d < minDist) { minDist = d; target = m; }
+        }
+
+        if (target) {
+            this.angle = Math.atan2(target.y - this.y, target.x - this.x);
+            if (this.fireCd <= 0) {
+                this.fireCd = 12; // 5 יריות לייזר בשנייה!
+                const laserDmg = Math.max(45, Math.round(upgrades.arrowDamage * 1.4));
+                target.takeDamage(laserDmg);
+                sfx.playShoot();
+                techLasers.push({
+                    x1: this.x + Math.cos(this.angle) * 20,
+                    y1: this.y + Math.sin(this.angle) * 20,
+                    x2: target.x,
+                    y2: target.y,
+                    life: 8
+                });
+                for (let p = 0; p < 4; p++) {
+                    particles.push(new Particle(target.x, target.y, '#22d3ee', 2.5, 1.5, 10));
+                }
+            }
+        }
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        // בסיס מתכתי
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#22d3ee';
+        ctx.shadowColor = '#06b6d4';
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // קנה תותח לייזר מסתובב
+        ctx.save();
+        ctx.rotate(this.angle);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(0, -5, 24, 10);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(18, -3, 7, 6);
+        ctx.restore();
+
+        // ליבה זוהרת
+        ctx.fillStyle = '#67e8f9';
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // מד זמן
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#67e8f9';
+        ctx.font = 'bold 10px Tahoma';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🤖 ${Math.ceil(this.life / 60)}s`, 0, -this.radius - 7);
+        ctx.restore();
+    }
+}
+
+// מכשף טכנולוגיה (יכולת חלשה): גל EMP חזותי
+class EmpWave {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.radius = 20;
+        this.maxRadius = Math.max(canvas.width, canvas.height);
+        this.alive = true;
+    }
+    update() {
+        this.radius += 26;
+        if (this.radius >= this.maxRadius) this.alive = false;
+    }
+    draw() {
+        ctx.save();
+        const alpha = Math.max(0, 1 - this.radius / this.maxRadius);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = '#22d3ee';
+        ctx.shadowColor = '#06b6d4';
+        ctx.shadowBlur = 20;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+
+// מכשף שלדים (יכולת חזקה): שלד בן-ברית זמני (4 שלדים ל-12 שניות)
+class SkeletonAlly {
+    constructor(x, y) {
+        this.x = Math.max(20, Math.min(canvas.width - 20, x));
+        this.y = Math.max(20, Math.min(canvas.height - 20, y));
+        this.radius = 15;
+        this.speed = 4.2;
+        this.life = 720; // 12 שניות
+        this.maxLife = 720;
+        this.attackCd = 0;
+        this.alive = true;
+    }
+
+    update() {
+        this.life--;
+        if (this.life <= 0) {
+            this.alive = false;
+            for (let p = 0; p < 8; p++) {
+                particles.push(new Particle(this.x, this.y, '#c084fc', 2.5, 1.5, 14));
+            }
+            return;
+        }
+        if (this.attackCd > 0) this.attackCd--;
+
+        let target = null;
+        let minDist = Infinity;
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            const d = Math.hypot(m.x - this.x, m.y - this.y);
+            if (d < minDist) { minDist = d; target = m; }
+        }
+
+        if (target) {
+            const dx = target.x - this.x;
+            const dy = target.y - this.y;
+            const dist = Math.max(1, minDist);
+            this.x += (dx / dist) * this.speed;
+            this.y += (dy / dist) * this.speed;
+
+            if (dist < this.radius + target.radius + 8 && this.attackCd <= 0) {
+                this.attackCd = 18;
+                const dmg = Math.max(55, Math.round(upgrades.arrowDamage * 1.8));
+                target.takeDamage(dmg);
+                addFloatingText(target.x, target.y - 16, `-${dmg} 💀`, "#d8b4fe");
+                for (let p = 0; p < 6; p++) {
+                    particles.push(new Particle(target.x, target.y, '#e9d5ff', 2.5, 1.4, 12));
+                }
+            }
+        } else if (player) {
+            const dx = player.x - this.x;
+            const dy = player.y - this.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 65) {
+                this.x += (dx / dist) * (this.speed * 0.7);
+                this.y += (dy / dist) * (this.speed * 0.7);
+            }
+        }
+        this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x));
+        this.y = Math.max(this.radius, Math.min(canvas.height - this.radius, this.y));
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.globalAlpha = Math.min(1, this.life / 40);
+
+        // הילה סגולה של אל-מת
+        ctx.shadowColor = '#a855f7';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // עיני גולגולת זוהרות בסגול
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#581c87';
+        ctx.beginPath();
+        ctx.arc(-5, -2, 3.2, 0, Math.PI * 2);
+        ctx.arc(5, -2, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e879f9';
+        ctx.beginPath();
+        ctx.arc(-5, -2, 1.4, 0, Math.PI * 2);
+        ctx.arc(5, -2, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // שיניים קטנות
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-5, 5, 10, 3);
+
+        // פס זמן קטן מעל השלד
+        const pct = this.life / this.maxLife;
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.fillRect(-14, -this.radius - 8, 28, 4);
+        ctx.fillStyle = '#c084fc';
+        ctx.fillRect(-14, -this.radius - 8, 28 * pct, 4);
+        ctx.restore();
+    }
+}
+
+// אפקט חזותי של שיקוי אלכימאי
+class AlchemyEffect {
+    constructor(x, y, maxRadius, color) {
+        this.x = x;
+        this.y = y;
+        this.radius = 15;
+        this.maxRadius = maxRadius;
+        this.color = color;
+        this.alive = true;
+    }
+    update() {
+        this.radius += 12;
+        if (this.radius >= this.maxRadius) this.alive = false;
+    }
+    draw() {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - this.radius / this.maxRadius);
+        ctx.strokeStyle = this.color;
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha *= 0.22;
+        ctx.fill();
         ctx.restore();
     }
 }
@@ -6335,7 +6641,9 @@ class Monster {
         this.touchDmg = Math.max(0, Math.round((species.touchDmg || 0) * monsterTouchDamageMultiplierSetting));
         this.shootCd = species.shootCd ? Math.max(10, Math.round(species.shootCd / monsterFireRateMultiplierSetting)) : 0;
         this.shootTimer = Math.floor(Math.random() * (this.shootCd || 60));
-        this.frozenTimer = 0; // זמן הקפאה של מכשף קרח
+        this.frozenTimer = 0; // זמן הקפאה של מכשף קרח / אלכימאי
+        this.slowTimer = 0;   // זמן האטה של מכשף אלכימאי (רק על מפלצות!)
+        this.empTimer = 0;    // זמן שיתוק ירי של פצצת EMP (מכשף טכנולוגיה)
         this.burnTimer = 0;   // זמן בעירה באש (מאקדח אש) - 5 שניות
         this.burnTickTimer = 0;
         this.alive = true;
@@ -6397,6 +6705,22 @@ class Monster {
                 particles.push(new Particle(this.x, this.y, '#38bdf8', 2.5, 0.4, 15));
             }
             return;
+        }
+
+        // חסימת מעבר ע"י חומת סלעים (מכשף אדמה)
+        if (typeof rockWalls !== 'undefined' && rockWalls.length > 0) {
+            for (let rIdx = 0; rIdx < rockWalls.length; rIdx++) {
+                const rw = rockWalls[rIdx];
+                if (!rw.alive) continue;
+                const dRock = Math.hypot(this.x - rw.x, this.y - rw.y);
+                const minRockDist = rw.radius + this.radius + 2;
+                if (dRock < minRockDist) {
+                    const rx = (this.x - rw.x) / (dRock || 1);
+                    const ry = (this.y - rw.y) / (dRock || 1);
+                    this.x = rw.x + rx * minRockDist;
+                    this.y = rw.y + ry * minRockDist;
+                }
+            }
         }
 
         // חסימת מעבר ע"י חומה קפואה (מכשף קרח)
@@ -6464,6 +6788,19 @@ class Monster {
         const moveDy = closestDecoy ? (closestDecoy.y - this.y) : dy;
         const moveDist = closestDecoy ? Math.max(1, closestDecoyDist) : dist;
         let currentMonsterSpeed = (this.bloodRageTimer > 0) ? this.speed * 1.45 : this.speed;
+        if (this.slowTimer > 0) {
+            this.slowTimer--;
+            currentMonsterSpeed *= 0.45;
+            if (Math.random() < 0.2) {
+                particles.push(new Particle(this.x, this.y, '#a855f7', 2.0, 0.5, 12));
+            }
+        }
+        if (this.empTimer > 0) {
+            this.empTimer--;
+            if (Math.random() < 0.25) {
+                particles.push(new Particle(this.x, this.y, '#22d3ee', 2.2, 1.0, 10));
+            }
+        }
         if (this.sandBoostTimer > 0) {
             this.sandBoostTimer--;
             currentMonsterSpeed *= 1.25;
@@ -6498,8 +6835,8 @@ class Monster {
                 this.y += (moveDy / moveDist) * Math.max(1.8, currentMonsterSpeed);
             } else if (closestDecoy) {
                 // כאשר יש פיתיון פעיל, מפלצת יורה הולכת ישירות אל הפיתיון במקום לשחקן או לאיזמרגדים!
-                this.x += (moveDx / moveDist) * this.speed;
-                this.y += (moveDy / moveDist) * this.speed;
+                this.x += (moveDx / moveDist) * currentMonsterSpeed;
+                this.y += (moveDy / moveDist) * currentMonsterSpeed;
             } else {
                 // חיפוש קריסטל איזמרגד קרוב ביותר - מפלצות יורות הולכות אל האיזמרגד לקחת אותו!
                 let closestOrb = null;
@@ -6525,11 +6862,11 @@ class Monster {
                     // אם אין קריסטלים בזירה - התנהגות רגילה של שמירת מרחק מהמטרה
                     const idealDist = 220;
                     if (dist > idealDist + 20) {
-                        this.x += (dx / dist) * this.speed;
-                        this.y += (dy / dist) * this.speed;
+                        this.x += (dx / dist) * currentMonsterSpeed;
+                        this.y += (dy / dist) * currentMonsterSpeed;
                     } else if (dist < idealDist - 40) {
-                        const nextX = this.x - (dx / dist) * (this.speed * 0.5);
-                        const nextY = this.y - (dy / dist) * (this.speed * 0.5);
+                        const nextX = this.x - (dx / dist) * (currentMonsterSpeed * 0.5);
+                        const nextY = this.y - (dy / dist) * (currentMonsterSpeed * 0.5);
                         // נסוגה לאחור רק אם זה לא מוציא אותה אל מחוץ ללוח!
                         if (nextX >= this.radius && nextX <= canvas.width - this.radius) {
                             this.x = nextX;
@@ -6605,6 +6942,7 @@ class Monster {
     }
 
     shootAtTarget(target) {
+        if (this.empTimer > 0) return; // משותק ע"י פצצת EMP (מכשף טכנולוגיה)
         sfx.playMonsterShoot();
         const angle = Math.atan2(target.y - this.y, target.x - this.x);
         const count = this.species.multiShot || 1;
@@ -8095,6 +8433,39 @@ class Monster {
             ctx.fillText('❄️ קפוא!', 0, -this.radius - 22);
         }
 
+        // אפקט האטה (מכשף אלכימאי - רק על מפלצות!)
+        if (this.slowTimer > 0) {
+            ctx.save();
+            ctx.strokeStyle = '#a855f7';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.arc(0, 0, this.radius + 5, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#e9d5ff';
+            ctx.font = 'bold 10px Tahoma';
+            ctx.textAlign = 'center';
+            ctx.fillText('🐌 מואט!', 0, -this.radius - 32);
+            ctx.restore();
+        }
+
+        // אפקט EMP משתק ירי (מכשף טכנולוגיה)
+        if (this.empTimer > 0) {
+            ctx.save();
+            ctx.strokeStyle = '#22d3ee';
+            ctx.shadowColor = '#06b6d4';
+            ctx.shadowBlur = 10;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(0, 0, this.radius + 6, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#67e8f9';
+            ctx.font = 'bold 10px Tahoma';
+            ctx.textAlign = 'center';
+            ctx.fillText('⚡ EMP', 0, -this.radius - 34);
+            ctx.restore();
+        }
+
         // אפקט בעירה באש (מאקדח אש): בוערת ל-5 שניות
         if (this.burnTimer > 0) {
             ctx.save();
@@ -8136,6 +8507,21 @@ class MonsterBullet {
         // Particle trail
         if (Math.random() < 0.3) {
             particles.push(new Particle(this.x, this.y, this.color, 2, 0.3, 10));
+        }
+
+        // חסימת כדורי אויב ע"י חומת סלעים (מכשף אדמה)
+        if (typeof rockWalls !== 'undefined' && rockWalls.length > 0) {
+            for (let rIdx = 0; rIdx < rockWalls.length; rIdx++) {
+                const rw = rockWalls[rIdx];
+                if (!rw.alive) continue;
+                if (Math.hypot(rw.x - this.x, rw.y - this.y) < rw.radius + this.radius) {
+                    this.alive = false;
+                    for (let p = 0; p < 5; p++) {
+                        particles.push(new Particle(this.x, this.y, '#fbbf24', 2.5, 1.4, 12));
+                    }
+                    return;
+                }
+            }
         }
 
         // חסימת כדורי אויב ע\"י חומה קפואה
@@ -10841,10 +11227,14 @@ function gainXP(amount) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🪤 עלית לדרגה 12: נפתח שדרוג 'פיתיון' (זורק 3 פיתיונות שמושכים מפלצות והורגים במגע)!", "#f59e0b");
         } else if (upgrades.level === 15) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "💣 עלית לדרגה 15: נפתח שדרוג 'פיצוץ מגע'!", "#f97316");
+        } else if (upgrades.level === 20 && !wizardTier2Chosen) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🔄🧙‍♂️ עלית לדרגה 20: החלף מכשף (מכשף חזק יותר) ונפתח 'לב עולה'!", "#38bdf8");
         } else if (upgrades.level === 20) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "💖 עלית לדרגה 20: נפתח שדרוג 'לב עולה' (+120 מקס חיים)!", "#ec4899");
         } else if (upgrades.level === 25) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🤖 עלית לדרגה 25: נפתח שדרוג 'בוס מכני' (עוזר עוצמתי עם 500 חיים)!", "#06b6d4");
+        } else if (upgrades.level === 30 && !wizardTier3Chosen) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "⚡🧙‍♂️ עלית לדרגה 30: החלף מכשף 2 (מכשף עילית!) ונפתח 'הקטנה עצמית'!", "#c084fc");
         } else if (upgrades.level === 30) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🫧 עלית לדרגה 30: נפתח שדרוג 'הקטנה עצמית' (מקטין אותך ב-20% ומקל על חמיקה)!", "#38bdf8");
         } else if (upgrades.level === 35) {
@@ -10883,8 +11273,15 @@ function gainXP(amount) {
         if (levelsGained > 1) {
             pendingUpgradePoints += (levelsGained - 1);
         }
-        // במקום גל 12 - הופכים למכשף בדרגה 12!
-        if (upgrades.level >= 12 && !wizardClassChosen) {
+        // דרגה 12: בחירת מכשף | דרגה 20: החלף מכשף (במקום שדרוג!) | דרגה 30: החלף מכשף 2 (במקום שדרוג!)
+        if (upgrades.level >= 30 && !wizardTier3Chosen) {
+            wizardClassChosen = true;
+            wizardTier2Chosen = true;
+            triggerWizardTier3Selection();
+        } else if (upgrades.level >= 20 && !wizardTier2Chosen) {
+            wizardClassChosen = true;
+            triggerWizardTier2Selection();
+        } else if (upgrades.level >= 12 && !wizardClassChosen) {
             triggerWizardSelection();
         } else {
             triggerUpgradeChoice();
@@ -11953,81 +12350,149 @@ function triggerUpgradeChoice() {
 function triggerWizardSelection() {
     if (wizardClassChosen) return;
     if (typeof clearMovementKeys === 'function') clearMovementKeys();
+    activeWizardSelectTier = 1;
     gameState = 'wizard_select';
     upgradeModal.classList.add('hidden');
+    if (wizardTier2ModalOverlay) wizardTier2ModalOverlay.classList.add('hidden');
+    if (wizardTier3ModalOverlay) wizardTier3ModalOverlay.classList.add('hidden');
     wizardModalOverlay.classList.remove('hidden');
 
     // Attach click listeners to cards and buttons
     const fireCard = document.getElementById('card-wizard-fire');
     const fireBtn = document.getElementById('btn-wizard-fire');
-    if (fireCard) fireCard.onclick = () => selectWizardClass('fire');
-    if (fireBtn) fireBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('fire'); };
+    if (fireCard) fireCard.onclick = () => selectWizardClass('fire', 1);
+    if (fireBtn) fireBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('fire', 1); };
 
     const iceCard = document.getElementById('card-wizard-ice');
     const iceBtn = document.getElementById('btn-wizard-ice');
-    if (iceCard) iceCard.onclick = () => selectWizardClass('ice');
-    if (iceBtn) iceBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('ice'); };
+    if (iceCard) iceCard.onclick = () => selectWizardClass('ice', 1);
+    if (iceBtn) iceBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('ice', 1); };
 
     const plantCard = document.getElementById('card-wizard-plant');
     const plantBtn = document.getElementById('btn-wizard-plant');
-    if (plantCard) plantCard.onclick = () => selectWizardClass('plant');
-    if (plantBtn) plantBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('plant'); };
-
-    const waterCard = document.getElementById('card-wizard-water');
-    const waterBtn = document.getElementById('btn-wizard-water');
-    if (waterCard) waterCard.onclick = () => selectWizardClass('water');
-    if (waterBtn) waterBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('water'); };
-
-    const windCard = document.getElementById('card-wizard-wind');
-    const windBtn = document.getElementById('btn-wizard-wind');
-    if (windCard) windCard.onclick = () => selectWizardClass('wind');
-    if (windBtn) windBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('wind'); };
-
-    const earthCard = document.getElementById('card-wizard-earth');
-    const earthBtn = document.getElementById('btn-wizard-earth');
-    if (earthCard) earthCard.onclick = () => selectWizardClass('earth');
-    if (earthBtn) earthBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('earth'); };
+    if (plantCard) plantCard.onclick = () => selectWizardClass('plant', 1);
+    if (plantBtn) plantBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('plant', 1); };
 
     // אם מצב צ'אט משחק פעיל - הצ'אט בוחר מחלקת מכשף אוטומטית בהצבעה!
     if (chatPlaysActive) {
         setTimeout(() => {
-            if (gameState !== 'wizard_select' || wizardClassChosen) return;
-            const choices = ['fire', 'ice', 'plant', 'water', 'wind', 'earth'];
+            if (gameState !== 'wizard_select' || activeWizardSelectTier !== 1 || wizardClassChosen) return;
+            const choices = ['fire', 'ice', 'plant'];
             const chosen = choices[Math.floor(Math.random() * choices.length)];
-            const names = {
-                fire: 'מכשף אש 🔥',
-                ice: 'מכשף קרח ❄️',
-                plant: 'מכשף צמחים 🌿',
-                water: 'מכשף מים 🌊',
-                wind: 'מכשף רוח 🌪️',
-                earth: 'מכשף אדמה 🪨'
-            };
+            const names = { fire: 'מכשף אש 🔥', ice: 'מכשף קרח ❄️', plant: 'מכשף צמחים 🌿' };
             addChatMessage('צ\'אט [הצבעה]', `🔮 הצ'אט הצביע ובחר בהתפתחות: ${names[chosen]}!`, '#c084fc', '🗳️', false, true);
-            selectWizardClass(chosen);
+            selectWizardClass(chosen, 1);
         }, 1200);
     }
 }
 
-function selectWizardClass(type) {
-    if (wizardClassChosen) return;
+function triggerWizardTier2Selection() {
+    if (wizardTier2Chosen) return;
+    if (typeof clearMovementKeys === 'function') clearMovementKeys();
+    activeWizardSelectTier = 2;
+    gameState = 'wizard_select';
+    upgradeModal.classList.add('hidden');
+    if (wizardModalOverlay) wizardModalOverlay.classList.add('hidden');
+    if (wizardTier3ModalOverlay) wizardTier3ModalOverlay.classList.add('hidden');
+    if (wizardTier2ModalOverlay) wizardTier2ModalOverlay.classList.remove('hidden');
+
+    const waterCard = document.getElementById('card-wizard-water');
+    const waterBtn = document.getElementById('btn-wizard-water');
+    if (waterCard) waterCard.onclick = () => selectWizardClass('water', 2);
+    if (waterBtn) waterBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('water', 2); };
+
+    const windCard = document.getElementById('card-wizard-wind');
+    const windBtn = document.getElementById('btn-wizard-wind');
+    if (windCard) windCard.onclick = () => selectWizardClass('wind', 2);
+    if (windBtn) windBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('wind', 2); };
+
+    const earthCard = document.getElementById('card-wizard-earth');
+    const earthBtn = document.getElementById('btn-wizard-earth');
+    if (earthCard) earthCard.onclick = () => selectWizardClass('earth', 2);
+    if (earthBtn) earthBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('earth', 2); };
+
+    if (chatPlaysActive) {
+        setTimeout(() => {
+            if (gameState !== 'wizard_select' || activeWizardSelectTier !== 2 || wizardTier2Chosen) return;
+            const choices = ['water', 'wind', 'earth'];
+            const chosen = choices[Math.floor(Math.random() * choices.length)];
+            const names = { water: 'מכשף מים 🌊', wind: 'מכשף רוח 🌪️', earth: 'מכשף אדמה 🪨' };
+            addChatMessage('צ\'אט [הצבעה]', `🔄 הצ'אט הצביע והחליף למכשף: ${names[chosen]}!`, '#38bdf8', '🗳️', false, true);
+            selectWizardClass(chosen, 2);
+        }, 1200);
+    }
+}
+
+function triggerWizardTier3Selection() {
+    if (wizardTier3Chosen) return;
+    if (typeof clearMovementKeys === 'function') clearMovementKeys();
+    activeWizardSelectTier = 3;
+    gameState = 'wizard_select';
+    upgradeModal.classList.add('hidden');
+    if (wizardModalOverlay) wizardModalOverlay.classList.add('hidden');
+    if (wizardTier2ModalOverlay) wizardTier2ModalOverlay.classList.add('hidden');
+    if (wizardTier3ModalOverlay) wizardTier3ModalOverlay.classList.remove('hidden');
+
+    const techCard = document.getElementById('card-wizard-tech');
+    const techBtn = document.getElementById('btn-wizard-tech');
+    if (techCard) techCard.onclick = () => selectWizardClass('tech', 3);
+    if (techBtn) techBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('tech', 3); };
+
+    const necroCard = document.getElementById('card-wizard-necromancer');
+    const necroBtn = document.getElementById('btn-wizard-necromancer');
+    if (necroCard) necroCard.onclick = () => selectWizardClass('necromancer', 3);
+    if (necroBtn) necroBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('necromancer', 3); };
+
+    const alchemyCard = document.getElementById('card-wizard-alchemy');
+    const alchemyBtn = document.getElementById('btn-wizard-alchemy');
+    if (alchemyCard) alchemyCard.onclick = () => selectWizardClass('alchemy', 3);
+    if (alchemyBtn) alchemyBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('alchemy', 3); };
+
+    if (chatPlaysActive) {
+        setTimeout(() => {
+            if (gameState !== 'wizard_select' || activeWizardSelectTier !== 3 || wizardTier3Chosen) return;
+            const choices = ['tech', 'necromancer', 'alchemy'];
+            const chosen = choices[Math.floor(Math.random() * choices.length)];
+            const names = { tech: 'מכשף טכנולוגיה 🤖', necromancer: 'מכשף שלדים 💀', alchemy: 'מכשף אלכימאי 🧪' };
+            addChatMessage('צ\'אט [הצבעה]', `⚡ הצ'אט הצביע והחליף למכשף עילית: ${names[chosen]}!`, '#c084fc', '🗳️', false, true);
+            selectWizardClass(chosen, 3);
+        }, 1200);
+    }
+}
+
+function selectWizardClass(type, tier = null) {
+    const resolvedTier = tier || ((['water', 'wind', 'earth'].includes(type)) ? 2 : (['tech', 'necromancer', 'alchemy'].includes(type) ? 3 : 1));
+    if (resolvedTier === 1 && wizardClassChosen) return;
+    if (resolvedTier === 2 && wizardTier2Chosen) return;
+    if (resolvedTier === 3 && wizardTier3Chosen) return;
+
     wizardClass = type;
     wizardClassChosen = true;
-    wizardModalOverlay.classList.add('hidden');
+    if (resolvedTier >= 2) wizardTier2Chosen = true;
+    if (resolvedTier >= 3) wizardTier3Chosen = true;
+
+    // איפוס זמני טעינה בהחלפת מכשף כדי שהשחקן יוכל לנסות מיד את היכולות החדשות!
+    strongCooldownTimer = 0;
+    weakCooldownTimer = 0;
+
+    if (wizardModalOverlay) wizardModalOverlay.classList.add('hidden');
+    if (wizardTier2ModalOverlay) wizardTier2ModalOverlay.classList.add('hidden');
+    if (wizardTier3ModalOverlay) wizardTier3ModalOverlay.classList.add('hidden');
     abilitiesHud.classList.remove('hidden');
 
-    if (type === 'fire') {
-        if (player) addFloatingText(player.x, player.y - 45, "הפכת למכשף אש עוצמתי! 🔥", "#ef4444");
-    } else if (type === 'ice') {
-        if (player) addFloatingText(player.x, player.y - 45, "הפכת למכשף קרח עוצמתי! ❄️", "#38bdf8");
-    } else if (type === 'plant') {
-        if (player) addFloatingText(player.x, player.y - 45, "הפכת למכשף צמחים עוצמתי! 🌿", "#22c55e");
-    } else if (type === 'water') {
-        if (player) addFloatingText(player.x, player.y - 45, "הפכת למכשף מים עוצמתי! 🌊", "#22d3ee");
-    } else if (type === 'wind') {
-        if (player) addFloatingText(player.x, player.y - 45, "הפכת למכשף רוח עוצמתי! 🌪️", "#5eead4");
-    } else if (type === 'earth') {
-        if (player) addFloatingText(player.x, player.y - 45, "הפכת למכשף אדמה עוצמתי! 🪨", "#fbbf24");
-    }
+    const announcements = {
+        fire:        ["הפכת למכשף אש עוצמתי! 🔥", "#ef4444"],
+        ice:         ["הפכת למכשף קרח עוצמתי! ❄️", "#38bdf8"],
+        plant:       ["הפכת למכשף צמחים עוצמתי! 🌿", "#22c55e"],
+        water:       ["הוחלפת למכשף מים חזק! 🌊", "#38bdf8"],
+        wind:        ["הוחלפת למכשף רוח חזק! 🌪️", "#2dd4bf"],
+        earth:       ["הוחלפת למכשף אדמה חזק! 🪨", "#fbbf24"],
+        tech:        ["הוחלפת למכשף טכנולוגיה עילית! 🤖", "#22d3ee"],
+        necromancer: ["הוחלפת למכשף שלדים עילית! 💀", "#c084fc"],
+        alchemy:     ["הוחלפת למכשף אלכימאי עילית! 🧪", "#a3e635"]
+    };
+    const msg = announcements[type];
+    if (msg && player) addFloatingText(player.x, player.y - 45, msg[0], msg[1]);
 
     sfx.playLevelUp();
     updateAbilitiesHUD();
@@ -12066,41 +12531,69 @@ function activateStrongAbility() {
         }
     } else if (wizardClass === 'water') {
         sfx.playFrost();
-        tsunamiWaves.push(new TsunamiWave(player.x, player.y));
-        addFloatingText(player.x, player.y - 35, "צונאמי ענק! 🌊", "#22d3ee");
+        const dir = (Math.cos(player.angle) >= 0) ? 1 : -1;
+        tsunamiWaves.push(new TsunamiWave(dir));
+        // ניקוי מיידי של יריות אויב + הדף חזותי
+        for (let i = monsterBullets.length - 1; i >= 0; i--) {
+            monsterBullets[i].alive = false;
+        }
+        screenShake = 8;
+        addFloatingText(player.x, player.y - 35, "צונאמי ענק! 🌊💥", "#38bdf8");
     } else if (wizardClass === 'wind') {
-        sfx.playFrost();
-        windTornadoes.push(new WindTornado(player.x, player.y));
-        addFloatingText(player.x, player.y - 35, "טורנדו ענק ל-5 שניות! 🌪️", "#5eead4");
+        sfx.playNature();
+        tornadoes.push(new GiantTornado(player.x + Math.cos(player.angle) * 55, player.y + Math.sin(player.angle) * 55));
+        addFloatingText(player.x, player.y - 35, "טורנדו ענק! 🌪️", "#2dd4bf");
     } else if (wizardClass === 'earth') {
         sfx.playExplosion();
-        screenShake = Math.max(screenShake, 24);
-        const quakeDmg = 120;
+        screenShake = 18;
+        // נזק לכל המפלצות שעל המסך
         for (let j = 0; j < monsters.length; j++) {
             const m = monsters[j];
             if (!m.alive) continue;
-            const angle = Math.atan2(m.y - player.y, m.x - player.x);
-            m.x = Math.max(m.radius, Math.min(canvas.width - m.radius, m.x + Math.cos(angle) * 35));
-            m.y = Math.max(m.radius, Math.min(canvas.height - m.radius, m.y + Math.sin(angle) * 35));
-            m.takeDamage(quakeDmg);
-            addFloatingText(m.x, m.y - 16, `רעידת אדמה! -${quakeDmg} 🪨`, "#fbbf24");
-            for (let k = 0; k < 6; k++) {
+            const eqDmg = Math.max(100, Math.round(m.maxHp * 0.35));
+            m.takeDamage(eqDmg);
+            addFloatingText(m.x, m.y - 18, `רעידת אדמה! -${eqDmg} 🌋`, "#fbbf24");
+            for (let p = 0; p < 6; p++) {
                 particles.push(new Particle(m.x, m.y, '#d97706', 3.0, 2.0, 16));
             }
         }
-        // 12 סלעים מעופפים לכל הכיוונים
-        for (let i = 0; i < 12; i++) {
-            const a = (i * Math.PI * 2) / 12;
-            earthQuakeRocks.push(new EarthQuakeBoulder(player.x, player.y, a));
+        // שיגור 14 אבנים עפות לכל הכיוונים!
+        for (let i = 0; i < 14; i++) {
+            const a = (i * Math.PI * 2) / 14;
+            flyingRocks.push(new FlyingRock(player.x, player.y, a));
         }
         addFloatingText(player.x, player.y - 35, "רעידת אדמה! 🌋🪨", "#fbbf24");
+    } else if (wizardClass === 'tech') {
+        sfx.playLevelUp();
+        techTurrets.push(new TechTurret(player.x, player.y));
+        addFloatingText(player.x, player.y - 35, "תותח לייזר אוטומטי הוצב ל-10 שניות! 🤖🔫", "#22d3ee");
+    } else if (wizardClass === 'necromancer') {
+        sfx.playNature();
+        for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI * 2) / 4;
+            const sx = player.x + Math.cos(a) * 48;
+            const sy = player.y + Math.sin(a) * 48;
+            skeletonAllies.push(new SkeletonAlly(sx, sy));
+            for (let p = 0; p < 8; p++) {
+                particles.push(new Particle(sx, sy, '#c084fc', 3.0, 1.8, 16));
+            }
+        }
+        addFloatingText(player.x, player.y - 35, "צבא אל-מתים! (4 שלדים ל-12 שניות) 💀", "#c084fc");
+    } else if (wizardClass === 'alchemy') {
+        sfx.playLevelUp();
+        giantPotionTimer = 420; // 7 שניות = 420 פריימים
+        alchemyEffects.push(new AlchemyEffect(player.x, player.y, 110, '#a3e635'));
+        addFloatingText(player.x, player.y - 35, "שיקוי ענקים! נזק וקצב ירי x2 ל-7 שניות! ⚗️💥", "#a3e635");
+        for (let i = 0; i < 24; i++) {
+            particles.push(new Particle(player.x, player.y, '#bef264', 3.5, 2.5, 22));
+        }
     }
 
     strongCooldownTimer = STRONG_COOLDOWN_MAX;
     updateAbilitiesHUD();
 }
 
-function activateWeakAbility() {
+function activateWeakAbility(forcedAlchemyEffect = null) {
     if (weakCooldownTimer > 0 || !wizardClass || gameState !== 'playing' || !player) return;
 
     if (wizardClass === 'fire') {
@@ -12151,33 +12644,153 @@ function activateWeakAbility() {
         }
         addFloatingText(player.x, player.y - 25, "5 יחידות קוצים הוצבו! 🌵", "#22c55e");
     } else if (wizardClass === 'water') {
+        // 4 זרמים דקים של מים: למעלה, למטה, ימינה ושמאלה — כל פגיעה מורידה 75 חיים!
         sfx.playFrost();
-        // 4 זרמי מים: ימינה, למטה, שמאלה, למעלה (150 נזק כל אחד!)
-        const dirs = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
-        for (const angle of dirs) {
-            waterJets.push(new WaterJet(player.x, player.y, angle));
+        const dirs = [-Math.PI / 2, Math.PI / 2, 0, Math.PI]; // למעלה, למטה, ימינה, שמאלה
+        for (let i = 0; i < dirs.length; i++) {
+            waterJets.push(new WaterJet(player.x, player.y, dirs[i]));
         }
-        addFloatingText(player.x, player.y - 25, "זרמי מים ל-4 כיוונים! (-150) 💧", "#22d3ee");
+        addFloatingText(player.x, player.y - 28, "4 זרמי מים! (-75 נזק) 💧", "#38bdf8");
     } else if (wizardClass === 'wind') {
-        sfx.playFrost();
-        windSurgeTimer = 180; // 3 שניות = 180 פריימים
-        for (let i = 0; i < 18; i++) {
-            particles.push(new Particle(player.x, player.y, '#5eead4', 3.5, 2.5, 18));
+        sfx.playNature();
+        windRushTimer = 180; // 3 שניות של מהירות פי 2.5!
+        addFloatingText(player.x, player.y - 28, "זינוק רוח! מהירות x2.5 ל-3 שניות! 💨", "#2dd4bf");
+        for (let p = 0; p < 16; p++) {
+            particles.push(new Particle(player.x, player.y, '#5eead4', 3.2, 2.2, 18));
         }
-        addFloatingText(player.x, player.y - 25, "זינוק רוח! מהירות x2.5 ל-3 שנ'! 💨", "#5eead4");
     } else if (wizardClass === 'earth') {
         sfx.playExplosion();
-        const baseAngle = player.angle || 0;
+        const baseA = player.angle || 0;
         for (let i = 0; i < 3; i++) {
-            const a = baseAngle + (i * Math.PI * 2) / 3;
-            const rx = Math.max(35, Math.min(canvas.width - 35, player.x + Math.cos(a) * 82));
-            const ry = Math.max(35, Math.min(canvas.height - 35, player.y + Math.sin(a) * 82));
-            earthRocks.push(new EarthRockWall(rx, ry));
-            for (let k = 0; k < 8; k++) {
-                particles.push(new Particle(rx, ry, '#d97706', 3.0, 1.8, 16));
+            const a = baseA + (i * Math.PI * 2) / 3;
+            const rx = player.x + Math.cos(a) * 68;
+            const ry = player.y + Math.sin(a) * 68;
+            rockWalls.push(new RockWall(rx, ry));
+            for (let p = 0; p < 8; p++) {
+                particles.push(new Particle(rx, ry, '#fbbf24', 2.8, 1.6, 16));
             }
         }
-        addFloatingText(player.x, player.y - 25, "חומת 3 סלעים ל-6 שניות! 🪨🧱", "#fbbf24");
+        addFloatingText(player.x, player.y - 28, "חומת 3 סלעים ל-6 שניות! 🪨🛡️", "#fbbf24");
+    } else if (wizardClass === 'tech') {
+        sfx.playFrost();
+        empWaves.push(new EmpWave(player.x, player.y));
+        let affectedCount = 0;
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            m.empTimer = 240; // 4 שניות שיתוק ירי!
+            if (m.shootCd > 0) affectedCount++;
+            for (let p = 0; p < 6; p++) {
+                particles.push(new Particle(m.x, m.y, '#22d3ee', 2.6, 1.5, 14));
+            }
+        }
+        addFloatingText(player.x, player.y - 28, `פצצת EMP! ירי המפלצות מושבת ל-4 שניות! ⚡`, "#22d3ee");
+    } else if (wizardClass === 'necromancer') {
+        let target = null;
+        let minDist = Infinity;
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            const d = Math.hypot(m.x - player.x, m.y - player.y);
+            if (d < minDist) { minDist = d; target = m; }
+        }
+        if (target) {
+            sfx.playNature();
+            const siphonAmt = 40;
+            target.takeDamage(siphonAmt);
+            upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + siphonAmt);
+            if (player) player.hp = upgrades.hp;
+            updateHUD();
+            soulSiphonBeams.push({ x1: target.x, y1: target.y, x2: player.x, y2: player.y, life: 24 });
+            addFloatingText(target.x, target.y - 18, `-${siphonAmt} 👻`, "#c084fc");
+            addFloatingText(player.x, player.y - 28, `שאיבת נשמה! +${siphonAmt} חיים 💚👻`, "#4ade80");
+            for (let p = 0; p < 12; p++) {
+                particles.push(new Particle(target.x, target.y, '#c084fc', 3, 1.8, 16));
+                particles.push(new Particle(player.x, player.y, '#4ade80', 3, 1.8, 16));
+            }
+        } else {
+            addFloatingText(player.x, player.y - 25, "אין מפלצות לשאוב מהן נשמה!", "#cbd5e1");
+            return;
+        }
+    } else if (wizardClass === 'alchemy') {
+        // בקבוק שיקוי אקראי:
+        // האטה, הקפאה ופיצוץ עובדים אך ורק על מפלצות!
+        // ריפוי עובד אך ורק על עצמך (השחקן) ולעולם לא מרפא מפלצות!
+        const potionTypes = ['slow', 'freeze', 'explosion', 'heal'];
+        const effect = (forcedAlchemyEffect && potionTypes.includes(forcedAlchemyEffect))
+            ? forcedAlchemyEffect
+            : potionTypes[Math.floor(Math.random() * potionTypes.length)];
+
+        if (effect === 'heal') {
+            // ריפוי — אך ורק על השחקן!
+            sfx.playNature();
+            const healAmt = Math.max(80, Math.round(upgrades.maxHp * 0.35));
+            upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + healAmt);
+            if (player) player.hp = upgrades.hp;
+            updateHUD();
+            alchemyEffects.push(new AlchemyEffect(player.x, player.y, 110, '#4ade80'));
+            addFloatingText(player.x, player.y - 28, `🧪 שיקוי ריפוי! +${healAmt} חיים (רק לך!) 💚`, "#4ade80");
+            for (let p = 0; p < 20; p++) {
+                particles.push(new Particle(player.x, player.y, '#4ade80', 3.4, 2.2, 20));
+            }
+        } else {
+            // מרכז השיקוי על המפלצת הקרובה ביותר (או סביב השחקן) — פוגע אך ורק במפלצות!
+            let cx = player.x;
+            let cy = player.y;
+            let nearestM = null;
+            let minDist = Infinity;
+            for (let j = 0; j < monsters.length; j++) {
+                const m = monsters[j];
+                if (!m.alive) continue;
+                const d = Math.hypot(m.x - player.x, m.y - player.y);
+                if (d < minDist) { minDist = d; nearestM = m; }
+            }
+            if (nearestM) { cx = nearestM.x; cy = nearestM.y; }
+            const splashRadius = 240;
+
+            if (effect === 'slow') {
+                sfx.playFrost();
+                alchemyEffects.push(new AlchemyEffect(cx, cy, splashRadius, '#a855f7'));
+                for (let j = 0; j < monsters.length; j++) {
+                    const m = monsters[j];
+                    if (!m.alive) continue;
+                    if (Math.hypot(m.x - cx, m.y - cy) <= splashRadius + m.radius) {
+                        m.slowTimer = 240; // 4 שניות האטה רק למפלצות!
+                        addFloatingText(m.x, m.y - 16, "🐌 האטה!", "#c084fc");
+                    }
+                }
+                addFloatingText(player.x, player.y - 28, "🧪 שיקוי האטה על מפלצות! 🐌", "#c084fc");
+            } else if (effect === 'freeze') {
+                sfx.playFrost();
+                alchemyEffects.push(new AlchemyEffect(cx, cy, splashRadius, '#38bdf8'));
+                for (let j = 0; j < monsters.length; j++) {
+                    const m = monsters[j];
+                    if (!m.alive) continue;
+                    if (Math.hypot(m.x - cx, m.y - cy) <= splashRadius + m.radius) {
+                        m.frozenTimer = 180; // 3 שניות הקפאה רק למפלצות!
+                        addFloatingText(m.x, m.y - 16, "❄️ קפוא!", "#38bdf8");
+                    }
+                }
+                addFloatingText(player.x, player.y - 28, "🧪 שיקוי הקפאה על מפלצות! ❄️", "#38bdf8");
+            } else if (effect === 'explosion') {
+                sfx.playExplosion();
+                screenShake = 10;
+                alchemyEffects.push(new AlchemyEffect(cx, cy, splashRadius, '#f97316'));
+                for (let j = 0; j < monsters.length; j++) {
+                    const m = monsters[j];
+                    if (!m.alive) continue;
+                    if (Math.hypot(m.x - cx, m.y - cy) <= splashRadius + m.radius) {
+                        const boomDmg = Math.max(130, Math.round(upgrades.arrowDamage * 3.5));
+                        m.takeDamage(boomDmg);
+                        addFloatingText(m.x, m.y - 16, `💥 -${boomDmg}`, "#f97316");
+                        for (let p = 0; p < 8; p++) {
+                            particles.push(new Particle(m.x, m.y, '#f97316', 3.2, 2.0, 16));
+                        }
+                    }
+                }
+                addFloatingText(player.x, player.y - 28, "🧪 שיקוי פיצוץ על מפלצות! 💥", "#f97316");
+            }
+        }
     }
 
     weakCooldownTimer = WEAK_COOLDOWN_MAX;
@@ -12224,7 +12837,7 @@ function updateAbilitiesHUD() {
     } else if (wizardClass === 'water') {
         strongNameEl.innerText = `צונאמי ${strongKey}`;
         strongIconEl.innerText = '🌊';
-        weakNameEl.innerText = `זרמי מים (150) ${weakKey}`;
+        weakNameEl.innerText = `4 זרמי מים ${weakKey}`;
         weakIconEl.innerText = '💧';
     } else if (wizardClass === 'wind') {
         strongNameEl.innerText = `טורנדו ענק ${strongKey}`;
@@ -12236,6 +12849,21 @@ function updateAbilitiesHUD() {
         strongIconEl.innerText = '🌋';
         weakNameEl.innerText = `חומת סלעים ${weakKey}`;
         weakIconEl.innerText = '🪨';
+    } else if (wizardClass === 'tech') {
+        strongNameEl.innerText = `תותח אוטומטי ${strongKey}`;
+        strongIconEl.innerText = '🤖';
+        weakNameEl.innerText = `פצצת EMP ${weakKey}`;
+        weakIconEl.innerText = '⚡';
+    } else if (wizardClass === 'necromancer') {
+        strongNameEl.innerText = `צבא אל-מתים ${strongKey}`;
+        strongIconEl.innerText = '💀';
+        weakNameEl.innerText = `שאיבת נשמה ${weakKey}`;
+        weakIconEl.innerText = '👻';
+    } else if (wizardClass === 'alchemy') {
+        strongNameEl.innerText = `שיקוי ענקים ${strongKey}`;
+        strongIconEl.innerText = '⚗️';
+        weakNameEl.innerText = `שיקוי אקראי ${weakKey}`;
+        weakIconEl.innerText = '🧪';
     }
 
     if (strongCooldownTimer <= 0) {
@@ -12513,21 +13141,33 @@ function resetGame(waveToStart = 1) {
     pendingWaveNext = null;
     wizardClass = null;
     wizardClassChosen = false;
+    wizardTier2Chosen = false;
+    wizardTier3Chosen = false;
+    activeWizardSelectTier = 1;
     strongCooldownTimer = 0;
     weakCooldownTimer = 0;
     iceWallTimer = 0;
+    windRushTimer = 0;
+    giantPotionTimer = 0;
     thornTraps = [];
     fireShockwaves = [];
     homingFireballs = [];
-    tsunamiWaves = [];
     waterJets = [];
-    windTornadoes = [];
-    windSurgeTimer = 0;
-    earthRocks = [];
-    earthQuakeRocks = [];
+    tsunamiWaves = [];
+    tornadoes = [];
+    flyingRocks = [];
+    rockWalls = [];
+    techTurrets = [];
+    techLasers = [];
+    empWaves = [];
+    skeletonAllies = [];
+    soulSiphonBeams = [];
+    alchemyEffects = [];
 
     if (abilitiesHud) abilitiesHud.classList.add('hidden');
     if (wizardModalOverlay) wizardModalOverlay.classList.add('hidden');
+    if (wizardTier2ModalOverlay) wizardTier2ModalOverlay.classList.add('hidden');
+    if (wizardTier3ModalOverlay) wizardTier3ModalOverlay.classList.add('hidden');
 
     player = new Player();
     gameOverScreen.classList.add('hidden');
@@ -12585,9 +13225,9 @@ function populateLevelDropdown() {
         else if (lvl === 10) note = ' 🍀 (שדרוג מזל)';
         else if (lvl === 12) note = ' 🧙‍♂️ (התפתחות מכשף + פיתיון 🪤)';
         else if (lvl === 15) note = ' 💣 (פיצוץ מגע)';
-        else if (lvl === 20) note = ' 💖 (לב עולה)';
+        else if (lvl === 20) note = ' 🔄🧙‍♂️ (החלף מכשף + לב עולה 💖)';
         else if (lvl === 25) note = ' 🤖 (בוס מכני)';
-        else if (lvl === 30) note = ' 🫧 (הקטנה עצמית)';
+        else if (lvl === 30) note = ' ⚡🧙‍♂️ (החלף מכשף 2 + הקטנה עצמית 🫧)';
         else if (lvl === 35) note = ' 🏹 (הגדלת חץ מיידית +30%)';
         else if (lvl === 40) note = ' 🫧 (חצי כיווץ מפלצות)';
         else if (lvl === 45) note = ' 📦📦 (אריזת חצים כפולה - 1,000 חצים!)';
@@ -12655,7 +13295,14 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false, startLeve
         if (chatPanel) chatPanel.classList.add('hidden');
     }
 
-    if (isTestMode && startLevel >= 12 && !wizardClassChosen) {
+    if (isTestMode && startLevel >= 30 && !wizardTier3Chosen) {
+        wizardClassChosen = true;
+        wizardTier2Chosen = true;
+        triggerWizardTier3Selection();
+    } else if (isTestMode && startLevel >= 20 && !wizardTier2Chosen) {
+        wizardClassChosen = true;
+        triggerWizardTier2Selection();
+    } else if (isTestMode && startLevel >= 12 && !wizardClassChosen) {
         triggerWizardSelection();
     } else if (isTestMode && pendingUpgradePoints > 0) {
         triggerUpgradeChoice();
@@ -13044,14 +13691,21 @@ window.addEventListener('keydown', e => {
         }
     }
 
-    // בחירת מכשף באמצעות מקשי המספרים 1 עד 6 כאשר חלון ההתפתחות פתוח
+    // בחירת מכשף באמצעות מקשי המספרים 1, 2, 3 כאשר חלון ההתפתחות/החלפה פתוח
     if (!e.repeat && gameState === 'wizard_select') {
-        if (e.key === '1') selectWizardClass('fire');
-        else if (e.key === '2') selectWizardClass('ice');
-        else if (e.key === '3') selectWizardClass('plant');
-        else if (e.key === '4') selectWizardClass('water');
-        else if (e.key === '5') selectWizardClass('wind');
-        else if (e.key === '6') selectWizardClass('earth');
+        if (activeWizardSelectTier === 3) {
+            if (e.key === '1') selectWizardClass('tech', 3);
+            else if (e.key === '2') selectWizardClass('necromancer', 3);
+            else if (e.key === '3') selectWizardClass('alchemy', 3);
+        } else if (activeWizardSelectTier === 2) {
+            if (e.key === '1') selectWizardClass('water', 2);
+            else if (e.key === '2') selectWizardClass('wind', 2);
+            else if (e.key === '3') selectWizardClass('earth', 2);
+        } else {
+            if (e.key === '1') selectWizardClass('fire', 1);
+            else if (e.key === '2') selectWizardClass('ice', 1);
+            else if (e.key === '3') selectWizardClass('plant', 1);
+        }
     }
 
     // הפעלת יכולות מכשף בלחיצה על W / PgUp (חזקה) ו-R / PgDn (חלשה) (וכן Z / 1, X / 2)
@@ -13980,6 +14634,9 @@ function startStageToWin(chosenWave) {
     pendingUpgradePoints = 0;
     wizardClass = null;
     wizardClassChosen = false;
+    wizardTier2Chosen = false;
+    wizardTier3Chosen = false;
+    activeWizardSelectTier = 1;
     
     // השחקן מקבל חיים מלאים ורגילים
     if (player) {
@@ -14251,7 +14908,13 @@ if (testLvlup100HudBtn) {
             if (player) {
                 addFloatingText(player.x, player.y - 45, "👑 קפיצה לדרגה 100 מקסימלית!", "#fbbf24");
             }
-            triggerUpgradeChoice();
+            if (!wizardTier3Chosen) {
+                wizardClassChosen = true;
+                wizardTier2Chosen = true;
+                triggerWizardTier3Selection();
+            } else {
+                triggerUpgradeChoice();
+            }
             updateHUD();
         }
     };
@@ -14349,6 +15012,8 @@ function goToHomeScreen() {
     if (victoryScreen) victoryScreen.classList.add('hidden');
     if (upgradeModal) upgradeModal.classList.add('hidden');
     if (wizardModalOverlay) wizardModalOverlay.classList.add('hidden');
+    if (wizardTier2ModalOverlay) wizardTier2ModalOverlay.classList.add('hidden');
+    if (wizardTier3ModalOverlay) wizardTier3ModalOverlay.classList.add('hidden');
     const weaponsModalEl = document.getElementById('weapons-modal-overlay');
     if (weaponsModalEl) weaponsModalEl.classList.add('hidden');
     if (waveJumpModal) waveJumpModal.classList.add('hidden');
@@ -14383,17 +15048,27 @@ function goToHomeScreen() {
     thornTraps = [];
     fireShockwaves = [];
     homingFireballs = [];
-    tsunamiWaves = [];
     waterJets = [];
-    windTornadoes = [];
-    windSurgeTimer = 0;
-    earthRocks = [];
-    earthQuakeRocks = [];
+    tsunamiWaves = [];
+    tornadoes = [];
+    flyingRocks = [];
+    rockWalls = [];
+    techTurrets = [];
+    techLasers = [];
+    empWaves = [];
+    skeletonAllies = [];
+    soulSiphonBeams = [];
+    alchemyEffects = [];
+    windRushTimer = 0;
+    giantPotionTimer = 0;
 
     // איפוס קשת ומכשף
     player = null;
     wizardClass = null;
     wizardClassChosen = false;
+    wizardTier2Chosen = false;
+    wizardTier3Chosen = false;
+    activeWizardSelectTier = 1;
     pendingWaveNext = null;
 
     // ציור רקע נקי בקנבס כדי שהמשחק מאחורי מסך הבית יהיה מסודר
@@ -14726,7 +15401,8 @@ function gameLoop() {
         if (strongCooldownTimer > 0) strongCooldownTimer--;
         if (weakCooldownTimer > 0) weakCooldownTimer--;
         if (iceWallTimer > 0) iceWallTimer--;
-        if (windSurgeTimer > 0) windSurgeTimer--;
+        if (windRushTimer > 0) windRushTimer--;
+        if (giantPotionTimer > 0) giantPotionTimer--;
 
         updateAbilitiesHUD();
     }
@@ -15048,12 +15724,30 @@ function gameLoop() {
         if (!fb.alive) homingFireballs.splice(i, 1);
     }
 
-    // 3.82. Update & Draw Water Wizard Abilities (צונאמי וזרמי מים)
-    for (let i = tsunamiWaves.length - 1; i >= 0; i--) {
-        const tw = tsunamiWaves[i];
-        tw.update();
-        tw.draw();
-        if (!tw.alive) tsunamiWaves.splice(i, 1);
+    // 3.85. Update & Draw Tier 2 & Tier 3 Wizard Abilities
+    for (let i = rockWalls.length - 1; i >= 0; i--) {
+        const rw = rockWalls[i];
+        rw.update();
+        rw.draw();
+        if (!rw.alive) rockWalls.splice(i, 1);
+    }
+    for (let i = techTurrets.length - 1; i >= 0; i--) {
+        const tr = techTurrets[i];
+        tr.update();
+        tr.draw();
+        if (!tr.alive) techTurrets.splice(i, 1);
+    }
+    for (let i = skeletonAllies.length - 1; i >= 0; i--) {
+        const sk = skeletonAllies[i];
+        sk.update();
+        sk.draw();
+        if (!sk.alive) skeletonAllies.splice(i, 1);
+    }
+    for (let i = tornadoes.length - 1; i >= 0; i--) {
+        const td = tornadoes[i];
+        td.update();
+        td.draw();
+        if (!td.alive) tornadoes.splice(i, 1);
     }
     for (let i = waterJets.length - 1; i >= 0; i--) {
         const wj = waterJets[i];
@@ -15061,27 +15755,73 @@ function gameLoop() {
         wj.draw();
         if (!wj.alive) waterJets.splice(i, 1);
     }
-
-    // 3.84. Update & Draw Wind Wizard Tornadoes (טורנדו ענק)
-    for (let i = windTornadoes.length - 1; i >= 0; i--) {
-        const wt = windTornadoes[i];
-        wt.update();
-        wt.draw();
-        if (!wt.alive) windTornadoes.splice(i, 1);
+    for (let i = tsunamiWaves.length - 1; i >= 0; i--) {
+        const tw = tsunamiWaves[i];
+        tw.update();
+        tw.draw();
+        if (!tw.alive) tsunamiWaves.splice(i, 1);
     }
-
-    // 3.86. Update & Draw Earth Wizard Abilities (חומת סלעים וסלעי רעידת אדמה)
-    for (let i = earthRocks.length - 1; i >= 0; i--) {
-        const er = earthRocks[i];
-        er.update();
-        er.draw();
-        if (!er.alive) earthRocks.splice(i, 1);
+    for (let i = flyingRocks.length - 1; i >= 0; i--) {
+        const fr = flyingRocks[i];
+        fr.update();
+        fr.draw();
+        if (!fr.alive) flyingRocks.splice(i, 1);
     }
-    for (let i = earthQuakeRocks.length - 1; i >= 0; i--) {
-        const qr = earthQuakeRocks[i];
-        qr.update();
-        qr.draw();
-        if (!qr.alive) earthQuakeRocks.splice(i, 1);
+    for (let i = empWaves.length - 1; i >= 0; i--) {
+        const ew = empWaves[i];
+        ew.update();
+        ew.draw();
+        if (!ew.alive) empWaves.splice(i, 1);
+    }
+    for (let i = alchemyEffects.length - 1; i >= 0; i--) {
+        const ae = alchemyEffects[i];
+        ae.update();
+        ae.draw();
+        if (!ae.alive) alchemyEffects.splice(i, 1);
+    }
+    for (let i = techLasers.length - 1; i >= 0; i--) {
+        const tl = techLasers[i];
+        tl.life--;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, tl.life / 8);
+        ctx.strokeStyle = '#22d3ee';
+        ctx.shadowColor = '#06b6d4';
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(tl.x1, tl.y1);
+        ctx.lineTo(tl.x2, tl.y2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(tl.x1, tl.y1);
+        ctx.lineTo(tl.x2, tl.y2);
+        ctx.stroke();
+        ctx.restore();
+        if (tl.life <= 0) techLasers.splice(i, 1);
+    }
+    for (let i = soulSiphonBeams.length - 1; i >= 0; i--) {
+        const sb = soulSiphonBeams[i];
+        sb.life--;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sb.life / 24);
+        ctx.strokeStyle = '#c084fc';
+        ctx.shadowColor = '#a855f7';
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(sb.x1, sb.y1);
+        ctx.lineTo(sb.x2, sb.y2);
+        ctx.stroke();
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sb.x1, sb.y1);
+        ctx.lineTo(sb.x2, sb.y2);
+        ctx.stroke();
+        ctx.restore();
+        if (sb.life <= 0) soulSiphonBeams.splice(i, 1);
     }
 
     // איפוס מגני כוח של מפלצות בכל פריים (יתחדשו רק אם הן ליד פיילון פעיל)
