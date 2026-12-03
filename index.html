@@ -1887,7 +1887,7 @@
                     </div>
                     <div class="wizard-ability-box">
                         <b style="color: #bae6fd;">🧊 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
-                        <b>"הקפאה כפולה"</b> — מקפיא לחלוטין ל-3 שניות את 2 המפלצות שהכי קרובות אליך וגם <b>מוריד להן חיים (נזק כפור חזק)</b>!
+                        <b>"הקפאה כפולה"</b> — מקפיא לחלוטין ל-3 שניות את 2 המפלצות שהכי קרובות אליך וגם <b>מוריד להן 50 חיים</b>!
                     </div>
                     <button class="btn-wizard-select btn-wizard-ice" id="btn-wizard-ice">בחר מכשף קרח ❄️ [מקש 2]</button>
                 </div>
@@ -11291,7 +11291,7 @@ function activateWeakAbility() {
         livingMonsters.sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y));
         const targets = livingMonsters.slice(0, 2);
         if (targets.length > 0) {
-            const freezeDmg = Math.max(70, Math.round((upgrades.arrowDamage || 25) * 2.5));
+            const freezeDmg = 50;
             targets.forEach(m => {
                 m.frozenTimer = 180; // 3 שניות
                 m.takeDamage(freezeDmg);
