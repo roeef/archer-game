@@ -6848,8 +6848,206 @@ class Monster {
                 return;
             }
 
-            // 9. מפלצות צללים וריק שקופות וזריזות (#24, #29, #36, #41, #46, #49)
-            if (id === 24 || id === 29 || id === 36 || id === 41 || id === 46 || id === 49) {
+            // 8.7. מתנקש תהום (#24) — ברדס מתנקש אפל, צעיף מתנפנף, שני פגיונות תהום מוצלבים ועיני ארגמן חודרות!
+            if (id === 24) {
+                const assassinAlpha = 0.72 + (Math.sin(t * 0.14) + 1) * 0.14;
+                const sway = Math.sin(t * 0.2) * r * 0.22;
+                ctx.save();
+                ctx.globalAlpha = assassinAlpha;
+
+                // שני פגיונות תהום חדים ומבהיקים מוצלבים מאחורי הגב
+                for (let side of [-1, 1]) {
+                    ctx.save();
+                    ctx.rotate(side * 0.62);
+                    // להב כסוף-סגול זוהר
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.shadowColor = '#f43f5e';
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -r * 1.65);
+                    ctx.lineTo(r * 0.18, -r * 0.85);
+                    ctx.lineTo(0, -r * 0.65);
+                    ctx.lineTo(-r * 0.18, -r * 0.85);
+                    ctx.closePath();
+                    ctx.fill();
+                    // ניצב פגיון
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = '#a855f7';
+                    ctx.lineWidth = 2.6;
+                    ctx.beginPath();
+                    ctx.moveTo(-r * 0.28, -r * 0.85);
+                    ctx.lineTo(r * 0.28, -r * 0.85);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // זנבות גלימת מתנקש מתנפנפים למטה
+                ctx.fillStyle = '#1e1b4b';
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.78, r * 0.35);
+                ctx.quadraticCurveTo(-r * 1.05, r * 1.05 + sway, -r * 0.55, r * 1.38 + sway);
+                ctx.lineTo(0, r * 0.95);
+                ctx.lineTo(r * 0.55, r * 1.38 - sway);
+                ctx.quadraticCurveTo(r * 1.05, r * 1.05 - sway, r * 0.78, r * 0.35);
+                ctx.closePath();
+                ctx.fill();
+
+                // ברדס מתנקש מחודד כהה עם שוליים סגולים זוהרים
+                ctx.shadowColor = '#a855f7';
+                ctx.shadowBlur = 16;
+                ctx.fillStyle = makeOrbGrad('#312e81', '#0f172a', '#020617', r * 1.15);
+                ctx.beginPath();
+                ctx.moveTo(0, -r * 1.35);
+                ctx.quadraticCurveTo(r * 1.08, -r * 0.62, r * 0.98, r * 0.48);
+                ctx.quadraticCurveTo(0, r * 1.05, -r * 0.98, r * 0.48);
+                ctx.quadraticCurveTo(-r * 1.08, -r * 0.62, 0, -r * 1.35);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#c084fc';
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+
+                // צל פנים עמוק בתוך הברדס
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#020617';
+                ctx.beginPath();
+                ctx.ellipse(0, r * 0.05, r * 0.62, r * 0.64, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // צעיף ארגמן על תחתית הפנים
+                ctx.fillStyle = '#9f1239';
+                ctx.beginPath();
+                ctx.arc(0, r * 0.12, r * 0.68, 0.15 * Math.PI, 0.85 * Math.PI);
+                ctx.closePath();
+                ctx.fill();
+
+                // עיני מתנקש ארגמניות חודרות וזוהרות מתוך הברדס
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = '#fb7185';
+                ctx.shadowColor = '#f43f5e';
+                ctx.shadowBlur = 14;
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.45, -r * 0.22);
+                ctx.lineTo(-r * 0.1, -r * 0.06);
+                ctx.lineTo(-r * 0.4, r * 0.02);
+                ctx.closePath();
+                ctx.moveTo(r * 0.45, -r * 0.22);
+                ctx.lineTo(r * 0.1, -r * 0.06);
+                ctx.lineTo(r * 0.4, r * 0.02);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            // 8.8. סייף צללי כוכבים (#41) — סייף קוסמי מהיר עם שתי חרבות אור-כוכבים, קסדת סייף וכוכבים מנצנצים!
+            if (id === 41) {
+                const starAlpha = 0.78 + (Math.sin(t * 0.14) + 1) * 0.11;
+                const swordSwing = Math.sin(t * 0.22) * 0.14;
+                ctx.save();
+                ctx.globalAlpha = starAlpha;
+
+                // שתי חרבות כוכבים זוהרות (טורקיז + סגול-כוכבי) משני הצדדים
+                for (let side of [-1, 1]) {
+                    ctx.save();
+                    ctx.scale(side, 1);
+                    ctx.rotate(0.42 + swordSwing);
+                    const bladeCol = side === 1 ? '#22d3ee' : '#c084fc';
+                    ctx.strokeStyle = bladeCol;
+                    ctx.shadowColor = bladeCol;
+                    ctx.shadowBlur = 16;
+                    ctx.lineWidth = 3.2;
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.55, r * 0.4);
+                    ctx.lineTo(r * 1.45, -r * 1.25);
+                    ctx.stroke();
+
+                    // ליבת אור לבנה בתוך להב החרב
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.62, r * 0.28);
+                    ctx.lineTo(r * 1.4, -r * 1.18);
+                    ctx.stroke();
+
+                    // מגן יד מוזהב לחרב
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = '#facc15';
+                    ctx.lineWidth = 2.6;
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.38, r * 0.22);
+                    ctx.lineTo(r * 0.85, r * 0.48);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // הילת כוכבים מסתובבת + 4 כוכבים קטנים מנצנצים
+                for (let s = 0; s < 4; s++) {
+                    const sa = t * 0.08 + (s * Math.PI * 2) / 4;
+                    const sx = Math.cos(sa) * (r + 7);
+                    const sy = Math.sin(sa) * (r + 7);
+                    ctx.fillStyle = s % 2 === 0 ? '#fef08a' : '#67e8f9';
+                    ctx.shadowColor = ctx.fillStyle;
+                    ctx.shadowBlur = 8;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 2.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // גוף וקסדת סייף צללי כוכבים עם הצללה תלת-ממדית
+                ctx.shadowColor = '#06b6d4';
+                ctx.shadowBlur = 18;
+                ctx.fillStyle = makeOrbGrad('#67e8f9', '#0e7490', '#0f172a', r);
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#a5f3fc';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // ציצה כוכבית חדה בראש הקסדה
+                ctx.fillStyle = '#fef08a';
+                ctx.shadowColor = '#facc15';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.moveTo(0, -r * 1.52);
+                ctx.lineTo(r * 0.26, -r * 0.85);
+                ctx.lineTo(0, -r * 0.55);
+                ctx.lineTo(-r * 0.26, -r * 0.85);
+                ctx.closePath();
+                ctx.fill();
+
+                // משקף צללים כהה + עיני כוכב טורקיז זוהרות
+                ctx.globalAlpha = 1;
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#020617';
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.72, -r * 0.22);
+                ctx.lineTo(r * 0.72, -r * 0.22);
+                ctx.lineTo(r * 0.52, r * 0.2);
+                ctx.lineTo(-r * 0.52, r * 0.2);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#22d3ee';
+                ctx.shadowColor = '#22d3ee';
+                ctx.shadowBlur = 14;
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.52, -r * 0.14);
+                ctx.lineTo(-r * 0.12, -r * 0.02);
+                ctx.lineTo(-r * 0.45, r * 0.06);
+                ctx.closePath();
+                ctx.moveTo(r * 0.52, -r * 0.14);
+                ctx.lineTo(r * 0.12, -r * 0.02);
+                ctx.lineTo(r * 0.45, r * 0.06);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            // 9. מפלצות צללים וריק שקופות וזריזות (#29, #36, #46, #49)
+            if (id === 29 || id === 36 || id === 46 || id === 49) {
                 const shimmerAlpha = 0.52 + (Math.sin(t * 0.12) + 1) * 0.2; // חצי-שקוף אפל ומנצנץ!
                 const eyeCol = (id === 41) ? '#22d3ee' : (id === 36 ? '#a78bfa' : '#f43f5e');
                 ctx.save();
