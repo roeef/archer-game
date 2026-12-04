@@ -2000,7 +2000,7 @@
                     <h3 style="color: #fbbf24; font-size: 18px; margin-bottom: 4px;">מכשף אדמה [3]</h3>
                     <div class="wizard-ability-box">
                         <b style="color: #fcd34d;">🌋 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
-                        <b>"רעידת אדמה"</b> — מרעידה את הזירה ויוצרת <b>10 סדקים קטנים באדמה ל-4 שניות</b> — כל מפלצת שנוגעת בסדק <b>מתה מיידית</b>!
+                        <b>"רעידת אדמה"</b> — פותחת <b>7 סדקים קטנים (בורות) באדמה ל-5 שניות</b> — כל מפלצת שתיפול לבור <b>מתה מיידית</b>!
                     </div>
                     <div class="wizard-ability-box">
                         <b style="color: #fde68a;">🪨 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
@@ -6235,29 +6235,28 @@ class GiantTornado {
     }
 }
 
-// מכשף אדמה (יכולת חזקה): סדק קטן באדמה ל-4 שניות — כל מפלצת שנוגעת בו מתה מיידית!
+// מכשף אדמה (יכולת חזקה): סדק קטן (בור) באדמה ל-5 שניות — כל מפלצת שנופלת לבור מתה מיידית!
 class EarthCrack {
     constructor(x, y) {
-        this.x = Math.max(36, Math.min(canvas.width - 36, x));
-        this.y = Math.max(36, Math.min(canvas.height - 36, y));
-        this.radius = 22;
-        this.life = 240; // 4 שניות = 240 פריימים
-        this.maxLife = 240;
+        this.x = Math.max(40, Math.min(canvas.width - 40, x));
+        this.y = Math.max(40, Math.min(canvas.height - 40, y));
+        this.radius = 20; // סדק/בור קטן באדמה
+        this.life = 300;  // 5 שניות = 300 פריימים
+        this.maxLife = 300;
         this.angle = Math.random() * Math.PI * 2;
-        // יצירת קו סדק משונן וייחודי לכל סדק באדמה
-        this.segments = [];
-        const steps = 6;
-        const len = 38;
-        for (let i = 0; i <= steps; i++) {
-            const t = (i / steps) - 0.5;
-            const jag = (i === 0 || i === steps) ? 0 : (Math.random() - 0.5) * 14;
-            this.segments.push({ x: t * len, y: jag });
+        // קווי סדקים קטנים שמתפצלים מהבור באדמה
+        this.crackLines = [];
+        for (let i = 0; i < 5; i++) {
+            const baseA = (i * Math.PI * 2) / 5 + (Math.random() - 0.5) * 0.5;
+            const midLen = 14 + Math.random() * 7;
+            const endLen = 22 + Math.random() * 10;
+            this.crackLines.push({
+                mx: Math.cos(baseA + 0.15) * midLen,
+                my: Math.sin(baseA + 0.15) * midLen,
+                ex: Math.cos(baseA - 0.1) * endLen,
+                ey: Math.sin(baseA - 0.1) * endLen
+            });
         }
-        this.branch = {
-            startIdx: 2 + Math.floor(Math.random() * 2),
-            dx: (Math.random() - 0.5) * 18,
-            dy: (Math.random() < 0.5 ? -1 : 1) * (10 + Math.random() * 8)
-        };
         this.alive = true;
     }
 
@@ -6268,11 +6267,7 @@ class EarthCrack {
             return;
         }
 
-        if (Math.random() < 0.14) {
-            particles.push(new Particle(this.x + (Math.random() - 0.5) * 24, this.y + (Math.random() - 0.5) * 14, '#f59e0b', 1.8, 0.7, 14));
-        }
-
-        // כל מפלצת שנוגעת בסדק באדמה מתה מיידית!
+        // כל מפלצת שנופלת/נוגעת בבור באדמה מתה מיידית!
         for (let j = 0; j < monsters.length; j++) {
             const m = monsters[j];
             if (!m.alive) continue;
@@ -6280,10 +6275,9 @@ class EarthCrack {
             if (dist < m.radius + this.radius) {
                 const lethalDmg = Math.max(999999, Math.ceil(m.hp * 2));
                 m.takeDamage(lethalDmg);
-                addFloatingText(m.x, m.y - 18, `נפלה לסדק! 💀🌋`, "#fbbf24");
-                for (let p = 0; p < 12; p++) {
-                    particles.push(new Particle(this.x, this.y, '#d97706', 3.0, 2.0, 16));
-                    particles.push(new Particle(this.x, this.y, '#f97316', 2.4, 1.5, 14));
+                addFloatingText(m.x, m.y - 18, `נפלה לבור! 💀🕳️`, "#fbbf24");
+                for (let p = 0; p < 6; p++) {
+                    particles.push(new Particle(this.x, this.y, '#57534e', 2.0, 1.0, 12));
                 }
             }
         }
@@ -6295,65 +6289,50 @@ class EarthCrack {
         const alpha = Math.min(1, this.life / 30);
         ctx.globalAlpha = alpha;
 
-        ctx.save();
-        ctx.rotate(this.angle);
-
-        // צל בקע כהה בקרקע
-        ctx.fillStyle = 'rgba(28, 25, 23, 0.75)';
+        // שוליים שבורים של האדמה מסביב לבור
+        ctx.fillStyle = '#44403c';
+        ctx.strokeStyle = '#78716c';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.ellipse(0, 0, 22, 10, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, this.radius + 3, this.radius * 0.68 + 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // קווי סדקים משוננים המתפצלים החוצה באדמה
+        ctx.strokeStyle = '#1c1917';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < this.crackLines.length; i++) {
+            const cl = this.crackLines[i];
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(cl.mx, cl.my);
+            ctx.lineTo(cl.ex, cl.ey);
+            ctx.stroke();
+        }
+
+        // פנים הבור העמוק (תהום שחורה באדמה)
+        const pitGrad = ctx.createRadialGradient(0, 2, 2, 0, 0, this.radius);
+        pitGrad.addColorStop(0, '#000000');
+        pitGrad.addColorStop(0.75, '#0c0a09');
+        pitGrad.addColorStop(1, '#292524');
+        ctx.fillStyle = pitGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, this.radius - 1, this.radius * 0.62, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // שוליים כתומים-זהובים זוהרים של הסדק
-        ctx.strokeStyle = '#f59e0b';
-        ctx.shadowColor = '#ea580c';
-        ctx.shadowBlur = 10;
-        ctx.lineWidth = 6;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+        // קו סדק פנימי עדין
+        ctx.strokeStyle = '#a8a29e';
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        for (let i = 0; i < this.segments.length; i++) {
-            const pt = this.segments[i];
-            if (i === 0) ctx.moveTo(pt.x, pt.y);
-            else ctx.lineTo(pt.x, pt.y);
-        }
+        ctx.ellipse(0, 0, this.radius - 1, this.radius * 0.62, 0, Math.PI * 0.1, Math.PI * 0.9);
         ctx.stroke();
 
-        // תהום כהה במרכז הסדק
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = '#1c1917';
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        for (let i = 0; i < this.segments.length; i++) {
-            const pt = this.segments[i];
-            if (i === 0) ctx.moveTo(pt.x, pt.y);
-            else ctx.lineTo(pt.x, pt.y);
-        }
-        ctx.stroke();
-
-        // סעף קטן של הסדק
-        const bp = this.segments[this.branch.startIdx];
-        if (bp) {
-            ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(bp.x, bp.y);
-            ctx.lineTo(bp.x + this.branch.dx, bp.y + this.branch.dy);
-            ctx.stroke();
-            ctx.strokeStyle = '#1c1917';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(bp.x, bp.y);
-            ctx.lineTo(bp.x + this.branch.dx, bp.y + this.branch.dy);
-            ctx.stroke();
-        }
-        ctx.restore();
-
-        // טיימר קטן מעל הסדק
+        // טיימר קטן מעל הבור
         ctx.fillStyle = '#fde68a';
         ctx.font = 'bold 9px Tahoma';
         ctx.textAlign = 'center';
-        ctx.fillText(`${Math.ceil(this.life / 60)}s`, 0, -16);
+        ctx.fillText(`🕳️ ${Math.ceil(this.life / 60)}s`, 0, -this.radius * 0.7 - 7);
         ctx.restore();
     }
 }
@@ -12736,30 +12715,24 @@ function activateStrongAbility() {
         addFloatingText(player.x, player.y - 35, "טורנדו ענק! 🌪️", "#2dd4bf");
     } else if (wizardClass === 'earth') {
         sfx.playExplosion();
-        screenShake = 16;
-        // יוצר 10 סדקים קטנים באדמה ל-4 שניות — כל מפלצת שנוגעת בסדק מתה מיידית!
+        screenShake = 14;
+        // יוצר 7 סדקים קטנים (בורות) באדמה ל-5 שניות — כל מפלצת שנופלת לבור מתה מיידית!
         const livingM = monsters.filter(m => m.alive);
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < 7; i++) {
             let cx, cy;
-            if (i < livingM.length && Math.random() < 0.5) {
-                // חלק מהסדקים נוצרים ליד מפלצות חיות
+            if (i < livingM.length && Math.random() < 0.45) {
                 const tm = livingM[i];
                 cx = tm.x + (Math.random() - 0.5) * 90;
                 cy = tm.y + (Math.random() - 0.5) * 90;
             } else {
-                // שאר הסדקים מפוזרים בטבעת/רחבי הזירה סביב השחקן
-                const a = (i * Math.PI * 2) / 10 + (Math.random() - 0.5) * 0.45;
-                const dist = 75 + Math.random() * 195;
+                const a = (i * Math.PI * 2) / 7 + (Math.random() - 0.5) * 0.4;
+                const dist = 80 + Math.random() * 190;
                 cx = player.x + Math.cos(a) * dist;
                 cy = player.y + Math.sin(a) * dist;
             }
-            const crack = new EarthCrack(cx, cy);
-            earthCracks.push(crack);
-            for (let p = 0; p < 5; p++) {
-                particles.push(new Particle(crack.x, crack.y, '#d97706', 2.6, 1.5, 14));
-            }
+            earthCracks.push(new EarthCrack(cx, cy));
         }
-        addFloatingText(player.x, player.y - 35, "רעידת אדמה! 10 סדקים קטלניים ל-4 שניות! 🌋", "#fbbf24");
+        addFloatingText(player.x, player.y - 35, "רעידת אדמה! 7 בורות סדקים ל-5 שניות! 🕳️🌋", "#fbbf24");
     } else if (wizardClass === 'tech') {
         sfx.playLevelUp();
         techTurrets.push(new TechTurret(player.x, player.y));
