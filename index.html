@@ -3210,6 +3210,32 @@ try {
     }
 } catch (e) {}
 
+function fixShellyWaveRecordOnce() {
+    try {
+        worldsList.forEach(w => {
+            if (!w || !w.name || !w.name.includes('שלי')) return;
+            const suffix = (w.id === 'world_main') ? '' : `_${w.id}`;
+            const fixKey = `archer_game_fix_sheli_wave_28${suffix}`;
+            if (localStorage.getItem(fixKey)) return;
+            const kMax = `archer_game_max_beaten_wave${suffix}`;
+            const kBeaten = `archer_game_beaten_waves${suffix}`;
+            const kWave = `archer_game_high_wave${suffix}`;
+            const curMax = parseInt(localStorage.getItem(kMax) || '0', 10) || 0;
+            const curWave = parseInt(localStorage.getItem(kWave) || '0', 10) || 0;
+            if (curMax > 28 || curWave > 28) {
+                localStorage.setItem(kMax, '28');
+                localStorage.setItem(kWave, '28');
+                const arr = [];
+                for (let i = 1; i <= 28; i++) arr.push(i);
+                localStorage.setItem(kBeaten, JSON.stringify(arr));
+            }
+            localStorage.setItem(fixKey, '1');
+        });
+    } catch (e) {}
+}
+
+fixShellyWaveRecordOnce();
+
 function loadActiveWorldRecords() {
     highScore = 0;
     highLevel = 0;
@@ -14498,6 +14524,7 @@ function initBeatenWaves() {
 }
 
 function markWaveAsBeaten(waveNum) {
+    if (isTestMode) return; // מצב בדיקה לא שומר שלבים שניצחו ולא מעדכן שיא גל!
     if (!beatenWaves.has(waveNum)) {
         beatenWaves.add(waveNum);
     }
