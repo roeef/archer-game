@@ -2040,7 +2040,7 @@
                     <h3 style="color: #c084fc; font-size: 18px; margin-bottom: 4px;">מכשף שלדים [2]</h3>
                     <div class="wizard-ability-box">
                         <b style="color: #d8b4fe;">💀 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
-                        <b>"צבא אל-מתים"</b> — מזמן 4 שלדים זמניים ל-12 שניות שנלחמים במפלצות ועוזרים לך לחסל אותן!
+                        <b>"צבא אל-מתים"</b> — מזמן <b>5 שלדים</b> זמניים ל-<b>20 שניות</b> שנלחמים במפלצות ועוזרים לך לחסל אותן!
                     </div>
                     <div class="wizard-ability-box">
                         <b style="color: #e9d5ff;">👻 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
@@ -6572,15 +6572,15 @@ class EmpWave {
     }
 }
 
-// מכשף שלדים (יכולת חזקה): שלד בן-ברית זמני (4 שלדים ל-12 שניות)
+// מכשף שלדים (יכולת חזקה): שלד בן-ברית זמני (5 שלדים ל-20 שניות)
 class SkeletonAlly {
     constructor(x, y) {
         this.x = Math.max(20, Math.min(canvas.width - 20, x));
         this.y = Math.max(20, Math.min(canvas.height - 20, y));
         this.radius = 15;
         this.speed = 4.2;
-        this.life = 720; // 12 שניות
-        this.maxLife = 720;
+        this.life = 1200; // 20 שניות
+        this.maxLife = 1200;
         this.attackCd = 0;
         this.alive = true;
     }
@@ -12739,8 +12739,8 @@ function activateStrongAbility() {
         addFloatingText(player.x, player.y - 35, "תותח לייזר אוטומטי הוצב ל-10 שניות! 🤖🔫", "#22d3ee");
     } else if (wizardClass === 'necromancer') {
         sfx.playNature();
-        for (let i = 0; i < 4; i++) {
-            const a = (i * Math.PI * 2) / 4;
+        for (let i = 0; i < 5; i++) {
+            const a = (i * Math.PI * 2) / 5;
             const sx = player.x + Math.cos(a) * 48;
             const sy = player.y + Math.sin(a) * 48;
             skeletonAllies.push(new SkeletonAlly(sx, sy));
@@ -12748,7 +12748,7 @@ function activateStrongAbility() {
                 particles.push(new Particle(sx, sy, '#c084fc', 3.0, 1.8, 16));
             }
         }
-        addFloatingText(player.x, player.y - 35, "צבא אל-מתים! (4 שלדים ל-12 שניות) 💀", "#c084fc");
+        addFloatingText(player.x, player.y - 35, "צבא אל-מתים! (5 שלדים ל-20 שניות) 💀", "#c084fc");
     } else if (wizardClass === 'alchemy') {
         sfx.playLevelUp();
         giantPotionTimer = 420; // 7 שניות = 420 פריימים
