@@ -737,7 +737,8 @@
         /* Wizard Evolution Modal Overlay & Container */
         #wizard-modal-overlay,
         #wizard-tier2-modal-overlay,
-        #wizard-tier3-modal-overlay {
+        #wizard-tier3-modal-overlay,
+        #wizard-tier4-modal-overlay {
             position: absolute;
             top: 0;
             left: 0;
@@ -754,13 +755,15 @@
 
         #wizard-modal-overlay.hidden,
         #wizard-tier2-modal-overlay.hidden,
-        #wizard-tier3-modal-overlay.hidden {
+        #wizard-tier3-modal-overlay.hidden,
+        #wizard-tier4-modal-overlay.hidden {
             display: none !important;
         }
 
         #wizard-modal,
         #wizard-tier2-modal,
-        #wizard-tier3-modal {
+        #wizard-tier3-modal,
+        #wizard-tier4-modal {
             background: #0f172a;
             border: 2px solid #f59e0b;
             border-radius: 16px;
@@ -783,6 +786,11 @@
         #wizard-tier3-modal {
             border-color: #a855f7;
             box-shadow: 0 0 55px rgba(168, 85, 247, 0.55), 0 0 90px rgba(0, 0, 0, 0.95);
+        }
+
+        #wizard-tier4-modal {
+            border-color: #f97316;
+            box-shadow: 0 0 60px rgba(249, 115, 22, 0.6), 0 0 95px rgba(0, 0, 0, 0.96);
         }
 
         .wizard-cards {
@@ -922,6 +930,22 @@
         .wizard-card.alchemy:hover { box-shadow: 0 0 28px rgba(163, 230, 53, 0.65); background: linear-gradient(180deg, #1e293b, #243c14); }
         .btn-wizard-alchemy { background: linear-gradient(135deg, #84cc16, #4d7c0f); color: #fff; box-shadow: 0 2px 12px rgba(132, 204, 22, 0.5); }
         .btn-wizard-alchemy:hover { transform: scale(1.03); background: linear-gradient(135deg, #bef264, #84cc16); }
+
+        /* Tier 4 Wizards (דרגה 40: החלף מכשף 3 - לבה, ערפד, רעל) */
+        .wizard-card.lava { border-color: #f97316; }
+        .wizard-card.lava:hover { box-shadow: 0 0 30px rgba(249, 115, 22, 0.7); background: linear-gradient(180deg, #1e293b, #431407); }
+        .btn-wizard-lava { background: linear-gradient(135deg, #f97316, #c2410c); color: #fff; box-shadow: 0 2px 12px rgba(249, 115, 22, 0.55); }
+        .btn-wizard-lava:hover { transform: scale(1.03); background: linear-gradient(135deg, #fb923c, #ea580c); }
+
+        .wizard-card.vampire { border-color: #f43f5e; }
+        .wizard-card.vampire:hover { box-shadow: 0 0 30px rgba(244, 63, 94, 0.7); background: linear-gradient(180deg, #1e293b, #4c0519); }
+        .btn-wizard-vampire { background: linear-gradient(135deg, #e11d48, #881337); color: #fff; box-shadow: 0 2px 12px rgba(225, 29, 72, 0.55); }
+        .btn-wizard-vampire:hover { transform: scale(1.03); background: linear-gradient(135deg, #fb7185, #e11d48); }
+
+        .wizard-card.poison { border-color: #10b981; }
+        .wizard-card.poison:hover { box-shadow: 0 0 30px rgba(16, 185, 129, 0.7); background: linear-gradient(180deg, #1e293b, #064e3b); }
+        .btn-wizard-poison { background: linear-gradient(135deg, #10b981, #047857); color: #fff; box-shadow: 0 2px 12px rgba(16, 185, 129, 0.55); }
+        .btn-wizard-poison:hover { transform: scale(1.03); background: linear-gradient(135deg, #34d399, #10b981); }
 
         /* App Wrapper */
         #app-wrapper {
@@ -2068,6 +2092,61 @@
         </div>
     </div>
 
+    <!-- Wizard Tier 4 Replacement Modal Overlay (דרגה 40: החלף מכשף 3) -->
+    <div id="wizard-tier4-modal-overlay" class="hidden">
+        <div id="wizard-tier4-modal">
+            <h1 style="font-size: 28px; color: #fb923c; margin-bottom: 4px;">🌋👑 החלף מכשף 3 - דרגה 40!</h1>
+            <p style="font-size: 14px; margin-bottom: 8px; color: #cbd5e1; max-width: 780px;">עלית לדרגה 40! החלף את המכשף הקיים שלך במכשף אגדי (לחץ על כרטיס או הקש <b>1</b>, <b>2</b>, או <b>3</b> במקלדת):</p>
+            <div class="wizard-cards">
+                <!-- Lava Wizard -->
+                <div class="wizard-card lava" id="card-wizard-lava">
+                    <div style="font-size: 38px; margin-bottom: 4px;">🌋</div>
+                    <h3 style="color: #fb923c; font-size: 18px; margin-bottom: 4px;">מכשף לבה [1]</h3>
+                    <div class="wizard-ability-box">
+                        <b style="color: #fdba74;">🌋 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
+                        <b>"התפרצות הר געש"</b> — יוצר הר געש ל-<b>11 שניות</b> שמתפרץ ומפזר <b>לבה ב-10 מקומות על הלוח</b> — כל מפלצת שנוגעת בלבה <b>מתה מיידית</b>!
+                    </div>
+                    <div class="wizard-ability-box">
+                        <b style="color: #fed7aa;">🔥 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
+                        <b>"עטיפת לבה"</b> — שביל/טבעת לבה שמקיפה אותך ו<b>זזה איתך למשך 7 שניות</b> — כל מפלצת שנוגעת בה <b>מתה מיידית</b>!
+                    </div>
+                    <button class="btn-wizard-select btn-wizard-lava" id="btn-wizard-lava">החלף למכשף לבה 🌋 [מקש 1]</button>
+                </div>
+
+                <!-- Vampire Wizard -->
+                <div class="wizard-card vampire" id="card-wizard-vampire">
+                    <div style="font-size: 38px; margin-bottom: 4px;">🧛</div>
+                    <h3 style="color: #fb7185; font-size: 18px; margin-bottom: 4px;">מכשף ערפד [2]</h3>
+                    <div class="wizard-ability-box">
+                        <b style="color: #fda4af;">🦇 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
+                        <b>"סערת עטלפים"</b> — משחרר להקה של <b>15 עטלפים ל-10 שניות</b> שנושכים מפלצות — וכל נשיכה <b>מרפאת אותך</b>!
+                    </div>
+                    <div class="wizard-ability-box">
+                        <b style="color: #fecdd3;">⬇️ יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
+                        <b>"הורדת דרגה"</b> — מוריד <b>דרגה אחת</b> לכל המפלצות שעל הלוח בבת אחת (מחליש את כולן למפלצת מהגל הקודם)!
+                    </div>
+                    <button class="btn-wizard-select btn-wizard-vampire" id="btn-wizard-vampire">החלף למכשף ערפד 🧛 [מקש 2]</button>
+                </div>
+
+                <!-- Poison Wizard -->
+                <div class="wizard-card poison" id="card-wizard-poison">
+                    <div style="font-size: 38px; margin-bottom: 4px;">🕷️</div>
+                    <h3 style="color: #34d399; font-size: 18px; margin-bottom: 4px;">מכשף רעל [3]</h3>
+                    <div class="wizard-ability-box">
+                        <b style="color: #6ee7b7;">🕷️ יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
+                        <b>"נחשול עכבישי ענק"</b> — מזמן <b>8 עכבישים מהירים ל-14 שניות</b> שקופצים על מפלצות, קושרים אותן בקורים ומרעילים אותן!
+                    </div>
+                    <div class="wizard-ability-box">
+                        <b style="color: #a7f3d0;">🕸️ יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
+                        <b>"רשת קורים רעילה"</b> — זורק רשת קורים ענקית ל-<b>5 שניות</b> שתופסת מפלצות במקום ומורידה להן רעל כל שנייה!
+                    </div>
+                    <button class="btn-wizard-select btn-wizard-poison" id="btn-wizard-poison">החלף למכשף רעל 🕷️ [מקש 3]</button>
+                </div>
+            </div>
+            <button class="btn-wizard-select" id="btn-keep-wizard-tier4" style="margin-top: 12px; max-width: 420px; background: linear-gradient(135deg, #334155, #1e293b); color: #e2e8f0; border: 1.5px solid #64748b;">🛡️ הישאר במכשף הקודם [מקש 0]</button>
+        </div>
+    </div>
+
     <!-- Game Over Screen -->
     <div id="game-over-screen" class="overlay hidden">
         <h1 style="color: #ef4444;">💀 המשחק נגמר!</h1>
@@ -3005,6 +3084,7 @@ const wizardModal = document.getElementById('wizard-modal');
 const wizardModalOverlay = document.getElementById('wizard-modal-overlay');
 const wizardTier2ModalOverlay = document.getElementById('wizard-tier2-modal-overlay');
 const wizardTier3ModalOverlay = document.getElementById('wizard-tier3-modal-overlay');
+const wizardTier4ModalOverlay = document.getElementById('wizard-tier4-modal-overlay');
 const abilitiesHud = document.getElementById('abilities-hud');
 
 // רכיבי מערכת צ'אט משחק ודילוג גלים
@@ -3140,12 +3220,13 @@ const WEAPONS_CATALOG = [
     }
 ];
 
-// Wizard Class & Abilities System (דרגה 12, דרגה 20 - החלף מכשף, דרגה 30 - החלף מכשף 2)
-let wizardClass = null; // null, 'fire', 'ice', 'plant', 'water', 'wind', 'earth', 'tech', 'necromancer', 'alchemy'
+// Wizard Class & Abilities System (דרגה 12, דרגה 20 - החלף מכשף, דרגה 30 - החלף מכשף 2, דרגה 40 - החלף מכשף 3)
+let wizardClass = null; // null, 'fire', 'ice', 'plant', 'water', 'wind', 'earth', 'tech', 'necromancer', 'alchemy', 'lava', 'vampire', 'poison'
 let wizardClassChosen = false;
 let wizardTier2Chosen = false;
 let wizardTier3Chosen = false;
-let activeWizardSelectTier = 1; // 1 = דרגה 12, 2 = דרגה 20, 3 = דרגה 30
+let wizardTier4Chosen = false;
+let activeWizardSelectTier = 1; // 1 = דרגה 12, 2 = דרגה 20, 3 = דרגה 30, 4 = דרגה 40
 let strongCooldownTimer = 0;
 const STRONG_COOLDOWN_MAX = 20 * 60; // 20s = 1200 frames
 let weakCooldownTimer = 0;
@@ -3171,6 +3252,14 @@ let skeletonAllies = [];       // מכשף שלדים (חזקה): 4 שלדים �
 let soulSiphonBeams = [];      // מכשף שלדים (חלשה): קרן שאיבת נשמה
 let giantPotionTimer = 0;      // מכשף אלכימאי (חזקה): שיקוי ענקים (x2 נזק ו-x2 קצב ירי ל-7 שניות)
 let alchemyEffects = [];       // אפקטים חזותיים של שיקויי האלכימאי
+
+// Tier 4 Wizard Abilities state (דרגה 40: לבה, ערפד, רעל)
+let lavaVolcanoes = [];        // מכשף לבה (חזקה): הר געש ל-11 שניות
+let lavaPools = [];            // מכשף לבה (חזקה): 10 מקומות לבה על הלוח ל-11 שניות (הורג במגע!)
+let lavaWrapTimer = 0;         // מכשף לבה (חלשה): עטיפת לבה שזזה איתך ל-7 שניות (הורג במגע!)
+let vampireBats = [];          // מכשף ערפד (חזקה): 15 עטלפים ל-10 שניות שמרפאים בכל נשיכה
+let poisonSpiders = [];        // מכשף רעל (חזקה): 8 עכבישים מהירים ל-14 שניות
+let poisonWebs = [];           // מכשף רעל (חלשה): רשת קורים רעילה ל-5 שניות
 
 let currentWave = 1;
 const MAX_WAVES = 50;
@@ -4643,6 +4732,62 @@ class Player {
             hatColor = '#365314';
             bowColor = '#a3e635';
             wizardLabel = '🧪 מכשף אלכימאי';
+        } else if (wizardClass === 'lava') {
+            bodyColor = '#ea580c';
+            strokeColor = '#fb923c';
+            hatColor = '#7c2d12';
+            bowColor = '#f97316';
+            wizardLabel = '🌋 מכשף לבה';
+        } else if (wizardClass === 'vampire') {
+            bodyColor = '#be123c';
+            strokeColor = '#fb7185';
+            hatColor = '#4c0519';
+            bowColor = '#f43f5e';
+            wizardLabel = '🧛 מכשף ערפד';
+        } else if (wizardClass === 'poison') {
+            bodyColor = '#059669';
+            strokeColor = '#34d399';
+            hatColor = '#064e3b';
+            bowColor = '#10b981';
+            wizardLabel = '🕷️ מכשף רעל';
+        }
+
+        // עטיפת לבה שזזה עם השחקן ל-7 שניות (הורגת מפלצות במגע!)
+        if (typeof lavaWrapTimer !== 'undefined' && lavaWrapTimer > 0) {
+            const ptLava = (typeof frameCount !== 'undefined' ? frameCount : 0);
+            const wrapR = this.radius + 48;
+            ctx.save();
+            // טבעת לבה רותחת חיצונית
+            ctx.strokeStyle = '#ea580c';
+            ctx.shadowColor = '#f97316';
+            ctx.shadowBlur = 22;
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.arc(0, 0, wrapR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // ליבת לבה צהובה-כתומה מסתובבת
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([14, 10]);
+            ctx.beginPath();
+            ctx.arc(0, 0, wrapR, ptLava * 0.12, ptLava * 0.12 + Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // בועות לבה מסביב לעטיפה
+            for (let b = 0; b < 6; b++) {
+                const ba = ptLava * 0.08 + (b * Math.PI * 2) / 6;
+                ctx.fillStyle = b % 2 === 0 ? '#facc15' : '#fb923c';
+                ctx.beginPath();
+                ctx.arc(Math.cos(ba) * wrapR, Math.sin(ba) * wrapR, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 10px Tahoma';
+            ctx.textAlign = 'center';
+            ctx.fillText(`🌋 עטיפת לבה (${Math.ceil(lavaWrapTimer / 60)}s)`, 0, -wrapR - 8);
+            ctx.restore();
         }
 
         // הילות אקטיביות של זינוק רוח ושיקוי ענקים
@@ -6743,6 +6888,459 @@ class AlchemyEffect {
     }
 }
 
+// ===== יכולות מכשפים דרגה 40 (החלף מכשף 3: לבה, ערפד, רעל) =====
+
+// מכשף לבה (יכולת חזקה): הר געש מתפרץ ל-11 שניות + 10 מקומות לבה על הלוח (מפלצת שנוגעת מתה!)
+class LavaVolcano {
+    constructor(x, y, poolTargets = []) {
+        this.x = Math.max(55, Math.min(canvas.width - 55, x));
+        this.y = Math.max(55, Math.min(canvas.height - 55, y));
+        this.radius = 30;
+        this.life = 660; // 11 שניות = 660 פריימים
+        this.maxLife = 660;
+        this.poolTargets = poolTargets;
+        this.alive = true;
+    }
+
+    update() {
+        this.life--;
+        if (this.life <= 0) {
+            this.alive = false;
+            return;
+        }
+        // ניצוצות התפרצות מהר הגעש
+        if (Math.random() < 0.6) {
+            particles.push(new Particle(this.x + (Math.random() - 0.5) * 14, this.y - 12, Math.random() < 0.5 ? '#f97316' : '#fde047', 3.4, 2.2, 18));
+        }
+        // מפלצת שנוגעת בהר הגעש מתה מיידית!
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            if (Math.hypot(m.x - this.x, m.y - this.y) < m.radius + this.radius) {
+                const lethalDmg = Math.max(999999, Math.ceil(m.hp * 2));
+                m.takeDamage(lethalDmg);
+                addFloatingText(m.x, m.y - 18, `נמסה בהר הגעש! 💀🌋`, "#f97316");
+                for (let p = 0; p < 10; p++) {
+                    particles.push(new Particle(m.x, m.y, '#f97316', 3.2, 2.0, 16));
+                }
+            }
+        }
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        const alpha = Math.min(1, this.life / 40);
+        ctx.globalAlpha = alpha;
+        const t = (typeof frameCount !== 'undefined' ? frameCount : 0);
+
+        // גוף הר הגעש (חרוט סלעי כהה)
+        ctx.fillStyle = '#44403c';
+        ctx.strokeStyle = '#ea580c';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-30, 18);
+        ctx.lineTo(-11, -18);
+        ctx.lineTo(11, -18);
+        ctx.lineTo(30, 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // לוע לבה מבעבע בראש ההר
+        ctx.fillStyle = '#f97316';
+        ctx.shadowColor = '#f97316';
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.ellipse(0, -17, 12, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.ellipse(0, -17, 6 + Math.sin(t * 0.25) * 2, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // זרמי לבה יורדים על דפנות ההר
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-5, -14); ctx.lineTo(-12, 4); ctx.lineTo(-17, 16);
+        ctx.moveTo(4, -14); ctx.lineTo(9, 2); ctx.lineTo(14, 16);
+        ctx.stroke();
+
+        // טיימר
+        ctx.fillStyle = '#fed7aa';
+        ctx.font = 'bold 10px Tahoma';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🌋 ${Math.ceil(this.life / 60)}s`, 0, -28);
+        ctx.restore();
+    }
+}
+
+// מכשף לבה (יכולת חזקה): בריכת לבה מ-10 מקומות על הלוח ל-11 שניות (הורגת מפלצת במגע!)
+class LavaPool {
+    constructor(x, y, originX, originY) {
+        this.x = Math.max(36, Math.min(canvas.width - 36, x));
+        this.y = Math.max(36, Math.min(canvas.height - 36, y));
+        this.originX = originX;
+        this.originY = originY;
+        this.radius = 25;
+        this.life = 660; // 11 שניות = 660 פריימים
+        this.maxLife = 660;
+        this.eruptionFlight = 18; // אנימציית מעוף קצרה מהר הגעש אל המקום על הלוח
+        this.alive = true;
+    }
+
+    update() {
+        this.life--;
+        if (this.life <= 0) {
+            this.alive = false;
+            return;
+        }
+        if (this.eruptionFlight > 0) {
+            this.eruptionFlight--;
+        }
+        if (Math.random() < 0.18) {
+            particles.push(new Particle(this.x + (Math.random() - 0.5) * 26, this.y + (Math.random() - 0.5) * 18, '#fde047', 2.0, 0.8, 12));
+        }
+
+        // כל מפלצת שנוגעת בלבה מתה מיידית!
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            if (Math.hypot(m.x - this.x, m.y - this.y) < m.radius + this.radius) {
+                const lethalDmg = Math.max(999999, Math.ceil(m.hp * 2));
+                m.takeDamage(lethalDmg);
+                addFloatingText(m.x, m.y - 18, `נמסה בלבה! 💀🔥`, "#f97316");
+                for (let p = 0; p < 10; p++) {
+                    particles.push(new Particle(m.x, m.y, '#ea580c', 3.0, 1.8, 15));
+                    particles.push(new Particle(m.x, m.y, '#fde047', 2.2, 1.4, 12));
+                }
+            }
+        }
+    }
+
+    draw() {
+        ctx.save();
+        const alpha = Math.min(1, this.life / 35);
+        ctx.globalAlpha = alpha;
+        const t = (typeof frameCount !== 'undefined' ? frameCount : 0);
+
+        // קשת התפרצות קצרה מההר אל השלולית בתחילת ההתפרצות
+        if (this.eruptionFlight > 0) {
+            const p = 1 - (this.eruptionFlight / 18);
+            const fx = this.originX + (this.x - this.originX) * p;
+            const fy = this.originY + (this.y - this.originY) * p - Math.sin(p * Math.PI) * 55;
+            ctx.fillStyle = '#fde047';
+            ctx.shadowColor = '#f97316';
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.arc(fx, fy, 8, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        ctx.translate(this.x, this.y);
+        const grad = ctx.createRadialGradient(0, 0, 3, 0, 0, this.radius);
+        grad.addColorStop(0, '#fef08a');
+        grad.addColorStop(0.5, '#f97316');
+        grad.addColorStop(0.85, '#c2410c');
+        grad.addColorStop(1, 'rgba(124, 45, 18, 0.85)');
+        ctx.fillStyle = grad;
+        ctx.shadowColor = '#ea580c';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, this.radius, this.radius * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // בועת לבה מבעבעת במרכז
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath();
+        ctx.arc(Math.sin(t * 0.1 + this.x) * 6, Math.cos(t * 0.1 + this.y) * 4, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+// מכשף ערפד (יכולת חזקה): עטלף מלהקת 15 עטלפים ל-10 שניות שנושך מפלצות ומרפא אותך!
+class VampireBat {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.radius = 10;
+        this.speed = 6.2;
+        this.life = 600; // 10 שניות = 600 פריימים
+        this.maxLife = 600;
+        this.biteCd = 0;
+        this.wingPhase = Math.random() * Math.PI * 2;
+        this.vx = (Math.random() - 0.5) * 4;
+        this.vy = (Math.random() - 0.5) * 4;
+        this.alive = true;
+    }
+
+    update() {
+        this.life--;
+        this.wingPhase += 0.4;
+        if (this.life <= 0) {
+            this.alive = false;
+            return;
+        }
+        if (this.biteCd > 0) this.biteCd--;
+
+        let target = null;
+        let minDist = Infinity;
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            const d = Math.hypot(m.x - this.x, m.y - this.y);
+            if (d < minDist) { minDist = d; target = m; }
+        }
+
+        if (target) {
+            const dx = target.x - this.x;
+            const dy = target.y - this.y;
+            const dist = Math.max(1, minDist);
+            this.vx += (dx / dist) * 0.85;
+            this.vy += (dy / dist) * 0.85;
+            const spd = Math.hypot(this.vx, this.vy);
+            if (spd > this.speed) {
+                this.vx = (this.vx / spd) * this.speed;
+                this.vy = (this.vy / spd) * this.speed;
+            }
+            this.x += this.vx;
+            this.y += this.vy;
+
+            if (dist < target.radius + this.radius + 6 && this.biteCd <= 0) {
+                this.biteCd = 24;
+                const dmg = Math.max(55, Math.round(upgrades.arrowDamage * 1.3));
+                target.takeDamage(dmg);
+                // כל נשיכה מרפאת את השחקן!
+                if (player) {
+                    const heal = 8;
+                    if (upgrades.hp < upgrades.maxHp) {
+                        upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + heal);
+                        player.hp = upgrades.hp;
+                        updateHUD();
+                    }
+                }
+                for (let p = 0; p < 4; p++) {
+                    particles.push(new Particle(target.x, target.y, '#f43f5e', 2.4, 1.4, 12));
+                }
+            }
+        } else if (player) {
+            const a = this.wingPhase * 0.25;
+            const tx = player.x + Math.cos(a) * 65;
+            const ty = player.y + Math.sin(a) * 65;
+            this.x += (tx - this.x) * 0.08;
+            this.y += (ty - this.y) * 0.08;
+        }
+        this.x = Math.max(10, Math.min(canvas.width - 10, this.x));
+        this.y = Math.max(10, Math.min(canvas.height - 10, this.y));
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.globalAlpha = Math.min(1, this.life / 35);
+        const flap = Math.sin(this.wingPhase) * 6;
+
+        // כנפי עטלף כהות עם שוליים אדומים
+        ctx.fillStyle = '#4c0519';
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-13, -4 + flap);
+        ctx.lineTo(-7, 5);
+        ctx.lineTo(0, 2);
+        ctx.lineTo(7, 5);
+        ctx.lineTo(13, -4 + flap);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // עיניים אדומות זוהרות
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(-2.5, -1, 1.5, 0, Math.PI * 2);
+        ctx.arc(2.5, -1, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+// מכשף רעל (יכולת חזקה): עכביש מהיר (8 עכבישים ל-14 שניות) שקושר מפלצות בקורים ומרעיל אותן!
+class PoisonSpider {
+    constructor(x, y) {
+        this.x = Math.max(20, Math.min(canvas.width - 20, x));
+        this.y = Math.max(20, Math.min(canvas.height - 20, y));
+        this.radius = 12;
+        this.speed = 5.4;
+        this.life = 840; // 14 שניות = 840 פריימים
+        this.maxLife = 840;
+        this.biteCd = 0;
+        this.alive = true;
+    }
+
+    update() {
+        this.life--;
+        if (this.life <= 0) {
+            this.alive = false;
+            return;
+        }
+        if (this.biteCd > 0) this.biteCd--;
+
+        let target = null;
+        let minDist = Infinity;
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            const d = Math.hypot(m.x - this.x, m.y - this.y);
+            if (d < minDist) { minDist = d; target = m; }
+        }
+
+        if (target) {
+            const dx = target.x - this.x;
+            const dy = target.y - this.y;
+            const dist = Math.max(1, minDist);
+            this.x += (dx / dist) * this.speed;
+            this.y += (dy / dist) * this.speed;
+
+            if (dist < target.radius + this.radius + 6 && this.biteCd <= 0) {
+                this.biteCd = 20;
+                const dmg = Math.max(60, Math.round(upgrades.arrowDamage * 1.4));
+                target.takeDamage(dmg);
+                target.slowTimer = Math.max(target.slowTimer || 0, 150);
+                target.poisonTimer = Math.max(target.poisonTimer || 0, 240); // 4 שניות רעל!
+                if (!target.poisonTickTimer) target.poisonTickTimer = 60;
+                addFloatingText(target.x, target.y - 16, `🕷️ רעל וקורים! -${dmg}`, "#10b981");
+                for (let p = 0; p < 5; p++) {
+                    particles.push(new Particle(target.x, target.y, '#10b981', 2.4, 1.4, 12));
+                }
+            }
+        } else if (player) {
+            const dx = player.x - this.x;
+            const dy = player.y - this.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 60) {
+                this.x += (dx / dist) * (this.speed * 0.65);
+                this.y += (dy / dist) * (this.speed * 0.65);
+            }
+        }
+        this.x = Math.max(14, Math.min(canvas.width - 14, this.x));
+        this.y = Math.max(14, Math.min(canvas.height - 14, this.y));
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.globalAlpha = Math.min(1, this.life / 40);
+        const legWiggle = Math.sin((typeof frameCount !== 'undefined' ? frameCount : 0) * 0.4 + this.x) * 3;
+
+        // 8 רגלי עכביש
+        ctx.strokeStyle = '#064e3b';
+        ctx.lineWidth = 2;
+        for (let side of [-1, 1]) {
+            for (let i = 0; i < 4; i++) {
+                const a = (i - 1.5) * 0.42;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(side * 10, Math.sin(a) * 10 + (i % 2 === 0 ? legWiggle : -legWiggle));
+                ctx.lineTo(side * 16, Math.sin(a) * 16);
+                ctx.stroke();
+            }
+        }
+
+        // גוף עכביש רעיל ירוק-כהה
+        ctx.fillStyle = '#047857';
+        ctx.strokeStyle = '#34d399';
+        ctx.shadowColor = '#10b981';
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius * 0.78, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // עיניים זוהרות בירוק-רעל
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#a7f3d0';
+        ctx.beginPath();
+        ctx.arc(-3, -3, 2, 0, Math.PI * 2);
+        ctx.arc(3, -3, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+// מכשף רעל (יכולת חלשה): רשת קורים ענקית ל-5 שניות שתופסת מפלצות במקום ומורידה רעל כל שנייה!
+class PoisonWeb {
+    constructor(x, y) {
+        this.x = Math.max(70, Math.min(canvas.width - 70, x));
+        this.y = Math.max(70, Math.min(canvas.height - 70, y));
+        this.radius = 120;
+        this.life = 300; // 5 שניות = 300 פריימים
+        this.maxLife = 300;
+        this.alive = true;
+    }
+
+    update() {
+        this.life--;
+        if (this.life <= 0) {
+            this.alive = false;
+            return;
+        }
+
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            if (Math.hypot(m.x - this.x, m.y - this.y) < this.radius + m.radius) {
+                m.webbedTimer = Math.max(m.webbedTimer || 0, 12); // תופס במקום כל עוד בתוך הרשת!
+                m.poisonTimer = Math.max(m.poisonTimer || 0, 120); // מרעיל כל שנייה!
+                if (!m.poisonTickTimer) m.poisonTickTimer = 60;
+            }
+        }
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.globalAlpha = Math.min(0.88, this.life / 40);
+
+        // רקע ערפל רעיל עדין
+        const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, this.radius);
+        grad.addColorStop(0, 'rgba(16, 185, 129, 0.30)');
+        grad.addColorStop(1, 'rgba(6, 78, 59, 0.05)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // קווי רשת עכביש
+        ctx.strokeStyle = 'rgba(209, 250, 229, 0.8)';
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI * 2) / 8;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(a) * this.radius, Math.sin(a) * this.radius);
+            ctx.stroke();
+        }
+        for (let r = 30; r <= this.radius; r += 30) {
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = 'bold 11px Tahoma';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🕸️ רשת רעל (${Math.ceil(this.life / 60)}s)`, 0, -this.radius - 6);
+        ctx.restore();
+    }
+}
+
 /* -------------------------------------------------------------
    LUCK SYSTEM HELPERS
    רמה 1: 1/3 סיכוי ל-2 עיגולים (2/3 ל-1)
@@ -6788,8 +7386,11 @@ class Monster {
         this.shootCd = species.shootCd ? Math.max(10, Math.round(species.shootCd / monsterFireRateMultiplierSetting)) : 0;
         this.shootTimer = Math.floor(Math.random() * (this.shootCd || 60));
         this.frozenTimer = 0; // זמן הקפאה של מכשף קרח / אלכימאי
-        this.slowTimer = 0;   // זמן האטה של מכשף אלכימאי (רק על מפלצות!)
+        this.slowTimer = 0;   // זמן האטה של מכשף אלכימאי / עכביש
         this.empTimer = 0;    // זמן שיתוק ירי של פצצת EMP (מכשף טכנולוגיה)
+        this.poisonTimer = 0; // זמן הרעלה (מכשף רעל)
+        this.poisonTickTimer = 0;
+        this.webbedTimer = 0; // לכידה ברשת קורים (מכשף רעל)
         this.burnTimer = 0;   // זמן בעירה באש (מאקדח אש) - 5 שניות
         this.burnTickTimer = 0;
         this.alive = true;
@@ -6844,12 +7445,48 @@ class Monster {
             }
         }
 
+        // מנגנון הרעלה (מכשף רעל): מוריד נזק רעל כל שנייה
+        if (this.poisonTimer > 0) {
+            this.poisonTimer--;
+            this.poisonTickTimer = (this.poisonTickTimer || 60) - 1;
+            if (Math.random() < 0.22) {
+                particles.push(new Particle(this.x, this.y, '#10b981', 2.2, 0.8, 12));
+            }
+            if (this.poisonTickTimer <= 0) {
+                this.poisonTickTimer = 60;
+                const poisonDmg = Math.max(55, Math.round(this.maxHp * 0.14));
+                this.takeDamage(poisonDmg);
+                addFloatingText(this.x, this.y - 22, `☠️ -${poisonDmg} רעל`, "#10b981");
+            }
+            if (!this.alive) return;
+        }
+
+        // עטיפת לבה שזזה עם השחקן ל-7 שניות (מכשף לבה - הורגת כל מפלצת במגע!)
+        if (typeof lavaWrapTimer !== 'undefined' && lavaWrapTimer > 0 && player) {
+            const wrapDist = player.radius + 48 + this.radius;
+            if (Math.hypot(this.x - player.x, this.y - player.y) < wrapDist) {
+                const lethalDmg = Math.max(999999, Math.ceil(this.hp * 2));
+                this.takeDamage(lethalDmg);
+                addFloatingText(this.x, this.y - 18, `נשרפה בעטיפת לבה! 💀🌋`, "#f97316");
+                for (let p = 0; p < 10; p++) {
+                    particles.push(new Particle(this.x, this.y, '#f97316', 3.0, 2.0, 15));
+                }
+                return;
+            }
+        }
+
         // מנגנון הקפאה (מכשף קרח) - לא זז ולא יורה
         if (this.frozenTimer > 0) {
             this.frozenTimer--;
             if (Math.random() < 0.25) {
                 particles.push(new Particle(this.x, this.y, '#38bdf8', 2.5, 0.4, 15));
             }
+            return;
+        }
+
+        // לכידה ברשת קורים (מכשף רעל) - לא יכולה לזוז
+        if (this.webbedTimer > 0) {
+            this.webbedTimer--;
             return;
         }
 
@@ -7262,6 +7899,37 @@ class Monster {
         }
 
         addFloatingText(this.x, this.y - 32, `🆙 המפלצת עלתה לרמה ${nextSpecies.id} (${nextSpecies.name})!`, "#a855f7");
+    }
+
+    downgrade() {
+        if (!this.alive || !this.species) return;
+        if (this.species.id <= 1) {
+            // כבר בדרגה 1 (הנמוכה ביותר) - מחליש ומוריד חצי מהחיים הנוכחיים!
+            const dmg = Math.max(20, Math.ceil(this.hp * 0.5));
+            this.takeDamage(dmg);
+            addFloatingText(this.x, this.y - 28, `⬇️ דרגה 1 (מוחלשת!) 🧛`, "#fb7185");
+            return;
+        }
+        const prevSpecies = MONSTER_SPECIES.find(s => s.id === this.species.id - 1);
+        if (!prevSpecies) return;
+
+        const hpRatio = this.maxHp > 0 ? Math.max(0.1, this.hp / this.maxHp) : 1;
+        this.species = prevSpecies;
+        this.maxHp = Math.max(1, Math.round(prevSpecies.hp * monsterHpMultiplierSetting));
+        this.hp = Math.max(1, Math.min(this.maxHp, Math.round(this.maxHp * hpRatio)));
+        this.radius = prevSpecies.radius;
+        this.speed = prevSpecies.speed * monsterSpeedMultiplierSetting;
+        this.color = prevSpecies.color;
+        this.type = prevSpecies.type;
+        this.touchDmg = Math.max(0, Math.round((prevSpecies.touchDmg || 0) * monsterTouchDamageMultiplierSetting));
+        this.shootCd = prevSpecies.shootCd ? Math.max(10, Math.round(prevSpecies.shootCd / monsterFireRateMultiplierSetting)) : 0;
+        this.xpToNext = (10 + prevSpecies.id * 3) * 2;
+        this.evolveGlowTimer = 30;
+
+        for (let p = 0; p < 10; p++) {
+            particles.push(new Particle(this.x, this.y, '#f43f5e', 3.5, 2.2, 18));
+        }
+        addFloatingText(this.x, this.y - 30, `⬇️ ירדה לדרגה ${prevSpecies.id} (${prevSpecies.name})! 🧛`, "#fb7185");
     }
 
     ignite(duration = 300) {
@@ -8609,6 +9277,35 @@ class Monster {
             ctx.font = 'bold 10px Tahoma';
             ctx.textAlign = 'center';
             ctx.fillText('⚡ EMP', 0, -this.radius - 34);
+            ctx.restore();
+        }
+
+        // אפקט רעל (מכשף רעל)
+        if (this.poisonTimer > 0) {
+            ctx.save();
+            ctx.strokeStyle = '#10b981';
+            ctx.shadowColor = '#059669';
+            ctx.shadowBlur = 10;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(0, 0, this.radius + 4, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = 'bold 10px Tahoma';
+            ctx.textAlign = 'center';
+            ctx.fillText('☠️ מורעל', 0, -this.radius - 36);
+            ctx.restore();
+        }
+
+        // אפקט קורים (לכודה ברשת קורים)
+        if (this.webbedTimer > 0) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(-this.radius, -this.radius); ctx.lineTo(this.radius, this.radius);
+            ctx.moveTo(this.radius, -this.radius); ctx.lineTo(-this.radius, this.radius);
+            ctx.stroke();
             ctx.restore();
         }
 
@@ -11385,6 +12082,8 @@ function gainXP(amount) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🫧 עלית לדרגה 30: נפתח שדרוג 'הקטנה עצמית' (מקטין אותך ב-20% ומקל על חמיקה)!", "#38bdf8");
         } else if (upgrades.level === 35) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🏹 עלית לדרגה 35: נפתח שדרוג 'הגדלת חץ מיידית' (+30% גודל חץ)! ", "#38bdf8");
+        } else if (upgrades.level === 40 && !wizardTier4Chosen) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🌋👑 עלית לדרגה 40: החלף מכשף 3 (לבה / ערפד / רעל) ונפתח 'חצי כיווץ'!", "#fb923c");
         } else if (upgrades.level === 40) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🫧 עלית לדרגה 40: נפתח שדרוג 'חצי כיווץ מפלצות' (מכווץ, מאט ומחליש נזק יריות)!", "#c084fc");
         } else if (upgrades.level === 45) {
@@ -11419,8 +12118,13 @@ function gainXP(amount) {
         if (levelsGained > 1) {
             pendingUpgradePoints += (levelsGained - 1);
         }
-        // דרגה 12: בחירת מכשף | דרגה 20: החלף מכשף (במקום שדרוג!) | דרגה 30: החלף מכשף 2 (במקום שדרוג!)
-        if (upgrades.level >= 30 && !wizardTier3Chosen) {
+        // דרגה 12: מכשף | דרגה 20: החלף מכשף | דרגה 30: החלף מכשף 2 | דרגה 40: החלף מכשף 3 (במקום שדרוג!)
+        if (upgrades.level >= 40 && !wizardTier4Chosen) {
+            wizardClassChosen = true;
+            wizardTier2Chosen = true;
+            wizardTier3Chosen = true;
+            triggerWizardTier4Selection();
+        } else if (upgrades.level >= 30 && !wizardTier3Chosen) {
             wizardClassChosen = true;
             wizardTier2Chosen = true;
             triggerWizardTier3Selection();
@@ -12491,6 +13195,7 @@ function triggerWizardSelection() {
     upgradeModal.classList.add('hidden');
     if (wizardTier2ModalOverlay) wizardTier2ModalOverlay.classList.add('hidden');
     if (wizardTier3ModalOverlay) wizardTier3ModalOverlay.classList.add('hidden');
+    if (wizardTier4ModalOverlay) wizardTier4ModalOverlay.classList.add('hidden');
     wizardModalOverlay.classList.remove('hidden');
 
     // Attach click listeners to cards and buttons
@@ -12532,7 +13237,10 @@ function getWizardDisplayName(cls) {
         earth: 'מכשף אדמה 🪨',
         tech: 'מכשף טכנולוגיה 🤖',
         necromancer: 'מכשף שלדים 💀',
-        alchemy: 'מכשף אלכימאי 🧪'
+        alchemy: 'מכשף אלכימאי 🧪',
+        lava: 'מכשף לבה 🌋',
+        vampire: 'מכשף ערפד 🧛',
+        poison: 'מכשף רעל 🕷️'
     };
     return names[cls] || 'המכשף הקודם';
 }
@@ -12541,10 +13249,12 @@ function keepCurrentWizard(tier) {
     if (!wizardClass) return;
     if (tier === 2) wizardTier2Chosen = true;
     if (tier === 3) wizardTier3Chosen = true;
+    if (tier === 4) wizardTier4Chosen = true;
 
     if (wizardModalOverlay) wizardModalOverlay.classList.add('hidden');
     if (wizardTier2ModalOverlay) wizardTier2ModalOverlay.classList.add('hidden');
     if (wizardTier3ModalOverlay) wizardTier3ModalOverlay.classList.add('hidden');
+    if (wizardTier4ModalOverlay) wizardTier4ModalOverlay.classList.add('hidden');
     if (abilitiesHud) abilitiesHud.classList.remove('hidden');
 
     if (player) {
@@ -12655,16 +13365,72 @@ function triggerWizardTier3Selection() {
     }
 }
 
+function triggerWizardTier4Selection() {
+    if (wizardTier4Chosen) return;
+    if (typeof clearMovementKeys === 'function') clearMovementKeys();
+    activeWizardSelectTier = 4;
+    gameState = 'wizard_select';
+    upgradeModal.classList.add('hidden');
+    if (wizardModalOverlay) wizardModalOverlay.classList.add('hidden');
+    if (wizardTier2ModalOverlay) wizardTier2ModalOverlay.classList.add('hidden');
+    if (wizardTier3ModalOverlay) wizardTier3ModalOverlay.classList.add('hidden');
+    if (wizardTier4ModalOverlay) wizardTier4ModalOverlay.classList.add('hidden');
+    if (wizardTier4ModalOverlay) wizardTier4ModalOverlay.classList.remove('hidden');
+
+    const lavaCard = document.getElementById('card-wizard-lava');
+    const lavaBtn = document.getElementById('btn-wizard-lava');
+    if (lavaCard) lavaCard.onclick = () => selectWizardClass('lava', 4);
+    if (lavaBtn) lavaBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('lava', 4); };
+
+    const vampCard = document.getElementById('card-wizard-vampire');
+    const vampBtn = document.getElementById('btn-wizard-vampire');
+    if (vampCard) vampCard.onclick = () => selectWizardClass('vampire', 4);
+    if (vampBtn) vampBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('vampire', 4); };
+
+    const poisonCard = document.getElementById('card-wizard-poison');
+    const poisonBtn = document.getElementById('btn-wizard-poison');
+    if (poisonCard) poisonCard.onclick = () => selectWizardClass('poison', 4);
+    if (poisonBtn) poisonBtn.onclick = (e) => { e.stopPropagation(); selectWizardClass('poison', 4); };
+
+    const keepBtn4 = document.getElementById('btn-keep-wizard-tier4');
+    if (keepBtn4) {
+        if (wizardClass) {
+            keepBtn4.style.display = '';
+            keepBtn4.innerText = `🛡️ הישאר במכשף הקודם (${getWizardDisplayName(wizardClass)}) [מקש 0]`;
+            keepBtn4.onclick = (e) => { e.stopPropagation(); keepCurrentWizard(4); };
+        } else {
+            keepBtn4.style.display = 'none';
+        }
+    }
+
+    if (chatPlaysActive) {
+        setTimeout(() => {
+            if (gameState !== 'wizard_select' || activeWizardSelectTier !== 4 || wizardTier4Chosen) return;
+            const choices = ['lava', 'vampire', 'poison'];
+            const chosen = choices[Math.floor(Math.random() * choices.length)];
+            const names = { lava: 'מכשף לבה 🌋', vampire: 'מכשף ערפד 🧛', poison: 'מכשף רעל 🕷️' };
+            addChatMessage('צ\'אט [הצבעה]', `👑 הצ'אט הצביע והחליף למכשף אגדי: ${names[chosen]}!`, '#fb923c', '🗳️', false, true);
+            selectWizardClass(chosen, 4);
+        }, 1200);
+    }
+}
+
 function selectWizardClass(type, tier = null) {
-    const resolvedTier = tier || ((['water', 'wind', 'earth'].includes(type)) ? 2 : (['tech', 'necromancer', 'alchemy'].includes(type) ? 3 : 1));
+    const resolvedTier = tier || (
+        (['lava', 'vampire', 'poison'].includes(type)) ? 4 :
+        (['tech', 'necromancer', 'alchemy'].includes(type)) ? 3 :
+        (['water', 'wind', 'earth'].includes(type)) ? 2 : 1
+    );
     if (resolvedTier === 1 && wizardClassChosen) return;
     if (resolvedTier === 2 && wizardTier2Chosen) return;
     if (resolvedTier === 3 && wizardTier3Chosen) return;
+    if (resolvedTier === 4 && wizardTier4Chosen) return;
 
     wizardClass = type;
     wizardClassChosen = true;
     if (resolvedTier >= 2) wizardTier2Chosen = true;
     if (resolvedTier >= 3) wizardTier3Chosen = true;
+    if (resolvedTier >= 4) wizardTier4Chosen = true;
 
     // איפוס זמני טעינה בהחלפת מכשף כדי שהשחקן יוכל לנסות מיד את היכולות החדשות!
     strongCooldownTimer = 0;
@@ -12673,6 +13439,7 @@ function selectWizardClass(type, tier = null) {
     if (wizardModalOverlay) wizardModalOverlay.classList.add('hidden');
     if (wizardTier2ModalOverlay) wizardTier2ModalOverlay.classList.add('hidden');
     if (wizardTier3ModalOverlay) wizardTier3ModalOverlay.classList.add('hidden');
+    if (wizardTier4ModalOverlay) wizardTier4ModalOverlay.classList.add('hidden');
     abilitiesHud.classList.remove('hidden');
 
     const announcements = {
@@ -12684,7 +13451,10 @@ function selectWizardClass(type, tier = null) {
         earth:       ["הוחלפת למכשף אדמה חזק! 🪨", "#fbbf24"],
         tech:        ["הוחלפת למכשף טכנולוגיה עילית! 🤖", "#22d3ee"],
         necromancer: ["הוחלפת למכשף שלדים עילית! 💀", "#c084fc"],
-        alchemy:     ["הוחלפת למכשף אלכימאי עילית! 🧪", "#a3e635"]
+        alchemy:     ["הוחלפת למכשף אלכימאי עילית! 🧪", "#a3e635"],
+        lava:        ["הוחלפת למכשף לבה אגדי! 🌋", "#f97316"],
+        vampire:     ["הוחלפת למכשף ערפד אגדי! 🧛", "#fb7185"],
+        poison:      ["הוחלפת למכשף רעל אגדי! 🕷️", "#34d399"]
     };
     const msg = announcements[type];
     if (msg && player) addFloatingText(player.x, player.y - 45, msg[0], msg[1]);
@@ -12782,6 +13552,40 @@ function activateStrongAbility() {
         for (let i = 0; i < 24; i++) {
             particles.push(new Particle(player.x, player.y, '#bef264', 3.5, 2.5, 22));
         }
+    } else if (wizardClass === 'lava') {
+        sfx.playExplosion();
+        screenShake = 14;
+        const vx = Math.max(80, Math.min(canvas.width - 80, player.x + Math.cos(player.angle || 0) * 65));
+        const vy = Math.max(80, Math.min(canvas.height - 80, player.y + Math.sin(player.angle || 0) * 65));
+        const volcano = new LavaVolcano(vx, vy);
+        lavaVolcanoes.push(volcano);
+        // התפרצות לבה ל-10 מקומות על הלוח ל-11 שניות — כל מפלצת שנוגעת מתה!
+        for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + (Math.random() - 0.5) * 0.35;
+            const dist = 85 + Math.random() * 200;
+            const px = Math.max(40, Math.min(canvas.width - 40, vx + Math.cos(a) * dist));
+            const py = Math.max(40, Math.min(canvas.height - 40, vy + Math.sin(a) * dist));
+            lavaPools.push(new LavaPool(px, py, vx, vy));
+        }
+        addFloatingText(player.x, player.y - 35, "התפרצות הר געש! 10 מקומות לבה ל-11 שניות! 🌋🔥", "#f97316");
+    } else if (wizardClass === 'vampire') {
+        sfx.playNature();
+        for (let i = 0; i < 15; i++) {
+            const a = (i * Math.PI * 2) / 15;
+            const bx = player.x + Math.cos(a) * 38;
+            const by = player.y + Math.sin(a) * 38;
+            vampireBats.push(new VampireBat(bx, by));
+        }
+        addFloatingText(player.x, player.y - 35, "סערת 15 עטלפים ל-10 שניות! 🦇🩸", "#fb7185");
+    } else if (wizardClass === 'poison') {
+        sfx.playNature();
+        for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI * 2) / 8;
+            const sx = player.x + Math.cos(a) * 46;
+            const sy = player.y + Math.sin(a) * 46;
+            poisonSpiders.push(new PoisonSpider(sx, sy));
+        }
+        addFloatingText(player.x, player.y - 35, "נחשול 8 עכבישי רעל ל-14 שניות! 🕷️☠️", "#34d399");
     }
 
     strongCooldownTimer = STRONG_COOLDOWN_MAX;
@@ -12986,6 +13790,42 @@ function activateWeakAbility(forcedAlchemyEffect = null) {
                 addFloatingText(player.x, player.y - 28, "🧪 שיקוי פיצוץ על מפלצות! 💥", "#f97316");
             }
         }
+    } else if (wizardClass === 'lava') {
+        // עטיפת לבה שזזה עם השחקן ל-7 שניות — כל מפלצת שנוגעת בה מתה מיידית!
+        sfx.playFlame();
+        lavaWrapTimer = 420; // 7 שניות = 420 פריימים
+        addFloatingText(player.x, player.y - 30, "עטיפת לבה ל-7 שניות! 🔥🌋", "#f97316");
+        for (let p = 0; p < 18; p++) {
+            particles.push(new Particle(player.x, player.y, '#f97316', 3.4, 2.0, 18));
+        }
+    } else if (wizardClass === 'vampire') {
+        // הורדת דרגה לכל המפלצות שעל הלוח!
+        sfx.playFrost();
+        alchemyEffects.push(new AlchemyEffect(player.x, player.y, Math.max(canvas.width, canvas.height) * 0.75, '#f43f5e'));
+        let count = 0;
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            m.downgrade();
+            count++;
+        }
+        addFloatingText(player.x, player.y - 30, count > 0 ? `🧛 כל המפלצות ירדו דרגה! (${count}) ⬇️` : "אין מפלצות להוריד דרגה!", "#fb7185");
+    } else if (wizardClass === 'poison') {
+        // רשת קורים רעילה ענקית ל-5 שניות שתופסת מפלצות במקום ומרעילה כל שנייה!
+        sfx.playNature();
+        let wx = player.x + Math.cos(player.angle || 0) * 120;
+        let wy = player.y + Math.sin(player.angle || 0) * 120;
+        let nearestM = null;
+        let minDist = Infinity;
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            const d = Math.hypot(m.x - player.x, m.y - player.y);
+            if (d < minDist) { minDist = d; nearestM = m; }
+        }
+        if (nearestM) { wx = nearestM.x; wy = nearestM.y; }
+        poisonWebs.push(new PoisonWeb(wx, wy));
+        addFloatingText(player.x, player.y - 30, "רשת קורים רעילה ל-5 שניות! 🕸️☠️", "#34d399");
     }
 
     weakCooldownTimer = WEAK_COOLDOWN_MAX;
@@ -13059,6 +13899,21 @@ function updateAbilitiesHUD() {
         strongIconEl.innerText = '⚗️';
         weakNameEl.innerText = `שיקוי אקראי ${weakKey}`;
         weakIconEl.innerText = '🧪';
+    } else if (wizardClass === 'lava') {
+        strongNameEl.innerText = `הר געש ${strongKey}`;
+        strongIconEl.innerText = '🌋';
+        weakNameEl.innerText = `עטיפת לבה ${weakKey}`;
+        weakIconEl.innerText = '🔥';
+    } else if (wizardClass === 'vampire') {
+        strongNameEl.innerText = `סערת עטלפים ${strongKey}`;
+        strongIconEl.innerText = '🦇';
+        weakNameEl.innerText = `הורדת דרגה ${weakKey}`;
+        weakIconEl.innerText = '⬇️';
+    } else if (wizardClass === 'poison') {
+        strongNameEl.innerText = `נחשול עכבישים ${strongKey}`;
+        strongIconEl.innerText = '🕷️';
+        weakNameEl.innerText = `רשת קורים ${weakKey}`;
+        weakIconEl.innerText = '🕸️';
     }
 
     if (strongCooldownTimer <= 0) {
@@ -13340,12 +14195,14 @@ function resetGame(waveToStart = 1) {
     wizardClassChosen = false;
     wizardTier2Chosen = false;
     wizardTier3Chosen = false;
+    wizardTier4Chosen = false;
     activeWizardSelectTier = 1;
     strongCooldownTimer = 0;
     weakCooldownTimer = 0;
     iceWallTimer = 0;
     windRushTimer = 0;
     giantPotionTimer = 0;
+    lavaWrapTimer = 0;
     thornTraps = [];
     fireShockwaves = [];
     homingFireballs = [];
@@ -13361,11 +14218,17 @@ function resetGame(waveToStart = 1) {
     skeletonAllies = [];
     soulSiphonBeams = [];
     alchemyEffects = [];
+    lavaVolcanoes = [];
+    lavaPools = [];
+    vampireBats = [];
+    poisonSpiders = [];
+    poisonWebs = [];
 
     if (abilitiesHud) abilitiesHud.classList.add('hidden');
     if (wizardModalOverlay) wizardModalOverlay.classList.add('hidden');
     if (wizardTier2ModalOverlay) wizardTier2ModalOverlay.classList.add('hidden');
     if (wizardTier3ModalOverlay) wizardTier3ModalOverlay.classList.add('hidden');
+    if (wizardTier4ModalOverlay) wizardTier4ModalOverlay.classList.add('hidden');
 
     player = new Player();
     gameOverScreen.classList.add('hidden');
@@ -13427,7 +14290,7 @@ function populateLevelDropdown() {
         else if (lvl === 25) note = ' 🤖 (בוס מכני)';
         else if (lvl === 30) note = ' ⚡🧙‍♂️ (החלף מכשף 2 + הקטנה עצמית 🫧)';
         else if (lvl === 35) note = ' 🏹 (הגדלת חץ מיידית +30%)';
-        else if (lvl === 40) note = ' 🫧 (חצי כיווץ מפלצות)';
+        else if (lvl === 40) note = ' 🌋👑 (החלף מכשף 3 + חצי כיווץ מפלצות 🫧)';
         else if (lvl === 45) note = ' 📦📦 (אריזת חצים כפולה - 1,000 חצים!)';
         else if (lvl === 50) note = ' 🏹💥 (מגה חץ +5 חצים!)';
         else if (lvl === 55) note = ' ♾️ (חץ חודר אינסופי)';
@@ -13493,7 +14356,12 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false, startLeve
         if (chatPanel) chatPanel.classList.add('hidden');
     }
 
-    if (isTestMode && startLevel >= 30 && !wizardTier3Chosen) {
+    if (isTestMode && startLevel >= 40 && !wizardTier4Chosen) {
+        wizardClassChosen = true;
+        wizardTier2Chosen = true;
+        wizardTier3Chosen = true;
+        triggerWizardTier4Selection();
+    } else if (isTestMode && startLevel >= 30 && !wizardTier3Chosen) {
         wizardClassChosen = true;
         wizardTier2Chosen = true;
         triggerWizardTier3Selection();
@@ -13891,7 +14759,12 @@ window.addEventListener('keydown', e => {
 
     // בחירת מכשף באמצעות מקשי המספרים 1, 2, 3 (ו-0 להישאר במכשף הקודם) כאשר חלון ההתפתחות/החלפה פתוח
     if (!e.repeat && gameState === 'wizard_select') {
-        if (activeWizardSelectTier === 3) {
+        if (activeWizardSelectTier === 4) {
+            if (e.key === '1') selectWizardClass('lava', 4);
+            else if (e.key === '2') selectWizardClass('vampire', 4);
+            else if (e.key === '3') selectWizardClass('poison', 4);
+            else if ((e.key === '0' || e.key === 'Escape') && wizardClass) keepCurrentWizard(4);
+        } else if (activeWizardSelectTier === 3) {
             if (e.key === '1') selectWizardClass('tech', 3);
             else if (e.key === '2') selectWizardClass('necromancer', 3);
             else if (e.key === '3') selectWizardClass('alchemy', 3);
@@ -14837,6 +15710,7 @@ function startStageToWin(chosenWave) {
     wizardClassChosen = false;
     wizardTier2Chosen = false;
     wizardTier3Chosen = false;
+    wizardTier4Chosen = false;
     activeWizardSelectTier = 1;
     
     // השחקן מקבל חיים מלאים ורגילים
@@ -15109,10 +15983,11 @@ if (testLvlup100HudBtn) {
             if (player) {
                 addFloatingText(player.x, player.y - 45, "👑 קפיצה לדרגה 100 מקסימלית!", "#fbbf24");
             }
-            if (!wizardTier3Chosen) {
+            if (!wizardTier4Chosen) {
                 wizardClassChosen = true;
                 wizardTier2Chosen = true;
-                triggerWizardTier3Selection();
+                wizardTier3Chosen = true;
+                triggerWizardTier4Selection();
             } else {
                 triggerUpgradeChoice();
             }
@@ -15215,6 +16090,7 @@ function goToHomeScreen() {
     if (wizardModalOverlay) wizardModalOverlay.classList.add('hidden');
     if (wizardTier2ModalOverlay) wizardTier2ModalOverlay.classList.add('hidden');
     if (wizardTier3ModalOverlay) wizardTier3ModalOverlay.classList.add('hidden');
+    if (wizardTier4ModalOverlay) wizardTier4ModalOverlay.classList.add('hidden');
     const weaponsModalEl = document.getElementById('weapons-modal-overlay');
     if (weaponsModalEl) weaponsModalEl.classList.add('hidden');
     if (waveJumpModal) waveJumpModal.classList.add('hidden');
@@ -15261,8 +16137,14 @@ function goToHomeScreen() {
     skeletonAllies = [];
     soulSiphonBeams = [];
     alchemyEffects = [];
+    lavaVolcanoes = [];
+    lavaPools = [];
+    vampireBats = [];
+    poisonSpiders = [];
+    poisonWebs = [];
     windRushTimer = 0;
     giantPotionTimer = 0;
+    lavaWrapTimer = 0;
 
     // איפוס קשת ומכשף
     player = null;
@@ -15270,6 +16152,7 @@ function goToHomeScreen() {
     wizardClassChosen = false;
     wizardTier2Chosen = false;
     wizardTier3Chosen = false;
+    wizardTier4Chosen = false;
     activeWizardSelectTier = 1;
     pendingWaveNext = null;
 
@@ -15605,6 +16488,7 @@ function gameLoop() {
         if (iceWallTimer > 0) iceWallTimer--;
         if (windRushTimer > 0) windRushTimer--;
         if (giantPotionTimer > 0) giantPotionTimer--;
+        if (lavaWrapTimer > 0) lavaWrapTimer--;
 
         updateAbilitiesHUD();
     }
@@ -15624,6 +16508,24 @@ function gameLoop() {
         ec.update();
         ec.draw();
         if (!ec.alive) earthCracks.splice(i, 1);
+    }
+    for (let i = lavaPools.length - 1; i >= 0; i--) {
+        const lp = lavaPools[i];
+        lp.update();
+        lp.draw();
+        if (!lp.alive) lavaPools.splice(i, 1);
+    }
+    for (let i = lavaVolcanoes.length - 1; i >= 0; i--) {
+        const lv = lavaVolcanoes[i];
+        lv.update();
+        lv.draw();
+        if (!lv.alive) lavaVolcanoes.splice(i, 1);
+    }
+    for (let i = poisonWebs.length - 1; i >= 0; i--) {
+        const pw = poisonWebs[i];
+        pw.update();
+        pw.draw();
+        if (!pw.alive) poisonWebs.splice(i, 1);
     }
 
     // 2. Update & Draw XP Orbs
@@ -15950,6 +16852,18 @@ function gameLoop() {
         sk.update();
         sk.draw();
         if (!sk.alive) skeletonAllies.splice(i, 1);
+    }
+    for (let i = vampireBats.length - 1; i >= 0; i--) {
+        const vb = vampireBats[i];
+        vb.update();
+        vb.draw();
+        if (!vb.alive) vampireBats.splice(i, 1);
+    }
+    for (let i = poisonSpiders.length - 1; i >= 0; i--) {
+        const ps = poisonSpiders[i];
+        ps.update();
+        ps.draw();
+        if (!ps.alive) poisonSpiders.splice(i, 1);
     }
     for (let i = tornadoes.length - 1; i >= 0; i--) {
         const td = tornadoes[i];
