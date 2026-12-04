@@ -11499,15 +11499,15 @@ const UPGRADE_POOL = [
             const cnt = (upgrades.counts && upgrades.counts.damage) || 0;
             const curBase = upgrades.arrowDamage;
             const curActual = Math.round(curBase * playerArrowDamageMultiplierSetting);
-            const nextActual = Math.round((curBase + 75) * playerArrowDamageMultiplierSetting);
-            return `תוספת קבועה של <b>+75 נזק</b> לכל חץ שפוגע בכל קנייה!<br>נזק כרגע: <b>${curActual}</b> (בסיס: ${curBase}).<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: נזק <b>${nextActual}</b> (+75 קבוע)!`;
+            const nextActual = Math.round((curBase + 100) * playerArrowDamageMultiplierSetting);
+            return `תוספת קבועה של <b>+100 נזק</b> לכל חץ שפוגע בכל קנייה!<br>נזק כרגע: <b>${curActual}</b> (בסיס: ${curBase}).<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: נזק <b>${nextActual}</b> (+100 קבוע)!`;
         }, 
         icon: '🗡️', 
         apply: () => {
-            upgrades.arrowDamage += 75;
+            upgrades.arrowDamage += 100;
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.damage = (upgrades.counts.damage || 0) + 1;
-            if (player) addFloatingText(player.x, player.y - 25, `+75 נזק חצים! 🗡️ (רמה ${upgrades.counts.damage})`, "#f87171");
+            if (player) addFloatingText(player.x, player.y - 25, `+100 נזק חצים! 🗡️ (רמה ${upgrades.counts.damage})`, "#f87171");
             sfx.playLevelUp();
             updateHUD();
         }
