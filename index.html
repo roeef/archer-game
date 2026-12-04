@@ -3854,9 +3854,15 @@ function toggleArrowsLink(forceState) {
     updateScoreMultiplierPreview();
 }
 
-function getPlayerFireDelay() {
+function getPlayerShotsPerSec() {
+    const baseRps = 60 / (upgrades.fireDelay || 18);
+    const bonusRps = upgrades.bonusShotsPerSec || 0;
     const giantMult = (typeof giantPotionTimer !== 'undefined' && giantPotionTimer > 0) ? 2.0 : 1.0;
-    return Math.max(2, Math.round(upgrades.fireDelay / (playerFireRateMultiplierSetting * giantMult)));
+    return Math.max(0.5, (baseRps + bonusRps) * playerFireRateMultiplierSetting * giantMult);
+}
+
+function getPlayerFireDelay() {
+    return Math.max(1.0, 60 / getPlayerShotsPerSec());
 }
 
 /* -------------------------------------------------------------
@@ -3927,6 +3933,8 @@ function updateScoreMultiplierPreview() {
 /* Player Upgrades */
 let upgrades = {
     fireDelay: 18,       // frames between arrow shots
+    bonusShotsPerSec: 0, // תוספת קבועה של +3 יריות/שנייה בכל קנייה של קשת מהירה
+    fireRate: 1.0,
     arrowSpeed: 8,
     arrowDamage: 25,
     multiShot: 1,        // number of arrows fired
@@ -4172,9 +4180,10 @@ class Player {
         this.updateWeapons();
 
         // Shooting / Attacking (mouse left click or Ctrl key)
-        if (this.shootTimer > 0) this.shootTimer--;
+        if (this.shootTimer > 0) this.shootTimer -= 1;
         if (this.stabTimer > 0) this.stabTimer--;
         const isShooting = (mouse.isDown || keys['Control'] || keys['ControlLeft'] || keys['ControlRight']) && !chatPlaysActive;
+        if (!isShooting && this.shootTimer < 0) this.shootTimer = 0;
         if (isShooting && this.shootTimer <= 0) {
             this.attack();
         }
@@ -4207,7 +4216,7 @@ class Player {
                 this.shootTimer = 30;
             } else {
                 this.shoot();
-                this.shootTimer = getPlayerFireDelay();
+                this.shootTimer = Math.max(1.0, this.shootTimer + getPlayerFireDelay());
             }
         }
     }
@@ -11438,19 +11447,16 @@ const UPGRADE_POOL = [
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.movespeed) || 0;
             const curSpeed = (upgrades.moveSpeed * playerSpeedMultiplierSetting).toFixed(1);
-            const speedGains = [0.5, 0.6, 0.7, 0.8, 1.0];
-            const gain = speedGains[Math.min(cnt, 4)];
-            return `תוספת מהירות תנועה <b>+${gain}</b>.<br>מהירות כרגע: <b>${curSpeed}</b> (בסיס: ${upgrades.moveSpeed.toFixed(1)}).<br>רמה: <b>${cnt}/5</b>.<br>ברמה הבאה: ברמה ${cnt + 1}: מהירות מוגברת <b>+${speedGains[cnt]}</b>!`;
+            const nextSpeed = ((upgrades.moveSpeed + 1) * playerSpeedMultiplierSetting).toFixed(1);
+            return `תוספת קבועה של <b>+1 למהירות התנועה</b> בכל קנייה!<br>מהירות כרגע: <b>${curSpeed}</b> (בסיס: ${upgrades.moveSpeed.toFixed(1)}).<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: מהירות <b>${nextSpeed}</b> (+1 קבוע)!`;
         }, 
         icon: '👟', 
         apply: () => {
-            const cnt = (upgrades.counts && upgrades.counts.movespeed) || 0;
-            const speedGains = [0.5, 0.6, 0.7, 0.8, 1.0];
-            const gain = speedGains[Math.min(cnt, 4)];
+            const gain = 1;
             upgrades.moveSpeed += gain;
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.movespeed = (upgrades.counts.movespeed || 0) + 1;
-            if (player) addFloatingText(player.x, player.y - 25, `+${gain} מהירות! (רמה ${upgrades.counts.movespeed}/5)`, "#38bdf8");
+            if (player) addFloatingText(player.x, player.y - 25, `+1 מהירות! 👟 (רמה ${upgrades.counts.movespeed})`, "#38bdf8");
             sfx.playLevelUp();
             updateHUD();
         }
@@ -11465,21 +11471,18 @@ const UPGRADE_POOL = [
         isMaxed: () => false,
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.speed) || 0;
-            const curDelay = getPlayerFireDelay();
-            const curRps = (60 / curDelay).toFixed(1);
-            const rateGains = [15, 18, 20, 22, 25];
-            const gain = rateGains[Math.min(cnt, 4)];
-            return `מגביר קצב ירי ב-<b>${gain}%</b>.<br>מהירות כרגע: <b>${curRps} יריות/שנייה</b> (השהיה: ${curDelay} פריימים).<br>רמה: <b>${cnt}/5</b>.<br>ברמה הבאה: ברמה ${cnt + 1}: האצת קצב ירי ב-<b>${rateGains[cnt]}%</b>!`;
+            const curRps = getPlayerShotsPerSec();
+            const nextRps = curRps + (3 * playerFireRateMultiplierSetting);
+            return `תוספת קבועה של <b>+3 לקצב הירי</b> (יריות/שנייה) בכל קנייה!<br>קצב ירי כרגע: <b>${curRps.toFixed(1)} יריות/שנייה</b>.<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: <b>${nextRps.toFixed(1)} יריות/שנייה</b> (+3 קבוע)!`;
         }, 
         icon: '⚡', 
         apply: () => {
-            const cnt = (upgrades.counts && upgrades.counts.speed) || 0;
-            const factors = [0.85, 0.82, 0.80, 0.78, 0.75];
-            const factor = factors[Math.min(cnt, 4)];
-            upgrades.fireDelay = Math.max(4, Math.round(upgrades.fireDelay * factor));
+            upgrades.bonusShotsPerSec = (upgrades.bonusShotsPerSec || 0) + 3;
+            const baseRps = 60 / (upgrades.fireDelay || 18);
+            upgrades.fireRate = (baseRps + upgrades.bonusShotsPerSec) / baseRps;
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.speed = (upgrades.counts.speed || 0) + 1;
-            if (player) addFloatingText(player.x, player.y - 25, `קצב ירי הואץ! ⚡ (רמה ${upgrades.counts.speed}/5)`, "#fbbf24");
+            if (player) addFloatingText(player.x, player.y - 25, `+3 קצב ירי! ⚡ (רמה ${upgrades.counts.speed})`, "#fbbf24");
             sfx.playLevelUp();
             updateHUD();
         }
@@ -11496,19 +11499,15 @@ const UPGRADE_POOL = [
             const cnt = (upgrades.counts && upgrades.counts.damage) || 0;
             const curBase = upgrades.arrowDamage;
             const curActual = Math.round(curBase * playerArrowDamageMultiplierSetting);
-            const dmgGains = [25, 30, 35, 40, 50];
-            const gain = dmgGains[Math.min(cnt, 4)];
-            return `מעלה נזק חצים ב-<b>${gain}%</b>.<br>נזק כרגע: <b>${curActual}</b> (בסיס: ${curBase}).<br>רמה: <b>${cnt}/5</b>.<br>ברמה הבאה: ברמה ${cnt + 1}: תוספת נזק עוצמתית של <b>+${dmgGains[cnt]}%</b>!`;
+            const nextActual = Math.round((curBase + 75) * playerArrowDamageMultiplierSetting);
+            return `תוספת קבועה של <b>+75 נזק</b> לכל חץ שפוגע בכל קנייה!<br>נזק כרגע: <b>${curActual}</b> (בסיס: ${curBase}).<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: נזק <b>${nextActual}</b> (+75 קבוע)!`;
         }, 
         icon: '🗡️', 
         apply: () => {
-            const cnt = (upgrades.counts && upgrades.counts.damage) || 0;
-            const mults = [1.25, 1.30, 1.35, 1.40, 1.50];
-            const mult = mults[Math.min(cnt, 4)];
-            upgrades.arrowDamage = Math.round(upgrades.arrowDamage * mult);
+            upgrades.arrowDamage += 75;
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.damage = (upgrades.counts.damage || 0) + 1;
-            if (player) addFloatingText(player.x, player.y - 25, `+נזק חצים! 🗡️ (רמה ${upgrades.counts.damage}/5)`, "#f87171");
+            if (player) addFloatingText(player.x, player.y - 25, `+75 נזק חצים! 🗡️ (רמה ${upgrades.counts.damage})`, "#f87171");
             sfx.playLevelUp();
             updateHUD();
         }
@@ -13230,6 +13229,8 @@ function triggerVictory() {
 function resetGame(waveToStart = 1) {
     upgrades = {
         fireDelay: 18,
+        bonusShotsPerSec: 0,
+        fireRate: 1.0,
         arrowSpeed: 8,
         arrowDamage: 25,
         multiShot: 1,
