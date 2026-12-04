@@ -1970,7 +1970,7 @@
                     <h3 style="color: #4ade80; font-size: 18px; margin-bottom: 4px;">מכשף צמחים [3]</h3>
                     <div class="wizard-ability-box">
                         <b style="color: #86efac;">💚 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
-                        <b>"ריפוי טיבעי"</b> — מרפא מיידית את <b>כל החיים שלך למקס החיים המלא</b> בכל הפעלה!
+                        <b>"ריפוי טיבעי"</b> — מרפא מיידית <b>+100 חיים</b> בכל הפעלה (עד מקס החיים שלך)!
                     </div>
                     <div class="wizard-ability-box">
                         <b style="color: #bbf7d0;">🌵 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
@@ -2692,6 +2692,16 @@ const MONSTER_SPECIES = [
 class SoundEffects {
     constructor() {
         this.ctx = null;
+        this._lastPlay = {};
+    }
+
+    canPlay(key, minMs = 45) {
+        if (!this.ctx) return false;
+        const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        const prev = this._lastPlay[key] || 0;
+        if (now - prev < minMs) return false;
+        this._lastPlay[key] = now;
+        return true;
     }
 
     init() {
@@ -2705,7 +2715,7 @@ class SoundEffects {
     }
 
     playShoot() {
-        if (!this.ctx) return;
+        if (!this.canPlay('shoot', 35)) return;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'triangle';
@@ -2720,7 +2730,7 @@ class SoundEffects {
     }
 
     playHit() {
-        if (!this.ctx) return;
+        if (!this.canPlay('hit', 45)) return;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'square';
@@ -2735,7 +2745,7 @@ class SoundEffects {
     }
 
     playMonsterShoot() {
-        if (!this.ctx) return;
+        if (!this.canPlay('mshoot', 55)) return;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
@@ -2750,7 +2760,7 @@ class SoundEffects {
     }
 
     playPlayerHurt() {
-        if (!this.ctx) return;
+        if (!this.canPlay('phurt', 80)) return;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sawtooth';
@@ -3016,6 +3026,22 @@ const sfx = new SoundEffects();
 ------------------------------------------------------------- */
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
+
+// אופטימיזציית ביצועים דינמית: כשיש הרבה מפלצות/יריות על הלוח, מכבה אוטומטית shadowBlur כבד כדי לשמור על 60 FPS חלק!
+let perfFastDrawMode = false;
+try {
+    const shadowDesc = (typeof CanvasRenderingContext2D !== 'undefined')
+        ? Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur')
+        : null;
+    if (shadowDesc && shadowDesc.set && shadowDesc.get) {
+        Object.defineProperty(ctx, 'shadowBlur', {
+            get() { return shadowDesc.get.call(this); },
+            set(v) {
+                shadowDesc.set.call(this, perfFastDrawMode ? 0 : (v > 10 ? 10 : v));
+            }
+        });
+    }
+} catch (e) {}
 
 let player = null;
 
@@ -9347,8 +9373,8 @@ class MonsterBullet {
         this.x += Math.cos(this.angle) * this.speed;
         this.y += Math.sin(this.angle) * this.speed;
 
-        // Particle trail
-        if (Math.random() < 0.3) {
+        // Particle trail (מדלג כשיש עומס חלקיקים/מפלצות לשמירה על FPS חלק)
+        if (!perfFastDrawMode && particles.length < 75 && Math.random() < 0.22) {
             particles.push(new Particle(this.x, this.y, this.color, 2, 0.3, 10));
         }
 
@@ -9408,19 +9434,16 @@ class MonsterBullet {
     }
 
     draw() {
-        ctx.save();
+        // ציור מהיר ללא shadowBlur (הילה עדינה חוסכת עשרות פעולות GPU בפריים)
         ctx.fillStyle = this.color;
-        ctx.shadowColor = this.color;
-        ctx.shadowBlur = 10;
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius * 0.4, 0, Math.PI * 2);
+        ctx.arc(this.x, this.y, this.radius * 0.42, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
     }
 }
 
@@ -9493,9 +9516,13 @@ class XpOrb {
         const h = 12.5;
         const glow = 7 + Math.sin(this.pulse * 1.8) * 3.5;
 
-        // הילת זוהר ירוקה של קריסטל איזמרגד
-        ctx.shadowColor = this.isLucky ? '#6ee7b7' : '#10b981';
-        ctx.shadowBlur = glow;
+        // הילת זוהר ירוקה מהירה ללא shadowBlur כבד
+        if (!perfFastDrawMode) {
+            ctx.fillStyle = this.isLucky ? 'rgba(110, 231, 183, 0.22)' : 'rgba(16, 185, 129, 0.18)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+            ctx.fill();
+        }
 
         // קודקודי פאות קריסטל האיזמרגד
         const pTop = [cx, cy - h];
@@ -9608,9 +9635,6 @@ class Coin {
         const bob = Math.sin(this.pulse * 1.5 + this.bobOffset) * 2;
         const cy = this.y + bob;
         const cx = this.x;
-
-        ctx.shadowColor = '#facc15';
-        ctx.shadowBlur = 9;
 
         ctx.fillStyle = '#f59e0b';
         ctx.beginPath();
@@ -9972,13 +9996,11 @@ class Particle {
     }
 
     draw() {
-        ctx.save();
         ctx.fillStyle = this.color;
         ctx.globalAlpha = Math.max(0, this.life / this.maxLife);
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
     }
 }
 
@@ -9997,19 +10019,17 @@ class FloatingText {
     }
 
     draw() {
-        ctx.save();
         ctx.fillStyle = this.color;
         ctx.globalAlpha = Math.max(0, this.life / 35);
-        ctx.font = 'bold 14px Tahoma';
-        ctx.textAlign = 'center';
         ctx.fillText(this.text, this.x, this.y);
-        ctx.restore();
     }
 }
 
 function addFloatingText(x, y, text, color) {
+    // כשיש הרבה מפלצות ונזק במקביל, מדלג על טקסטי נזק עודפים כדי למנוע תקיעות!
+    if (perfFastDrawMode && color === '#ffffff' && floatingTexts.length >= 14) return;
     const clampedY = Math.max(32, y); // מבטיח שהכתוביות הצפות לא ייחתכו לעולם מחוץ ללוח למעלה
-    if (floatingTexts.length >= 45) {
+    if (floatingTexts.length >= 24) {
         floatingTexts.shift();
     }
     floatingTexts.push(new FloatingText(x, clampedY, text, color));
@@ -13487,12 +13507,13 @@ function activateStrongAbility() {
         addFloatingText(player.x, player.y - 35, "חומה קפואה ל-5 שניות! 🛡️❄️", "#38bdf8");
     } else if (wizardClass === 'plant') {
         sfx.playNature();
-        upgrades.hp = upgrades.maxHp;
+        const healAmt = 100;
+        upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + healAmt);
         if (player) player.hp = upgrades.hp;
-        addFloatingText(player.x, player.y - 35, `ריפוי טיבעי למקס חיים (${upgrades.maxHp})! 🌿💚`, "#22c55e");
+        addFloatingText(player.x, player.y - 35, `ריפוי טיבעי +${healAmt} חיים! 🌿💚`, "#22c55e");
         updateHUD();
-        for (let i = 0; i < 28; i++) {
-            particles.push(new Particle(player.x, player.y, '#4ade80', 3.8, 3.0, 26));
+        for (let i = 0; i < 20; i++) {
+            particles.push(new Particle(player.x, player.y, '#4ade80', 3.8, 3.0, 24));
         }
     } else if (wizardClass === 'water') {
         sfx.playFrost();
@@ -13832,8 +13853,16 @@ function activateWeakAbility(forcedAlchemyEffect = null) {
     updateAbilitiesHUD();
 }
 
-function updateAbilitiesHUD() {
+let _lastAbilitiesHudKey = '';
+function updateAbilitiesHUD(force = false) {
     if (!wizardClass) return;
+
+    const isMobile = isMobileDevice();
+    const sSec = strongCooldownTimer <= 0 ? 0 : Math.ceil(strongCooldownTimer / 60);
+    const wSec = weakCooldownTimer <= 0 ? 0 : Math.ceil(weakCooldownTimer / 60);
+    const cacheKey = `${wizardClass}|${sSec}|${wSec}|${isMobile ? 1 : 0}`;
+    if (!force && cacheKey === _lastAbilitiesHudKey) return;
+    _lastAbilitiesHudKey = cacheKey;
 
     const slotStrong = document.getElementById('slot-strong');
     const strongTimerEl = document.getElementById('strong-timer');
@@ -13847,7 +13876,6 @@ function updateAbilitiesHUD() {
     const weakIconEl = document.getElementById('weak-icon');
     const weakKeyBadge = document.getElementById('weak-key-badge');
 
-    const isMobile = isMobileDevice();
     const strongKey = isMobile ? '(חזקה ⚡)' : '[W]';
     const weakKey = isMobile ? '(חלשה ✨)' : '[R]';
 
@@ -13937,7 +13965,16 @@ function updateAbilitiesHUD() {
     }
 }
 
-function updateHUD() {
+let _hudDirty = false;
+let _lastArrowsHtml = '';
+let _inGameLoopFrame = false;
+
+function updateHUD(forceImmediate = false) {
+    if (_inGameLoopFrame && !forceImmediate && gameState === 'playing') {
+        _hudDirty = true;
+        return;
+    }
+    _hudDirty = false;
     const hpPct = Math.max(0, (upgrades.hp / upgrades.maxHp) * 100);
     hpFill.style.width = `${hpPct}%`;
     hpText.innerText = `${Math.ceil(upgrades.hp)} / ${upgrades.maxHp}`;
@@ -13952,7 +13989,8 @@ function updateHUD() {
         if (currentWeapon === 'gun' || currentWeapon === 'rifle') {
             const count = (upgrades.gunAmmo !== undefined) ? upgrades.gunAmmo : 30;
             const wIcon = currentWeapon === 'rifle' ? '🎯' : '🔫';
-            arrowsBadge.innerHTML = `${wIcon} כדורי אש: <span id="gun-ammo-display">${count}</span>`;
+            const nextHtml = `${wIcon} כדורי אש: <span id="gun-ammo-display">${count}</span>`;
+            if (nextHtml !== _lastArrowsHtml) { arrowsBadge.innerHTML = nextHtml; _lastArrowsHtml = nextHtml; }
             if (count <= 5) {
                 arrowsBadge.style.color = '#ef4444';
                 arrowsBadge.style.borderColor = '#ef4444';
@@ -13967,13 +14005,15 @@ function updateHUD() {
                 arrowsBadge.style.background = 'rgba(249, 115, 22, 0.15)';
             }
         } else if (currentWeapon === 'sword') {
-            arrowsBadge.innerHTML = `⚔️ חרב ענקית: קפא"פ (ללא הגבלת תחמושת)`;
+            const nextHtml = `⚔️ חרב ענקית: קפא"פ (ללא הגבלת תחמושת)`;
+            if (nextHtml !== _lastArrowsHtml) { arrowsBadge.innerHTML = nextHtml; _lastArrowsHtml = nextHtml; }
             arrowsBadge.style.color = '#f43f5e';
             arrowsBadge.style.borderColor = '#f43f5e';
             arrowsBadge.style.background = 'rgba(244, 63, 94, 0.15)';
         } else if (currentWeapon === 'dagger') {
             const count = (upgrades.daggers !== undefined) ? upgrades.daggers : 0;
-            arrowsBadge.innerHTML = `🗡️ פגיונות: <span id="daggers-count-display">${count}</span> (דקירה מקרוב / הטלה מרחוק)`;
+            const nextHtml = `🗡️ פגיונות: <span id="daggers-count-display">${count}</span> (דקירה מקרוב / הטלה מרחוק)`;
+            if (nextHtml !== _lastArrowsHtml) { arrowsBadge.innerHTML = nextHtml; _lastArrowsHtml = nextHtml; }
             if (count === 0) {
                 arrowsBadge.style.color = '#ef4444';
                 arrowsBadge.style.borderColor = '#ef4444';
@@ -13985,7 +14025,8 @@ function updateHUD() {
             }
         } else if (currentWeapon === 'bow') {
             const count = (upgrades.arrowsLeft !== undefined) ? upgrades.arrowsLeft : 100;
-            arrowsBadge.innerHTML = `🏹 חצים: <span id="arrows-count-display">${count}</span>`;
+            const nextHtml = `🏹 חצים: <span id="arrows-count-display">${count}</span>`;
+            if (nextHtml !== _lastArrowsHtml) { arrowsBadge.innerHTML = nextHtml; _lastArrowsHtml = nextHtml; }
             if (count <= 20) {
                 arrowsBadge.style.color = '#ef4444';
                 arrowsBadge.style.borderColor = '#ef4444';
@@ -16467,6 +16508,12 @@ function gameLoop() {
     }
 
     frameCount++;
+    _inGameLoopFrame = true;
+    // הפעלת מצב ציור מהיר אוטומטית כשיש הרבה מפלצות או יריות על המסך (מונע איטיות ולגים!)
+    perfFastDrawMode = (monsters.length >= 10 || (monsters.length + monsterBullets.length + arrows.length) >= 35);
+    if (monsterBullets.length > 120) {
+        monsterBullets.splice(0, monsterBullets.length - 120);
+    }
 
     // Screen Shake effect
     ctx.save();
@@ -17019,23 +17066,33 @@ function gameLoop() {
         if (!ex.alive) visualExplosions.splice(i, 1);
     }
 
-    // 7. Update & Draw Particles
-    if (particles.length > 300) {
-        particles.splice(0, particles.length - 300);
+    // 7. Update & Draw Particles (אצווה מהירה עם save/restore יחיד ומגבלת 110 חלקיקים ל-60 FPS חלק!)
+    if (particles.length > 110) {
+        particles.splice(0, particles.length - 110);
     }
-    for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.update();
-        p.draw();
-        if (p.life <= 0) particles.splice(i, 1);
+    if (particles.length > 0) {
+        ctx.save();
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.update();
+            p.draw();
+            if (p.life <= 0) particles.splice(i, 1);
+        }
+        ctx.restore();
     }
 
-    // 8. Update & Draw Floating Texts
-    for (let i = floatingTexts.length - 1; i >= 0; i--) {
-        const ft = floatingTexts[i];
-        ft.update();
-        ft.draw();
-        if (ft.life <= 0) floatingTexts.splice(i, 1);
+    // 8. Update & Draw Floating Texts (הגדרת פונט פעם אחת בלבד לפריים!)
+    if (floatingTexts.length > 0) {
+        ctx.save();
+        ctx.font = 'bold 14px Tahoma';
+        ctx.textAlign = 'center';
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+            const ft = floatingTexts[i];
+            ft.update();
+            ft.draw();
+            if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+        ctx.restore();
     }
 
     // 9. הצגת תג מצב צ'אט משחק על הקנבס
@@ -17065,6 +17122,10 @@ function gameLoop() {
     }
 
     ctx.restore();
+    _inGameLoopFrame = false;
+    if (_hudDirty) {
+        updateHUD(true);
+    }
 }
 
 // אתחול רשימות השלבים בתיבות הבחירה והגדרות ברירת מחדל
