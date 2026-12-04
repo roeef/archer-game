@@ -2132,7 +2132,7 @@
                     </div>
                     <div class="wizard-ability-box">
                         <b style="color: #fed7aa;">🔥 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
-                        <b>"עטיפת לבה"</b> — שביל/טבעת לבה שמקיפה אותך ו<b>זזה איתך למשך 7 שניות</b> — כל מפלצת שנוגעת בה <b>מתה מיידית</b>!
+                        <b>"עטיפת לבה"</b> — שביל/טבעת לבה שמקיפה אותך ו<b>זזה איתך למשך 7 שניות</b> — <b>חוסמת יריות ומפלצות</b> וכל מפלצת שנוגעת בה <b>מתה מיידית</b>!
                     </div>
                     <button class="btn-wizard-select btn-wizard-lava" id="btn-wizard-lava">החלף למכשף לבה 🌋 [מקש 1]</button>
                 </div>
@@ -8233,10 +8233,16 @@ class Monster {
             if (!this.alive) return;
         }
 
-        // עטיפת לבה שזזה עם השחקן ל-7 שניות (מכשף לבה - הורגת כל מפלצת במגע!)
+        // עטיפת לבה שזזה עם השחקן ל-7 שניות (מכשף לבה - חוסמת מפלצות לחלוטין והורגת כל מפלצת במגע!)
         if (typeof lavaWrapTimer !== 'undefined' && lavaWrapTimer > 0 && player) {
-            const wrapDist = player.radius + 48 + this.radius;
-            if (Math.hypot(this.x - player.x, this.y - player.y) < wrapDist) {
+            const wrapDist = player.radius + 54 + this.radius;
+            const dWrap = Math.hypot(this.x - player.x, this.y - player.y);
+            if (dWrap < wrapDist) {
+                // דחיפה מיידית החוצה כדי שאף מפלצת לא תחדור פנימה לעולם
+                const pushX = (this.x - player.x) / (dWrap || 1);
+                const pushY = (this.y - player.y) / (dWrap || 1);
+                this.x = player.x + pushX * wrapDist;
+                this.y = player.y + pushY * wrapDist;
                 const lethalDmg = Math.max(999999, Math.ceil(this.hp * 2));
                 this.takeDamage(lethalDmg);
                 addFloatingText(this.x, this.y - 18, `נשרפה בעטיפת לבה! 💀🌋`, "#f97316");
@@ -10165,6 +10171,17 @@ class MonsterBullet {
                     }
                     return;
                 }
+            }
+        }
+
+        // חסימת כדורי אויב ע"י עטיפת לבה (מכשף לבה - יריות לא חודרות!)
+        if (typeof lavaWrapTimer !== 'undefined' && lavaWrapTimer > 0 && player) {
+            const lavaWallDist = player.radius + 54;
+            const distToPlayer = Math.hypot(player.x - this.x, player.y - this.y);
+            if (distToPlayer < lavaWallDist + this.radius) {
+                this.alive = false;
+                particles.push(new Particle(this.x, this.y, '#f97316', 2.8, 1.5, 12));
+                return;
             }
         }
 
