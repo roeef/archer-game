@@ -2243,7 +2243,7 @@
     <div id="victory-screen" class="overlay hidden">
         <h1 style="color: #10b981;">🏆 ניצחון מוחץ!</h1>
         <p>הבסת את כל 100 סוגי המפלצות והצלת את היקום כולו! אתה אלוף הקשתים האגדי!</p>
-        <p style="font-size: 20px; color: #f59e0b;">הגעת לגל: 50 | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">0</span> | ניקוד סופי: <span id="victory-score">0</span></p>
+        <p style="font-size: 20px; color: #f59e0b;">הגעת לגל: 100 | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">0</span> | ניקוד סופי: <span id="victory-score">0</span></p>
         <p style="font-size: 15.5px; color: #facc15; font-weight: bold; margin-top: 4px;">👑 שיא נקודות: <span id="victory-high-score">0</span> | <span style="color: #c084fc;">⭐ שיא דרגה: <span id="victory-high-level">0</span></span> | <span style="color: #38bdf8;">🌊 שיא גל: <span id="victory-high-wave">0</span></span></p>
         <p id="victory-new-high-score-msg" style="display: none; font-size: 18px; color: #4ade80; font-weight: bold; margin-top: 4px;">🎉 שברת שיא נקודות חדש!</p>
         <div style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
@@ -4268,7 +4268,7 @@ let upgrades = {
     hp: 100,
     xp: 0,
     level: 0,
-    xpToNext: 25, // קל יותר לעבור דרגה - 2 קריסטלי איזמרגד בלבד (במקום 80)
+    xpToNext: 20, // קל יותר לעבור דרגה - 20 XP התחלתי + קצב 1.11x!
     luck: 0,             // שדרוג מזל (סיכוי של שליש להפיל עוד עיגול ניקוד)
     arrowsLeft: 100,     // מלאי חצים מוגבל התחלתי (100)
     infinitePierce: false,
@@ -14055,8 +14055,8 @@ function gainXP(amount) {
     while (upgrades.xp >= upgrades.xpToNext) {
         upgrades.xp -= upgrades.xpToNext;
         upgrades.level++;
-        // קצב עלייה קל יותר לדרגות הבאות: 1.18 במקום 1.35
-        upgrades.xpToNext = Math.max(1, Math.floor(upgrades.xpToNext * 1.18));
+        // קצב עלייה קל בהרבה לדרגות הבאות: 1.11 במקום 1.18 (מאפשר להגיע עד דרגה 100+ במשחק רגיל!)
+        upgrades.xpToNext = Math.max(1, Math.floor(upgrades.xpToNext * 1.11));
         levelsGained++;
         levelDisplay.innerText = upgrades.level;
         sfx.playLevelUp();
@@ -16319,7 +16319,7 @@ function resetGame(waveToStart = 1) {
         hp: startingHpSetting,
         xp: 0,
         level: 0,
-        xpToNext: 25, // קל יותר לעבור דרגה - 25 XP התחלתי
+        xpToNext: 20, // קל יותר לעבור דרגה - 20 XP התחלתי
         luck: 0,
         arrowsLeft: initialArrowsSetting,
         infinitePierce: false,
@@ -16559,9 +16559,9 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false, startLeve
     if (isTestMode && startLevel > 0) {
         upgrades.level = startLevel;
         levelDisplay.innerText = startLevel;
-        let xpReq = 25;
+        let xpReq = 20;
         for (let i = 0; i < startLevel; i++) {
-            xpReq = Math.max(1, Math.floor(xpReq * 1.18));
+            xpReq = Math.max(1, Math.floor(xpReq * 1.11));
         }
         upgrades.xpToNext = xpReq;
         // לפי בקשת המשתמש: במצב בדיקה לא מקבלים שדרוגים צבורים על הדרגות שדולגו!
@@ -17937,7 +17937,7 @@ function startStageToWin(chosenWave) {
     // לפי בקשת המשתמש: ללא שדרוגים מראש כשמדלגים לשלב שנוצח - בדיוק 0 שדרוגים להשיג, חיים מלאים ורגילים
     upgrades.level = 0;
     upgrades.xp = 0;
-    upgrades.xpToNext = 25; // קל יותר לעבור דרגה - מתחיל מ-25
+    upgrades.xpToNext = 20; // קל יותר לעבור דרגה - מתחיל מ-20
     pendingUpgradePoints = 0;
     wizardClass = null;
     wizardClassChosen = false;
