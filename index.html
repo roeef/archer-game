@@ -2052,7 +2052,7 @@
                     </div>
                     <div class="wizard-ability-box">
                         <b style="color: #fde68a;">🪨 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
-                        <b>"חומת סלעים"</b> — מזמנת 3 סלעים גדולים סביבך ל-6 שניות שחוסמים יריות של מפלצות וגם חוסמים מפלצות!
+                        <b>"חומת סלעים"</b> — מזמנת 3 סלעים גדולים סביבך ל-<b>11 שניות</b> שחוסמים יריות של מפלצות וגם חוסמים מפלצות!
                     </div>
                     <button class="btn-wizard-select btn-wizard-earth" id="btn-wizard-earth">החלף למכשף אדמה 🪨 [מקש 3]</button>
                 </div>
@@ -6715,14 +6715,14 @@ class FlyingRock {
     }
 }
 
-// מכשף אדמה (יכולת חלשה): סלע מחסה (3 סלעים ל-6 שניות) שחוסם יריות ומפלצות!
+// מכשף אדמה (יכולת חלשה): סלע מחסה (3 סלעים ל-11 שניות) שחוסם יריות ומפלצות!
 class RockWall {
     constructor(x, y) {
         this.x = Math.max(30, Math.min(canvas.width - 30, x));
         this.y = Math.max(30, Math.min(canvas.height - 30, y));
         this.radius = 25;
-        this.life = 360; // 6 שניות
-        this.maxLife = 360;
+        this.life = 660; // 11 שניות
+        this.maxLife = 660;
         this.alive = true;
     }
 
@@ -14566,7 +14566,7 @@ function activateWeakAbility(forcedAlchemyEffect = null) {
                 particles.push(new Particle(rx, ry, '#fbbf24', 2.8, 1.6, 16));
             }
         }
-        addFloatingText(player.x, player.y - 28, "חומת 3 סלעים ל-6 שניות! 🪨🛡️", "#fbbf24");
+        addFloatingText(player.x, player.y - 28, "חומת 3 סלעים ל-11 שניות! 🪨🛡️", "#fbbf24");
     } else if (wizardClass === 'tech') {
         sfx.playFrost();
         empWaves.push(new EmpWave(player.x, player.y));
