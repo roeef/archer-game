@@ -4619,8 +4619,8 @@ function updateScoreMultiplierPreview() {
 
 /* Player Upgrades */
 function getXpToNextForLevel(lvl) {
-    // יותר קשה לעבור דרגה (מתחיל מ-160 XP במקום 25 XP), אבל עם מכפיל 1.118 (במקום 1.18) כך שדרגה 100 באמת אפשרית להשגה!
-    return Math.max(1, Math.floor(160 * Math.pow(1.118, Math.max(0, lvl || 0))));
+    // עקומת XP מאוזנת: כפול מאתגר מה-25 הישן (55 XP התחלתי - שדרוג ראשון כבר בגל 1!), אך מאפשרת להגיע לדרגה 100!
+    return Math.max(1, Math.floor(55 * Math.pow(1.125, Math.max(0, lvl || 0))));
 }
 
 let upgrades = {
