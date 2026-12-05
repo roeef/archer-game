@@ -2525,12 +2525,14 @@
 
     <!-- Game Over Screen -->
     <div id="game-over-screen" class="overlay hidden">
-        <h1 style="color: #ef4444;">💀 המשחק נגמר!</h1>
-        <p>נפלת בקרב... אך הקשת תמיד מוכן למבחן הבא!</p>
+        <h1 id="game-over-title" style="color: #ef4444;">💀 המשחק נגמר!</h1>
+        <p id="game-over-subtitle">נפלת בקרב... אך הקשת תמיד מוכן למבחן הבא!</p>
         <p style="font-size: 19px; color: #f59e0b;">הגעת לגל: <span id="final-wave">1</span> | דרגה: <span id="final-level" style="color: #c084fc; font-weight: bold;">0</span> | ניקוד: <span id="final-score">0</span></p>
         <p style="font-size: 15.5px; color: #facc15; font-weight: bold; margin-top: 4px;">👑 שיא נקודות: <span id="final-high-score">0</span> | <span style="color: #c084fc;">⭐ שיא דרגה: <span id="final-high-level">0</span></span> | <span style="color: #38bdf8;">🌊 שיא גל: <span id="final-high-wave">0</span></span></p>
         <p id="new-high-score-msg" style="display: none; font-size: 18px; color: #4ade80; font-weight: bold; margin-top: 4px;">🎉 שברת שיא נקודות חדש!</p>
         <div style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
+            <button id="gameover-duel-retry-btn" class="btn" style="display: none; padding: 12px 22px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; border: 1.5px solid #fde047; cursor: pointer;">⚔️ נסה דו-קרב שוב</button>
+            <button id="gameover-guide-btn" class="btn" style="display: none; padding: 12px 20px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #0284c7, #06b6d4); color: #ffffff; border: 1.5px solid #67e8f9; cursor: pointer;">📖 חזרה למדריך מפלצות</button>
             <button id="restart-btn" class="btn" style="padding: 12px 24px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); color: #ffffff; border: 1.5px solid #4ade80; box-shadow: 0 0 16px rgba(34, 197, 94, 0.45); cursor: pointer;">🔄 התחל מגל 1</button>
             <button id="game-over-home-btn" class="btn" style="padding: 12px 20px; font-size: 15px; background: #1e293b; color: #94a3b8; border: 1.5px solid #475569; cursor: pointer;">🏠 מסך ראשי</button>
         </div>
@@ -2538,12 +2540,14 @@
 
     <!-- Victory Screen -->
     <div id="victory-screen" class="overlay hidden">
-        <h1 style="color: #10b981;">🏆 ניצחון מוחץ!</h1>
-        <p>הבסת את כל 100 סוגי המפלצות והצלת את היקום כולו! אתה אלוף הקשתים האגדי!</p>
-        <p style="font-size: 20px; color: #f59e0b;">הגעת לגל: 100 | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">0</span> | ניקוד סופי: <span id="victory-score">0</span></p>
+        <h1 id="victory-title" style="color: #10b981;">🏆 ניצחון מוחץ!</h1>
+        <p id="victory-subtitle">הבסת את כל 100 סוגי המפלצות והצלת את היקום כולו! אתה אלוף הקשתים האגדי!</p>
+        <p id="victory-summary-line" style="font-size: 20px; color: #f59e0b;">הגעת לגל: 100 | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">0</span> | ניקוד סופי: <span id="victory-score">0</span></p>
         <p style="font-size: 15.5px; color: #facc15; font-weight: bold; margin-top: 4px;">👑 שיא נקודות: <span id="victory-high-score">0</span> | <span style="color: #c084fc;">⭐ שיא דרגה: <span id="victory-high-level">0</span></span> | <span style="color: #38bdf8;">🌊 שיא גל: <span id="victory-high-wave">0</span></span></p>
         <p id="victory-new-high-score-msg" style="display: none; font-size: 18px; color: #4ade80; font-weight: bold; margin-top: 4px;">🎉 שברת שיא נקודות חדש!</p>
         <div style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
+            <button id="victory-duel-retry-btn" class="btn" style="display: none; padding: 12px 22px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; border: 1.5px solid #fde047; cursor: pointer;">⚔️ דו-קרב נוסף</button>
+            <button id="victory-guide-btn" class="btn" style="display: none; padding: 12px 20px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #0284c7, #06b6d4); color: #ffffff; border: 1.5px solid #67e8f9; cursor: pointer;">📖 חזרה למדריך מפלצות</button>
             <button id="victory-restart-btn" class="btn" style="padding: 12px 24px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); color: #ffffff; border: 1.5px solid #4ade80; box-shadow: 0 0 16px rgba(34, 197, 94, 0.45); cursor: pointer;">🔄 התחל מגל 1</button>
             <button id="victory-home-btn" class="btn" style="padding: 12px 20px; font-size: 15px; background: #1e293b; color: #94a3b8; border: 1.5px solid #475569; cursor: pointer;">🏠 מסך ראשי</button>
         </div>
@@ -2886,7 +2890,7 @@
                             <button id="mg-spot-next-btn" class="btn" style="padding: 7px 14px; font-size: 13px; background: #1e293b; border: 1px solid #38bdf8; cursor: pointer;">מפלצת הבאה ◀️</button>
                         </div>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                            <button id="mg-spot-fight-btn" class="btn" style="padding: 7px 16px; font-size: 13px; font-weight: bold; background: linear-gradient(135deg, #10b981, #059669); border: 1.5px solid #34d399; cursor: pointer;">🚀 נסה להילחם בה (בדיקה)</button>
+                            <button id="mg-spot-fight-btn" class="btn" style="padding: 7px 16px; font-size: 13px; font-weight: bold; background: linear-gradient(135deg, #10b981, #059669); border: 1.5px solid #34d399; cursor: pointer;">⚔️ דו-קרב 1 נגד 1 (מפלצת אחת בלבד!)</button>
                             <button id="mg-spot-back-btn" class="btn" style="padding: 7px 16px; font-size: 13px; background: #334155; border: 1px solid #64748b; cursor: pointer;">📋 חזרה לכל המפלצות</button>
                         </div>
                     </div>
@@ -3836,6 +3840,8 @@ let plasmaOrbs = [];           // מכשף חייזרים (חלשה): 2 כדור
 let currentWave = 1;
 const MAX_WAVES = 100;
 let waveKillsNeeded = 0;
+let isSingleMonsterDuel = false;
+let singleDuelSpecies = null;
 let waveKillsCurrent = 0;
 let score = 0;
 let highScore = 0;
@@ -9044,6 +9050,9 @@ class Monster {
         for (let i = 0; i < 14; i++) {
             particles.push(new Particle(this.x, this.y, this.color, 4, 2.5, 25));
         }
+
+        // בדו-קרב ממדריך המפלצות אין איזמרגדים ואין עליית דרגות!
+        if (isSingleMonsterDuel) return;
 
         // הפלת קריסטל איזמרגד בלבד (XP) - ללא מטבעות כסף כלל
         const baseValue = 10 + this.species.id * 3;
@@ -14993,6 +15002,14 @@ function startWave(waveNum) {
 }
 
 function handleWaveSpawning() {
+    // במצב דו-קרב 1 נגד 1 ממדריך המפלצות: יש בדיוק מפלצת אחת, וברגע שהיא מתה — ניצחת!
+    if (isSingleMonsterDuel) {
+        if (waveKillsCurrent >= 1) {
+            triggerVictory();
+        }
+        return;
+    }
+
     waveSpawnTimer++;
 
     // קצב יציאת המפלצות מותאם לרמת הגל ולרמת הקושי
@@ -15028,6 +15045,7 @@ function handleWaveSpawning() {
    XP & UPGRADE SYSTEM
 ------------------------------------------------------------- */
 function gainXP(amount) {
+    if (isSingleMonsterDuel) return; // בדו-קרב ממדריך המפלצות אי אפשר לעלות דרגה!
     upgrades.xp += amount;
     let levelsGained = 0;
     while (upgrades.xp >= upgrades.xpToNext) {
@@ -17226,16 +17244,17 @@ function updateHUD(forceImmediate = false) {
     const inGameWaveBtnEl = document.getElementById('in-game-wave-btn');
     const toggleChatBtnEl = document.getElementById('toggle-chat-btn');
     const testLvlupHudBtnEl = document.getElementById('test-lvlup-hud-btn');
-    if (inGameWaveBtnEl) inGameWaveBtnEl.style.display = isTestMode ? 'inline-block' : 'none';
-    if (toggleChatBtnEl) toggleChatBtnEl.style.display = isTestMode ? 'inline-block' : 'none';
-    if (testLvlupHudBtnEl) testLvlupHudBtnEl.style.display = isTestMode ? 'inline-block' : 'none';
+    const showTestControls = isTestMode && !isSingleMonsterDuel;
+    if (inGameWaveBtnEl) inGameWaveBtnEl.style.display = showTestControls ? 'inline-block' : 'none';
+    if (toggleChatBtnEl) toggleChatBtnEl.style.display = showTestControls ? 'inline-block' : 'none';
+    if (testLvlupHudBtnEl) testLvlupHudBtnEl.style.display = showTestControls ? 'inline-block' : 'none';
     const testLvlup10BtnEl = document.getElementById('test-lvlup10-hud-btn');
-    if (testLvlup10BtnEl) testLvlup10BtnEl.style.display = isTestMode ? 'inline-block' : 'none';
+    if (testLvlup10BtnEl) testLvlup10BtnEl.style.display = showTestControls ? 'inline-block' : 'none';
     const testLvlup100BtnEl = document.getElementById('test-lvlup100-hud-btn');
-    if (testLvlup100BtnEl) testLvlup100BtnEl.style.display = isTestMode ? 'inline-block' : 'none';
+    if (testLvlup100BtnEl) testLvlup100BtnEl.style.display = showTestControls ? 'inline-block' : 'none';
 
-    // הצגת ניקוד - אם במצב בדיקה, תמיד מוצג 0 עם סימון בדיקה
-    scoreDisplay.innerText = isTestMode ? '0 (בדיקה 🧪)' : score;
+    // הצגת ניקוד - אם במצב דו-קרב או בדיקה
+    scoreDisplay.innerText = isSingleMonsterDuel ? '⚔️ דו-קרב 1v1' : (isTestMode ? '0 (בדיקה 🧪)' : score);
     if (highScoreDisplay) highScoreDisplay.innerText = highScore;
 
     // עדכון כמות מטבעות כסף ב-HUD העליון ובמודל החנות
@@ -17255,15 +17274,30 @@ function updateHUD(forceImmediate = false) {
 function triggerGameOver() {
     gameState = 'gameover';
     updateHighScore();
+    const goTitle = document.getElementById('game-over-title');
+    const goSub = document.getElementById('game-over-subtitle');
+    const goDuelRetry = document.getElementById('gameover-duel-retry-btn');
+    const goGuideBtn = document.getElementById('gameover-guide-btn');
+    if (isSingleMonsterDuel && singleDuelSpecies) {
+        if (goTitle) goTitle.innerText = '💀 הפסדת בדו-קרב 1 נגד 1!';
+        if (goSub) goSub.innerText = `${singleDuelSpecies.name} (גל #${singleDuelSpecies.id}) ניצחה הפעם — נסה שוב!`;
+        if (goDuelRetry) goDuelRetry.style.display = 'inline-block';
+        if (goGuideBtn) goGuideBtn.style.display = 'inline-block';
+    } else {
+        if (goTitle) goTitle.innerText = '💀 המשחק נגמר!';
+        if (goSub) goSub.innerText = 'נפלת בקרב... אך הקשת תמיד מוכן למבחן הבא!';
+        if (goDuelRetry) goDuelRetry.style.display = 'none';
+        if (goGuideBtn) goGuideBtn.style.display = 'none';
+    }
     document.getElementById('final-wave').innerText = currentWave;
     const finalLevelEl = document.getElementById('final-level');
     if (finalLevelEl) finalLevelEl.innerText = upgrades.level;
-    document.getElementById('final-score').innerText = isTestMode ? '0 (מצב בדיקה 🧪)' : score;
+    document.getElementById('final-score').innerText = isSingleMonsterDuel ? '⚔️ דו-קרב 1v1' : (isTestMode ? '0 (מצב בדיקה 🧪)' : score);
     const finalHighEl = document.getElementById('final-high-score');
     if (finalHighEl) finalHighEl.innerText = highScore;
     const newHighMsg = document.getElementById('new-high-score-msg');
     if (newHighMsg) {
-        newHighMsg.style.display = (!isTestMode && score > 0 && score >= highScore) ? 'block' : 'none';
+        newHighMsg.style.display = (!isTestMode && !isSingleMonsterDuel && score > 0 && score >= highScore) ? 'block' : 'none';
     }
     gameOverScreen.classList.remove('hidden');
 }
@@ -17271,19 +17305,40 @@ function triggerGameOver() {
 function triggerVictory() {
     gameState = 'victory';
     updateHighScore();
+    const vTitle = document.getElementById('victory-title');
+    const vSub = document.getElementById('victory-subtitle');
+    const vSummary = document.getElementById('victory-summary-line');
+    const vDuelRetry = document.getElementById('victory-duel-retry-btn');
+    const vGuideBtn = document.getElementById('victory-guide-btn');
+    if (isSingleMonsterDuel && singleDuelSpecies) {
+        if (vTitle) vTitle.innerText = '🏆 ניצחת בדו-קרב 1 נגד 1!';
+        if (vSub) vSub.innerText = `כל הכבוד! הבסת לבד את ${singleDuelSpecies.name} (גל #${singleDuelSpecies.id}) בלי לעלות דרגה!`;
+        if (vSummary) vSummary.innerHTML = `⚔️ מפלצת שנוצחה: <span style="color:#38bdf8;font-weight:bold;">${singleDuelSpecies.name}</span> | ❤️ חיים: <span style="color:#f87171;font-weight:bold;">${singleDuelSpecies.hp.toLocaleString('he-IL')}</span> | 🚫 ללא עליית דרגות`;
+        if (vDuelRetry) vDuelRetry.style.display = 'inline-block';
+        if (vGuideBtn) vGuideBtn.style.display = 'inline-block';
+    } else {
+        if (vTitle) vTitle.innerText = '🏆 ניצחון מוחץ!';
+        if (vSub) vSub.innerText = 'הבסת את כל 100 סוגי המפלצות והצלת את היקום כולו! אתה אלוף הקשתים האגדי!';
+        if (vSummary) vSummary.innerHTML = `הגעת לגל: 100 | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">${upgrades.level}</span> | ניקוד סופי: <span id="victory-score">${isTestMode ? '0 (מצב בדיקה 🧪)' : score}</span>`;
+        if (vDuelRetry) vDuelRetry.style.display = 'none';
+        if (vGuideBtn) vGuideBtn.style.display = 'none';
+    }
     const victoryLevelEl = document.getElementById('victory-level');
     if (victoryLevelEl) victoryLevelEl.innerText = upgrades.level;
-    document.getElementById('victory-score').innerText = isTestMode ? '0 (מצב בדיקה 🧪)' : score;
+    const victoryScoreEl = document.getElementById('victory-score');
+    if (victoryScoreEl) victoryScoreEl.innerText = isTestMode ? '0 (מצב בדיקה 🧪)' : score;
     const victoryHighEl = document.getElementById('victory-high-score');
     if (victoryHighEl) victoryHighEl.innerText = highScore;
     const victoryNewHighMsg = document.getElementById('victory-new-high-score-msg');
     if (victoryNewHighMsg) {
-        victoryNewHighMsg.style.display = (!isTestMode && score > 0 && score >= highScore) ? 'block' : 'none';
+        victoryNewHighMsg.style.display = (!isTestMode && !isSingleMonsterDuel && score > 0 && score >= highScore) ? 'block' : 'none';
     }
     victoryScreen.classList.remove('hidden');
 }
 
 function resetGame(waveToStart = 1) {
+    isSingleMonsterDuel = false;
+    singleDuelSpecies = null;
     upgrades = {
         fireDelay: 18,
         bonusShotsPerSec: 0,
@@ -17929,8 +17984,8 @@ window.addEventListener('keydown', e => {
         setChatPlaysMode(!chatPlaysActive, true);
     }
 
-    // העלאת דרגה מיידית במצב בדיקת משחק בלחיצה על מקש L (Level Up)
-    if (!e.repeat && isTestMode && (e.code === 'KeyL' || e.key === 'l' || e.key === 'L' || e.key === 'ך') && gameState === 'playing' && !isTypingInput) {
+    // העלאת דרגה מיידית במצב בדיקת משחק בלחיצה על מקש L (לא זמין בדו-קרב ממדריך המפלצות!)
+    if (!e.repeat && isTestMode && !isSingleMonsterDuel && (e.code === 'KeyL' || e.key === 'l' || e.key === 'L' || e.key === 'ך') && gameState === 'playing' && !isTypingInput) {
         e.preventDefault();
         gainXP(upgrades.xpToNext - upgrades.xp);
         if (player) {
@@ -19158,7 +19213,7 @@ if (quickAutoUpgradesBtn) {
 const testLvlupHudBtn = document.getElementById('test-lvlup-hud-btn');
 if (testLvlupHudBtn) {
     testLvlupHudBtn.onclick = () => {
-        if (!isTestMode || gameState !== 'playing') return;
+        if (!isTestMode || isSingleMonsterDuel || gameState !== 'playing') return;
         gainXP(upgrades.xpToNext - upgrades.xp);
         if (player) {
             addFloatingText(player.x, player.y - 35, "+1 דרגה לבדיקה!", "#c084fc");
@@ -19169,7 +19224,7 @@ if (testLvlupHudBtn) {
 const testLvlup10HudBtn = document.getElementById('test-lvlup10-hud-btn');
 if (testLvlup10HudBtn) {
     testLvlup10HudBtn.onclick = () => {
-        if (!isTestMode || gameState !== 'playing') return;
+        if (!isTestMode || isSingleMonsterDuel || gameState !== 'playing') return;
         upgrades.level = Math.min(100, upgrades.level + 10);
         pendingUpgradePoints = 0; // במצב בדיקה לא מקבלים שדרוגים על דרגות שדולגו!
         if (levelDisplay) levelDisplay.innerText = upgrades.level;
@@ -19198,7 +19253,7 @@ if (testLvlup10HudBtn) {
 const testLvlup100HudBtn = document.getElementById('test-lvlup100-hud-btn');
 if (testLvlup100HudBtn) {
     testLvlup100HudBtn.onclick = () => {
-        if (!isTestMode || gameState !== 'playing') return;
+        if (!isTestMode || isSingleMonsterDuel || gameState !== 'playing') return;
         if (upgrades.level < 100) {
             upgrades.level = 100;
             pendingUpgradePoints = 0; // במצב בדיקה לא מקבלים שדרוגים על דרגות שדולגו!
@@ -20838,14 +20893,96 @@ if (mgSpotNextBtn) {
         }
     });
 }
+function startSingleMonsterDuel(speciesId) {
+    const sp = MONSTER_SPECIES.find(s => s.id === speciesId) || MONSTER_SPECIES[0];
+    if (!sp) return;
+
+    isTestMode = true; // לא משנה שיאים או שלבים שניצחת במשחק רגיל
+    if (startScreen) startScreen.classList.add('hidden');
+    if (gameOverScreen) gameOverScreen.classList.add('hidden');
+    if (victoryScreen) victoryScreen.classList.add('hidden');
+    if (waveJumpModal) waveJumpModal.classList.add('hidden');
+    const testModeModal = document.getElementById('test-mode-modal');
+    if (testModeModal) testModeModal.classList.add('hidden');
+
+    resetGame();
+
+    // הפעלת מצב דו-קרב 1 נגד 1 ממדריך המפלצות: מפלצת אחת בלבד, ללא עליית דרגות, וניצחון מיידי עם חיסולה!
+    isSingleMonsterDuel = true;
+    singleDuelSpecies = sp;
+    currentWave = sp.id;
+    waveKillsNeeded = 1;
+    waveSpawnCount = 1;
+    waveKillsCurrent = 0;
+    waveSpawnTimer = 0;
+    pendingUpgradePoints = 0;
+
+    const biome = getWaveBiome(currentWave);
+    initBiomeParticles(biome);
+    initBiomeHazards(biome, currentWave);
+    hauntedWalls = [];
+
+    // יצירת מפלצת אחת בלבד במרחק בטוח מהשחקן!
+    const duelMonster = new Monster(sp);
+    duelMonster.x = Math.min(canvas.width - 70, Math.max(70, canvas.width * 0.82));
+    duelMonster.y = canvas.height / 2;
+    monsters = [duelMonster];
+
+    if (waveDisplay) {
+        waveDisplay.innerText = `⚔️ דו-קרב 1v1: ${sp.name} (גל #${sp.id})`;
+    }
+
+    setChatPlaysMode(false, false);
+    if (chatPanel) chatPanel.classList.add('hidden');
+
+    isPaused = false;
+    gameState = 'playing';
+    updateHUD(true);
+    addFloatingText(canvas.width / 2, canvas.height / 2 - 60, `⚔️ דו-קרב 1 נגד 1: הבס את ${sp.name} כדי לנצח! (ללא עליית דרגה)`, "#facc15");
+}
+
 const mgSpotFightBtn = document.getElementById('mg-spot-fight-btn');
 if (mgSpotFightBtn) {
     bindReliableClick(mgSpotFightBtn, () => {
-        const targetWave = mgSpotlightSpeciesId || 1;
-        mgPausedByGuide = false; // jumpToWave מתחיל משחק חדש פעיל
+        const targetId = mgSpotlightSpeciesId || 1;
+        mgPausedByGuide = false;
         closeMonsterGuide();
         isPaused = false;
-        jumpToWave(targetWave, false, true, 0);
+        startSingleMonsterDuel(targetId);
+    });
+}
+const victoryDuelRetryBtn = document.getElementById('victory-duel-retry-btn');
+if (victoryDuelRetryBtn) {
+    bindReliableClick(victoryDuelRetryBtn, () => {
+        const idToFight = singleDuelSpecies ? singleDuelSpecies.id : 1;
+        startSingleMonsterDuel(idToFight);
+    });
+}
+const victoryGuideBtn = document.getElementById('victory-guide-btn');
+if (victoryGuideBtn) {
+    bindReliableClick(victoryGuideBtn, () => {
+        const idToOpen = singleDuelSpecies ? singleDuelSpecies.id : null;
+        if (victoryScreen) victoryScreen.classList.add('hidden');
+        if (startScreen) startScreen.classList.remove('hidden');
+        gameState = 'start';
+        openMonsterGuide(idToOpen);
+    });
+}
+const gameoverDuelRetryBtn = document.getElementById('gameover-duel-retry-btn');
+if (gameoverDuelRetryBtn) {
+    bindReliableClick(gameoverDuelRetryBtn, () => {
+        const idToFight = singleDuelSpecies ? singleDuelSpecies.id : 1;
+        startSingleMonsterDuel(idToFight);
+    });
+}
+const gameoverGuideBtn = document.getElementById('gameover-guide-btn');
+if (gameoverGuideBtn) {
+    bindReliableClick(gameoverGuideBtn, () => {
+        const idToOpen = singleDuelSpecies ? singleDuelSpecies.id : null;
+        if (gameOverScreen) gameOverScreen.classList.add('hidden');
+        if (startScreen) startScreen.classList.remove('hidden');
+        gameState = 'start';
+        openMonsterGuide(idToOpen);
     });
 }
 if (monsterGuideModal) {
