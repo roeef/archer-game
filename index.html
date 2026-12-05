@@ -9227,28 +9227,28 @@ class Monster {
                 return g;
             };
 
-            // ===== מפלצות חדשות #51–#100: צורות תלת-ממד זוהרות ומהממות, נצנצים, רוחות חצי-שקופות ובוס גל 100! =====
+            // ===== מפלצות #51–#100: יצורי-על מפורטים בתלת-ממד זוהר (דרקונים, אבירים, רוחות, עוף חול, מלאכים ואל גל 100!) =====
             if (id >= 51 && id <= 100) {
-                const hover = Math.sin(t * 0.08 + id) * 3.5;
+                const hover = Math.sin(t * 0.08 + id) * 3.0;
 
-                // הילת אור רכה תלת-ממדית (מהירה ללא shadowBlur כבד, נראית זוהרת ויפהפייה!)
-                const drawAuraGlow = (rad, col) => {
+                // הילת אור רכה תלת-ממדית (מהירה ללא shadowBlur כבד, נראית עשירה וזוהרת!)
+                const drawAuraGlow = (rad, col, alpha = 0.44) => {
                     ctx.save();
-                    const g = ctx.createRadialGradient(0, 0, rad * 0.15, 0, 0, rad * 1.45);
+                    const g = ctx.createRadialGradient(0, 0, rad * 0.14, 0, 0, rad * 1.55);
                     g.addColorStop(0, col);
-                    g.addColorStop(0.55, 'rgba(255, 255, 255, 0.14)');
+                    g.addColorStop(0.52, 'rgba(255, 255, 255, 0.15)');
                     g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                    ctx.globalAlpha = 0.42;
+                    ctx.globalAlpha = alpha;
                     ctx.fillStyle = g;
                     ctx.beginPath();
-                    ctx.arc(0, 0, rad * 1.45, 0, Math.PI * 2);
+                    ctx.arc(0, 0, rad * 1.55, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.restore();
                 };
 
-                // עזר לנצנוץ יהלום 4-קודקודי דו-שכבתי זוהר (✦)
+                // נצנוץ יהלום 4-קודקודי זוהר (✦)
                 const drawSparkle = (sx, sy, sz, col = '#ffffff', phase = 0) => {
-                    const pulse = 0.45 + 0.55 * Math.abs(Math.sin(t * 0.12 + phase));
+                    const pulse = 0.48 + 0.52 * Math.abs(Math.sin(t * 0.12 + phase));
                     const s = sz * pulse;
                     if (s < 1) return;
                     ctx.save();
@@ -9262,182 +9262,337 @@ class Monster {
                     ctx.quadraticCurveTo(-s * 0.18, -s * 0.18, 0, -s);
                     ctx.closePath();
                     ctx.fill();
-                    // ליבה לבנה בוהקת במרכז הנצנוץ
                     ctx.fillStyle = '#ffffff';
                     ctx.beginPath();
-                    ctx.arc(0, 0, Math.max(1.1, s * 0.24), 0, Math.PI * 2);
+                    ctx.arc(0, 0, Math.max(1.1, s * 0.25), 0, Math.PI * 2);
                     ctx.fill();
                     ctx.restore();
                 };
 
-                // עזר לצל ריחוף תלת-ממדי על הקרקע
+                // צל ריחוף עדין על הקרקע (רק במשחק עצמו, לא בתצוגת המדריך!)
                 const drawGroundShadow = (radScale = 0.72) => {
+                    if (this.isPreview) return;
                     ctx.save();
-                    ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.30)';
                     ctx.beginPath();
-                    ctx.ellipse(0, r * 0.94, r * radScale, r * 0.22, 0, 0, Math.PI * 2);
+                    ctx.ellipse(0, r * 0.96, r * radScale, r * 0.2, 0, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.restore();
                 };
 
-                // עזר לקובייה תלת-ממדית איזומטרית עם תאורת גרדיאנט וברק זכוכית!
-                const draw3DCube = (cx, cy, s, topCol, leftCol, rightCol, edgeCol) => {
-                    const dx = s * 0.86;
-                    const dy = s * 0.48;
+                // עזר לעיני מפלצת חדות ומאיימות (במקום עיגולים פשוטים!)
+                const drawFierceEyes = (ey, spread, sz, col = '#fef08a', style = 'predator') => {
                     ctx.save();
-                    ctx.translate(cx, cy);
-                    const gTop = ctx.createLinearGradient(-dx, -s, dx, 0);
-                    gTop.addColorStop(0, '#ffffff');
-                    gTop.addColorStop(0.55, topCol);
-                    gTop.addColorStop(1, leftCol);
-                    ctx.fillStyle = gTop;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -s); ctx.lineTo(dx, -dy); ctx.lineTo(0, 0); ctx.lineTo(-dx, -dy);
-                    ctx.closePath(); ctx.fill();
-
-                    const gLeft = ctx.createLinearGradient(-dx, -dy, 0, s);
-                    gLeft.addColorStop(0, topCol);
-                    gLeft.addColorStop(0.5, leftCol);
-                    gLeft.addColorStop(1, rightCol);
-                    ctx.fillStyle = gLeft;
-                    ctx.beginPath();
-                    ctx.moveTo(-dx, -dy); ctx.lineTo(0, 0); ctx.lineTo(0, s); ctx.lineTo(-dx, dy);
-                    ctx.closePath(); ctx.fill();
-
-                    ctx.fillStyle = rightCol;
-                    ctx.beginPath();
-                    ctx.moveTo(dx, -dy); ctx.lineTo(0, 0); ctx.lineTo(0, s); ctx.lineTo(dx, dy);
-                    ctx.closePath(); ctx.fill();
-
-                    // הברקת זכוכית לבנה על הפאה העליונה
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-                    ctx.beginPath();
-                    ctx.moveTo(0, -s * 0.86); ctx.lineTo(dx * 0.45, -dy * 1.1); ctx.lineTo(-dx * 0.12, -dy * 0.55); ctx.lineTo(-dx * 0.52, -dy * 0.92);
-                    ctx.closePath(); ctx.fill();
-
-                    ctx.strokeStyle = edgeCol;
-                    ctx.lineWidth = 1.7;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -s); ctx.lineTo(dx, -dy); ctx.lineTo(dx, dy); ctx.lineTo(0, s); ctx.lineTo(-dx, dy); ctx.lineTo(-dx, -dy); ctx.closePath();
-                    ctx.moveTo(-dx, -dy); ctx.lineTo(0, 0); ctx.lineTo(dx, -dy);
-                    ctx.moveTo(0, 0); ctx.lineTo(0, s);
-                    ctx.stroke();
-                    ctx.restore();
-                };
-
-                // עזר ליהלום/אוקטהדרון תלת-ממדי מלוטש עם תאורת קריסטל והברקה!
-                const draw3DDiamond = (cx, cy, rx, ry, topL, topR, botL, botR, edgeCol) => {
-                    ctx.save();
-                    ctx.translate(cx, cy);
-                    const gTL = ctx.createLinearGradient(0, -ry, -rx, 0);
-                    gTL.addColorStop(0, '#ffffff'); gTL.addColorStop(1, topL);
-                    ctx.fillStyle = gTL;
-                    ctx.beginPath(); ctx.moveTo(0, -ry); ctx.lineTo(0, 0); ctx.lineTo(-rx, 0); ctx.closePath(); ctx.fill();
-                    ctx.fillStyle = topR;
-                    ctx.beginPath(); ctx.moveTo(0, -ry); ctx.lineTo(rx, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
-                    ctx.fillStyle = botL;
-                    ctx.beginPath(); ctx.moveTo(-rx, 0); ctx.lineTo(0, 0); ctx.lineTo(0, ry); ctx.closePath(); ctx.fill();
-                    ctx.fillStyle = botR;
-                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(rx, 0); ctx.lineTo(0, ry); ctx.closePath(); ctx.fill();
-                    // הברקת יהלום פנימית
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
-                    ctx.beginPath(); ctx.moveTo(0, -ry * 0.72); ctx.lineTo(-rx * 0.38, -ry * 0.08); ctx.lineTo(0, -ry * 0.12); ctx.closePath(); ctx.fill();
-                    ctx.strokeStyle = edgeCol;
-                    ctx.lineWidth = 1.7;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -ry); ctx.lineTo(rx, 0); ctx.lineTo(0, ry); ctx.lineTo(-rx, 0); ctx.closePath();
-                    ctx.moveTo(0, -ry); ctx.lineTo(0, ry);
-                    ctx.moveTo(-rx, 0); ctx.lineTo(rx, 0);
-                    ctx.stroke();
-                    ctx.restore();
-                };
-
-                // עזר לכוכב תלת-ממדי מלוטש (כל קרן מפוצלת לצד מואר וצד מוצלל!)
-                const draw3DStar = (cx, cy, outerR, innerR, pts, rot, lightCol, darkCol, edgeCol) => {
-                    ctx.save();
-                    ctx.translate(cx, cy);
-                    ctx.rotate(rot);
-                    for (let i = 0; i < pts; i++) {
-                        const aOut = (i * Math.PI * 2) / pts - Math.PI / 2;
-                        const aInPrev = aOut - Math.PI / pts;
-                        const aInNext = aOut + Math.PI / pts;
-                        const ox = Math.cos(aOut) * outerR, oy = Math.sin(aOut) * outerR;
-                        const px = Math.cos(aInPrev) * innerR, py = Math.sin(aInPrev) * innerR;
-                        const nx = Math.cos(aInNext) * innerR, ny = Math.sin(aInNext) * innerR;
-                        ctx.fillStyle = lightCol;
-                        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(px, py); ctx.lineTo(ox, oy); ctx.closePath(); ctx.fill();
-                        ctx.fillStyle = darkCol;
-                        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(ox, oy); ctx.lineTo(nx, ny); ctx.closePath(); ctx.fill();
+                    if (style === 'visor') {
+                        const vg = ctx.createLinearGradient(-spread * 1.5, ey, spread * 1.5, ey);
+                        vg.addColorStop(0, '#0f172a');
+                        vg.addColorStop(0.25, col);
+                        vg.addColorStop(0.5, '#ffffff');
+                        vg.addColorStop(0.75, col);
+                        vg.addColorStop(1, '#0f172a');
+                        ctx.fillStyle = vg;
+                        ctx.beginPath();
+                        ctx.moveTo(-spread * 1.45, ey - sz * 0.55);
+                        ctx.lineTo(0, ey - sz * 0.22);
+                        ctx.lineTo(spread * 1.45, ey - sz * 0.55);
+                        ctx.lineTo(spread * 1.25, ey + sz * 0.55);
+                        ctx.lineTo(0, ey + sz * 0.35);
+                        ctx.lineTo(-spread * 1.25, ey + sz * 0.55);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    } else if (style === 'phantom') {
+                        for (let side of [-1, 1]) {
+                            ctx.fillStyle = col;
+                            ctx.beginPath();
+                            ctx.moveTo(side * (spread + sz * 0.95), ey - sz * 0.65);
+                            ctx.quadraticCurveTo(side * spread, ey - sz * 0.1, side * (spread - sz * 0.7), ey + sz * 0.25);
+                            ctx.quadraticCurveTo(side * spread, ey + sz * 0.72, side * (spread + sz * 0.75), ey + sz * 0.15);
+                            ctx.closePath();
+                            ctx.fill();
+                            // שובל להבת נשמה עולה מהעין
+                            ctx.strokeStyle = col;
+                            ctx.lineWidth = Math.max(1.2, sz * 0.35);
+                            ctx.lineCap = 'round';
+                            ctx.beginPath();
+                            ctx.moveTo(side * (spread + sz * 0.65), ey - sz * 0.35);
+                            ctx.quadraticCurveTo(side * (spread + sz * 1.2), ey - sz * 1.25, side * (spread + sz * 0.9), ey - sz * 1.75);
+                            ctx.stroke();
+                            ctx.fillStyle = '#ffffff';
+                            ctx.beginPath();
+                            ctx.arc(side * spread, ey + sz * 0.02, sz * 0.34, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    } else if (style === 'royal') {
+                        for (let side of [-1, 1]) {
+                            ctx.fillStyle = col;
+                            ctx.beginPath();
+                            ctx.moveTo(side * (spread - sz * 0.75), ey + sz * 0.05);
+                            ctx.quadraticCurveTo(side * spread, ey - sz * 0.72, side * (spread + sz * 0.95), ey - sz * 0.25);
+                            ctx.quadraticCurveTo(side * spread, ey + sz * 0.65, side * (spread - sz * 0.75), ey + sz * 0.05);
+                            ctx.closePath();
+                            ctx.fill();
+                            ctx.fillStyle = '#ffffff';
+                            ctx.beginPath();
+                            ctx.arc(side * spread, ey - sz * 0.08, sz * 0.34, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    } else {
+                        // 'predator' — עיני טורף/דרקון אלכסוניות בוערות עם ניצוץ לבן!
+                        for (let side of [-1, 1]) {
+                            ctx.fillStyle = col;
+                            ctx.beginPath();
+                            ctx.moveTo(side * (spread + sz * 0.95), ey - sz * 0.62);
+                            ctx.lineTo(side * (spread - sz * 0.65), ey + sz * 0.12);
+                            ctx.lineTo(side * (spread + sz * 0.55), ey + sz * 0.52);
+                            ctx.closePath();
+                            ctx.fill();
+                            ctx.fillStyle = '#ffffff';
+                            ctx.beginPath();
+                            ctx.arc(side * (spread + sz * 0.12), ey - sz * 0.02, Math.max(1.2, sz * 0.32), 0, Math.PI * 2);
+                            ctx.fill();
+                        }
                     }
-                    ctx.strokeStyle = edgeCol;
-                    ctx.lineWidth = 1.5;
+                    ctx.restore();
+                };
+
+                // עזר לכנף אורגנית מפוארת ומדורגת (דרקון / עוף חול / מלאך / להב)
+                const drawEpicWing = (side, len, h, c1, c2, rimCol, flap = 0, style = 'feather') => {
+                    ctx.save();
+                    ctx.scale(side, 1);
+                    ctx.rotate(flap);
+                    const wg = ctx.createLinearGradient(0, -h * 0.3, len, h * 0.2);
+                    wg.addColorStop(0, c1);
+                    wg.addColorStop(0.55, c2);
+                    wg.addColorStop(1, rimCol);
+                    ctx.fillStyle = wg;
                     ctx.beginPath();
-                    for (let i = 0; i < pts * 2; i++) {
-                        const a = (i * Math.PI) / pts - Math.PI / 2;
-                        const rad = (i % 2 === 0) ? outerR : innerR;
-                        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
-                        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                    if (style === 'dragon') {
+                        ctx.moveTo(len * 0.15, -h * 0.15);
+                        ctx.quadraticCurveTo(len * 0.6, -h * 1.05, len, -h * 0.62);
+                        ctx.lineTo(len * 0.82, -h * 0.05);
+                        ctx.lineTo(len * 0.92, h * 0.36);
+                        ctx.quadraticCurveTo(len * 0.62, h * 0.22, len * 0.52, h * 0.52);
+                        ctx.quadraticCurveTo(len * 0.3, h * 0.28, len * 0.15, h * 0.35);
+                    } else if (style === 'butterfly') {
+                        ctx.moveTo(len * 0.08, -h * 0.1);
+                        ctx.bezierCurveTo(len * 0.45, -h * 1.15, len * 1.15, -h * 0.85, len * 0.96, -h * 0.08);
+                        ctx.bezierCurveTo(len * 0.82, h * 0.18, len * 0.88, h * 0.78, len * 0.48, h * 0.82);
+                        ctx.bezierCurveTo(len * 0.25, h * 0.72, len * 0.12, h * 0.35, len * 0.08, h * 0.18);
+                    } else {
+                        // 'feather' / seraph / phoenix
+                        ctx.moveTo(len * 0.12, -h * 0.1);
+                        ctx.quadraticCurveTo(len * 0.58, -h * 0.95, len, -h * 0.48);
+                        ctx.quadraticCurveTo(len * 0.85, -h * 0.06, len * 0.88, h * 0.12);
+                        ctx.quadraticCurveTo(len * 0.65, h * 0.2, len * 0.68, h * 0.42);
+                        ctx.quadraticCurveTo(len * 0.38, h * 0.46, len * 0.12, h * 0.28);
                     }
                     ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = rimCol;
+                    ctx.lineWidth = 1.4;
+                    ctx.stroke();
+                    // עורקי אור פנימיים בכנף
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(len * 0.16, 0); ctx.lineTo(len * 0.84, -h * 0.4);
+                    ctx.moveTo(len * 0.16, h * 0.1); ctx.lineTo(len * 0.72, h * 0.12);
                     ctx.stroke();
                     ctx.restore();
                 };
 
-                // עזר לפירמידה תלת-ממדית (2 פאות קדמיות עם גרדיאנט + בסיס פרספקטיבי)
-                const draw3DPyramid = (cx, cy, w, h, leftCol, rightCol, baseCol, edgeCol) => {
-                    ctx.save();
-                    ctx.translate(cx, cy);
-                    ctx.fillStyle = baseCol;
-                    ctx.beginPath();
-                    ctx.moveTo(-w, h * 0.45); ctx.lineTo(0, h * 0.85); ctx.lineTo(w, h * 0.45); ctx.lineTo(0, h * 0.15);
-                    ctx.closePath(); ctx.fill();
-                    const gL = ctx.createLinearGradient(0, -h, -w, h * 0.5);
-                    gL.addColorStop(0, '#ffffff'); gL.addColorStop(0.45, leftCol); gL.addColorStop(1, rightCol);
-                    ctx.fillStyle = gL;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -h); ctx.lineTo(-w, h * 0.45); ctx.lineTo(0, h * 0.85);
-                    ctx.closePath(); ctx.fill();
-                    ctx.fillStyle = rightCol;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -h); ctx.lineTo(0, h * 0.85); ctx.lineTo(w, h * 0.45);
-                    ctx.closePath(); ctx.fill();
-                    ctx.strokeStyle = edgeCol;
-                    ctx.lineWidth = 1.7;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -h); ctx.lineTo(-w, h * 0.45); ctx.lineTo(0, h * 0.85); ctx.lineTo(w, h * 0.45); ctx.closePath();
-                    ctx.moveTo(0, -h); ctx.lineTo(0, h * 0.85);
-                    ctx.stroke();
-                    ctx.restore();
-                };
-
-                // עזר לעיניים זוהרות מדהימות ומלאות חיים עם הילה, קשתית וניצוץ!
-                const drawGlowEyes = (ey, spread, er, eyeCol = '#ffffff', pupilCol = '#0f172a') => {
-                    ctx.save();
-                    // הילת עין רכה
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-                    ctx.beginPath();
-                    ctx.ellipse(-spread, ey, er * 1.45, er * 1.55, 0, 0, Math.PI * 2);
-                    ctx.ellipse(spread, ey, er * 1.45, er * 1.55, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    // גוף העין
-                    ctx.fillStyle = eyeCol;
-                    ctx.beginPath();
-                    ctx.ellipse(-spread, ey, er, er * 1.2, 0, 0, Math.PI * 2);
-                    ctx.ellipse(spread, ey, er, er * 1.2, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    if (pupilCol) {
-                        ctx.fillStyle = pupilCol;
+                // עזר לקרניים מעוקלות ומלכותיות
+                const drawCurvedHorns = (yBase, spread, len, c1, c2) => {
+                    for (let side of [-1, 1]) {
+                        ctx.save();
+                        const hg = ctx.createLinearGradient(side * spread, yBase, side * (spread + len), yBase - len);
+                        hg.addColorStop(0, c2); hg.addColorStop(1, c1);
+                        ctx.fillStyle = hg;
                         ctx.beginPath();
-                        ctx.arc(-spread, ey + er * 0.08, er * 0.54, 0, Math.PI * 2);
-                        ctx.arc(spread, ey + er * 0.08, er * 0.54, 0, Math.PI * 2);
+                        ctx.moveTo(side * spread, yBase);
+                        ctx.quadraticCurveTo(side * (spread + len * 0.85), yBase - len * 0.45, side * (spread + len * 0.55), yBase - len);
+                        ctx.quadraticCurveTo(side * (spread + len * 0.22), yBase - len * 0.45, side * (spread * 0.45), yBase - len * 0.15);
+                        ctx.closePath();
                         ctx.fill();
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                        ctx.restore();
                     }
-                    // ניצוצות אור לבנים מבריקים בעיניים
-                    ctx.fillStyle = '#ffffff';
+                };
+
+                // עזר לכתר מלכותי מעוטר רב-שפיצים
+                const drawRoyalCrown = (cy, w, h, cGold = '#facc15', gemCol = '#38bdf8') => {
+                    ctx.save();
+                    ctx.translate(0, cy);
+                    const cg = ctx.createLinearGradient(0, -h, 0, 0);
+                    cg.addColorStop(0, '#fef9c3'); cg.addColorStop(0.55, cGold); cg.addColorStop(1, '#b45309');
+                    ctx.fillStyle = cg;
                     ctx.beginPath();
-                    ctx.arc(-spread - er * 0.25, ey - er * 0.3, Math.max(1.2, er * 0.28), 0, Math.PI * 2);
-                    ctx.arc(spread - er * 0.25, ey - er * 0.3, Math.max(1.2, er * 0.28), 0, Math.PI * 2);
+                    ctx.moveTo(-w * 0.52, 0);
+                    ctx.lineTo(-w * 0.62, -h * 0.75);
+                    ctx.lineTo(-w * 0.25, -h * 0.36);
+                    ctx.lineTo(0, -h);
+                    ctx.lineTo(w * 0.25, -h * 0.36);
+                    ctx.lineTo(w * 0.62, -h * 0.75);
+                    ctx.lineTo(w * 0.52, 0);
+                    ctx.closePath();
                     ctx.fill();
+                    ctx.strokeStyle = '#fef08a';
+                    ctx.lineWidth = 1.3;
+                    ctx.stroke();
+                    // אבן חן במרכז הכתר
+                    ctx.fillStyle = gemCol;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -h * 0.62); ctx.lineTo(w * 0.1, -h * 0.38); ctx.lineTo(0, -h * 0.16); ctx.lineTo(-w * 0.1, -h * 0.38);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                };
+
+                // עזר לשריון/ראש יצור תלת-ממדי מפוסל
+                const drawSculptedCrest = (rad, cTop, cMid, cBot, rimCol) => {
+                    const bg = ctx.createRadialGradient(-rad * 0.25, -rad * 0.32, rad * 0.1, 0, 0, rad * 1.12);
+                    bg.addColorStop(0, cTop); bg.addColorStop(0.5, cMid); bg.addColorStop(1, cBot);
+                    ctx.fillStyle = bg;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -rad * 1.08);
+                    ctx.lineTo(rad * 0.9, -rad * 0.38);
+                    ctx.lineTo(rad * 0.74, rad * 0.65);
+                    ctx.lineTo(0, rad * 1.04);
+                    ctx.lineTo(-rad * 0.74, rad * 0.65);
+                    ctx.lineTo(-rad * 0.9, -rad * 0.38);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = rimCol;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    // פאת הברקה 3D עליונה
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -rad * 0.98); ctx.lineTo(rad * 0.64, -rad * 0.34); ctx.lineTo(0, -rad * 0.1); ctx.lineTo(-rad * 0.64, -rad * 0.34);
+                    ctx.closePath();
+                    ctx.fill();
+                };
+
+                // עזר לגלימת רוח רפאים מרחפת עם קפלים וזנבות בתחתית
+                const drawPhantomCloak = (rad, cTop, cMid, cEdge) => {
+                    const cg = ctx.createLinearGradient(0, -rad, 0, rad * 1.2);
+                    cg.addColorStop(0, cTop); cg.addColorStop(0.55, cMid); cg.addColorStop(1, 'rgba(15, 23, 42, 0.12)');
+                    ctx.fillStyle = cg;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -rad * 1.15);
+                    ctx.quadraticCurveTo(rad * 0.95, -rad * 0.75, rad * 0.92, rad * 0.35);
+                    for (let i = 4; i >= 0; i--) {
+                        const wx = -rad * 0.92 + (i / 4) * rad * 1.84;
+                        const wy = rad * (0.95 + (i % 2 === 0 ? 0.28 : -0.02)) + Math.sin(t * 0.15 + i * 1.4) * 3.5;
+                        ctx.lineTo(wx, wy);
+                    }
+                    ctx.quadraticCurveTo(-rad * 0.95, -rad * 0.75, 0, -rad * 1.15);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = cEdge;
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+                    // פנים אפלים מתחת לברדס
+                    ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -rad * 0.22, rad * 0.46, rad * 0.42, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                };
+
+                // עזר לגולם משוריין רחב-כתפיים בתלת-ממד
+                const drawGolemArmor = (rad, cLight, cMid, cDark, rimCol, coreCol) => {
+                    // כתפיות שריון צפות 3D משני הצדדים
+                    for (let side of [-1, 1]) {
+                        ctx.fillStyle = makeOrbGrad(cLight, cMid, cDark, rad * 0.55);
+                        ctx.beginPath();
+                        ctx.moveTo(side * rad * 0.52, -rad * 0.62);
+                        ctx.lineTo(side * rad * 1.24, -rad * 0.35);
+                        ctx.lineTo(side * rad * 1.12, rad * 0.35);
+                        ctx.lineTo(side * rad * 0.58, rad * 0.28);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.strokeStyle = rimCol;
+                        ctx.lineWidth = 1.6;
+                        ctx.stroke();
+                    }
+                    // שריון חזה מרכזי תלת-ממדי
+                    drawSculptedCrest(rad * 0.95, cLight, cMid, cDark, rimCol);
+                    // כור אנרגיה קריסטלי זוהר בחזה
+                    const cg = ctx.createRadialGradient(0, rad * 0.3, 1, 0, rad * 0.3, rad * 0.34);
+                    cg.addColorStop(0, '#ffffff'); cg.addColorStop(0.5, coreCol); cg.addColorStop(1, cDark);
+                    ctx.fillStyle = cg;
+                    ctx.beginPath();
+                    ctx.moveTo(0, rad * 0.02); ctx.lineTo(rad * 0.28, rad * 0.32); ctx.lineTo(0, rad * 0.62); ctx.lineTo(-rad * 0.28, rad * 0.32);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                };
+
+                // עזר לקובייה תלת-ממדית (לרכיבי-משנה, טסרקט וגבישים מרחפים)
+                const draw3DCube = (cx, cy, s, topCol, leftCol, rightCol, edgeCol) => {
+                    const dx = s * 0.86, dy = s * 0.48;
+                    ctx.save(); ctx.translate(cx, cy);
+                    ctx.fillStyle = topCol;
+                    ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(dx, -dy); ctx.lineTo(0, 0); ctx.lineTo(-dx, -dy); ctx.closePath(); ctx.fill();
+                    ctx.fillStyle = leftCol;
+                    ctx.beginPath(); ctx.moveTo(-dx, -dy); ctx.lineTo(0, 0); ctx.lineTo(0, s); ctx.lineTo(-dx, dy); ctx.closePath(); ctx.fill();
+                    ctx.fillStyle = rightCol;
+                    ctx.beginPath(); ctx.moveTo(dx, -dy); ctx.lineTo(0, 0); ctx.lineTo(0, s); ctx.lineTo(dx, dy); ctx.closePath(); ctx.fill();
+                    ctx.strokeStyle = edgeCol; ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -s); ctx.lineTo(dx, -dy); ctx.lineTo(dx, dy); ctx.lineTo(0, s); ctx.lineTo(-dx, dy); ctx.lineTo(-dx, -dy); ctx.closePath();
+                    ctx.moveTo(-dx, -dy); ctx.lineTo(0, 0); ctx.lineTo(dx, -dy); ctx.moveTo(0, 0); ctx.lineTo(0, s);
+                    ctx.stroke(); ctx.restore();
+                };
+
+                // עזר ליהלום קריסטלי מלוטש 3D (לקריסטלים מרחפים/לבבות)
+                const draw3DDiamond = (cx, cy, rx, ry, topL, topR, botL, botR, edgeCol) => {
+                    ctx.save(); ctx.translate(cx, cy);
+                    ctx.fillStyle = topL; ctx.beginPath(); ctx.moveTo(0, -ry); ctx.lineTo(0, 0); ctx.lineTo(-rx, 0); ctx.closePath(); ctx.fill();
+                    ctx.fillStyle = topR; ctx.beginPath(); ctx.moveTo(0, -ry); ctx.lineTo(rx, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+                    ctx.fillStyle = botL; ctx.beginPath(); ctx.moveTo(-rx, 0); ctx.lineTo(0, 0); ctx.lineTo(0, ry); ctx.closePath(); ctx.fill();
+                    ctx.fillStyle = botR; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(rx, 0); ctx.lineTo(0, ry); ctx.closePath(); ctx.fill();
+                    ctx.strokeStyle = edgeCol; ctx.lineWidth = 1.3;
+                    ctx.beginPath(); ctx.moveTo(0, -ry); ctx.lineTo(rx, 0); ctx.lineTo(0, ry); ctx.lineTo(-rx, 0); ctx.closePath(); ctx.stroke();
+                    ctx.restore();
+                };
+
+                // עזר לכוכב 3D מלוטש (להילות גלקסיה ומנדלות מאחורי יצורים)
+                const draw3DStar = (cx, cy, outerR, innerR, pts, rot, lightCol, darkCol, edgeCol) => {
+                    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+                    for (let i = 0; i < pts; i++) {
+                        const aOut = (i * Math.PI * 2) / pts - Math.PI / 2;
+                        const aInPrev = aOut - Math.PI / pts, aInNext = aOut + Math.PI / pts;
+                        ctx.fillStyle = lightCol;
+                        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aInPrev) * innerR, Math.sin(aInPrev) * innerR); ctx.lineTo(Math.cos(aOut) * outerR, Math.sin(aOut) * outerR); ctx.closePath(); ctx.fill();
+                        ctx.fillStyle = darkCol;
+                        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aOut) * outerR, Math.sin(aOut) * outerR); ctx.lineTo(Math.cos(aInNext) * innerR, Math.sin(aInNext) * innerR); ctx.closePath(); ctx.fill();
+                    }
+                    ctx.strokeStyle = edgeCol; ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    for (let i = 0; i < pts * 2; i++) {
+                        const a = (i * Math.PI) / pts - Math.PI / 2, rad = (i % 2 === 0) ? outerR : innerR;
+                        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                    }
+                    ctx.closePath(); ctx.stroke(); ctx.restore();
+                };
+
+                // עזר לטבעת שבתאי / הילה ב-3D (חצי אחורי או חצי קדמי)
+                const drawOrbRing = (rx, ry, rot, col, backHalf) => {
+                    ctx.save();
+                    ctx.rotate(rot);
+                    ctx.strokeStyle = col;
+                    ctx.lineWidth = 2.6;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, rx, ry, 0, backHalf ? Math.PI : 0, backHalf ? Math.PI * 2 : Math.PI);
+                    ctx.stroke();
                     ctx.restore();
                 };
 
@@ -9446,893 +9601,947 @@ class Monster {
                 ctx.translate(0, hover);
                 drawAuraGlow(r, this.color);
 
-                // #51: יהלום כוכב מנצנץ 💎✨
+                // #51: יהלום כוכב מנצנץ 💎✨ — דרקון-יהלום ספיר מכונף עם קרני קריסטל ומלתעות!
                 if (id === 51) {
-                    draw3DDiamond(0, 0, r * 0.95, r * 1.15, '#e0f2fe', '#38bdf8', '#0284c7', '#0c4a6e', '#ffffff');
-                    drawGlowEyes(-r * 0.08, r * 0.28, r * 0.14, '#ffffff', '#0369a1');
+                    const flap = Math.sin(t * 0.18) * 0.18;
+                    drawEpicWing(-1, r * 1.48, r * 0.92, '#0c4a6e', '#38bdf8', '#e0f2fe', flap, 'dragon');
+                    drawEpicWing(1, r * 1.48, r * 0.92, '#0c4a6e', '#38bdf8', '#e0f2fe', flap, 'dragon');
+                    drawCurvedHorns(-r * 0.72, r * 0.36, r * 0.68, '#e0f2fe', '#0284c7');
+                    drawSculptedCrest(r * 0.96, '#e0f2fe', '#0284c7', '#082f49', '#7dd3fc');
+                    // ניבי קריסטל
+                    ctx.fillStyle = '#ffffff';
+                    for (let side of [-1, 1]) {
+                        ctx.beginPath(); ctx.moveTo(side * r * 0.34, r * 0.32); ctx.lineTo(side * r * 0.22, r * 0.68); ctx.lineTo(side * r * 0.12, r * 0.34); ctx.closePath(); ctx.fill();
+                    }
+                    drawFierceEyes(-r * 0.14, r * 0.32, r * 0.24, '#fef08a', 'predator');
                     for (let s = 0; s < 5; s++) {
-                        const a = t * 0.06 + (s * Math.PI * 2) / 5;
-                        drawSparkle(Math.cos(a) * (r + 7), Math.sin(a) * (r + 5), 6, s % 2 === 0 ? '#ffffff' : '#fef08a', s * 1.3);
+                        const a = t * 0.07 + (s * Math.PI * 2) / 5;
+                        drawSparkle(Math.cos(a) * (r * 1.32), Math.sin(a) * (r * 1.1), 6, s % 2 ? '#fef08a' : '#ffffff', s);
                     }
                 }
-                // #52: פריזמת לייזר מנצנצת 🔺✨ (משולש תלת-ממדי מסתובב + נצנצים)
+                // #52: פריזמת לייזר מנצנצת 🔺✨ — קוסם-פריזמה מג'נטה עם ברדס גבישי, להבי לייזר מרחפים ומשקף!
                 else if (id === 52) {
-                    ctx.save();
-                    ctx.rotate(Math.sin(t * 0.06) * 0.25);
-                    draw3DPyramid(0, 0, r * 1.05, r * 1.1, '#f5d0fe', '#d946ef', '#701a75', '#fae8ff');
-                    ctx.restore();
-                    drawGlowEyes(r * 0.08, r * 0.26, r * 0.15, '#fef08a', '#701a75');
+                    // 2 קריסטלי לייזר צפים משני הצדדים
+                    for (let side of [-1, 1]) {
+                        draw3DDiamond(side * r * 1.28, Math.sin(t * 0.14 + side) * 4, r * 0.24, r * 0.56, '#ffffff', '#f0abfc', '#c026d3', '#4a044e', '#fae8ff');
+                    }
+                    // גלימה מחודדת סגולה-מג'נטה עם כתר פריזמה
+                    drawPhantomCloak(r * 0.98, '#f5d0fe', '#a21caf', '#f0abfc');
+                    drawRoyalCrown(-r * 0.88, r * 0.82, r * 0.52, '#f0abfc', '#fef08a');
+                    drawFierceEyes(-r * 0.2, r * 0.32, r * 0.24, '#22d3ee', 'visor');
+                    // כור לייזר פועם בחזה
+                    draw3DDiamond(0, r * 0.35, r * 0.22, r * 0.3, '#ffffff', '#fde047', '#ec4899', '#701a75', '#ffffff');
                     for (let s = 0; s < 5; s++) {
                         const a = -t * 0.08 + (s * Math.PI * 2) / 5;
-                        drawSparkle(Math.cos(a) * (r + 8), Math.sin(a) * (r + 6), 6.5, s % 2 === 0 ? '#f0abfc' : '#ffffff', s);
+                        drawSparkle(Math.cos(a) * (r * 1.35), Math.sin(a) * (r * 1.1), 6.5, '#f0abfc', s);
                     }
                 }
-                // #53: קוביית קוואנטום תלת-ממדית 🧊 (קובייה איזומטרית + ליבה מרחפת + נצנצים)
+                // #53: קוביית קוואנטום תלת-ממדית 🧊 — אביר-גולם קוונטי משוריין עם כתפיות קובייה 3D וליבת יהלום!
                 else if (id === 53) {
-                    draw3DCube(0, 0, r * 0.96, '#a5f3fc', '#06b6d4', '#164e63', '#ecfeff');
-                    draw3DDiamond(0, -r * 0.05, r * 0.34, r * 0.38, '#ffffff', '#67e8f9', '#0891b2', '#155e75', '#ffffff');
-                    drawGlowEyes(-r * 0.06, r * 0.28, r * 0.12, '#fef08a', '#083344');
-                    for (let s = 0; s < 6; s++) {
-                        const a = t * 0.05 + (s * Math.PI * 2) / 6;
-                        drawSparkle(Math.cos(a) * (r + 6), Math.sin(a) * (r + 4), 7, '#a5f3fc', s * 0.9);
+                    draw3DCube(-r * 1.05, -r * 0.12, r * 0.38, '#ecfeff', '#06b6d4', '#164e63', '#a5f3fc');
+                    draw3DCube(r * 1.05, -r * 0.12, r * 0.38, '#ecfeff', '#06b6d4', '#164e63', '#a5f3fc');
+                    drawGolemArmor(r * 0.96, '#cffafe', '#0891b2', '#083344', '#67e8f9', '#fef08a');
+                    drawCurvedHorns(-r * 0.8, r * 0.38, r * 0.45, '#a5f3fc', '#0e7490');
+                    drawFierceEyes(-r * 0.22, r * 0.34, r * 0.24, '#38bdf8', 'visor');
+                    for (let s = 0; s < 5; s++) {
+                        const a = t * 0.06 + (s * Math.PI * 2) / 5;
+                        drawSparkle(Math.cos(a) * (r * 1.25), Math.sin(a) * (r * 1.05), 6.5, '#a5f3fc', s);
                     }
                 }
-                // #54: כוכב שביט מנצנץ ⭐✨ (כוכב 5-קודקודים תלת-ממדי מסתובב!)
+                // #54: כוכב שביט מנצנץ ⭐✨ — חיית שביט-שמש מוזהבת עם רעמת להבות כוכב וכנפי אש!
                 else if (id === 54) {
-                    draw3DStar(0, 0, r * 1.2, r * 0.52, 5, t * 0.05, '#fef9c3', '#ca8a04', '#ffffff');
-                    drawGlowEyes(-r * 0.04, r * 0.24, r * 0.13, '#ffffff', '#713f12');
+                    draw3DStar(0, 0, r * 1.38, r * 0.72, 8, t * 0.05, '#fef08a', '#ea580c', '#ffffff');
+                    drawEpicWing(-1, r * 1.35, r * 0.75, '#f59e0b', '#fef08a', '#ffffff', Math.sin(t * 0.2) * 0.15, 'feather');
+                    drawEpicWing(1, r * 1.35, r * 0.75, '#f59e0b', '#fef08a', '#ffffff', Math.sin(t * 0.2) * 0.15, 'feather');
+                    drawSculptedCrest(r * 0.85, '#fef9c3', '#f59e0b', '#9a3412', '#ffffff');
+                    drawFierceEyes(-r * 0.1, r * 0.3, r * 0.24, '#ffffff', 'predator');
                     for (let s = 0; s < 6; s++) {
                         const a = t * 0.1 + (s * Math.PI * 2) / 6;
-                        drawSparkle(Math.cos(a) * (r + 9), Math.sin(a) * (r + 9), 7, s % 2 === 0 ? '#fef08a' : '#ffffff', s);
+                        drawSparkle(Math.cos(a) * (r * 1.35), Math.sin(a) * (r * 1.2), 7, '#fef08a', s);
                     }
                 }
-                // #55: מלכת הקריסטל הזוהרת 👑💎 (בוס - אשכול יהלומים תלת-ממדיים + כתר מנצנץ!)
+                // #55: מלכת הקריסטל הזוהרת 👑💎 (בוס) — קיסרית ורודה-מוזהבת מכונפת עם כתר מלכותי ו-4 יהלומים מרחפים!
                 else if (id === 55) {
-                    // יהלומים מרחפים מסביב למלכה
-                    for (let k = 0; k < 4; k++) {
-                        const a = t * 0.04 + (k * Math.PI * 2) / 4;
-                        draw3DDiamond(Math.cos(a) * (r * 0.92), Math.sin(a) * (r * 0.72), r * 0.28, r * 0.36, '#fbcfe8', '#f472b6', '#be185d', '#831843', '#ffffff');
-                    }
-                    draw3DDiamond(0, 0, r * 0.82, r * 1.02, '#fdf2f8', '#f472b6', '#db2777', '#831843', '#fef08a');
-                    // כתר זהב תלת-ממדי מעל המלכה
-                    draw3DStar(0, -r * 0.95, r * 0.36, r * 0.16, 5, 0, '#fef08a', '#d97706', '#ffffff');
-                    drawGlowEyes(-r * 0.06, r * 0.25, r * 0.13, '#ffffff', '#831843');
-                    for (let s = 0; s < 8; s++) {
-                        const a = -t * 0.06 + (s * Math.PI * 2) / 8;
-                        drawSparkle(Math.cos(a) * (r + 10), Math.sin(a) * (r + 8), 8, s % 2 === 0 ? '#ffffff' : '#fde047', s);
-                    }
-                }
-                // #56: רוח יהלום חצי-שקופה 👻💎 (חצי-שקופה פועמת + זנבות רוח + יהלום 3D!)
-                else if (id === 56) {
-                    const ghostA = 0.32 + 0.36 * (0.5 + 0.5 * Math.sin(t * 0.07));
-                    ctx.globalAlpha = ghostA;
-                    // זנבות רוח שקופים למטה
-                    ctx.fillStyle = 'rgba(103, 232, 249, 0.55)';
-                    ctx.beginPath();
-                    ctx.moveTo(-r * 0.75, 0);
-                    for (let i = 0; i <= 4; i++) {
-                        const wx = -r * 0.75 + (i / 4) * r * 1.5;
-                        const wy = r * 0.95 + Math.sin(t * 0.18 + i * 1.5) * 5;
-                        ctx.lineTo(wx, wy);
-                    }
-                    ctx.lineTo(r * 0.75, 0);
-                    ctx.closePath();
-                    ctx.fill();
-                    draw3DDiamond(0, -r * 0.1, r * 0.92, r * 1.05, '#ecfeff', '#67e8f9', '#0891b2', '#164e63', '#ffffff');
-                    ctx.globalAlpha = Math.min(1, ghostA + 0.42);
-                    drawGlowEyes(-r * 0.12, r * 0.28, r * 0.16, '#ffffff', null);
-                    drawSparkle(r * 0.85, -r * 0.75, 6, '#ecfeff', 0.4);
-                    drawSparkle(-r * 0.85, -r * 0.45, 5, '#67e8f9', 2.1);
-                }
-                // #57: פנס נשמות רפאים 🏮👻 (משושה פנס 3D חצי-שקוף + להבת נשמה בפנים!)
-                else if (id === 57) {
-                    const ghostA = 0.36 + 0.34 * (0.5 + 0.5 * Math.sin(t * 0.08 + 1));
-                    ctx.globalAlpha = ghostA;
-                    draw3DCube(0, 0, r * 0.92, '#ede9fe', '#a78bfa', '#4c1d95', '#f5f3ff');
-                    ctx.globalAlpha = 0.92;
-                    // להבת נשמה פנימית זוהרת
-                    draw3DDiamond(0, 0, r * 0.36, r * 0.52, '#ffffff', '#e879f9', '#a855f7', '#581c87', '#ffffff');
-                    drawGlowEyes(-r * 0.04, r * 0.24, r * 0.13, '#fef08a', null);
-                    for (let s = 0; s < 4; s++) {
-                        const a = t * 0.07 + (s * Math.PI * 2) / 4;
-                        drawSparkle(Math.cos(a) * (r + 7), Math.sin(a) * (r + 5), 6, '#e9d5ff', s);
-                    }
-                }
-                // #58: שריון רוח קובייתי שקוף 👻🧊 (קוביית רפאים שקופה 3D כפולה!)
-                else if (id === 58) {
-                    const ghostA = 0.34 + 0.32 * (0.5 + 0.5 * Math.sin(t * 0.06));
-                    ctx.globalAlpha = ghostA;
-                    draw3DCube(0, 0, r * 1.0, '#f1f5f9', '#94a3b8', '#334155', '#38bdf8');
-                    ctx.globalAlpha = Math.min(1, ghostA + 0.35);
-                    draw3DCube(0, 0, r * 0.52, '#e0f2fe', '#38bdf8', '#0369a1', '#ffffff');
-                    drawGlowEyes(-r * 0.08, r * 0.26, r * 0.12, '#38bdf8', null);
-                    for (let s = 0; s < 5; s++) {
-                        const a = -t * 0.05 + (s * Math.PI * 2) / 5;
-                        drawSparkle(Math.cos(a) * (r + 6), Math.sin(a) * (r + 4), 6.5, '#e0f2fe', s);
-                    }
-                }
-                // #59: סהר רוחות שקוף 🌙👻 (ירח סהר תלת-ממדי חצי-שקוף + נצנצי כוכבים!)
-                else if (id === 59) {
-                    const ghostA = 0.35 + 0.36 * (0.5 + 0.5 * Math.sin(t * 0.09));
-                    ctx.globalAlpha = ghostA;
-                    ctx.save();
-                    ctx.rotate(Math.sin(t * 0.06) * 0.22);
-                    // סהר זוהר בעובי 3D
-                    ctx.fillStyle = '#5b21b6';
-                    ctx.beginPath();
-                    ctx.arc(3, 3, r * 1.05, 0.45, Math.PI * 2 - 0.45, false);
-                    ctx.arc(r * 0.42 + 3, 3, r * 0.78, Math.PI * 2 - 0.72, 0.72, true);
-                    ctx.closePath(); ctx.fill();
-                    ctx.fillStyle = '#ddd6fe';
-                    ctx.strokeStyle = '#ffffff';
-                    ctx.lineWidth = 1.8;
-                    ctx.beginPath();
-                    ctx.arc(0, 0, r * 1.05, 0.45, Math.PI * 2 - 0.45, false);
-                    ctx.arc(r * 0.42, 0, r * 0.78, Math.PI * 2 - 0.72, 0.72, true);
-                    ctx.closePath(); ctx.fill(); ctx.stroke();
-                    ctx.restore();
-                    ctx.globalAlpha = Math.min(1, ghostA + 0.4);
-                    drawGlowEyes(-r * 0.12, r * 0.22, r * 0.14, '#fef08a', null);
-                    for (let s = 0; s < 5; s++) {
-                        const a = t * 0.09 + (s * Math.PI * 2) / 5;
-                        drawSparkle(Math.cos(a) * (r + 8), Math.sin(a) * (r + 7), 6.5, '#ffffff', s);
-                    }
-                }
-                // #60: פנטום האתר השקוף 👻👑 (בוס רפאים חצי-שקוף תלת-ממדי עם טבעות שקופות!)
-                else if (id === 60) {
-                    const ghostA = 0.34 + 0.36 * (0.5 + 0.5 * Math.sin(t * 0.06));
-                    ctx.globalAlpha = ghostA;
-                    // טבעות רפאים מרחפות בפרספקטיבה 3D
-                    for (let ring = 0; ring < 2; ring++) {
-                        ctx.save();
-                        ctx.rotate(t * (ring === 0 ? 0.04 : -0.05) + ring * 1.2);
-                        ctx.strokeStyle = ring === 0 ? '#a5b4fc' : '#e0e7ff';
-                        ctx.lineWidth = 3;
-                        ctx.beginPath();
-                        ctx.ellipse(0, 0, r * 1.18, r * 0.44, 0, 0, Math.PI * 2);
-                        ctx.stroke();
-                        ctx.restore();
-                    }
-                    draw3DPyramid(0, -r * 0.05, r * 0.88, r * 1.05, '#c7d2fe', '#6366f1', '#312e81', '#ffffff');
-                    ctx.globalAlpha = Math.min(1, ghostA + 0.42);
-                    draw3DStar(0, -r * 0.98, r * 0.32, r * 0.14, 4, t * 0.06, '#ffffff', '#818cf8', '#ffffff');
-                    drawGlowEyes(r * 0.06, r * 0.26, r * 0.15, '#ffffff', null);
-                    for (let s = 0; s < 8; s++) {
-                        const a = t * 0.06 + (s * Math.PI * 2) / 8;
-                        drawSparkle(Math.cos(a) * (r + 10), Math.sin(a) * (r + 8), 8, '#e0e7ff', s);
-                    }
-                }
-                // #61: פירמידת אודם מרחפת 🔺🔴 (פירמידה 3D עם קצה עליון מרחף!)
-                else if (id === 61) {
-                    draw3DPyramid(0, r * 0.08, r * 1.05, r * 0.95, '#fda4af', '#e11d48', '#881337', '#fff1f2');
-                    // פסגה מרחפת מעל הפירמידה!
-                    draw3DPyramid(0, -r * 0.72 + Math.sin(t * 0.14) * 3, r * 0.38, r * 0.38, '#fef08a', '#f43f5e', '#9f1239', '#ffffff');
-                    drawGlowEyes(r * 0.12, r * 0.26, r * 0.14, '#fef08a', '#4c0519');
-                    drawSparkle(r * 0.9, -r * 0.6, 6.5, '#fef08a', 0.2);
-                    drawSparkle(-r * 0.85, -r * 0.4, 6, '#fda4af', 1.8);
-                }
-                // #62: שעון חול קוסמי ⏳✨ (שני חרוטים תלת-ממדיים הפוכים + נצנצי חול זהב!)
-                else if (id === 62) {
-                    // חצי עליון
-                    draw3DPyramid(0, -r * 0.12, r * 0.86, -r * 0.92, '#fef08a', '#f59e0b', '#92400e', '#ffffff');
-                    // חצי תחתון
-                    draw3DPyramid(0, r * 0.12, r * 0.86, r * 0.92, '#fde047', '#d97706', '#78350f', '#ffffff');
-                    drawSparkle(0, 0, 8, '#ffffff', t * 0.2);
-                    drawGlowEyes(-r * 0.35, r * 0.26, r * 0.12, '#ffffff', '#78350f');
-                    for (let s = 0; s < 5; s++) {
-                        const a = t * 0.08 + (s * Math.PI * 2) / 5;
-                        drawSparkle(Math.cos(a) * (r + 7), Math.sin(a) * (r + 6), 6, '#fef08a', s);
-                    }
-                }
-                // #63: אובליסק יהלום כבד 🔷💚 (מגדל אובליסק תלת-ממדי מלוטש + טבעת אזמרגד!)
-                else if (id === 63) {
-                    // טבעת רונות מסתובבת
-                    ctx.save();
-                    ctx.strokeStyle = '#6ee7b7';
-                    ctx.lineWidth = 3;
-                    ctx.beginPath();
-                    ctx.ellipse(0, r * 0.1, r * 1.05, r * 0.34, Math.sin(t * 0.04) * 0.25, 0, Math.PI * 2);
-                    ctx.stroke();
-                    ctx.restore();
-                    draw3DDiamond(0, 0, r * 0.65, r * 1.15, '#d1fae5', '#34d399', '#059669', '#064e3b', '#ecfdf5');
-                    drawGlowEyes(-r * 0.12, r * 0.22, r * 0.12, '#fef08a', '#064e3b');
-                    for (let s = 0; s < 6; s++) {
-                        const a = -t * 0.05 + (s * Math.PI * 2) / 6;
-                        drawSparkle(Math.cos(a) * (r * 0.95), Math.sin(a) * (r * 0.85), 7, '#a7f3d0', s);
-                    }
-                }
-                // #64: משושה פלזמה מנצנץ ⬡🔥 (משושה 3D עם 6 פאות אלכסוניות וליבה לוהטת!)
-                else if (id === 64) {
-                    ctx.save();
-                    ctx.rotate(t * 0.04);
-                    for (let i = 0; i < 6; i++) {
-                        const a1 = (i * Math.PI * 2) / 6;
-                        const a2 = ((i + 1) * Math.PI * 2) / 6;
-                        ctx.fillStyle = (i % 2 === 0) ? '#fdba74' : '#ea580c';
-                        ctx.beginPath();
-                        ctx.moveTo(0, 0);
-                        ctx.lineTo(Math.cos(a1) * r * 1.08, Math.sin(a1) * r * 1.08);
-                        ctx.lineTo(Math.cos(a2) * r * 1.08, Math.sin(a2) * r * 1.08);
-                        ctx.closePath();
-                        ctx.fill();
-                    }
-                    ctx.strokeStyle = '#fef08a';
-                    ctx.lineWidth = 2;
-                    drawPoly(6, r * 1.08, 0);
-                    ctx.stroke();
-                    ctx.restore();
-                    draw3DStar(0, 0, r * 0.62, r * 0.28, 6, -t * 0.08, '#ffffff', '#f97316', '#fef08a');
-                    drawGlowEyes(-r * 0.04, r * 0.24, r * 0.12, '#ffffff', '#7c2d12');
-                    for (let s = 0; s < 5; s++) {
-                        const a = t * 0.1 + (s * Math.PI * 2) / 5;
-                        drawSparkle(Math.cos(a) * (r + 8), Math.sin(a) * (r + 8), 6.5, '#fef08a', s);
-                    }
-                }
-                // #65: טיטאן המצולעים התלת-ממדי 🔷👑 (בוס - פוליהדרון 3D + 4 משולשים 3D מרחפים!)
-                else if (id === 65) {
+                    const flap = Math.sin(t * 0.12) * 0.15;
+                    drawEpicWing(-1, r * 1.55, r * 1.02, '#831843', '#f472b6', '#fdf2f8', flap, 'feather');
+                    drawEpicWing(1, r * 1.55, r * 1.02, '#831843', '#f472b6', '#fdf2f8', flap, 'feather');
+                    drawOrbRing(r * 1.32, r * 0.36, -0.2, 'rgba(251, 207, 232, 0.75)', true);
+                    drawSculptedCrest(r * 0.94, '#fdf2f8', '#ec4899', '#831843', '#fef08a');
+                    // תכשיט יהלום בחזה
+                    draw3DDiamond(0, r * 0.34, r * 0.24, r * 0.34, '#ffffff', '#fde047', '#db2777', '#500724', '#fef08a');
+                    drawRoyalCrown(-r * 0.92, r * 1.05, r * 0.65, '#facc15', '#f472b6');
+                    drawOrbRing(r * 1.32, r * 0.36, -0.2, '#ffffff', false);
+                    drawFierceEyes(-r * 0.15, r * 0.32, r * 0.25, '#fef08a', 'royal');
                     for (let k = 0; k < 4; k++) {
                         const a = t * 0.05 + (k * Math.PI * 2) / 4;
-                        draw3DPyramid(Math.cos(a) * (r * 0.96), Math.sin(a) * (r * 0.82), r * 0.28, r * 0.34, '#99f6e4', '#0d9488', '#134e4a', '#ffffff');
+                        draw3DDiamond(Math.cos(a) * (r * 1.18), Math.sin(a) * (r * 0.9), r * 0.18, r * 0.26, '#ffffff', '#f472b6', '#be185d', '#500724', '#ffffff');
                     }
-                    draw3DCube(0, 0, r * 0.85, '#ccfbf1', '#2dd4bf', '#115e59', '#fef08a');
-                    draw3DDiamond(0, 0, r * 0.45, r * 0.55, '#ffffff', '#5eead4', '#0f766e', '#042f2e', '#ffffff');
-                    drawGlowEyes(-r * 0.04, r * 0.22, r * 0.12, '#fef08a', '#042f2e');
+                    for (let s = 0; s < 8; s++) {
+                        const a = -t * 0.07 + (s * Math.PI * 2) / 8;
+                        drawSparkle(Math.cos(a) * (r * 1.42), Math.sin(a) * (r * 1.2), 8, s % 2 ? '#fde047' : '#ffffff', s);
+                    }
+                }
+                // #56: רוח יהלום חצי-שקופה 👻💎 — רוח רפאים קפואה בגלימת קריסטל שקופה עם קרני קרח ולהבות-עין!
+                else if (id === 56) {
+                    const ghostA = 0.64 + 0.26 * (0.5 + 0.5 * Math.sin(t * 0.08));
+                    ctx.globalAlpha = ghostA;
+                    drawEpicWing(-1, r * 1.35, r * 0.8, 'rgba(8, 145, 178, 0.7)', 'rgba(103, 232, 249, 0.55)', '#ecfeff', Math.sin(t * 0.14) * 0.14, 'feather');
+                    drawEpicWing(1, r * 1.35, r * 0.8, 'rgba(8, 145, 178, 0.7)', 'rgba(103, 232, 249, 0.55)', '#ecfeff', Math.sin(t * 0.14) * 0.14, 'feather');
+                    drawPhantomCloak(r * 1.02, '#ecfeff', '#06b6d4', '#a5f3fc');
+                    drawCurvedHorns(-r * 0.82, r * 0.34, r * 0.56, '#ffffff', '#22d3ee');
+                    ctx.globalAlpha = 1;
+                    drawFierceEyes(-r * 0.22, r * 0.28, r * 0.22, '#67e8f9', 'phantom');
+                    for (let s = 0; s < 5; s++) {
+                        const a = t * 0.08 + (s * Math.PI * 2) / 5;
+                        drawSparkle(Math.cos(a) * (r * 1.3), Math.sin(a) * (r * 1.1), 6, '#ecfeff', s);
+                    }
+                }
+                // #57: פנס נשמות רפאים 🏮👻 — פנס נשמות גותי מרחף עם להבת רוח סגולה זועמת בתוכו!
+                else if (id === 57) {
+                    // ידית ועיטור גותי עליון של הפנס
+                    ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 2.6;
+                    ctx.beginPath(); ctx.arc(0, -r * 1.08, r * 0.28, Math.PI, Math.PI * 2); ctx.stroke();
+                    // גג הפנס המעוקל
+                    ctx.fillStyle = '#312e81'; ctx.strokeStyle = '#e9d5ff'; ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -r * 1.08); ctx.quadraticCurveTo(r * 0.6, -r * 0.82, r * 0.96, -r * 0.55);
+                    ctx.lineTo(-r * 0.96, -r * 0.55); ctx.quadraticCurveTo(-r * 0.6, -r * 0.82, 0, -r * 1.08);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+                    // זכוכית הפנס השקופה הזוהרת עם נשמה כלואה בפנים
+                    const lg = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 0.88);
+                    lg.addColorStop(0, '#ffffff'); lg.addColorStop(0.42, '#e879f9'); lg.addColorStop(0.85, 'rgba(76, 29, 149, 0.82)'); lg.addColorStop(1, '#1e1b4b');
+                    ctx.fillStyle = lg;
+                    ctx.beginPath();
+                    ctx.moveTo(-r * 0.78, -r * 0.55); ctx.lineTo(r * 0.78, -r * 0.55); ctx.lineTo(r * 0.62, r * 0.68); ctx.lineTo(-r * 0.62, r * 0.68);
+                    ctx.closePath(); ctx.fill();
+                    // סורגי ברזל מכושפים
+                    ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(-r * 0.26, -r * 0.55); ctx.lineTo(-r * 0.2, r * 0.68); ctx.moveTo(r * 0.26, -r * 0.55); ctx.lineTo(r * 0.2, r * 0.68); ctx.stroke();
+                    // בסיס הפנס ושובלי נשמה למטה
+                    ctx.fillStyle = '#312e81'; ctx.fillRect(-r * 0.7, r * 0.66, r * 1.4, r * 0.22);
+                    drawFierceEyes(-r * 0.04, r * 0.26, r * 0.23, '#fef08a', 'phantom');
+                    for (let s = 0; s < 5; s++) {
+                        const a = t * 0.08 + (s * Math.PI * 2) / 5;
+                        drawSparkle(Math.cos(a) * (r * 1.28), Math.sin(a) * (r * 1.05), 6, '#e9d5ff', s);
+                    }
+                }
+                // #58: שריון רוח קובייתי שקוף 👻🧊 — אביר-רפאים ענק משוריין עם קסדת קרניים וגלימה שקופה!
+                else if (id === 58) {
+                    const ghostA = 0.68 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.07));
+                    ctx.globalAlpha = ghostA;
+                    drawPhantomCloak(r * 1.08, '#94a3b8', '#334155', '#38bdf8');
+                    drawGolemArmor(r * 0.96, '#e2e8f0', '#64748b', '#0f172a', '#7dd3fc', '#38bdf8');
+                    drawCurvedHorns(-r * 0.78, r * 0.42, r * 0.6, '#e0f2fe', '#38bdf8');
+                    ctx.globalAlpha = 1;
+                    drawFierceEyes(-r * 0.22, r * 0.34, r * 0.24, '#38bdf8', 'phantom');
+                    for (let s = 0; s < 6; s++) {
+                        const a = -t * 0.05 + (s * Math.PI * 2) / 6;
+                        drawSparkle(Math.cos(a) * (r * 1.32), Math.sin(a) * (r * 1.08), 6.5, '#e0f2fe', s);
+                    }
+                }
+                // #59: סהר רוחות שקוף 🌙👻 — רוח ירח-סהר מכונפת בסגול-כסף עם כתר ירח וכוכבים!
+                else if (id === 59) {
+                    const ghostA = 0.68 + 0.24 * (0.5 + 0.5 * Math.sin(t * 0.09));
+                    ctx.globalAlpha = ghostA;
+                    // סהר ירח ענק מואר מאחורי הרוח
+                    ctx.save();
+                    ctx.rotate(Math.sin(t * 0.05) * 0.16);
+                    const mg = ctx.createLinearGradient(-r, -r, r, r);
+                    mg.addColorStop(0, '#ffffff'); mg.addColorStop(0.5, '#c4b5fd'); mg.addColorStop(1, '#5b21b6');
+                    ctx.fillStyle = mg; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(-r * 0.08, 0, r * 1.24, 0.45, Math.PI * 2 - 0.45, false);
+                    ctx.arc(r * 0.36, 0, r * 0.92, Math.PI * 2 - 0.7, 0.7, true);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+                    ctx.restore();
+                    drawPhantomCloak(r * 0.85, '#ede9fe', '#7c3aed', '#ddd6fe');
+                    ctx.globalAlpha = 1;
+                    drawFierceEyes(-r * 0.18, r * 0.26, r * 0.22, '#fef08a', 'phantom');
+                    for (let s = 0; s < 6; s++) {
+                        const a = t * 0.08 + (s * Math.PI * 2) / 6;
+                        drawSparkle(Math.cos(a) * (r * 1.36), Math.sin(a) * (r * 1.15), 6.5, '#fef08a', s);
+                    }
+                }
+                // #60: פנטום האתר השקוף 👻👑 (בוס) — קיסר הרפאים האסטרלי עם 4 כנפי נשמה, טבעות אתר וכתר כסף!
+                else if (id === 60) {
+                    const ghostA = 0.72 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.07));
+                    const flap = Math.sin(t * 0.12) * 0.16;
+                    ctx.globalAlpha = ghostA;
+                    drawOrbRing(r * 1.48, r * 0.44, t * 0.03, 'rgba(165, 180, 252, 0.75)', true);
+                    drawEpicWing(-1, r * 1.62, r * 1.05, '#312e81', '#818cf8', '#e0e7ff', flap - 0.12, 'feather');
+                    drawEpicWing(1, r * 1.62, r * 1.05, '#312e81', '#818cf8', '#e0e7ff', flap - 0.12, 'feather');
+                    drawEpicWing(-1, r * 1.25, r * 0.65, '#1e1b4b', '#c084fc', '#f5d0fe', -flap + 0.28, 'dragon');
+                    drawEpicWing(1, r * 1.25, r * 0.65, '#1e1b4b', '#c084fc', '#f5d0fe', -flap + 0.28, 'dragon');
+                    drawPhantomCloak(r * 1.02, '#e0e7ff', '#4f46e5', '#c7d2fe');
+                    drawRoyalCrown(-r * 0.96, r * 1.08, r * 0.65, '#e0e7ff', '#38bdf8');
+                    drawOrbRing(r * 1.48, r * 0.44, t * 0.03, '#ffffff', false);
+                    ctx.globalAlpha = 1;
+                    drawFierceEyes(-r * 0.22, r * 0.32, r * 0.26, '#38bdf8', 'phantom');
+                    for (let s = 0; s < 8; s++) {
+                        const a = t * 0.06 + (s * Math.PI * 2) / 8;
+                        drawSparkle(Math.cos(a) * (r * 1.45), Math.sin(a) * (r * 1.22), 8, '#e0e7ff', s);
+                    }
+                }
+                // #61: פירמידת אודם מרחפת 🔺🔴 — שומר פרעה-אודם (מסיכת אנוביס ארגמנית עם אוזני יהלום ופסגת זהב!)
+                else if (id === 61) {
+                    // צווארון פרעה מוזהב רחב
+                    ctx.fillStyle = makeOrbGrad('#fef08a', '#f59e0b', '#78350f', r * 1.2);
+                    ctx.beginPath();
+                    ctx.moveTo(-r * 1.22, r * 0.25); ctx.quadraticCurveTo(0, -r * 0.72, r * 1.22, r * 0.25);
+                    ctx.lineTo(r * 0.85, r * 0.88); ctx.lineTo(-r * 0.85, r * 0.88); ctx.closePath();
+                    ctx.fill(); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.6; ctx.stroke();
+                    // אוזני תן-קריסטל חדות
+                    for (let side of [-1, 1]) {
+                        ctx.fillStyle = '#be123c'; ctx.strokeStyle = '#fda4af'; ctx.lineWidth = 1.4;
+                        ctx.beginPath();
+                        ctx.moveTo(side * r * 0.25, -r * 0.7); ctx.lineTo(side * r * 0.65, -r * 1.42); ctx.lineTo(side * r * 0.68, -r * 0.5);
+                        ctx.closePath(); ctx.fill(); ctx.stroke();
+                    }
+                    drawSculptedCrest(r * 0.92, '#fda4af', '#e11d48', '#4c0519', '#fde047');
+                    draw3DDiamond(0, -r * 1.15 + Math.sin(t * 0.14) * 3, r * 0.22, r * 0.3, '#ffffff', '#fde047', '#f59e0b', '#78350f', '#ffffff');
+                    drawFierceEyes(-r * 0.14, r * 0.32, r * 0.24, '#fef08a', 'predator');
+                    for (let s = 0; s < 5; s++) {
+                        const a = t * 0.08 + (s * Math.PI * 2) / 5;
+                        drawSparkle(Math.cos(a) * (r * 1.32), Math.sin(a) * (r * 1.1), 6.5, '#fef08a', s);
+                    }
+                }
+                // #62: שעון חול קוסמי ⏳✨ — שומר הזמן המכונף עם הילת שעון מוזהבת וגוף שעון חול זוהר!
+                else if (id === 62) {
+                    const flap = Math.sin(t * 0.14) * 0.15;
+                    drawEpicWing(-1, r * 1.42, r * 0.82, '#78350f', '#f59e0b', '#fef9c3', flap, 'feather');
+                    drawEpicWing(1, r * 1.42, r * 0.82, '#78350f', '#f59e0b', '#fef9c3', flap, 'feather');
+                    // גלגל שיניים / הילת שעון מסתובבת מאחור
+                    ctx.save(); ctx.rotate(t * 0.04);
+                    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.4;
+                    ctx.beginPath(); ctx.arc(0, 0, r * 1.08, 0, Math.PI * 2); ctx.stroke();
+                    for (let h = 0; h < 12; h++) {
+                        const a = (h * Math.PI * 2) / 12;
+                        ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.94, Math.sin(a) * r * 0.94); ctx.lineTo(Math.cos(a) * r * 1.14, Math.sin(a) * r * 1.14); ctx.stroke();
+                    }
+                    ctx.restore();
+                    // גוף שעון חול מוזהב מעוטר
+                    ctx.fillStyle = makeOrbGrad('#fef9c3', '#f59e0b', '#78350f', r);
+                    ctx.beginPath();
+                    ctx.moveTo(-r * 0.72, -r * 0.92); ctx.lineTo(r * 0.72, -r * 0.92);
+                    ctx.lineTo(r * 0.22, 0); ctx.lineTo(r * 0.72, r * 0.92);
+                    ctx.lineTo(-r * 0.72, r * 0.92); ctx.lineTo(-r * 0.22, 0); ctx.closePath();
+                    ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
+                    drawFierceEyes(-r * 0.42, r * 0.28, r * 0.2, '#38bdf8', 'royal');
+                    drawSparkle(0, 0, 7.5, '#ffffff', t * 0.2);
+                }
+                // #63: אובליסק יהלום כבד 🔷💚 — קולוסוס רונות אזמרגד משוריין עם עמודי רונה מרחפים וטבעת אנרגיה!
+                else if (id === 63) {
+                    drawOrbRing(r * 1.38, r * 0.4, Math.sin(t * 0.04) * 0.2, '#6ee7b7', true);
+                    for (let side of [-1, 1]) {
+                        draw3DDiamond(side * r * 1.12, Math.sin(t * 0.1 + side) * 4, r * 0.26, r * 0.65, '#d1fae5', '#10b981', '#047857', '#022c22', '#a7f3d0');
+                    }
+                    drawGolemArmor(r * 0.96, '#a7f3d0', '#059669', '#022c22', '#6ee7b7', '#fef08a');
+                    drawRoyalCrown(-r * 0.92, r * 0.78, r * 0.45, '#34d399', '#fef08a');
+                    drawOrbRing(r * 1.38, r * 0.4, Math.sin(t * 0.04) * 0.2, '#d1fae5', false);
+                    drawFierceEyes(-r * 0.22, r * 0.34, r * 0.24, '#fef08a', 'visor');
+                }
+                // #64: משושה פלזמה מנצנץ ⬡🔥 — שד פלזמה לוהט עם קרני מאגמה, רעמת להבות וניבים בוערים!
+                else if (id === 64) {
+                    draw3DStar(0, 0, r * 1.35, r * 0.78, 6, t * 0.06, '#fef08a', '#dc2626', '#fb923c');
+                    drawCurvedHorns(-r * 0.68, r * 0.4, r * 0.72, '#fef08a', '#ea580c');
+                    drawSculptedCrest(r * 0.92, '#fed7aa', '#ea580c', '#431407', '#fde047');
+                    // פה לבה בוער וניבים
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath(); ctx.arc(0, r * 0.35, r * 0.36, 0, Math.PI); ctx.fill();
+                    drawFierceEyes(-r * 0.15, r * 0.32, r * 0.25, '#fef08a', 'predator');
+                    for (let s = 0; s < 5; s++) {
+                        const a = t * 0.1 + (s * Math.PI * 2) / 5;
+                        drawSparkle(Math.cos(a) * (r * 1.35), Math.sin(a) * (r * 1.18), 6.5, '#fef08a', s);
+                    }
+                }
+                // #65: טיטאן המצולעים התלת-ממדי 🔷👑 (בוס) — טיטאן-על משוריין בטורקיז וזהב עם 4 תותחי-גביש וכתר!
+                else if (id === 65) {
+                    drawEpicWing(-1, r * 1.5, r * 0.95, '#134e4a', '#14b8a6', '#ccfbf1', Math.sin(t * 0.1) * 0.12, 'dragon');
+                    drawEpicWing(1, r * 1.5, r * 0.95, '#134e4a', '#14b8a6', '#ccfbf1', Math.sin(t * 0.1) * 0.12, 'dragon');
+                    drawGolemArmor(r * 0.98, '#99f6e4', '#0d9488', '#042f2e', '#fef08a', '#fef08a');
+                    drawRoyalCrown(-r * 0.94, r * 1.05, r * 0.62, '#facc15', '#2dd4bf');
+                    drawFierceEyes(-r * 0.22, r * 0.36, r * 0.26, '#fef08a', 'visor');
+                    for (let k = 0; k < 4; k++) {
+                        const a = t * 0.06 + (k * Math.PI * 2) / 4;
+                        draw3DDiamond(Math.cos(a) * (r * 1.24), Math.sin(a) * (r * 0.94), r * 0.18, r * 0.28, '#ffffff', '#5eead4', '#0f766e', '#042f2e', '#fef08a');
+                    }
                     for (let s = 0; s < 8; s++) {
                         const a = -t * 0.06 + (s * Math.PI * 2) / 8;
-                        drawSparkle(Math.cos(a) * (r + 11), Math.sin(a) * (r + 9), 8, s % 2 === 0 ? '#ffffff' : '#5eead4', s);
+                        drawSparkle(Math.cos(a) * (r * 1.42), Math.sin(a) * (r * 1.22), 8, s % 2 ? '#5eead4' : '#ffffff', s);
                     }
                 }
-                // #66: כנפי אוריורה שקופות 🦋✨ (פרפר קריסטל 3D חצי-שקוף עם כנפיים משולשות מנצנצות!)
+                // #66: כנפי אוריורה שקופות 🦋✨ — פרפר-סרף זוהר הצפון עם כנפיים קשתיות מעוגלות ומחושים מנצנצים!
                 else if (id === 66) {
-                    const ghostA = 0.42 + 0.34 * (0.5 + 0.5 * Math.sin(t * 0.08));
-                    const flap = 0.72 + Math.sin(t * 0.22) * 0.28;
+                    const ghostA = 0.72 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.09));
+                    const flap = Math.sin(t * 0.2) * 0.2;
                     ctx.globalAlpha = ghostA;
+                    drawEpicWing(-1, r * 1.52, r * 1.1, '#0284c7', '#38bdf8', '#a7f3d0', flap, 'butterfly');
+                    drawEpicWing(1, r * 1.52, r * 1.1, '#7c3aed', '#c084fc', '#67e8f9', flap, 'butterfly');
+                    ctx.globalAlpha = 1;
+                    // מחושים זוהרים
+                    ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.6;
                     for (let side of [-1, 1]) {
-                        ctx.fillStyle = side === -1 ? '#7dd3fc' : '#c084fc';
-                        ctx.strokeStyle = '#ffffff';
-                        ctx.lineWidth = 1.6;
-                        ctx.beginPath();
-                        ctx.moveTo(0, -r * 0.1);
-                        ctx.lineTo(side * r * 1.25 * flap, -r * 0.85);
-                        ctx.lineTo(side * r * 1.05 * flap, r * 0.2);
-                        ctx.closePath(); ctx.fill(); ctx.stroke();
-                        ctx.fillStyle = side === -1 ? '#34d399' : '#38bdf8';
-                        ctx.beginPath();
-                        ctx.moveTo(0, r * 0.1);
-                        ctx.lineTo(side * r * 0.9 * flap, r * 0.25);
-                        ctx.lineTo(side * r * 0.55 * flap, r * 0.92);
-                        ctx.closePath(); ctx.fill(); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(side * r * 0.12, -r * 0.65); ctx.quadraticCurveTo(side * r * 0.45, -r * 1.25, side * r * 0.62, -r * 1.18); ctx.stroke();
+                        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(side * r * 0.62, -r * 1.18, 2.5, 0, Math.PI * 2); ctx.fill();
                     }
-                    ctx.globalAlpha = Math.min(1, ghostA + 0.38);
-                    draw3DDiamond(0, 0, r * 0.35, r * 0.78, '#ffffff', '#38bdf8', '#818cf8', '#312e81', '#ffffff');
-                    drawGlowEyes(-r * 0.12, r * 0.16, r * 0.11, '#fef08a', null);
+                    drawSculptedCrest(r * 0.68, '#e0f2fe', '#38bdf8', '#1e1b4b', '#ffffff');
+                    drawFierceEyes(-r * 0.14, r * 0.22, r * 0.18, '#fef08a', 'royal');
                     for (let s = 0; s < 6; s++) {
                         const a = t * 0.09 + (s * Math.PI * 2) / 6;
-                        drawSparkle(Math.cos(a) * (r + 9), Math.sin(a) * (r + 7), 6.5, s % 2 === 0 ? '#ffffff' : '#67e8f9', s);
+                        drawSparkle(Math.cos(a) * (r * 1.38), Math.sin(a) * (r * 1.15), 6.5, s % 2 ? '#67e8f9' : '#ffffff', s);
                     }
                 }
-                // #67: מתומן סופרנובה מנצנץ ✴️✨ (מתומן 3D עם 8 פאות שמש זוהרות!)
+                // #67: מתומן סופרנובה מנצנץ ✴️✨ — ארכון-שמש משוריין בזהב עם הילת 8 קרני שמש וכדורי פלזמה!
                 else if (id === 67) {
-                    ctx.save();
-                    ctx.rotate(t * 0.035);
-                    for (let i = 0; i < 8; i++) {
-                        const a1 = (i * Math.PI * 2) / 8;
-                        const a2 = ((i + 1) * Math.PI * 2) / 8;
-                        ctx.fillStyle = (i % 2 === 0) ? '#fef08a' : '#eab308';
-                        ctx.beginPath();
-                        ctx.moveTo(0, 0);
-                        ctx.lineTo(Math.cos(a1) * r * 1.1, Math.sin(a1) * r * 1.1);
-                        ctx.lineTo(Math.cos(a2) * r * 1.1, Math.sin(a2) * r * 1.1);
-                        ctx.closePath(); ctx.fill();
-                    }
-                    ctx.strokeStyle = '#ffffff';
-                    ctx.lineWidth = 2;
-                    drawPoly(8, r * 1.1, 0);
-                    ctx.stroke();
-                    ctx.restore();
-                    draw3DStar(0, 0, r * 0.72, r * 0.3, 8, -t * 0.06, '#ffffff', '#f59e0b', '#fef9c3');
-                    drawGlowEyes(-r * 0.04, r * 0.24, r * 0.13, '#ffffff', '#713f12');
+                    draw3DStar(0, 0, r * 1.42, r * 0.78, 8, t * 0.04, '#fef9c3', '#d97706', '#ffffff');
+                    drawSculptedCrest(r * 0.88, '#ffffff', '#facc15', '#92400e', '#fef9c3');
+                    drawRoyalCrown(-r * 0.86, r * 0.88, r * 0.52, '#fde047', '#ffffff');
+                    drawFierceEyes(-r * 0.14, r * 0.3, r * 0.24, '#38bdf8', 'royal');
                     for (let s = 0; s < 7; s++) {
-                        const a = t * 0.09 + (s * Math.PI * 2) / 7;
-                        drawSparkle(Math.cos(a) * (r + 9), Math.sin(a) * (r + 9), 7, '#ffffff', s);
+                        const a = -t * 0.09 + (s * Math.PI * 2) / 7;
+                        drawSparkle(Math.cos(a) * (r * 1.4), Math.sin(a) * (r * 1.25), 7, '#ffffff', s);
                     }
                 }
-                // #68: מבצר פריזמה שקוף 👻🔷 (יהלום חיצוני חצי-שקוף + קוביית זהב 3D מוצקה בפנים!)
+                // #68: מבצר פריזמה שקוף 👻🔷 — קולוסוס טירת-אחלמה שקופה עם צריחי כתר וליבת שמש פנימית!
                 else if (id === 68) {
-                    const ghostA = 0.34 + 0.32 * (0.5 + 0.5 * Math.sin(t * 0.06));
+                    const ghostA = 0.7 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.07));
                     ctx.globalAlpha = ghostA;
-                    draw3DDiamond(0, 0, r * 1.05, r * 1.12, '#f5d0fe', '#c084fc', '#7e22ce', '#3b0764', '#ffffff');
-                    ctx.globalAlpha = 0.96;
-                    draw3DCube(0, 0, r * 0.56, '#fef9c3', '#facc15', '#a16207', '#ffffff');
-                    drawGlowEyes(-r * 0.06, r * 0.22, r * 0.12, '#ffffff', '#581c87');
-                    for (let s = 0; s < 7; s++) {
-                        const a = -t * 0.05 + (s * Math.PI * 2) / 7;
-                        drawSparkle(Math.cos(a) * (r + 8), Math.sin(a) * (r + 6), 7.5, s % 2 === 0 ? '#f0abfc' : '#fef08a', s);
+                    drawGolemArmor(r * 1.0, '#f5d0fe', '#9333ea', '#3b0764', '#f0abfc', '#facc15');
+                    // חומות צריחי מבצר על הכתפיים והראש
+                    ctx.fillStyle = '#c084fc'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
+                    for (let bx of [-0.65, -0.22, 0.22, 0.65]) {
+                        ctx.fillRect(bx * r - r * 0.14, -r * 1.18, r * 0.28, r * 0.32);
+                        ctx.strokeRect(bx * r - r * 0.14, -r * 1.18, r * 0.28, r * 0.32);
+                    }
+                    ctx.globalAlpha = 1;
+                    drawFierceEyes(-r * 0.22, r * 0.34, r * 0.24, '#fef08a', 'phantom');
+                    for (let s = 0; s < 6; s++) {
+                        const a = -t * 0.06 + (s * Math.PI * 2) / 6;
+                        drawSparkle(Math.cos(a) * (r * 1.35), Math.sin(a) * (r * 1.12), 7, s % 2 ? '#fef08a' : '#f0abfc', s);
                     }
                 }
-                // #69: כוכב רפאים אגדי 👻⭐✨ (כוכב 8-קודקודים תלת-ממדי חצי-שקוף עם נצנצי קשת!)
+                // #69: כוכב רפאים אגדי 👻⭐✨ — סרף-רפאים כוכבי מכונף בסגול-קשת עם הילת כוכב וקרניים!
                 else if (id === 69) {
-                    const ghostA = 0.36 + 0.38 * (0.5 + 0.5 * Math.sin(t * 0.09));
+                    const ghostA = 0.72 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.09));
                     ctx.globalAlpha = ghostA;
-                    draw3DStar(0, 0, r * 1.25, r * 0.55, 8, t * 0.055, '#fae8ff', '#a855f7', '#ffffff');
-                    ctx.globalAlpha = Math.min(1, ghostA + 0.4);
-                    draw3DDiamond(0, 0, r * 0.38, r * 0.45, '#ffffff', '#f0abfc', '#c084fc', '#581c87', '#ffffff');
-                    drawGlowEyes(-r * 0.04, r * 0.22, r * 0.13, '#ffffff', null);
-                    const rainbowCols = ['#38bdf8', '#f472b6', '#fde047', '#4ade80', '#c084fc', '#ffffff'];
+                    draw3DStar(0, 0, r * 1.42, r * 0.68, 8, t * 0.05, '#fae8ff', '#9333ea', '#ffffff');
+                    drawPhantomCloak(r * 0.92, '#f5d0fe', '#a855f7', '#ffffff');
+                    drawCurvedHorns(-r * 0.78, r * 0.34, r * 0.58, '#fef08a', '#e879f9');
+                    ctx.globalAlpha = 1;
+                    drawFierceEyes(-r * 0.18, r * 0.28, r * 0.23, '#fef08a', 'phantom');
+                    const rb69 = ['#38bdf8', '#f472b6', '#fde047', '#4ade80', '#c084fc', '#ffffff'];
                     for (let s = 0; s < 6; s++) {
                         const a = -t * 0.1 + (s * Math.PI * 2) / 6;
-                        drawSparkle(Math.cos(a) * (r + 10), Math.sin(a) * (r + 10), 7.5, rainbowCols[s], s);
+                        drawSparkle(Math.cos(a) * (r * 1.42), Math.sin(a) * (r * 1.22), 7.5, rb69[s], s);
                     }
                 }
-                // #70: אל האור והצורות הנצחי ✨👑💎 (הבוס הסופי האולטימטיבי — כל הצורות התלת-ממדיות + שקוף + נצנצים!)
+                // #70: אל האור והצורות הנצחי ✨👑💎 (בוס אגדי!) — אל האור עם 4 כנפיים זהב-לבן, מנדלה, כתר וקריסטלים!
                 else if (id === 70) {
-                    // הילת פריזמה חצי-שקופה ענקית מסתובבת מאחור
-                    ctx.save();
-                    ctx.globalAlpha = 0.36 + 0.24 * Math.sin(t * 0.07);
-                    draw3DStar(0, 0, r * 1.32, r * 0.72, 8, t * 0.03, '#fef9c3', '#38bdf8', '#ffffff');
-                    ctx.restore();
-
-                    // 6 צורות 3D מיניאטוריות מרחפות מסביב (קוביות ויהלומים)
+                    const flap = Math.sin(t * 0.11) * 0.14;
+                    draw3DStar(0, 0, r * 1.45, r * 0.78, 8, t * 0.03, '#fef9c3', '#38bdf8', '#ffffff');
+                    drawEpicWing(-1, r * 1.65, r * 1.05, '#fef08a', '#ffffff', '#38bdf8', flap - 0.12, 'feather');
+                    drawEpicWing(1, r * 1.65, r * 1.05, '#fef08a', '#ffffff', '#38bdf8', flap - 0.12, 'feather');
+                    drawEpicWing(-1, r * 1.28, r * 0.68, '#f59e0b', '#fef08a', '#ffffff', -flap + 0.26, 'feather');
+                    drawEpicWing(1, r * 1.28, r * 0.68, '#f59e0b', '#fef08a', '#ffffff', -flap + 0.26, 'feather');
+                    drawGolemArmor(r * 0.92, '#ffffff', '#facc15', '#92400e', '#ffffff', '#38bdf8');
+                    drawRoyalCrown(-r * 0.94, r * 1.12, r * 0.7, '#fde047', '#38bdf8');
+                    drawFierceEyes(-r * 0.2, r * 0.34, r * 0.26, '#38bdf8', 'royal');
                     for (let k = 0; k < 6; k++) {
                         const a = t * 0.045 + (k * Math.PI * 2) / 6;
-                        const ox = Math.cos(a) * (r * 0.98);
-                        const oy = Math.sin(a) * (r * 0.78);
-                        if (k % 2 === 0) {
-                            draw3DCube(ox, oy, r * 0.22, '#e0f2fe', '#38bdf8', '#0284c7', '#ffffff');
-                        } else {
-                            draw3DDiamond(ox, oy, r * 0.2, r * 0.28, '#fdf2f8', '#f472b6', '#a855f7', '#581c87', '#fef08a');
-                        }
+                        const ox = Math.cos(a) * (r * 1.25), oy = Math.sin(a) * (r * 0.96);
+                        if (k % 2 === 0) draw3DCube(ox, oy, r * 0.17, '#e0f2fe', '#38bdf8', '#0284c7', '#ffffff');
+                        else draw3DDiamond(ox, oy, r * 0.16, r * 0.24, '#fdf2f8', '#f472b6', '#a855f7', '#581c87', '#fef08a');
                     }
-
-                    // ליבת יהלום-זהב תלת-ממדית אדירה
-                    draw3DDiamond(0, 0, r * 0.78, r * 0.98, '#ffffff', '#fef08a', '#f59e0b', '#92400e', '#ffffff');
-                    // כתר כוכב עליון תלת-ממדי
-                    draw3DStar(0, -r * 0.98, r * 0.38, r * 0.16, 5, Math.sin(t * 0.06) * 0.15, '#ffffff', '#eab308', '#fef08a');
-                    drawGlowEyes(-r * 0.06, r * 0.24, r * 0.14, '#ffffff', '#0284c7');
-
-                    // נצנצי אור צבעוניים מנצנצים מסביב לבוס הסופי!
                     const cols70 = ['#ffffff', '#fef08a', '#38bdf8', '#f472b6', '#4ade80', '#c084fc'];
                     for (let s = 0; s < 10; s++) {
                         const a = -t * 0.07 + (s * Math.PI * 2) / 10;
-                        drawSparkle(Math.cos(a) * (r + 12), Math.sin(a) * (r + 10), 9, cols70[s % cols70.length], s * 0.8);
+                        drawSparkle(Math.cos(a) * (r * 1.48), Math.sin(a) * (r * 1.28), 8.5, cols70[s % cols70.length], s);
                     }
                 }
-                // ===== גלים 71–80: מפלצות מהירות על-קוליות תלת-ממדיות (עד מהירות 12!) =====
+                // ===== גלים 71–80: יצורי מהירות על-קוליים בתלת-ממד (עד מהירות 12!) =====
                 else if (id >= 71 && id <= 80) {
-                    // זווית לכיוון השחקן כדי שצורת המטוס/החץ תצביע לכיוון הריצה!
-                    const aimA = player ? Math.atan2(player.y - this.y, player.x - this.x) : 0;
+                    const aimA = (!this.isPreview && player) ? Math.atan2(player.y - this.y, player.x - this.x) : 0;
 
-                    // עזר לחץ/חללית מהירות תלת-ממדית (חצי מואר + חצי מוצלל + שובל מהירות!)
-                    const draw3DSpeedDart = (rad, topCol, botCol, edgeCol, trailCol) => {
-                        ctx.save();
-                        ctx.rotate(aimA);
-                        // פסי מהירות על-קוליים מאחור
-                        ctx.strokeStyle = trailCol;
-                        ctx.lineWidth = 2;
-                        for (let l = -1; l <= 1; l++) {
-                            const len = rad * (0.9 + ((t + l * 7) % 10) * 0.06);
-                            ctx.beginPath();
-                            ctx.moveTo(-rad * 0.7, l * rad * 0.38);
-                            ctx.lineTo(-rad * 0.7 - len, l * rad * 0.38);
-                            ctx.stroke();
-                        }
-                        // חצי עליון מואר 3D
-                        ctx.fillStyle = topCol;
-                        ctx.beginPath();
-                        ctx.moveTo(rad * 1.25, 0); ctx.lineTo(-rad * 0.85, -rad * 0.82); ctx.lineTo(-rad * 0.42, 0);
-                        ctx.closePath(); ctx.fill();
-                        // חצי תחתון מוצלל 3D
-                        ctx.fillStyle = botCol;
-                        ctx.beginPath();
-                        ctx.moveTo(rad * 1.25, 0); ctx.lineTo(-rad * 0.42, 0); ctx.lineTo(-rad * 0.85, rad * 0.82);
-                        ctx.closePath(); ctx.fill();
-                        // קווי מתאר זוהרים
-                        ctx.strokeStyle = edgeCol;
-                        ctx.lineWidth = 1.6;
-                        ctx.beginPath();
-                        ctx.moveTo(rad * 1.25, 0); ctx.lineTo(-rad * 0.85, -rad * 0.82); ctx.lineTo(-rad * 0.42, 0); ctx.lineTo(-rad * 0.85, rad * 0.82); ctx.closePath();
-                        ctx.moveTo(rad * 1.25, 0); ctx.lineTo(-rad * 0.42, 0);
-                        ctx.stroke();
-                        ctx.restore();
-                    };
-
-                    // #71: חץ ברק על-קולי ⚡
+                    // #71: חץ ברק על-קולי ⚡ — בז-ברק משוריין בכחול-חשמל עם כנפי סילון חדות וזנב ברקים!
                     if (id === 71) {
-                        draw3DSpeedDart(r, '#bae6fd', '#0284c7', '#ffffff', 'rgba(56, 189, 248, 0.7)');
-                        drawGlowEyes(-r * 0.04, r * 0.22, r * 0.12, '#fef08a', '#0c4a6e');
-                        drawSparkle(r * 0.9, -r * 0.5, 6, '#ffffff', 0.5);
-                        drawSparkle(-r * 0.9, r * 0.5, 5.5, '#38bdf8', 1.9);
+                        const flap = Math.sin(t * 0.25) * 0.2;
+                        drawEpicWing(-1, r * 1.6, r * 0.95, '#0369a1', '#38bdf8', '#e0f2fe', flap, 'dragon');
+                        drawEpicWing(1, r * 1.6, r * 0.95, '#0369a1', '#38bdf8', '#e0f2fe', flap, 'dragon');
+                        drawCurvedHorns(-r * 0.65, r * 0.34, r * 0.6, '#fef08a', '#38bdf8');
+                        drawSculptedCrest(r * 0.9, '#e0f2fe', '#0284c7', '#082f49', '#7dd3fc');
+                        // ברק זהב על המצח
+                        ctx.fillStyle = '#fef08a';
+                        ctx.beginPath(); ctx.moveTo(r * 0.08, -r * 0.68); ctx.lineTo(-r * 0.18, -r * 0.18); ctx.lineTo(r * 0.04, -r * 0.18); ctx.lineTo(-r * 0.1, r * 0.28); ctx.lineTo(r * 0.2, -r * 0.26); ctx.lineTo(0, -r * 0.26); ctx.closePath(); ctx.fill();
+                        drawFierceEyes(-r * 0.12, r * 0.32, r * 0.24, '#fef08a', 'predator');
+                        drawSparkle(r * 1.2, -r * 0.6, 6, '#ffffff', 0.4);
+                        drawSparkle(-r * 1.2, r * 0.5, 6, '#38bdf8', 1.8);
                     }
-                    // #72: צלף טורבו קוונטי 🎯⚡ (רחפן 3D דו-כנפי מהיר)
+                    // #72: צלף טורבו קוונטי 🎯⚡ — רחפן-צייד סייבר עם כנפי לייזר, תותחי צד וכוונת משקף!
                     else if (id === 72) {
-                        draw3DSpeedDart(r * 0.95, '#a5f3fc', '#0e7490', '#ecfeff', 'rgba(34, 211, 238, 0.7)');
-                        draw3DCube(0, 0, r * 0.48, '#ffffff', '#22d3ee', '#155e75', '#ffffff');
-                        drawGlowEyes(-r * 0.04, r * 0.2, r * 0.11, '#fef08a', '#083344');
+                        for (let side of [-1, 1]) {
+                            // תותחי ריילגאן מרחפים משני הצדדים
+                            ctx.fillStyle = '#0e7490'; ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 1.5;
+                            ctx.beginPath(); ctx.rect(side * r * 0.95 - r * 0.16, -r * 0.52, r * 0.32, r * 1.05); ctx.fill(); ctx.stroke();
+                            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(side * r * 0.95, -r * 0.54, r * 0.12, 0, Math.PI * 2); ctx.fill();
+                        }
+                        drawEpicWing(-1, r * 1.4, r * 0.72, '#164e63', '#06b6d4', '#a5f3fc', Math.sin(t * 0.2) * 0.12, 'dragon');
+                        drawEpicWing(1, r * 1.4, r * 0.72, '#164e63', '#06b6d4', '#a5f3fc', Math.sin(t * 0.2) * 0.12, 'dragon');
+                        drawSculptedCrest(r * 0.92, '#cffafe', '#0891b2', '#083344', '#67e8f9');
+                        drawFierceEyes(-r * 0.14, r * 0.34, r * 0.24, '#22d3ee', 'visor');
                         for (let s = 0; s < 4; s++) {
                             const a = t * 0.12 + (s * Math.PI * 2) / 4;
-                            drawSparkle(Math.cos(a) * (r + 6), Math.sin(a) * (r + 6), 5.5, '#a5f3fc', s);
+                            drawSparkle(Math.cos(a) * (r * 1.32), Math.sin(a) * (r * 1.1), 5.5, '#a5f3fc', s);
                         }
                     }
-                    // #73: רוח סוניק חצי-שקופה 👻💨 (חץ רפאים שקוף + שובלי הדהוד!)
+                    // #73: רוח סוניק חצי-שקופה 👻💨 — בז-רפאים על-קולי שקוף עם הדהוד תנועה וגלימת מהירות!
                     else if (id === 73) {
-                        const ghostA = 0.34 + 0.36 * (0.5 + 0.5 * Math.sin(t * 0.12));
-                        ctx.globalAlpha = ghostA * 0.45;
-                        ctx.save(); ctx.translate(-Math.cos(aimA) * 14, -Math.sin(aimA) * 14);
-                        draw3DSpeedDart(r * 0.9, '#ecfeff', '#22d3ee', '#ffffff', 'rgba(165, 243, 252, 0.4)');
+                        const ghostA = 0.68 + 0.24 * (0.5 + 0.5 * Math.sin(t * 0.12));
+                        const flap = Math.sin(t * 0.24) * 0.2;
+                        // הד תנועה חצי-שקוף מאחור
+                        ctx.save(); ctx.globalAlpha = 0.32; ctx.translate(-r * 0.32, r * 0.14);
+                        drawEpicWing(-1, r * 1.45, r * 0.85, '#0891b2', '#67e8f9', '#ffffff', flap, 'feather');
+                        drawEpicWing(1, r * 1.45, r * 0.85, '#0891b2', '#67e8f9', '#ffffff', flap, 'feather');
                         ctx.restore();
                         ctx.globalAlpha = ghostA;
-                        draw3DSpeedDart(r * 1.05, '#ecfeff', '#06b6d4', '#ffffff', 'rgba(165, 243, 252, 0.85)');
-                        ctx.globalAlpha = Math.min(1, ghostA + 0.42);
-                        drawGlowEyes(-r * 0.05, r * 0.22, r * 0.13, '#ffffff', null);
-                        drawSparkle(r * 0.8, -r * 0.6, 6, '#ffffff', 0.3);
+                        drawEpicWing(-1, r * 1.52, r * 0.92, '#0e7490', '#67e8f9', '#ecfeff', flap, 'feather');
+                        drawEpicWing(1, r * 1.52, r * 0.92, '#0e7490', '#67e8f9', '#ecfeff', flap, 'feather');
+                        drawPhantomCloak(r * 0.96, '#ecfeff', '#22d3ee', '#ffffff');
+                        ctx.globalAlpha = 1;
+                        drawFierceEyes(-r * 0.2, r * 0.28, r * 0.23, '#a5f3fc', 'phantom');
+                        drawSparkle(r * 1.25, -r * 0.55, 6.5, '#ffffff', 0.3);
                     }
-                    // #74: טנק טורבינת סילון 🚀 (קובייה-טיל תלת-ממדית עם להבות סילון!)
+                    // #74: טנק טורבינת סילון 🚀 — טיטאן-סילון משוריין בכתום-פלדה עם מנועי רקטה בוערים מאחור!
                     else if (id === 74) {
-                        ctx.save();
-                        ctx.rotate(aimA);
-                        // להבות סילון כפולות מאחור
-                        ctx.fillStyle = '#fde047';
-                        const flame = r * (0.7 + (t % 6) * 0.12);
-                        ctx.beginPath();
-                        ctx.moveTo(-r * 0.7, -r * 0.45); ctx.lineTo(-r * 0.7 - flame, -r * 0.28); ctx.lineTo(-r * 0.7, -r * 0.1); ctx.closePath(); ctx.fill();
-                        ctx.beginPath();
-                        ctx.moveTo(-r * 0.7, r * 0.1); ctx.lineTo(-r * 0.7 - flame, r * 0.28); ctx.lineTo(-r * 0.7, r * 0.45); ctx.closePath(); ctx.fill();
-                        ctx.restore();
-                        draw3DCube(0, 0, r * 0.94, '#fed7aa', '#f97316', '#9a3412', '#fef08a');
-                        drawGlowEyes(-r * 0.06, r * 0.28, r * 0.12, '#fef08a', '#7c2d12');
+                        // להבות טורבינה כפולות בוערות למטה
+                        const fl = r * (0.68 + (t % 6) * 0.1);
+                        for (let side of [-1, 1]) {
+                            ctx.fillStyle = '#f97316';
+                            ctx.beginPath(); ctx.moveTo(side * r * 0.62 - r * 0.2, r * 0.58); ctx.lineTo(side * r * 0.62, r * 0.58 + fl); ctx.lineTo(side * r * 0.62 + r * 0.2, r * 0.58); ctx.closePath(); ctx.fill();
+                            ctx.fillStyle = '#fef08a';
+                            ctx.beginPath(); ctx.moveTo(side * r * 0.62 - r * 0.1, r * 0.58); ctx.lineTo(side * r * 0.62, r * 0.58 + fl * 0.65); ctx.lineTo(side * r * 0.62 + r * 0.1, r * 0.58); ctx.closePath(); ctx.fill();
+                        }
+                        drawGolemArmor(r * 0.98, '#fed7aa', '#ea580c', '#431407', '#fde047', '#fef08a');
+                        drawCurvedHorns(-r * 0.82, r * 0.42, r * 0.5, '#fef08a', '#c2410c');
+                        drawFierceEyes(-r * 0.22, r * 0.36, r * 0.25, '#fef08a', 'visor');
                     }
-                    // #75: קיסר הברק העל-קולי ⚡👑 (בוס מהירות — ברק 3D מוזהב + חצים מרחפים!)
+                    // #75: קיסר הברק העל-קולי ⚡👑 (בוס מהירות) — אל הסערה בזהב וכחול-ברק עם כנפי ברק וכתר חשמלי!
                     else if (id === 75) {
+                        const flap = Math.sin(t * 0.18) * 0.18;
+                        drawEpicWing(-1, r * 1.65, r * 1.05, '#0369a1', '#facc15', '#ffffff', flap, 'dragon');
+                        drawEpicWing(1, r * 1.65, r * 1.05, '#0369a1', '#facc15', '#ffffff', flap, 'dragon');
+                        drawOrbRing(r * 1.38, r * 0.42, -0.25, '#38bdf8', true);
+                        drawGolemArmor(r * 0.94, '#fef9c3', '#eab308', '#713f12', '#ffffff', '#38bdf8');
+                        drawRoyalCrown(-r * 0.94, r * 1.08, r * 0.65, '#facc15', '#38bdf8');
+                        drawOrbRing(r * 1.38, r * 0.42, -0.25, '#fef08a', false);
+                        drawFierceEyes(-r * 0.22, r * 0.34, r * 0.26, '#38bdf8', 'predator');
                         for (let k = 0; k < 4; k++) {
                             const a = t * 0.09 + (k * Math.PI * 2) / 4;
-                            draw3DDiamond(Math.cos(a) * (r * 0.95), Math.sin(a) * (r * 0.78), r * 0.22, r * 0.32, '#fef9c3', '#facc15', '#ea580c', '#7c2d12', '#ffffff');
+                            draw3DDiamond(Math.cos(a) * (r * 1.24), Math.sin(a) * (r * 0.95), r * 0.16, r * 0.26, '#ffffff', '#fef08a', '#f59e0b', '#78350f', '#ffffff');
                         }
-                        // סמל ברק תלת-ממדי במרכז הבוס
-                        ctx.fillStyle = '#fef08a';
-                        ctx.strokeStyle = '#ffffff';
-                        ctx.lineWidth = 2.2;
-                        ctx.beginPath();
-                        ctx.moveTo(r * 0.18, -r * 1.05); ctx.lineTo(-r * 0.55, r * 0.05); ctx.lineTo(-r * 0.02, r * 0.05);
-                        ctx.lineTo(-r * 0.22, r * 1.05); ctx.lineTo(r * 0.55, -r * 0.08); ctx.lineTo(r * 0.02, -r * 0.08);
-                        ctx.closePath(); ctx.fill(); ctx.stroke();
-                        draw3DStar(0, -r * 1.02, r * 0.32, r * 0.14, 5, t * 0.08, '#ffffff', '#f59e0b', '#fef08a');
-                        drawGlowEyes(-r * 0.08, r * 0.24, r * 0.13, '#ffffff', '#0284c7');
                         for (let s = 0; s < 8; s++) {
                             const a = -t * 0.1 + (s * Math.PI * 2) / 8;
-                            drawSparkle(Math.cos(a) * (r + 10), Math.sin(a) * (r + 10), 8, '#fef08a', s);
+                            drawSparkle(Math.cos(a) * (r * 1.45), Math.sin(a) * (r * 1.22), 8, '#fef08a', s);
                         }
                     }
-                    // #76: להב רוח היפרסוני 🗡️💨 (כוכב 3-להבים מסתובב מהר ב-3D!)
+                    // #76: להב רוח היפרסוני 🗡️💨 — מתנקש-סופה באזמרגד עם להבי חרמש כפולים וצעיף רוח מתנפנף!
                     else if (id === 76) {
-                        draw3DStar(0, 0, r * 1.28, r * 0.34, 3, t * 0.24, '#a7f3d0', '#059669', '#ffffff');
-                        draw3DStar(0, 0, r * 0.92, r * 0.26, 3, -t * 0.24, '#ffffff', '#10b981', '#d1fae5');
-                        drawGlowEyes(-r * 0.04, r * 0.2, r * 0.12, '#fef08a', '#064e3b');
+                        // שני להבי רוח מעוקלים משני הצדדים
+                        for (let side of [-1, 1]) {
+                            ctx.save(); ctx.scale(side, 1); ctx.rotate(Math.sin(t * 0.24) * 0.25);
+                            const bg = ctx.createLinearGradient(r * 0.4, -r, r * 1.65, r * 0.6);
+                            bg.addColorStop(0, '#064e3b'); bg.addColorStop(0.55, '#10b981'); bg.addColorStop(1, '#d1fae5');
+                            ctx.fillStyle = bg; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
+                            ctx.beginPath();
+                            ctx.moveTo(r * 0.55, -r * 0.2); ctx.quadraticCurveTo(r * 1.55, -r * 1.1, r * 1.68, r * 0.15);
+                            ctx.quadraticCurveTo(r * 1.25, -r * 0.4, r * 0.55, r * 0.35); ctx.closePath();
+                            ctx.fill(); ctx.stroke(); ctx.restore();
+                        }
+                        drawCurvedHorns(-r * 0.72, r * 0.34, r * 0.58, '#a7f3d0', '#059669');
+                        drawSculptedCrest(r * 0.9, '#a7f3d0', '#10b981', '#022c22', '#6ee7b7');
+                        drawFierceEyes(-r * 0.14, r * 0.32, r * 0.24, '#fef08a', 'predator');
                         for (let s = 0; s < 5; s++) {
                             const a = t * 0.14 + (s * Math.PI * 2) / 5;
-                            drawSparkle(Math.cos(a) * (r + 8), Math.sin(a) * (r + 8), 6, '#6ee7b7', s);
+                            drawSparkle(Math.cos(a) * (r * 1.35), Math.sin(a) * (r * 1.15), 6, '#6ee7b7', s);
                         }
                     }
-                    // #77: מפציץ מטאור מהיר ☄️⚡ (פירמידת שביט בוערת!)
+                    // #77: מפציץ מטאור מהיר ☄️⚡ — וייוורן-מטאור אדום בוער עם כנפי לבה וזנב אש שביט!
                     else if (id === 77) {
-                        draw3DSpeedDart(r * 1.08, '#fecdd3', '#e11d48', '#fef08a', 'rgba(251, 113, 133, 0.85)');
-                        draw3DDiamond(0, 0, r * 0.45, r * 0.45, '#ffffff', '#fde047', '#f43f5e', '#881337', '#ffffff');
-                        drawGlowEyes(-r * 0.04, r * 0.22, r * 0.12, '#ffffff', '#881337');
+                        const flap = Math.sin(t * 0.22) * 0.2;
+                        drawEpicWing(-1, r * 1.55, r * 0.95, '#881337', '#f43f5e', '#fef08a', flap, 'dragon');
+                        drawEpicWing(1, r * 1.55, r * 0.95, '#881337', '#f43f5e', '#fef08a', flap, 'dragon');
+                        drawCurvedHorns(-r * 0.72, r * 0.36, r * 0.65, '#fef08a', '#e11d48');
+                        drawSculptedCrest(r * 0.92, '#fecdd3', '#e11d48', '#4c0519', '#fde047');
+                        drawFierceEyes(-r * 0.14, r * 0.32, r * 0.24, '#fef08a', 'predator');
                         for (let s = 0; s < 5; s++) {
                             const a = -t * 0.12 + (s * Math.PI * 2) / 5;
-                            drawSparkle(Math.cos(a) * (r + 7), Math.sin(a) * (r + 7), 6.5, '#fef08a', s);
+                            drawSparkle(Math.cos(a) * (r * 1.38), Math.sin(a) * (r * 1.15), 6.5, '#fef08a', s);
                         }
                     }
-                    // #78: פנטום טלפורט חצי-שקוף 👻⚡ (יהלום ברק סגול חצי-שקוף עם הד כפול!)
+                    // #78: פנטום טלפורט חצי-שקוף 👻⚡ — מתנקש טלפורט סגול שקוף עם פגיונות ניאון והד כפול!
                     else if (id === 78) {
-                        const ghostA = 0.32 + 0.38 * (0.5 + 0.5 * Math.sin(t * 0.16));
-                        ctx.globalAlpha = ghostA * 0.4;
-                        draw3DDiamond(-Math.cos(aimA) * 16, -Math.sin(aimA) * 16, r * 0.88, r * 1.05, '#f5d0fe', '#c084fc', '#7e22ce', '#3b0764', '#ffffff');
+                        const ghostA = 0.66 + 0.26 * (0.5 + 0.5 * Math.sin(t * 0.16));
+                        ctx.save(); ctx.globalAlpha = 0.3; ctx.translate(-r * 0.34, 0);
+                        drawPhantomCloak(r * 0.92, '#f5d0fe', '#9333ea', '#e879f9');
+                        ctx.restore();
                         ctx.globalAlpha = ghostA;
-                        draw3DDiamond(0, 0, r * 0.96, r * 1.15, '#ffffff', '#c084fc', '#9333ea', '#3b0764', '#fae8ff');
-                        ctx.globalAlpha = Math.min(1, ghostA + 0.45);
-                        drawGlowEyes(-r * 0.08, r * 0.26, r * 0.14, '#fef08a', null);
+                        for (let side of [-1, 1]) {
+                            draw3DDiamond(side * r * 1.15, r * 0.1, r * 0.16, r * 0.62, '#ffffff', '#e879f9', '#9333ea', '#3b0764', '#fef08a');
+                        }
+                        drawPhantomCloak(r * 0.98, '#fae8ff', '#9333ea', '#f0abfc');
+                        drawCurvedHorns(-r * 0.8, r * 0.34, r * 0.55, '#fef08a', '#c084fc');
+                        ctx.globalAlpha = 1;
+                        drawFierceEyes(-r * 0.2, r * 0.28, r * 0.24, '#fef08a', 'phantom');
                         for (let s = 0; s < 6; s++) {
                             const a = t * 0.14 + (s * Math.PI * 2) / 6;
-                            drawSparkle(Math.cos(a) * (r + 9), Math.sin(a) * (r + 9), 7, '#f0abfc', s);
+                            drawSparkle(Math.cos(a) * (r * 1.38), Math.sin(a) * (r * 1.15), 7, '#f0abfc', s);
                         }
                     }
-                    // #79: שד מהירות האור (מהירות 12!! הכי מהיר במשחק!) ⚡🔥
+                    // #79: שד מהירות האור (מהירות 12!! הכי מהיר במשחק!) ⚡🔥 — שד סולארי פורץ טבעת מאך!
                     else if (id === 79) {
-                        // טבעת בום על-קולי (Sonic Boom Cone) מאחורי המפלצת!
-                        ctx.save();
-                        ctx.rotate(aimA);
-                        ctx.strokeStyle = 'rgba(254, 240, 138, 0.78)';
-                        ctx.lineWidth = 2.5;
-                        ctx.beginPath();
-                        ctx.ellipse(-r * 0.25, 0, r * 0.35, r * 1.25, 0, 0, Math.PI * 2);
-                        ctx.stroke();
-                        ctx.restore();
-                        draw3DSpeedDart(r * 1.2, '#ffffff', '#f59e0b', '#fef08a', 'rgba(254, 240, 138, 0.95)');
-                        draw3DStar(0, 0, r * 0.62, r * 0.24, 4, t * 0.22, '#ffffff', '#facc15', '#ffffff');
-                        drawGlowEyes(-r * 0.04, r * 0.22, r * 0.13, '#38bdf8', '#ffffff');
+                        const flap = Math.sin(t * 0.28) * 0.22;
+                        // טבעת פריצת מהירות האור (Sonic Boom)
+                        drawOrbRing(r * 1.52, r * 0.48, -0.3, 'rgba(254, 240, 138, 0.85)', true);
+                        drawEpicWing(-1, r * 1.65, r * 1.0, '#ea580c', '#facc15', '#ffffff', flap, 'dragon');
+                        drawEpicWing(1, r * 1.65, r * 1.0, '#ea580c', '#facc15', '#ffffff', flap, 'dragon');
+                        drawCurvedHorns(-r * 0.72, r * 0.36, r * 0.78, '#ffffff', '#f59e0b');
+                        drawSculptedCrest(r * 0.92, '#ffffff', '#f59e0b', '#7c2d12', '#fef08a');
+                        drawOrbRing(r * 1.52, r * 0.48, -0.3, '#ffffff', false);
+                        drawFierceEyes(-r * 0.14, r * 0.32, r * 0.26, '#38bdf8', 'predator');
                         for (let s = 0; s < 7; s++) {
                             const a = t * 0.18 + (s * Math.PI * 2) / 7;
-                            drawSparkle(Math.cos(a) * (r + 10), Math.sin(a) * (r + 10), 7.5, s % 2 === 0 ? '#ffffff' : '#fef08a', s);
+                            drawSparkle(Math.cos(a) * (r * 1.45), Math.sin(a) * (r * 1.2), 7.5, s % 2 ? '#fef08a' : '#ffffff', s);
                         }
                     }
-                    // #80: אל המהירות והברק האינסופי ⚡👑🌌 (הבוס הסופי האולטימטיבי!)
+                    // #80: אל המהירות והברק האינסופי ⚡👑🌌 (בוס מהירות אגדי!) — 4 כנפי סילון, טבעות מאך וכתר!
                     else if (id === 80) {
-                        // טבעות על-קוליות חצי-שקופות מסתובבות ב-3D
-                        ctx.save();
-                        ctx.globalAlpha = 0.42 + 0.24 * Math.sin(t * 0.1);
-                        for (let ring = 0; ring < 2; ring++) {
-                            ctx.save();
-                            ctx.rotate(t * (ring === 0 ? 0.08 : -0.09) + ring * 1.1);
-                            ctx.strokeStyle = ring === 0 ? '#38bdf8' : '#fef08a';
-                            ctx.lineWidth = 3.5;
-                            ctx.beginPath();
-                            ctx.ellipse(0, 0, r * 1.28, r * 0.48, 0, 0, Math.PI * 2);
-                            ctx.stroke();
-                            ctx.restore();
-                        }
-                        ctx.restore();
-
-                        // גוף חץ-על תלת-ממדי אדיר + כוכב ליבה מנצנץ
-                        draw3DSpeedDart(r * 1.05, '#e0f2fe', '#0284c7', '#fef08a', 'rgba(56, 189, 248, 0.9)');
-                        draw3DStar(0, 0, r * 0.72, r * 0.34, 8, -t * 0.1, '#ffffff', '#facc15', '#38bdf8');
-                        draw3DStar(0, -r * 1.0, r * 0.36, r * 0.15, 5, 0, '#fef08a', '#f59e0b', '#ffffff');
-                        drawGlowEyes(-r * 0.05, r * 0.24, r * 0.14, '#ffffff', '#0284c7');
-
+                        const flap = Math.sin(t * 0.16) * 0.16;
+                        drawOrbRing(r * 1.55, r * 0.46, t * 0.05, '#38bdf8', true);
+                        drawOrbRing(r * 1.42, r * 0.42, -t * 0.06, '#fef08a', true);
+                        drawEpicWing(-1, r * 1.72, r * 1.08, '#0284c7', '#38bdf8', '#ffffff', flap - 0.1, 'dragon');
+                        drawEpicWing(1, r * 1.72, r * 1.08, '#0284c7', '#38bdf8', '#ffffff', flap - 0.1, 'dragon');
+                        drawEpicWing(-1, r * 1.32, r * 0.65, '#f59e0b', '#fde047', '#ffffff', -flap + 0.25, 'feather');
+                        drawEpicWing(1, r * 1.32, r * 0.65, '#f59e0b', '#fde047', '#ffffff', -flap + 0.25, 'feather');
+                        drawGolemArmor(r * 0.95, '#e0f2fe', '#0284c7', '#082f49', '#fef08a', '#fef08a');
+                        drawRoyalCrown(-r * 0.94, r * 1.15, r * 0.7, '#facc15', '#38bdf8');
+                        drawOrbRing(r * 1.55, r * 0.46, t * 0.05, '#ffffff', false);
+                        drawFierceEyes(-r * 0.22, r * 0.34, r * 0.26, '#fef08a', 'predator');
                         const cols80 = ['#ffffff', '#38bdf8', '#fef08a', '#c084fc', '#4ade80', '#f472b6'];
                         for (let s = 0; s < 10; s++) {
                             const a = t * 0.12 + (s * Math.PI * 2) / 10;
-                            drawSparkle(Math.cos(a) * (r + 13), Math.sin(a) * (r + 11), 9, cols80[s % cols80.length], s);
+                            drawSparkle(Math.cos(a) * (r * 1.5), Math.sin(a) * (r * 1.28), 8.5, cols80[s % cols80.length], s);
                         }
                     }
                 }
-                // ===== גלים 81–100: יצירות מופת תלת-ממדיות אגדיות, רוחות שקופות ונצנצי גלקסיה! =====
+                // ===== גלים 81–100: יצורי-על אגדיים, עוף חול, זאב אורורה, מלאכים, דרקון הכוכבים ואלוהי גל 100! =====
                 else if (id >= 81 && id <= 100) {
-                    const aimA = player ? Math.atan2(player.y - this.y, player.x - this.x) : 0;
-
-                    // עזר לכנף קריסטל תלת-ממדית אלגנטית (דו-גונית עם הברקת זכוכית)
-                    const drawCrystalWing = (side, len, h, topCol, botCol, edgeCol, flapAng = 0) => {
-                        ctx.save();
-                        ctx.rotate(side * flapAng);
-                        ctx.fillStyle = topCol;
-                        ctx.beginPath();
-                        ctx.moveTo(0, -h * 0.15);
-                        ctx.lineTo(side * len, -h);
-                        ctx.lineTo(side * len * 0.82, 0);
-                        ctx.closePath(); ctx.fill();
-                        ctx.fillStyle = botCol;
-                        ctx.beginPath();
-                        ctx.moveTo(0, -h * 0.15);
-                        ctx.lineTo(side * len * 0.82, 0);
-                        ctx.lineTo(side * len * 0.52, h * 0.55);
-                        ctx.closePath(); ctx.fill();
-                        ctx.strokeStyle = edgeCol;
-                        ctx.lineWidth = 1.5;
-                        ctx.beginPath();
-                        ctx.moveTo(0, -h * 0.15); ctx.lineTo(side * len, -h); ctx.lineTo(side * len * 0.82, 0); ctx.lineTo(side * len * 0.52, h * 0.55); ctx.closePath();
-                        ctx.stroke();
-                        ctx.restore();
-                    };
-
-                    // #81: פרח לוטוס יהלום 3D 🌸💎
+                    // #81: פרח לוטוס יהלום 3D 🌸💎 — פיית-לוטוס קריסטלית עם 8 עלי כותרת זוהרים ונזר!
                     if (id === 81) {
                         for (let p = 0; p < 8; p++) {
                             const a = t * 0.03 + (p * Math.PI * 2) / 8;
                             ctx.save(); ctx.rotate(a);
-                            draw3DDiamond(0, -r * 0.62, r * 0.3, r * 0.55, '#fdf2f8', '#f472b6', '#db2777', '#831843', '#ffffff');
-                            ctx.restore();
+                            const pg = ctx.createLinearGradient(0, -r * 0.2, 0, -r * 1.38);
+                            pg.addColorStop(0, '#831843'); pg.addColorStop(0.55, '#f472b6'); pg.addColorStop(1, '#fdf2f8');
+                            ctx.fillStyle = pg; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2;
+                            ctx.beginPath();
+                            ctx.moveTo(0, -r * 0.18); ctx.quadraticCurveTo(r * 0.42, -r * 0.85, 0, -r * 1.38); ctx.quadraticCurveTo(-r * 0.42, -r * 0.85, 0, -r * 0.18);
+                            ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
                         }
-                        draw3DDiamond(0, 0, r * 0.48, r * 0.48, '#fef9c3', '#fde047', '#f59e0b', '#92400e', '#ffffff');
-                        drawGlowEyes(-r * 0.04, r * 0.22, r * 0.13, '#ffffff', '#831843');
+                        drawSculptedCrest(r * 0.78, '#fdf2f8', '#ec4899', '#831843', '#fef08a');
+                        drawRoyalCrown(-r * 0.78, r * 0.78, r * 0.48, '#fde047', '#f472b6');
+                        drawFierceEyes(-r * 0.12, r * 0.28, r * 0.22, '#fef08a', 'royal');
                         for (let s = 0; s < 6; s++) {
                             const a = -t * 0.07 + (s * Math.PI * 2) / 6;
-                            drawSparkle(Math.cos(a) * (r + 9), Math.sin(a) * (r + 9), 7, s % 2 === 0 ? '#fdf2f8' : '#fef08a', s);
+                            drawSparkle(Math.cos(a) * (r * 1.4), Math.sin(a) * (r * 1.22), 7, s % 2 ? '#fef08a' : '#fdf2f8', s);
                         }
                     }
-                    // #82: קשת פריזמטית זוהרת 🌈🎯
+                    // #82: קשת פריזמטית זוהרת 🌈🎯 — קשתית-סרף מכונפת עם קשת אנרגיה קשתית זוהרת ב-6 צבעים!
                     else if (id === 82) {
                         const rb = ['#f43f5e', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#c084fc'];
-                        ctx.save(); ctx.rotate(aimA);
+                        // קשת 6-צבעים אדירה מאחור
                         for (let i = 0; i < rb.length; i++) {
-                            ctx.strokeStyle = rb[i];
-                            ctx.lineWidth = 3.2;
-                            ctx.beginPath();
-                            ctx.arc(-r * 0.15, 0, r * (1.15 - i * 0.11), -Math.PI * 0.44, Math.PI * 0.44);
-                            ctx.stroke();
+                            ctx.strokeStyle = rb[i]; ctx.lineWidth = 2.6;
+                            ctx.beginPath(); ctx.arc(0, r * 0.15, r * (1.42 - i * 0.09), Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
                         }
-                        ctx.restore();
-                        draw3DDiamond(0, 0, r * 0.52, r * 0.65, '#ffffff', '#38bdf8', '#a855f7', '#312e81', '#ffffff');
-                        drawGlowEyes(-r * 0.04, r * 0.2, r * 0.13, '#fef08a', '#1e1b4b');
+                        drawEpicWing(-1, r * 1.4, r * 0.8, '#0284c7', '#c084fc', '#ffffff', Math.sin(t * 0.16) * 0.15, 'feather');
+                        drawEpicWing(1, r * 1.4, r * 0.8, '#0284c7', '#c084fc', '#ffffff', Math.sin(t * 0.16) * 0.15, 'feather');
+                        drawSculptedCrest(r * 0.85, '#ffffff', '#38bdf8', '#312e81', '#fef08a');
+                        drawFierceEyes(-r * 0.14, r * 0.3, r * 0.22, '#fef08a', 'royal');
                         for (let s = 0; s < 6; s++) {
                             const a = t * 0.09 + (s * Math.PI * 2) / 6;
-                            drawSparkle(Math.cos(a) * (r + 9), Math.sin(a) * (r + 9), 7, rb[s], s);
+                            drawSparkle(Math.cos(a) * (r * 1.38), Math.sin(a) * (r * 1.18), 7, rb[s], s);
                         }
                     }
-                    // #83: גולם ספיר תלת-ממדי 💠🛡️
+                    // #83: גולם ספיר תלת-ממדי 💠🛡️ — קולוסוס ספיר מלכותי עם כתפיות גבישי ענק וקסדת אביר!
                     else if (id === 83) {
-                        for (let k = 0; k < 3; k++) {
-                            const a = t * 0.04 + (k * Math.PI * 2) / 3;
-                            draw3DDiamond(Math.cos(a) * (r * 0.96), Math.sin(a) * (r * 0.72), r * 0.25, r * 0.36, '#dbeafe', '#3b82f6', '#1d4ed8', '#1e3a8a', '#ffffff');
+                        for (let side of [-1, 1]) {
+                            draw3DDiamond(side * r * 1.18, -r * 0.25, r * 0.28, r * 0.62, '#dbeafe', '#3b82f6', '#1d4ed8', '#172554', '#93c5fd');
                         }
-                        draw3DCube(0, 0, r * 0.95, '#bfdbfe', '#2563eb', '#1e3a8a', '#e0f2fe');
-                        draw3DDiamond(0, 0, r * 0.42, r * 0.52, '#ffffff', '#60a5fa', '#2563eb', '#172554', '#ffffff');
-                        drawGlowEyes(-r * 0.06, r * 0.24, r * 0.12, '#fef08a', '#172554');
+                        drawGolemArmor(r * 0.98, '#bfdbfe', '#2563eb', '#172554', '#93c5fd', '#67e8f9');
+                        drawCurvedHorns(-r * 0.82, r * 0.42, r * 0.56, '#dbeafe', '#1d4ed8');
+                        drawFierceEyes(-r * 0.22, r * 0.34, r * 0.24, '#fef08a', 'visor');
+                        for (let s = 0; s < 5; s++) {
+                            const a = t * 0.06 + (s * Math.PI * 2) / 5;
+                            drawSparkle(Math.cos(a) * (r * 1.32), Math.sin(a) * (r * 1.1), 6.5, '#93c5fd', s);
+                        }
                     }
-                    // #84: עוף חול שקוף-אש 🕊️🔥 (חצי-שקוף + כנפי אש תלת-ממדיות!)
+                    // #84: עוף חול שקוף-אש 🕊️🔥 — עוף חול מפואר עם 4 כנפי אש מוזהבות, מקור זהב וזנב להבות!
                     else if (id === 84) {
-                        const ghostA = 0.45 + 0.32 * (0.5 + 0.5 * Math.sin(t * 0.09));
-                        const flap = Math.sin(t * 0.22) * 0.26;
+                        const ghostA = 0.78 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.1));
+                        const flap = Math.sin(t * 0.22) * 0.22;
                         ctx.globalAlpha = ghostA;
-                        drawCrystalWing(-1, r * 1.45, r * 0.95, '#fef08a', '#f97316', '#ffffff', flap);
-                        drawCrystalWing(1, r * 1.45, r * 0.95, '#fef08a', '#ea580c', '#ffffff', flap);
-                        ctx.globalAlpha = Math.min(1, ghostA + 0.35);
-                        draw3DDiamond(0, 0, r * 0.45, r * 0.85, '#ffffff', '#fde047', '#f97316', '#9a3412', '#fef9c3');
-                        drawGlowEyes(-r * 0.14, r * 0.18, r * 0.12, '#ffffff', '#dc2626');
+                        // זנב נוצות אש מתנפנף למטה
+                        for (let k = -1; k <= 1; k++) {
+                            ctx.strokeStyle = k === 0 ? '#fef08a' : '#f97316'; ctx.lineWidth = r * 0.22; ctx.lineCap = 'round';
+                            ctx.beginPath(); ctx.moveTo(k * r * 0.2, r * 0.4); ctx.quadraticCurveTo(k * r * 0.45 + Math.sin(t * 0.16 + k) * 5, r * 1.05, k * r * 0.25, r * 1.48); ctx.stroke();
+                        }
+                        drawEpicWing(-1, r * 1.65, r * 1.08, '#dc2626', '#f97316', '#fef08a', flap - 0.1, 'feather');
+                        drawEpicWing(1, r * 1.65, r * 1.08, '#dc2626', '#f97316', '#fef08a', flap - 0.1, 'feather');
+                        drawEpicWing(-1, r * 1.25, r * 0.65, '#991b1b', '#fbbf24', '#ffffff', -flap + 0.24, 'feather');
+                        drawEpicWing(1, r * 1.25, r * 0.65, '#991b1b', '#fbbf24', '#ffffff', -flap + 0.24, 'feather');
+                        ctx.globalAlpha = 1;
+                        // ציצת נוצות אש מעל הראש
+                        drawCurvedHorns(-r * 0.7, r * 0.26, r * 0.58, '#fef08a', '#f97316');
+                        drawSculptedCrest(r * 0.82, '#fef9c3', '#f97316', '#9a3412', '#fef08a');
+                        // מקור עוף חול מוזהב חד
+                        ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1;
+                        ctx.beginPath(); ctx.moveTo(-r * 0.18, r * 0.12); ctx.lineTo(0, r * 0.52); ctx.lineTo(r * 0.18, r * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke();
+                        drawFierceEyes(-r * 0.18, r * 0.28, r * 0.22, '#ffffff', 'predator');
                         for (let s = 0; s < 6; s++) {
                             const a = t * 0.1 + (s * Math.PI * 2) / 6;
-                            drawSparkle(Math.cos(a) * (r + 10), Math.sin(a) * (r + 8), 7, s % 2 === 0 ? '#fef08a' : '#fb923c', s);
+                            drawSparkle(Math.cos(a) * (r * 1.45), Math.sin(a) * (r * 1.2), 7, s % 2 ? '#fb923c' : '#fef08a', s);
                         }
                     }
-                    // #85: קיסרית הלוטוס הזוהרת 🌸👑 (בוס מנדלה תלת-ממדית!)
+                    // #85: קיסרית הלוטוס הזוהרת 🌸👑 (בוס) — קיסרית מכונפת עם הילת 12 עלי כותרת וכתר מלכותי!
                     else if (id === 85) {
+                        const flap = Math.sin(t * 0.12) * 0.15;
                         for (let p = 0; p < 12; p++) {
                             const a = t * 0.025 + (p * Math.PI * 2) / 12;
                             ctx.save(); ctx.rotate(a);
-                            draw3DDiamond(0, -r * 0.72, r * 0.24, r * 0.48, '#fdf2f8', p % 2 === 0 ? '#f472b6' : '#c084fc', '#be185d', '#701a75', '#ffffff');
+                            ctx.fillStyle = p % 2 === 0 ? 'rgba(244, 114, 182, 0.85)' : 'rgba(192, 132, 252, 0.85)';
+                            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1;
+                            ctx.beginPath(); ctx.moveTo(0, -r * 0.35); ctx.quadraticCurveTo(r * 0.28, -r * 0.95, 0, -r * 1.42); ctx.quadraticCurveTo(-r * 0.28, -r * 0.95, 0, -r * 0.35); ctx.closePath(); ctx.fill(); ctx.stroke();
                             ctx.restore();
                         }
-                        draw3DStar(0, 0, r * 0.75, r * 0.36, 6, -t * 0.04, '#ffffff', '#ec4899', '#fef08a');
-                        draw3DStar(0, -r * 0.98, r * 0.32, r * 0.14, 5, 0, '#fef9c3', '#f59e0b', '#ffffff');
-                        drawGlowEyes(-r * 0.05, r * 0.24, r * 0.13, '#ffffff', '#831843');
+                        drawEpicWing(-1, r * 1.55, r * 0.98, '#831843', '#ec4899', '#fdf2f8', flap, 'butterfly');
+                        drawEpicWing(1, r * 1.55, r * 0.98, '#701a75', '#c084fc', '#fdf2f8', flap, 'butterfly');
+                        drawSculptedCrest(r * 0.88, '#fdf2f8', '#ec4899', '#500724', '#fde047');
+                        drawRoyalCrown(-r * 0.88, r * 1.05, r * 0.65, '#facc15', '#f472b6');
+                        drawFierceEyes(-r * 0.14, r * 0.32, r * 0.24, '#fef08a', 'royal');
                         for (let s = 0; s < 10; s++) {
                             const a = -t * 0.07 + (s * Math.PI * 2) / 10;
-                            drawSparkle(Math.cos(a) * (r + 12), Math.sin(a) * (r + 10), 8.5, s % 2 === 0 ? '#ffffff' : '#f472b6', s);
+                            drawSparkle(Math.cos(a) * (r * 1.48), Math.sin(a) * (r * 1.28), 8, s % 2 ? '#f472b6' : '#ffffff', s);
                         }
                     }
-                    // #86: פרפר גלקסיה שקוף 🦋🌌 (חצי-שקוף עם כוכבים בתוך הכנפיים!)
+                    // #86: פרפר גלקסיה שקוף 🦋🌌 — פרפר חלל ענק עם כנפי גלקסיה סגולות-כחולות זרועות כוכבים!
                     else if (id === 86) {
-                        const ghostA = 0.36 + 0.36 * (0.5 + 0.5 * Math.sin(t * 0.08));
-                        const flap = Math.sin(t * 0.2) * 0.24;
+                        const ghostA = 0.74 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.09));
+                        const flap = Math.sin(t * 0.2) * 0.2;
                         ctx.globalAlpha = ghostA;
-                        drawCrystalWing(-1, r * 1.4, r * 1.0, '#c7d2fe', '#6366f1', '#e0e7ff', flap);
-                        drawCrystalWing(1, r * 1.4, r * 1.0, '#e9d5ff', '#9333ea', '#f5d0fe', flap);
-                        ctx.globalAlpha = Math.min(1, ghostA + 0.42);
-                        draw3DDiamond(0, 0, r * 0.36, r * 0.82, '#ffffff', '#818cf8', '#4338ca', '#1e1b4b', '#ffffff');
-                        drawGlowEyes(-r * 0.1, r * 0.16, r * 0.11, '#fef08a', null);
-                        for (let s = 0; s < 7; s++) {
-                            const a = t * 0.08 + (s * Math.PI * 2) / 7;
-                            drawSparkle(Math.cos(a) * (r * 0.95), Math.sin(a) * (r * 0.75), 6.5, '#ffffff', s);
+                        drawEpicWing(-1, r * 1.6, r * 1.15, '#1e1b4b', '#6366f1', '#e0e7ff', flap, 'butterfly');
+                        drawEpicWing(1, r * 1.6, r * 1.15, '#3b0764', '#a855f7', '#f5d0fe', flap, 'butterfly');
+                        // כוכבים מנצנצים בתוך הכנפיים!
+                        drawSparkle(-r * 0.85, -r * 0.3, 5.5, '#fef08a', 0.4);
+                        drawSparkle(r * 0.85, -r * 0.3, 5.5, '#67e8f9', 1.6);
+                        drawSparkle(-r * 0.62, r * 0.42, 4.5, '#ffffff', 2.4);
+                        drawSparkle(r * 0.62, r * 0.42, 4.5, '#f0abfc', 3.2);
+                        ctx.globalAlpha = 1;
+                        ctx.strokeStyle = '#c7d2fe'; ctx.lineWidth = 1.6;
+                        for (let side of [-1, 1]) {
+                            ctx.beginPath(); ctx.moveTo(side * r * 0.12, -r * 0.65); ctx.quadraticCurveTo(side * r * 0.45, -r * 1.25, side * r * 0.62, -r * 1.18); ctx.stroke();
                         }
+                        drawSculptedCrest(r * 0.66, '#e0e7ff', '#4f46e5', '#1e1b4b', '#ffffff');
+                        drawFierceEyes(-r * 0.12, r * 0.22, r * 0.19, '#fef08a', 'royal');
                     }
-                    // #87: נבל כוכבים קוסמי 🎵✨
+                    // #87: נבל כוכבים קוסמי 🎵✨ — מוזת-נבל שמימית בזהב עם כנפי מיתרי אור והילת מלאך!
                     else if (id === 87) {
-                        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
-                        ctx.beginPath(); ctx.ellipse(0, 0, r * 1.15, r * 0.48, t * 0.04, 0, Math.PI * 2); ctx.stroke();
-                        draw3DDiamond(0, 0, r * 0.72, r * 1.05, '#fef9c3', '#facc15', '#d97706', '#78350f', '#ffffff');
-                        // מיתרי אור אנכיים
-                        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.2;
+                        const flap = Math.sin(t * 0.14) * 0.14;
+                        drawEpicWing(-1, r * 1.5, r * 0.95, '#92400e', '#facc15', '#fef9c3', flap, 'feather');
+                        drawEpicWing(1, r * 1.5, r * 0.95, '#92400e', '#facc15', '#fef9c3', flap, 'feather');
+                        // מיתרי אור זהובים זוהרים
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)'; ctx.lineWidth = 1.3;
                         for (let st = -2; st <= 2; st++) {
-                            ctx.beginPath(); ctx.moveTo(st * 5, -r * 0.6); ctx.lineTo(st * 5, r * 0.6); ctx.stroke();
+                            ctx.beginPath(); ctx.moveTo(st * r * 0.22, -r * 0.95); ctx.lineTo(st * r * 0.22, r * 0.95); ctx.stroke();
                         }
-                        drawGlowEyes(-r * 0.05, r * 0.24, r * 0.13, '#ffffff', '#78350f');
+                        drawSculptedCrest(r * 0.82, '#ffffff', '#facc15', '#78350f', '#fef9c3');
+                        // הילת זהב מעל הראש
+                        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.6;
+                        ctx.beginPath(); ctx.ellipse(0, -r * 1.05, r * 0.55, r * 0.16, 0, 0, Math.PI * 2); ctx.stroke();
+                        drawFierceEyes(-r * 0.14, r * 0.28, r * 0.22, '#38bdf8', 'royal');
                         for (let s = 0; s < 6; s++) {
                             const a = -t * 0.09 + (s * Math.PI * 2) / 6;
-                            drawSparkle(Math.cos(a) * (r + 8), Math.sin(a) * (r + 8), 7, '#fef08a', s);
+                            drawSparkle(Math.cos(a) * (r * 1.4), Math.sin(a) * (r * 1.18), 7, '#fef08a', s);
                         }
                     }
-                    // #88: טסרקט קוונטי תלת-ממדי 💎🧊 (קובייה שקופה סביב קוביית זהב מחוברות בקווים!)
+                    // #88: טסרקט קוונטי תלת-ממדי 💎🧊 — שומר מימדים משוריין בתוך מסגרת היפר-קובייה סגולה-מוזהבת!
                     else if (id === 88) {
-                        ctx.save(); ctx.globalAlpha = 0.45;
-                        draw3DCube(0, 0, r * 1.02, '#f5d0fe', '#a855f7', '#581c87', '#ffffff');
-                        ctx.restore();
-                        draw3DCube(0, 0, r * 0.54, '#fef9c3', '#facc15', '#a16207', '#ffffff');
-                        drawGlowEyes(-r * 0.06, r * 0.22, r * 0.12, '#ffffff', '#581c87');
-                        for (let s = 0; s < 6; s++) {
-                            const a = t * 0.06 + (s * Math.PI * 2) / 6;
-                            drawSparkle(Math.cos(a) * (r + 8), Math.sin(a) * (r + 6), 7.5, s % 2 === 0 ? '#f0abfc' : '#fef08a', s);
-                        }
+                        drawOrbRing(r * 1.42, r * 0.44, t * 0.04, '#e879f9', true);
+                        draw3DCube(-r * 1.1, -r * 0.15, r * 0.35, '#f5d0fe', '#a855f7', '#3b0764', '#ffffff');
+                        draw3DCube(r * 1.1, -r * 0.15, r * 0.35, '#f5d0fe', '#a855f7', '#3b0764', '#ffffff');
+                        drawGolemArmor(r * 0.98, '#f5d0fe', '#9333ea', '#2e1065', '#fde047', '#facc15');
+                        drawRoyalCrown(-r * 0.94, r * 0.86, r * 0.48, '#facc15', '#c084fc');
+                        drawOrbRing(r * 1.42, r * 0.44, t * 0.04, '#fef08a', false);
+                        drawFierceEyes(-r * 0.22, r * 0.34, r * 0.24, '#fef08a', 'visor');
                     }
-                    // #89: זאב אורורה חצי-שקוף 🐺🌈
+                    // #89: זאב אורורה חצי-שקוף 🐺🌈 — זאב-רוח קריסטלי בצבעי זוהר הצפון עם אוזני זאב, רעמה וניבים!
                     else if (id === 89) {
-                        const ghostA = 0.38 + 0.36 * (0.5 + 0.5 * Math.sin(t * 0.1));
+                        const ghostA = 0.76 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.1));
                         ctx.globalAlpha = ghostA;
-                        // אוזני יהלום חדות של זאב קריסטל
-                        draw3DPyramid(-r * 0.48, -r * 0.72, r * 0.3, r * 0.52, '#a7f3d0', '#14b8a6', '#0f766e', '#ffffff');
-                        draw3DPyramid(r * 0.48, -r * 0.72, r * 0.3, r * 0.52, '#bae6fd', '#0284c7', '#0c4a6e', '#ffffff');
-                        draw3DDiamond(0, 0, r * 0.95, r * 0.92, '#ccfbf1', '#2dd4bf', '#0d9488', '#134e4a', '#ffffff');
-                        ctx.globalAlpha = Math.min(1, ghostA + 0.42);
-                        drawGlowEyes(-r * 0.08, r * 0.3, r * 0.15, '#fef08a', '#042f2e');
+                        // רעמת זוהר הצפון קוצנית מסביב לראש הזאב
+                        for (let k = -2; k <= 2; k++) {
+                            const ang = k * 0.48;
+                            ctx.save(); ctx.rotate(ang);
+                            ctx.fillStyle = k % 2 === 0 ? '#2dd4bf' : '#818cf8';
+                            ctx.beginPath(); ctx.moveTo(-r * 0.28, -r * 0.55); ctx.lineTo(0, -r * 1.32); ctx.lineTo(r * 0.28, -r * 0.55); ctx.closePath(); ctx.fill();
+                            ctx.restore();
+                        }
+                        // אוזני זאב חדות וגבוהות
+                        for (let side of [-1, 1]) {
+                            ctx.fillStyle = '#0f766e'; ctx.strokeStyle = '#99f6e4'; ctx.lineWidth = 1.6;
+                            ctx.beginPath();
+                            ctx.moveTo(side * r * 0.24, -r * 0.62); ctx.lineTo(side * r * 0.78, -r * 1.42); ctx.lineTo(side * r * 0.85, -r * 0.35);
+                            ctx.closePath(); ctx.fill(); ctx.stroke();
+                            ctx.fillStyle = '#5eead4';
+                            ctx.beginPath(); ctx.moveTo(side * r * 0.36, -r * 0.68); ctx.lineTo(side * r * 0.7, -r * 1.2); ctx.lineTo(side * r * 0.72, -r * 0.48); ctx.closePath(); ctx.fill();
+                        }
+                        // ראש זאב מפוסל בתלת-ממד
+                        drawSculptedCrest(r * 0.94, '#ccfbf1', '#14b8a6', '#134e4a', '#a7f3d0');
+                        // חרטום וניבי זאב לבנים חדים!
+                        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.moveTo(-r * 0.16, r * 0.24); ctx.lineTo(r * 0.16, r * 0.24); ctx.lineTo(0, r * 0.42); ctx.closePath(); ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        for (let side of [-1, 1]) {
+                            ctx.beginPath(); ctx.moveTo(side * r * 0.4, r * 0.44); ctx.lineTo(side * r * 0.26, r * 0.82); ctx.lineTo(side * r * 0.14, r * 0.46); ctx.closePath(); ctx.fill();
+                        }
+                        ctx.globalAlpha = 1;
+                        drawFierceEyes(-r * 0.16, r * 0.34, r * 0.25, '#fef08a', 'predator');
                         for (let s = 0; s < 6; s++) {
                             const a = -t * 0.1 + (s * Math.PI * 2) / 6;
-                            drawSparkle(Math.cos(a) * (r + 9), Math.sin(a) * (r + 7), 7, s % 2 === 0 ? '#5eead4' : '#ffffff', s);
+                            drawSparkle(Math.cos(a) * (r * 1.4), Math.sin(a) * (r * 1.18), 7, s % 2 ? '#a5f3fc' : '#5eead4', s);
                         }
                     }
-                    // #90: ארכון הנבולה התלת-ממדי 🔮👑 (בוס - יהלום קוסמי בתוך 3 טבעות גלקסיה!)
+                    // #90: ארכון הנבולה התלת-ממדי 🔮👑 (בוס) — קיסר נבולה עטוי גלימה עם 3 טבעות גלקסיה וכתר!
                     else if (id === 90) {
-                        ctx.save(); ctx.globalAlpha = 0.58;
-                        for (let ring = 0; ring < 3; ring++) {
-                            ctx.save();
-                            ctx.rotate(t * (ring % 2 === 0 ? 0.05 : -0.06) + ring * 1.05);
-                            ctx.strokeStyle = ring === 0 ? '#f0abfc' : (ring === 1 ? '#38bdf8' : '#fef08a');
-                            ctx.lineWidth = 3.2;
-                            ctx.beginPath(); ctx.ellipse(0, 0, r * 1.24, r * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
-                            ctx.restore();
-                        }
-                        ctx.restore();
-                        draw3DDiamond(0, 0, r * 0.85, r * 1.05, '#fae8ff', '#c084fc', '#7e22ce', '#3b0764', '#ffffff');
-                        draw3DStar(0, -r * 1.0, r * 0.34, r * 0.15, 5, t * 0.05, '#ffffff', '#e879f9', '#fef08a');
-                        drawGlowEyes(-r * 0.05, r * 0.25, r * 0.14, '#fef08a', '#3b0764');
+                        const flap = Math.sin(t * 0.12) * 0.14;
+                        drawOrbRing(r * 1.54, r * 0.44, t * 0.04, '#f0abfc', true);
+                        drawOrbRing(r * 1.42, r * 0.42, -t * 0.05 + 1.0, '#38bdf8', true);
+                        drawEpicWing(-1, r * 1.62, r * 1.04, '#4c1d95', '#c084fc', '#fae8ff', flap, 'feather');
+                        drawEpicWing(1, r * 1.62, r * 1.04, '#4c1d95', '#c084fc', '#fae8ff', flap, 'feather');
+                        drawPhantomCloak(r * 1.0, '#f5d0fe', '#7e22ce', '#f0abfc');
+                        drawRoyalCrown(-r * 0.96, r * 1.1, r * 0.68, '#facc15', '#e879f9');
+                        drawOrbRing(r * 1.54, r * 0.44, t * 0.04, '#ffffff', false);
+                        drawFierceEyes(-r * 0.22, r * 0.32, r * 0.26, '#fef08a', 'phantom');
                         for (let s = 0; s < 10; s++) {
                             const a = t * 0.07 + (s * Math.PI * 2) / 10;
-                            drawSparkle(Math.cos(a) * (r + 12), Math.sin(a) * (r + 10), 8.5, s % 2 === 0 ? '#ffffff' : '#e879f9', s);
+                            drawSparkle(Math.cos(a) * (r * 1.48), Math.sin(a) * (r * 1.26), 8, s % 2 ? '#e879f9' : '#ffffff', s);
                         }
                     }
-                    // #91: חרב יהלום מרחפת ⚔️💎
+                    // #91: חרב יהלום מרחפת ⚔️💎 — אביר-חרב מכונף שאוחז בלהב קריסטל אדיר עם ניצב זהב!
                     else if (id === 91) {
-                        ctx.save(); ctx.rotate(aimA + Math.PI / 2);
-                        // להב יהלום דו-גוני תלת-ממדי
-                        draw3DDiamond(0, -r * 0.2, r * 0.34, r * 1.25, '#ffffff', '#67e8f9', '#06b6d4', '#164e63', '#ecfeff');
-                        // ניצב זהב 3D
-                        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
-                        ctx.fillRect(-r * 0.65, r * 0.38, r * 1.3, r * 0.22); ctx.strokeRect(-r * 0.65, r * 0.38, r * 1.3, r * 0.22);
-                        ctx.restore();
-                        drawGlowEyes(-r * 0.04, r * 0.2, r * 0.12, '#fef08a', '#083344');
+                        const flap = Math.sin(t * 0.18) * 0.16;
+                        drawEpicWing(-1, r * 1.48, r * 0.88, '#164e63', '#22d3ee', '#ecfeff', flap, 'dragon');
+                        drawEpicWing(1, r * 1.48, r * 0.88, '#164e63', '#22d3ee', '#ecfeff', flap, 'dragon');
+                        // להב יהלום ענק זוהר מאחורי ובמרכז האביר
+                        draw3DDiamond(0, -r * 0.18, r * 0.34, r * 1.42, '#ffffff', '#67e8f9', '#0891b2', '#083344', '#ecfeff');
+                        // ניצב מכונף מוזהב
+                        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
+                        ctx.beginPath(); ctx.moveTo(-r * 0.95, r * 0.28); ctx.lineTo(0, r * 0.12); ctx.lineTo(r * 0.95, r * 0.28); ctx.lineTo(r * 0.72, r * 0.52); ctx.lineTo(0, r * 0.38); ctx.lineTo(-r * 0.72, r * 0.52); ctx.closePath(); ctx.fill(); ctx.stroke();
+                        drawFierceEyes(-r * 0.2, r * 0.22, r * 0.2, '#fef08a', 'predator');
                         for (let s = 0; s < 6; s++) {
                             const a = t * 0.12 + (s * Math.PI * 2) / 6;
-                            drawSparkle(Math.cos(a) * (r + 9), Math.sin(a) * (r + 9), 7, '#a5f3fc', s);
+                            drawSparkle(Math.cos(a) * (r * 1.38), Math.sin(a) * (r * 1.22), 7, '#a5f3fc', s);
                         }
                     }
-                    // #92: עין סופרנובה 3D 👁️✨
+                    // #92: עין סופרנובה 3D 👁️✨ — עין-סרף קוסמית ענקית מוקפת 8 להבות-כנפיים מוזהבות ואישון גלקסיה!
                     else if (id === 92) {
-                        for (let p = 0; p < 8; p++) {
-                            const a = t * 0.04 + (p * Math.PI * 2) / 8;
-                            ctx.save(); ctx.rotate(a);
-                            draw3DPyramid(0, -r * 0.85, r * 0.22, r * 0.34, '#fef9c3', '#f59e0b', '#92400e', '#ffffff');
-                            ctx.restore();
+                        draw3DStar(0, 0, r * 1.48, r * 0.76, 8, t * 0.04, '#fef9c3', '#ea580c', '#ffffff');
+                        // צורת עין אלמנדית קוסמית
+                        const eg = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.05);
+                        eg.addColorStop(0, '#ffffff'); eg.addColorStop(0.6, '#fef9c3'); eg.addColorStop(1, '#f59e0b');
+                        ctx.fillStyle = eg; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        ctx.moveTo(-r * 1.15, 0); ctx.quadraticCurveTo(0, -r * 0.85, r * 1.15, 0); ctx.quadraticCurveTo(0, r * 0.85, -r * 1.15, 0);
+                        ctx.closePath(); ctx.fill(); ctx.stroke();
+                        // קשתית גלקסיה כחולה-סגולה ואישון חתולי
+                        const ig = ctx.createRadialGradient(0, 0, 2, 0, 0, r * 0.45);
+                        ig.addColorStop(0, '#38bdf8'); ig.addColorStop(0.6, '#1d4ed8'); ig.addColorStop(1, '#312e81');
+                        ctx.fillStyle = ig; ctx.beginPath(); ctx.arc(0, 0, r * 0.44, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = '#020617';
+                        ctx.beginPath(); ctx.ellipse(0, 0, r * 0.12, r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-r * 0.15, -r * 0.14, r * 0.11, 0, Math.PI * 2); ctx.fill();
+                        for (let s = 0; s < 6; s++) {
+                            const a = -t * 0.08 + (s * Math.PI * 2) / 6;
+                            drawSparkle(Math.cos(a) * (r * 1.42), Math.sin(a) * (r * 1.2), 7, '#fef08a', s);
                         }
-                        draw3DDiamond(0, 0, r * 0.95, r * 0.65, '#ffffff', '#fef08a', '#f59e0b', '#78350f', '#ffffff');
-                        ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2); ctx.fill();
-                        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2); ctx.fill();
-                        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-r * 0.1, -r * 0.1, r * 0.09, 0, Math.PI * 2); ctx.fill();
                     }
-                    // #93: פירמידת יהלום עליונה 🔺💎 (3 שכבות מדורגות ב-3D!)
+                    // #93: פירמידת יהלום עליונה 🔺💎 — טיטאן פרעה-טורקיז משוריין עם כנפי חרפושית ופסגת זהב!
                     else if (id === 93) {
-                        draw3DPyramid(0, r * 0.2, r * 1.05, r * 0.8, '#99f6e4', '#14b8a6', '#134e4a', '#ffffff');
-                        draw3DPyramid(0, -r * 0.22, r * 0.72, r * 0.62, '#e0f2fe', '#38bdf8', '#0c4a6e', '#ffffff');
-                        draw3DPyramid(0, -r * 0.68, r * 0.42, r * 0.42, '#fef9c3', '#facc15', '#854d0e', '#ffffff');
-                        drawGlowEyes(r * 0.08, r * 0.25, r * 0.13, '#fef08a', '#042f2e');
+                        drawEpicWing(-1, r * 1.48, r * 0.88, '#134e4a', '#14b8a6', '#fde047', Math.sin(t * 0.1) * 0.1, 'feather');
+                        drawEpicWing(1, r * 1.48, r * 0.88, '#134e4a', '#14b8a6', '#fde047', Math.sin(t * 0.1) * 0.1, 'feather');
+                        drawGolemArmor(r * 0.98, '#99f6e4', '#0d9488', '#042f2e', '#facc15', '#fef08a');
+                        drawRoyalCrown(-r * 0.96, r * 0.98, r * 0.65, '#facc15', '#2dd4bf');
+                        drawFierceEyes(-r * 0.22, r * 0.34, r * 0.25, '#fef08a', 'royal');
                     }
-                    // #94: מלאך קריסטל שקוף 👼✨ (6 כנפיים שקופות + הילת זהב!)
+                    // #94: מלאך קריסטל שקוף 👼✨ — מלאך קרב בעל 6 כנפי נוצה קריסטליות, שריון לבן-תכלת והילת זהב!
                     else if (id === 94) {
-                        const ghostA = 0.42 + 0.34 * (0.5 + 0.5 * Math.sin(t * 0.08));
-                        const flap = Math.sin(t * 0.18) * 0.2;
+                        const ghostA = 0.78 + 0.18 * (0.5 + 0.5 * Math.sin(t * 0.08));
+                        const flap = Math.sin(t * 0.16) * 0.16;
                         ctx.globalAlpha = ghostA;
                         for (let w = 0; w < 3; w++) {
-                            drawCrystalWing(-1, r * (1.45 - w * 0.18), r * (0.95 - w * 0.2), '#ffffff', '#bae6fd', '#38bdf8', flap + (w - 1) * 0.25);
-                            drawCrystalWing(1, r * (1.45 - w * 0.18), r * (0.95 - w * 0.2), '#ffffff', '#bae6fd', '#38bdf8', flap + (w - 1) * 0.25);
+                            const wLen = r * (1.65 - w * 0.18), wH = r * (1.02 - w * 0.2);
+                            const ang = flap + (w - 1) * 0.3;
+                            drawEpicWing(-1, wLen, wH, '#0284c7', '#e0f2fe', '#ffffff', ang, 'feather');
+                            drawEpicWing(1, wLen, wH, '#0284c7', '#e0f2fe', '#ffffff', ang, 'feather');
                         }
-                        ctx.globalAlpha = Math.min(1, ghostA + 0.4);
-                        draw3DDiamond(0, 0, r * 0.46, r * 0.88, '#ffffff', '#e0f2fe', '#38bdf8', '#0369a1', '#fef08a');
-                        // הילת מלאך זהב מעל הראש
+                        ctx.globalAlpha = 1;
+                        drawPhantomCloak(r * 0.86, '#ffffff', '#7dd3fc', '#fef08a');
+                        // הילת מלאך מוזהבת מרחפת
                         ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
-                        ctx.beginPath(); ctx.ellipse(0, -r * 0.98, r * 0.48, r * 0.16, 0, 0, Math.PI * 2); ctx.stroke();
-                        drawGlowEyes(-r * 0.12, r * 0.18, r * 0.12, '#fef08a', null);
+                        ctx.beginPath(); ctx.ellipse(0, -r * 1.08, r * 0.58, r * 0.18, 0, 0, Math.PI * 2); ctx.stroke();
+                        drawFierceEyes(-r * 0.22, r * 0.26, r * 0.22, '#fef08a', 'royal');
+                        for (let s = 0; s < 6; s++) {
+                            const a = t * 0.08 + (s * Math.PI * 2) / 6;
+                            drawSparkle(Math.cos(a) * (r * 1.45), Math.sin(a) * (r * 1.22), 7, '#fef08a', s);
+                        }
                     }
-                    // #95: סרף היהלום האינסופי ⚔️👑 (בוס - כנפי קריסטל + 6 חרבות מרחפות!)
+                    // #95: סרף היהלום האינסופי ⚔️👑 (בוס) — סרף עליון עם 4 כנפי ספיר, 6 חרבות אור מרחפות וכתר!
                     else if (id === 95) {
-                        const flap = Math.sin(t * 0.15) * 0.18;
-                        ctx.save(); ctx.globalAlpha = 0.72;
-                        drawCrystalWing(-1, r * 1.48, r * 1.05, '#e0f2fe', '#0284c7', '#ffffff', flap);
-                        drawCrystalWing(1, r * 1.48, r * 1.05, '#e0f2fe', '#0284c7', '#ffffff', flap);
-                        ctx.restore();
+                        const flap = Math.sin(t * 0.14) * 0.16;
+                        drawEpicWing(-1, r * 1.7, r * 1.1, '#0369a1', '#7dd3fc', '#ffffff', flap - 0.12, 'feather');
+                        drawEpicWing(1, r * 1.7, r * 1.1, '#0369a1', '#7dd3fc', '#ffffff', flap - 0.12, 'feather');
+                        drawEpicWing(-1, r * 1.32, r * 0.68, '#1e3a8a', '#38bdf8', '#fef08a', -flap + 0.26, 'feather');
+                        drawEpicWing(1, r * 1.32, r * 0.68, '#1e3a8a', '#38bdf8', '#fef08a', -flap + 0.26, 'feather');
                         for (let k = 0; k < 6; k++) {
                             const a = t * 0.06 + (k * Math.PI * 2) / 6;
-                            ctx.save(); ctx.translate(Math.cos(a) * (r * 0.98), Math.sin(a) * (r * 0.82)); ctx.rotate(a + Math.PI / 2);
-                            draw3DDiamond(0, 0, r * 0.12, r * 0.34, '#ffffff', '#38bdf8', '#0284c7', '#0c4a6e', '#fef08a');
+                            ctx.save(); ctx.translate(Math.cos(a) * (r * 1.24), Math.sin(a) * (r * 0.96)); ctx.rotate(a + Math.PI / 2);
+                            draw3DDiamond(0, 0, r * 0.1, r * 0.34, '#ffffff', '#38bdf8', '#0284c7', '#0c4a6e', '#fef08a');
                             ctx.restore();
                         }
-                        draw3DDiamond(0, 0, r * 0.76, r * 1.02, '#ffffff', '#7dd3fc', '#0284c7', '#082f49', '#fef08a');
-                        draw3DStar(0, -r * 0.98, r * 0.34, r * 0.15, 5, 0, '#fef9c3', '#f59e0b', '#ffffff');
-                        drawGlowEyes(-r * 0.06, r * 0.24, r * 0.14, '#fef08a', '#0c4a6e');
+                        drawGolemArmor(r * 0.92, '#ffffff', '#38bdf8', '#082f49', '#fef08a', '#fef08a');
+                        drawRoyalCrown(-r * 0.94, r * 1.12, r * 0.7, '#facc15', '#38bdf8');
+                        drawFierceEyes(-r * 0.2, r * 0.32, r * 0.26, '#fef08a', 'royal');
                         for (let s = 0; s < 10; s++) {
                             const a = -t * 0.08 + (s * Math.PI * 2) / 10;
-                            drawSparkle(Math.cos(a) * (r + 13), Math.sin(a) * (r + 11), 8.5, s % 2 === 0 ? '#ffffff' : '#38bdf8', s);
+                            drawSparkle(Math.cos(a) * (r * 1.5), Math.sin(a) * (r * 1.28), 8.5, s % 2 ? '#38bdf8' : '#ffffff', s);
                         }
                     }
-                    // #96: טבעת אינסוף מרחפת ♾️✨
+                    // #96: טבעת אינסוף מרחפת ♾️✨ — שומר אינסוף עם לולאת אינסוף מוזהבת-טורקיז ענקית וקרני אנרגיה!
                     else if (id === 96) {
-                        ctx.strokeStyle = '#0891b2'; ctx.lineWidth = 10;
+                        // סמל אינסוף (∞) ענק מואר מאחורי היצור
+                        ctx.save();
+                        ctx.strokeStyle = '#0891b2'; ctx.lineWidth = Math.max(7, r * 0.32);
                         ctx.beginPath();
                         for (let i = 0; i <= 40; i++) {
                             const th = (i / 40) * Math.PI * 2;
-                            const ix = Math.sin(th) * r * 1.12;
-                            const iy = Math.sin(th) * Math.cos(th) * r * 0.95;
+                            const ix = Math.sin(th) * r * 1.48;
+                            const iy = Math.sin(th) * Math.cos(th) * r * 1.12;
                             if (i === 0) ctx.moveTo(ix, iy); else ctx.lineTo(ix, iy);
                         }
                         ctx.stroke();
-                        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 4; ctx.stroke();
-                        draw3DDiamond(0, 0, r * 0.42, r * 0.42, '#ffffff', '#22d3ee', '#0891b2', '#164e63', '#ffffff');
-                        drawGlowEyes(-r * 0.04, r * 0.18, r * 0.12, '#ffffff', '#083344');
+                        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = Math.max(3, r * 0.12); ctx.stroke();
+                        ctx.restore();
+                        drawCurvedHorns(-r * 0.65, r * 0.32, r * 0.56, '#fef08a', '#22d3ee');
+                        drawSculptedCrest(r * 0.82, '#cffafe', '#06b6d4', '#083344', '#fef08a');
+                        drawFierceEyes(-r * 0.12, r * 0.28, r * 0.23, '#fef08a', 'predator');
                         for (let s = 0; s < 7; s++) {
                             const a = t * 0.1 + (s * Math.PI * 2) / 7;
-                            drawSparkle(Math.cos(a) * (r + 9), Math.sin(a) * (r + 8), 7, '#fef08a', s);
+                            drawSparkle(Math.cos(a) * (r * 1.45), Math.sin(a) * (r * 1.15), 7, '#fef08a', s);
                         }
                     }
-                    // #97: כוכב קווזאר מנצנץ 🌟⚡ (כוכב 12-קודקודים 3D!)
+                    // #97: כוכב קווזאר מנצנץ 🌟⚡ — ריבון-קווזאר עם הילת 12 קרניים, סילוני אור קוטביים וכתר שמש!
                     else if (id === 97) {
-                        draw3DStar(0, 0, r * 1.25, r * 0.56, 12, t * 0.05, '#fef9c3', '#eab308', '#ffffff');
-                        draw3DStar(0, 0, r * 0.72, r * 0.34, 6, -t * 0.08, '#ffffff', '#38bdf8', '#fef08a');
-                        drawGlowEyes(-r * 0.04, r * 0.22, r * 0.13, '#ffffff', '#713f12');
+                        // סילוני קווזאר אנכיים זוהרים
+                        const jg = ctx.createLinearGradient(0, -r * 1.55, 0, r * 1.55);
+                        jg.addColorStop(0, 'rgba(56, 189, 248, 0)'); jg.addColorStop(0.5, 'rgba(254, 240, 138, 0.85)'); jg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                        ctx.fillStyle = jg; ctx.fillRect(-r * 0.16, -r * 1.55, r * 0.32, r * 3.1);
+                        draw3DStar(0, 0, r * 1.46, r * 0.72, 12, t * 0.04, '#fef9c3', '#eab308', '#ffffff');
+                        drawSculptedCrest(r * 0.86, '#ffffff', '#facc15', '#854d0e', '#ffffff');
+                        drawRoyalCrown(-r * 0.86, r * 0.9, r * 0.54, '#fde047', '#38bdf8');
+                        drawFierceEyes(-r * 0.14, r * 0.3, r * 0.24, '#38bdf8', 'royal');
                         for (let s = 0; s < 8; s++) {
                             const a = -t * 0.1 + (s * Math.PI * 2) / 8;
-                            drawSparkle(Math.cos(a) * (r + 11), Math.sin(a) * (r + 11), 8, '#ffffff', s);
+                            drawSparkle(Math.cos(a) * (r * 1.48), Math.sin(a) * (r * 1.25), 7.5, '#ffffff', s);
                         }
                     }
-                    // #98: טיטאן הטסרקט השקוף 🧊🌌 (היפר-קובייה 4D שקופה!)
+                    // #98: טיטאן הטסרקט השקוף 🧊🌌 — קולוסוס-4D סגול שקוף עם מגני היפר-קובייה וליבת כוכב!
                     else if (id === 98) {
-                        const ghostA = 0.36 + 0.32 * (0.5 + 0.5 * Math.sin(t * 0.07));
-                        ctx.save(); ctx.globalAlpha = ghostA;
-                        draw3DCube(0, 0, r * 1.08, '#ddd6fe', '#7c3aed', '#2e1065', '#c4b5fd');
-                        ctx.restore();
-                        draw3DCube(0, 0, r * 0.64, '#e0f2fe', '#38bdf8', '#0369a1', '#ffffff');
-                        draw3DStar(0, 0, r * 0.42, r * 0.18, 6, t * 0.07, '#ffffff', '#facc15', '#ffffff');
-                        drawGlowEyes(-r * 0.05, r * 0.24, r * 0.13, '#fef08a', '#2e1065');
-                    }
-                    // #99: דרקון אור-הכוכבים השקוף 🐉✨ (חצי-שקוף + כנפי דרקון קריסטל + קרניים!)
-                    else if (id === 99) {
-                        const ghostA = 0.4 + 0.36 * (0.5 + 0.5 * Math.sin(t * 0.09));
-                        const flap = Math.sin(t * 0.2) * 0.24;
+                        const ghostA = 0.74 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.07));
                         ctx.globalAlpha = ghostA;
-                        drawCrystalWing(-1, r * 1.55, r * 1.08, '#fae8ff', '#a855f7', '#ffffff', flap);
-                        drawCrystalWing(1, r * 1.55, r * 1.08, '#fae8ff', '#a855f7', '#ffffff', flap);
-                        // קרני דרקון מוזהבות
-                        draw3DPyramid(-r * 0.38, -r * 0.85, r * 0.2, r * 0.48, '#fef9c3', '#f59e0b', '#92400e', '#ffffff');
-                        draw3DPyramid(r * 0.38, -r * 0.85, r * 0.2, r * 0.48, '#fef9c3', '#f59e0b', '#92400e', '#ffffff');
-                        ctx.globalAlpha = Math.min(1, ghostA + 0.4);
-                        draw3DDiamond(0, 0, r * 0.72, r * 0.98, '#ffffff', '#f0abfc', '#9333ea', '#3b0764', '#fef08a');
-                        drawGlowEyes(-r * 0.1, r * 0.24, r * 0.15, '#fef08a', '#581c87');
+                        draw3DCube(-r * 1.18, -r * 0.12, r * 0.42, '#e0f2fe', '#38bdf8', '#1e1b4b', '#ffffff');
+                        draw3DCube(r * 1.18, -r * 0.12, r * 0.42, '#e0f2fe', '#38bdf8', '#1e1b4b', '#ffffff');
+                        drawGolemArmor(r * 1.0, '#ddd6fe', '#7c3aed', '#1e1b4b', '#38bdf8', '#fef08a');
+                        drawCurvedHorns(-r * 0.84, r * 0.44, r * 0.64, '#a5f3fc', '#7c3aed');
+                        ctx.globalAlpha = 1;
+                        drawFierceEyes(-r * 0.22, r * 0.36, r * 0.25, '#38bdf8', 'visor');
+                        for (let s = 0; s < 7; s++) {
+                            const a = t * 0.07 + (s * Math.PI * 2) / 7;
+                            drawSparkle(Math.cos(a) * (r * 1.42), Math.sin(a) * (r * 1.2), 7.5, s % 2 ? '#38bdf8' : '#f0abfc', s);
+                        }
+                    }
+                    // #99: דרקון אור-הכוכבים השקוף 🐉✨ — דרקון כוכבים אגדי עם כנפי דרקון ענקיות, קרני זהב ומלתעות!
+                    else if (id === 99) {
+                        const ghostA = 0.78 + 0.18 * (0.5 + 0.5 * Math.sin(t * 0.09));
+                        const flap = Math.sin(t * 0.18) * 0.2;
+                        ctx.globalAlpha = ghostA;
+                        drawEpicWing(-1, r * 1.72, r * 1.16, '#581c87', '#d946ef', '#fae8ff', flap, 'dragon');
+                        drawEpicWing(1, r * 1.72, r * 1.16, '#581c87', '#d946ef', '#fae8ff', flap, 'dragon');
+                        ctx.globalAlpha = 1;
+                        drawCurvedHorns(-r * 0.76, r * 0.38, r * 0.85, '#fef9c3', '#f59e0b');
+                        // ראש דרקון משוריין בסגול-גלקסיה
+                        drawSculptedCrest(r * 0.94, '#fae8ff', '#a855f7', '#3b0764', '#fde047');
+                        // מלתעות וניבי דרקון בוהקים
+                        ctx.fillStyle = '#4a044e'; ctx.beginPath(); ctx.arc(0, r * 0.34, r * 0.42, 0, Math.PI); ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        for (let fx of [-0.3, -0.1, 0.1, 0.3]) {
+                            ctx.beginPath(); ctx.moveTo(r * (fx - 0.08), r * 0.34); ctx.lineTo(r * fx, r * (Math.abs(fx) > 0.2 ? 0.7 : 0.56)); ctx.lineTo(r * (fx + 0.08), r * 0.34); ctx.closePath(); ctx.fill();
+                        }
+                        drawFierceEyes(-r * 0.16, r * 0.34, r * 0.26, '#fef08a', 'predator');
                         for (let s = 0; s < 8; s++) {
                             const a = t * 0.1 + (s * Math.PI * 2) / 8;
-                            drawSparkle(Math.cos(a) * (r + 12), Math.sin(a) * (r + 10), 8, s % 2 === 0 ? '#ffffff' : '#f0abfc', s);
+                            drawSparkle(Math.cos(a) * (r * 1.5), Math.sin(a) * (r * 1.26), 8, s % 2 ? '#f0abfc' : '#ffffff', s);
                         }
                     }
-                    // #100: אלוהי האינסוף והגלקסיות 👑🌌✨ (בוס גל 100 האולטימטיבי — 42,000 חיים ו-21 יריות!)
+                    // #100: אלוהי האינסוף והגלקסיות 👑🌌✨ (בוס גל 100 — 42,000 חיים ו-21 יריות!)
                     else if (id === 100) {
-                        const flap = Math.sin(t * 0.12) * 0.18;
-                        // 6 כנפי נבולה קריסטליות חצי-שקופות ענקיות
-                        ctx.save(); ctx.globalAlpha = 0.48 + 0.22 * Math.sin(t * 0.08);
-                        for (let w = 0; w < 3; w++) {
-                            const wCol = w === 0 ? '#38bdf8' : (w === 1 ? '#f472b6' : '#fef08a');
-                            drawCrystalWing(-1, r * (1.55 - w * 0.15), r * (1.1 - w * 0.22), '#ffffff', wCol, '#fef08a', flap + (w - 1) * 0.28);
-                            drawCrystalWing(1, r * (1.55 - w * 0.15), r * (1.1 - w * 0.22), '#ffffff', wCol, '#fef08a', flap + (w - 1) * 0.28);
+                        const flap = Math.sin(t * 0.11) * 0.15;
+                        // מנדלת גלקסיה 12-קודקודים וטבעות קוסמיות אחוריות
+                        draw3DStar(0, 0, r * 1.48, r * 0.74, 12, t * 0.03, '#fef9c3', '#d97706', '#ffffff');
+                        drawOrbRing(r * 1.58, r * 0.46, t * 0.04, '#38bdf8', true);
+                        drawOrbRing(r * 1.48, r * 0.42, -t * 0.045 + 0.9, '#f472b6', true);
+
+                        // 6 כנפי אלוהות עצומות בצבעי ספיר, מג'נטה וזהב!
+                        drawEpicWing(-1, r * 1.75, r * 1.18, '#0284c7', '#38bdf8', '#ffffff', flap - 0.28, 'feather');
+                        drawEpicWing(1, r * 1.75, r * 1.18, '#0284c7', '#38bdf8', '#ffffff', flap - 0.28, 'feather');
+                        drawEpicWing(-1, r * 1.62, r * 0.96, '#be185d', '#f472b6', '#fef08a', flap, 'dragon');
+                        drawEpicWing(1, r * 1.62, r * 0.96, '#be185d', '#f472b6', '#fef08a', flap, 'dragon');
+                        drawEpicWing(-1, r * 1.38, r * 0.72, '#b45309', '#facc15', '#ffffff', -flap + 0.3, 'feather');
+                        drawEpicWing(1, r * 1.38, r * 0.72, '#b45309', '#facc15', '#ffffff', -flap + 0.3, 'feather');
+
+                        // שריון אלוהי בזהב ואובסידיאן-גלקסיה + לב-כוכב זוהר בחזה
+                        drawGolemArmor(r * 0.94, '#fef9c3', '#eab308', '#1e1b4b', '#ffffff', '#38bdf8');
+                        // קרני אל מעוקלות + כתר האינסוף העליון!
+                        drawCurvedHorns(-r * 0.78, r * 0.46, r * 0.68, '#ffffff', '#f59e0b');
+                        drawRoyalCrown(-r * 0.96, r * 1.24, r * 0.78, '#ffd700', '#e879f9');
+
+                        // טבעת גלקסיה קדמית
+                        drawOrbRing(r * 1.58, r * 0.46, t * 0.04, '#fef08a', false);
+
+                        // עיני אלוהות בוערות בטורקיז-זהב
+                        drawFierceEyes(-r * 0.2, r * 0.34, r * 0.27, '#38bdf8', 'royal');
+
+                        // 6 שרידי קריסטל וקוביות 3D מרחפים סביב בוס גל 100
+                        const orbitCols = ['#38bdf8', '#f472b6', '#4ade80', '#c084fc', '#fde047', '#fb923c'];
+                        for (let k = 0; k < 6; k++) {
+                            const a = -t * 0.05 + (k * Math.PI * 2) / 6;
+                            const ox = Math.cos(a) * (r * 1.28), oy = Math.sin(a) * (r * 1.0);
+                            if (k % 2 === 0) draw3DCube(ox, oy, r * 0.16, '#ffffff', orbitCols[k], '#1e1b4b', '#fef08a');
+                            else draw3DDiamond(ox, oy, r * 0.15, r * 0.24, '#ffffff', orbitCols[k], '#7e22ce', '#312e81', '#ffffff');
                         }
-                        ctx.restore();
-
-                        // כוכב 12-קודקודים זהב-גלקסיה ענק מסתובב מאחור
-                        draw3DStar(0, 0, r * 1.25, r * 0.62, 12, t * 0.035, '#fef9c3', '#d97706', '#ffffff');
-
-                        // 8 קוביות ויהלומים תלת-ממדיים מרחפים סביב האל
-                        const orbitCols = ['#38bdf8', '#f472b6', '#4ade80', '#c084fc'];
-                        for (let k = 0; k < 8; k++) {
-                            const a = -t * 0.05 + (k * Math.PI * 2) / 8;
-                            const ox = Math.cos(a) * (r * 1.05);
-                            const oy = Math.sin(a) * (r * 0.82);
-                            if (k % 2 === 0) {
-                                draw3DCube(ox, oy, r * 0.2, '#ffffff', orbitCols[k % 4], '#1e1b4b', '#fef08a');
-                            } else {
-                                draw3DDiamond(ox, oy, r * 0.18, r * 0.26, '#ffffff', orbitCols[k % 4], '#7e22ce', '#312e81', '#ffffff');
-                            }
-                        }
-
-                        // ליבת יהלום-כתר תלת-ממדית מלכותית
-                        draw3DDiamond(0, 0, r * 0.72, r * 0.94, '#ffffff', '#fef08a', '#f59e0b', '#78350f', '#ffffff');
-                        draw3DStar(0, -r * 1.02, r * 0.42, r * 0.18, 5, Math.sin(t * 0.06) * 0.12, '#ffffff', '#eab308', '#fef08a');
-                        drawGlowEyes(-r * 0.06, r * 0.24, r * 0.15, '#ffffff', '#0284c7');
 
                         // 16 נצנצי קשת מנצנצים מסביב לבוס גל 100!
                         const cols100 = ['#ffffff', '#fef08a', '#38bdf8', '#f472b6', '#4ade80', '#c084fc', '#fb923c'];
                         for (let s = 0; s < 16; s++) {
-                            const a = t * 0.09 + (s * Math.PI * 2) / 16;
-                            drawSparkle(Math.cos(a) * (r + 14), Math.sin(a) * (r + 12), 9.5, cols100[s % cols100.length], s * 0.6);
+                            const a = t * 0.08 + (s * Math.PI * 2) / 16;
+                            drawSparkle(Math.cos(a) * (r * 1.56), Math.sin(a) * (r * 1.32), 9, cols100[s % cols100.length], s * 0.6);
                         }
                     }
                 }
@@ -20277,11 +20486,11 @@ function renderMonsterPreview(targetCanvas, species, animFrame = 42) {
         previewMonster.x = 0;
         previewMonster.y = 0;
 
-        // התאמת קנה מידה אוטומטית כך שגם סליים קטן וגם בוס ענק עם כנפיים ייכנסו בשלמותם
+        // התאמת קנה מידה חכמה כך שכל 100 המפלצות ייראו גדולות, חדות ומרשימות במדריך בלי להיחתך!
         const isWingedSpecial = (species.id === 29 || species.id === 36 || species.id === 46 || species.id === 49);
-        const visualFactor = (species.id >= 81 || species.type === 'boss') ? 2.55 : (isWingedSpecial ? 2.35 : (species.id >= 51 ? 2.15 : 1.72));
-        const targetExtent = Math.min(w, h) * 0.44;
-        const scale = Math.min(1.85, Math.max(0.45, targetExtent / Math.max(12, species.radius * visualFactor)));
+        const visualFactor = (species.type === 'boss' && species.id >= 51) ? 2.02 : (species.id >= 51 || isWingedSpecial ? 1.92 : 1.70);
+        const targetExtent = Math.min(w, h) * 0.46;
+        const scale = Math.min(1.9, Math.max(0.42, targetExtent / Math.max(12, species.radius * visualFactor)));
 
         pCtx.save();
         pCtx.translate(w / 2, h / 2);
