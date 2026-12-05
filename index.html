@@ -1831,6 +1831,300 @@
             font-weight: bold;
             cursor: pointer;
         }
+
+        /* =============================================================
+           MONSTER GUIDE (מדריך מפלצות - 100 סוגי מפלצות)
+        ============================================================= */
+        #monster-guide-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.88);
+            backdrop-filter: blur(8px);
+            z-index: 950;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            direction: rtl;
+        }
+        #monster-guide-modal.hidden {
+            display: none !important;
+        }
+        .mg-panel {
+            width: 96%;
+            max-width: 1120px;
+            max-height: 92vh;
+            background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+            border: 2px solid #38bdf8;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.35), 0 0 80px rgba(168, 85, 247, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            color: #f8fafc;
+        }
+        .mg-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 20px;
+            background: rgba(15, 23, 42, 0.85);
+            border-bottom: 1.5px solid rgba(56, 189, 248, 0.35);
+            flex-wrap: wrap;
+        }
+        .mg-title {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #38bdf8, #c084fc, #facc15);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .mg-controls {
+            padding: 12px 18px;
+            background: rgba(15, 23, 42, 0.6);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .mg-search-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        #mg-search-input {
+            flex: 1;
+            min-width: 220px;
+            padding: 9px 14px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            background: rgba(15, 23, 42, 0.9);
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            direction: rtl;
+        }
+        #mg-search-input:focus {
+            border-color: #facc15;
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.3);
+        }
+        .mg-filters {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .mg-filter-btn {
+            padding: 5px 12px;
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(30, 41, 59, 0.8);
+            color: #cbd5e1;
+            font-size: 12.5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .mg-filter-btn:hover {
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+        .mg-filter-btn.active {
+            background: linear-gradient(135deg, #0284c7, #7c3aed);
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+        }
+        .mg-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 18px;
+        }
+        .mg-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+            gap: 12px;
+        }
+        .mg-card {
+            background: linear-gradient(170deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+            border: 1.5px solid rgba(148, 163, 184, 0.25);
+            border-radius: 14px;
+            padding: 10px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            cursor: pointer;
+            transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+            position: relative;
+        }
+        .mg-card:hover {
+            transform: translateY(-3px);
+            border-color: #38bdf8;
+            box-shadow: 0 8px 22px rgba(56, 189, 248, 0.25);
+        }
+        .mg-card.is-boss {
+            border-color: rgba(250, 204, 21, 0.55);
+            background: linear-gradient(170deg, rgba(69, 26, 3, 0.5), rgba(15, 23, 42, 0.96));
+        }
+        .mg-card.is-boss:hover {
+            border-color: #facc15;
+            box-shadow: 0 8px 24px rgba(250, 204, 21, 0.35);
+        }
+        .mg-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+        }
+        .mg-wave-badge {
+            background: rgba(56, 189, 248, 0.2);
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            color: #7dd3fc;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .mg-type-badge {
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 11px;
+            background: rgba(148, 163, 184, 0.18);
+            color: #e2e8f0;
+        }
+        .mg-preview-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, rgba(30, 41, 59, 0.85) 0%, rgba(2, 6, 23, 0.85) 100%);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            height: 102px;
+            overflow: hidden;
+        }
+        .mg-card-name {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #f8fafc;
+            text-align: center;
+            line-height: 1.25;
+            min-height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mg-stats-mini {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            font-size: 11.5px;
+        }
+        .mg-stat-pill {
+            background: rgba(15, 23, 42, 0.82);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 8px;
+            padding: 4px 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 4px;
+        }
+        .mg-stat-pill.full-row {
+            grid-column: 1 / -1;
+        }
+        .mg-stat-label {
+            color: #94a3b8;
+            font-size: 11px;
+        }
+        .mg-stat-val {
+            font-weight: 800;
+            color: #f8fafc;
+        }
+        /* Spotlight detail view */
+        .mg-spotlight {
+            background: linear-gradient(155deg, rgba(30, 27, 75, 0.94), rgba(15, 23, 42, 0.98));
+            border: 2px solid #a855f7;
+            border-radius: 18px;
+            padding: 18px 20px;
+            box-shadow: 0 0 32px rgba(168, 85, 247, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .mg-spotlight.hidden {
+            display: none !important;
+        }
+        .mg-spot-main {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .mg-spot-canvas-box {
+            flex: 0 0 190px;
+            height: 190px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(2, 6, 23, 0.92) 78%);
+            border: 2px solid rgba(56, 189, 248, 0.45);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+        .mg-spot-info {
+            flex: 1;
+            min-width: 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .mg-spot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            gap: 8px;
+        }
+        .mg-spot-stat {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+        .mg-spot-stat-title {
+            font-size: 11.5px;
+            color: #94a3b8;
+            margin-bottom: 2px;
+        }
+        .mg-spot-stat-value {
+            font-size: 15px;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+        .mg-trait-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .mg-trait-tag {
+            background: rgba(168, 85, 247, 0.22);
+            border: 1px solid rgba(192, 132, 252, 0.45);
+            color: #e9d5ff;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 14px;
+        }
+        .mg-spot-nav {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-top: 1px solid rgba(148, 163, 184, 0.2);
+            padding-top: 12px;
+        }
     </style>
 </head>
 <body>
@@ -1889,6 +2183,9 @@
                 <button id="open-test-modal-btn" class="btn" style="padding: 13px 22px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); cursor: pointer;">
                     🧪 בדיקת משחק
                 </button>
+                <button id="open-monster-guide-btn" class="btn" style="padding: 13px 22px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #0284c7, #06b6d4); border: 1.5px solid #67e8f9; box-shadow: 0 0 18px rgba(6, 182, 212, 0.45); cursor: pointer;">
+                    📖 מדריך מפלצות (100)
+                </button>
             </div>
             <!-- כפתור פתיחת משחק חדש / ניהול עולמות מתחת לבדיקת משחק -->
             <div style="margin-top: 4px; text-align: center;">
@@ -1900,7 +2197,7 @@
                 </div>
             </div>
             <div id="start-screen-beaten-badge" style="font-size: 13.5px; font-weight: bold; color: #4ade80; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(74, 222, 128, 0.35); padding: 5px 16px; border-radius: 20px; box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);">
-                🏆 שלבים שניצחת: <span id="start-screen-beaten-count">0</span> / 50
+                🏆 שלבים שניצחת: <span id="start-screen-beaten-count">0</span> / 100
             </div>
         </div>
     </div>
@@ -2535,6 +2832,71 @@
             </div>
         </div>
     </div>
+
+    <!-- מדריך מפלצות אינטראקטיבי (100 מפלצות עם תצוגה חיה וכל הנתונים) -->
+    <div id="monster-guide-modal" class="hidden">
+        <div class="mg-panel">
+            <div class="mg-header">
+                <div>
+                    <h2 class="mg-title">📖 מדריך המפלצות המלא (100 סוגי מפלצות)</h2>
+                    <div id="mg-subtitle" style="font-size: 12.5px; color: #94a3b8; margin-top: 2px;">לחץ על כל מפלצת כדי לראות תצוגה מוגדלת מונפשת ואת כל הפרטים המלאים שלה!</div>
+                </div>
+                <button id="close-monster-guide-btn" class="btn" style="padding: 8px 18px; font-size: 14px; font-weight: bold; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1.5px solid #f87171; cursor: pointer;">
+                    ✖️ סגור
+                </button>
+            </div>
+
+            <div class="mg-controls">
+                <div class="mg-search-row">
+                    <input type="text" id="mg-search-input" placeholder="🔍 חפש מפלצת לפי שם או מספר גל (למשל: דרקון, בוס, 100, רוח)...">
+                    <span id="mg-count-badge" style="font-size: 13px; font-weight: bold; color: #38bdf8; white-space: nowrap;">מציג 100 / 100</span>
+                </div>
+                <div class="mg-filters" id="mg-filters-bar">
+                    <button class="mg-filter-btn active" data-mg-filter="all">🌐 הכל (100)</button>
+                    <button class="mg-filter-btn" data-mg-filter="boss">👑 בוסים</button>
+                    <button class="mg-filter-btn" data-mg-filter="shooter">🎯 יורות</button>
+                    <button class="mg-filter-btn" data-mg-filter="fast">⚡ מהירות (4.5+)</button>
+                    <button class="mg-filter-btn" data-mg-filter="tank">🛡️ טנקים</button>
+                    <button class="mg-filter-btn" data-mg-filter="ghost">👻 רוחות / שקופות</button>
+                    <button class="mg-filter-btn" data-mg-filter="new51">✨ גלים 51–100 (3D)</button>
+                </div>
+            </div>
+
+            <div class="mg-body" id="mg-body-scroll">
+                <!-- תצוגה מוגדלת מונפשת של מפלצת נבחרת -->
+                <div id="mg-spotlight" class="mg-spotlight hidden">
+                    <div class="mg-spot-main">
+                        <div class="mg-spot-canvas-box">
+                            <canvas id="mg-spot-canvas" width="180" height="180"></canvas>
+                        </div>
+                        <div class="mg-spot-info">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <span id="mg-spot-wave" class="mg-wave-badge" style="font-size: 13px;">גל 1</span>
+                                <span id="mg-spot-type" class="mg-type-badge" style="font-size: 12.5px;">סוג</span>
+                                <span id="mg-spot-biome" style="font-size: 12.5px; color: #a5f3fc; font-weight: bold;">אזור</span>
+                            </div>
+                            <h3 id="mg-spot-name" style="margin: 0; font-size: 22px; color: #facc15; text-shadow: 0 0 12px rgba(250, 204, 21, 0.35);">שם המפלצת</h3>
+                            <div id="mg-spot-traits" class="mg-trait-tags"></div>
+                            <div id="mg-spot-stats" class="mg-spot-grid"></div>
+                        </div>
+                    </div>
+                    <div class="mg-spot-nav">
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button id="mg-spot-prev-btn" class="btn" style="padding: 7px 14px; font-size: 13px; background: #1e293b; border: 1px solid #38bdf8; cursor: pointer;">▶️ מפלצת קודמת</button>
+                            <button id="mg-spot-next-btn" class="btn" style="padding: 7px 14px; font-size: 13px; background: #1e293b; border: 1px solid #38bdf8; cursor: pointer;">מפלצת הבאה ◀️</button>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button id="mg-spot-fight-btn" class="btn" style="padding: 7px 16px; font-size: 13px; font-weight: bold; background: linear-gradient(135deg, #10b981, #059669); border: 1.5px solid #34d399; cursor: pointer;">🚀 נסה להילחם בה (בדיקה)</button>
+                            <button id="mg-spot-back-btn" class="btn" style="padding: 7px 16px; font-size: 13px; background: #334155; border: 1px solid #64748b; cursor: pointer;">📋 חזרה לכל המפלצות</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- גלריית כל המפלצות -->
+                <div id="mg-grid" class="mg-grid"></div>
+            </div>
+        </div>
+    </div>
     </div> <!-- end canvas-wrapper -->
 
     <!-- לוח בקרה ומדדים תחתון - כל המדדים, הג'ויסטיק, כפתורי ההקפאה והיכולות ממוקמים כאן מתחת ללוח המשחק -->
@@ -2620,11 +2982,12 @@
                 </div>
 
                 <div class="deck-stat-item">
-                    <div id="monster-tracker">סוגים: <span id="discovered-types">0</span>/100</div>
+                    <div id="monster-tracker" style="cursor: pointer;" title="לחץ לפתיחת מדריך המפלצות המלא!">סוגים: <span id="discovered-types">0</span>/100</div>
                 </div>
 
                 <div class="deck-buttons-wrap">
                     <button id="hud-pause-btn" class="hud-action-btn" title="הקפאת / המשך משחק (רווח / מגע)" style="background: rgba(245, 158, 11, 0.25); border: 1.5px solid #f59e0b; color: #fbbf24; cursor: pointer;">⏸️ הקפאה</button>
+                    <button id="hud-guide-btn" class="hud-action-btn" title="פתיחת מדריך המפלצות המלא (100 מפלצות)" style="background: rgba(6, 182, 212, 0.22); border: 1.5px solid #22d3ee; color: #67e8f9; cursor: pointer;">📖 מדריך</button>
                     <button id="hud-home-btn" class="hud-action-btn" title="חזרה למסך הבית ולשינוי הגדרות" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #38bdf8; color: #38bdf8;">🏠 בית</button>
                     <button id="in-game-wave-btn" class="hud-action-btn">⏩ גל</button>
                     <button id="toggle-chat-btn" class="hud-action-btn">💬 צ'אט</button>
@@ -3194,7 +3557,7 @@ const sfx = new SoundEffects();
    GAME STATE & ENGINE
 ------------------------------------------------------------- */
 const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d');
 
 // אופטימיזציית ביצועים דינמית: כשיש הרבה מפלצות/יריות על הלוח, מכבה אוטומטית shadowBlur כבד כדי לשמור על 60 FPS חלק!
 let perfFastDrawMode = false;
@@ -4255,6 +4618,11 @@ function updateScoreMultiplierPreview() {
 }
 
 /* Player Upgrades */
+function getXpToNextForLevel(lvl) {
+    // יותר קשה לעבור דרגה (מתחיל מ-160 XP במקום 25 XP), אבל עם מכפיל 1.118 (במקום 1.18) כך שדרגה 100 באמת אפשרית להשגה!
+    return Math.max(1, Math.floor(160 * Math.pow(1.118, Math.max(0, lvl || 0))));
+}
+
 let upgrades = {
     fireDelay: 18,       // frames between arrow shots
     bonusShotsPerSec: 0, // תוספת קבועה של +3 יריות/שנייה בכל קנייה של קשת מהירה
@@ -4268,7 +4636,7 @@ let upgrades = {
     hp: 100,
     xp: 0,
     level: 0,
-    xpToNext: 20, // קל יותר לעבור דרגה - 20 XP התחלתי + קצב 1.11x!
+    xpToNext: getXpToNextForLevel(0), // קשה יותר לעלות דרגה (160 XP התחלתי), אך מאפשר להגיע לדרגה 100!
     luck: 0,             // שדרוג מזל (סיכוי של שליש להפיל עוד עיגול ניקוד)
     arrowsLeft: 100,     // מלאי חצים מוגבל התחלתי (100)
     infinitePierce: false,
@@ -8236,7 +8604,8 @@ function getLuckChanceText(level) {
 }
 
 class Monster {
-    constructor(species) {
+    constructor(species, isPreview = false) {
+        this.isPreview = isPreview;
         this.species = species;
         this.maxHp = Math.max(1, Math.round(species.hp * monsterHpMultiplierSetting));
         this.hp = this.maxHp;
@@ -8271,8 +8640,10 @@ class Monster {
             this.y = Math.random() < 0.5 ? -30 : canvas.height + 30;
         }
 
-        discoveredSpeciesIds.add(species.id);
-        if (discoveredTypesEl) discoveredTypesEl.innerText = discoveredSpeciesIds.size;
+        if (!isPreview) {
+            discoveredSpeciesIds.add(species.id);
+            if (discoveredTypesEl) discoveredTypesEl.innerText = discoveredSpeciesIds.size;
+        }
     }
 
     update() {
@@ -11146,6 +11517,11 @@ class Monster {
         };
 
         drawBody();
+
+        if (this.isPreview) {
+            ctx.restore();
+            return;
+        }
 
         // Floating Health Bar & Level Badge
         const barW = this.radius * 2.2;
@@ -14055,8 +14431,8 @@ function gainXP(amount) {
     while (upgrades.xp >= upgrades.xpToNext) {
         upgrades.xp -= upgrades.xpToNext;
         upgrades.level++;
-        // קצב עלייה קל בהרבה לדרגות הבאות: 1.11 במקום 1.18 (מאפשר להגיע עד דרגה 100+ במשחק רגיל!)
-        upgrades.xpToNext = Math.max(1, Math.floor(upgrades.xpToNext * 1.11));
+        // נוסחת XP מאוזנת: קשה יותר בדרגות 0-35, אך מאפשרת להגיע לדרגה 100 במשחק רגיל!
+        upgrades.xpToNext = getXpToNextForLevel(upgrades.level);
         levelsGained++;
         levelDisplay.innerText = upgrades.level;
         sfx.playLevelUp();
@@ -16319,7 +16695,7 @@ function resetGame(waveToStart = 1) {
         hp: startingHpSetting,
         xp: 0,
         level: 0,
-        xpToNext: 20, // קל יותר לעבור דרגה - 20 XP התחלתי
+        xpToNext: getXpToNextForLevel(0), // קשה יותר לעלות דרגה (160 XP התחלתי), אך מאפשר להגיע לדרגה 100!
         luck: 0,
         arrowsLeft: initialArrowsSetting,
         infinitePierce: false,
@@ -16559,11 +16935,7 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false, startLeve
     if (isTestMode && startLevel > 0) {
         upgrades.level = startLevel;
         levelDisplay.innerText = startLevel;
-        let xpReq = 20;
-        for (let i = 0; i < startLevel; i++) {
-            xpReq = Math.max(1, Math.floor(xpReq * 1.11));
-        }
-        upgrades.xpToNext = xpReq;
+        upgrades.xpToNext = getXpToNextForLevel(startLevel);
         // לפי בקשת המשתמש: במצב בדיקה לא מקבלים שדרוגים צבורים על הדרגות שדולגו!
         pendingUpgradePoints = 0;
     }
@@ -17937,7 +18309,7 @@ function startStageToWin(chosenWave) {
     // לפי בקשת המשתמש: ללא שדרוגים מראש כשמדלגים לשלב שנוצח - בדיוק 0 שדרוגים להשיג, חיים מלאים ורגילים
     upgrades.level = 0;
     upgrades.xp = 0;
-    upgrades.xpToNext = 20; // קל יותר לעבור דרגה - מתחיל מ-20
+    upgrades.xpToNext = getXpToNextForLevel(0); // קשה יותר לעלות דרגה, אך מאפשר להגיע לדרגה 100!
     pendingUpgradePoints = 0;
     wizardClass = null;
     wizardClassChosen = false;
@@ -19423,6 +19795,460 @@ function gameLoop() {
         updateHUD(true);
     }
 }
+
+/* =============================================================
+   MONSTER GUIDE CONTROLLER (מדריך מפלצות אינטראקטיבי - 100 סוגים)
+============================================================= */
+const monsterGuideModal = document.getElementById('monster-guide-modal');
+const mgGridEl = document.getElementById('mg-grid');
+const mgSearchInput = document.getElementById('mg-search-input');
+const mgCountBadge = document.getElementById('mg-count-badge');
+const mgSpotlightEl = document.getElementById('mg-spotlight');
+const mgSpotCanvas = document.getElementById('mg-spot-canvas');
+const mgBodyScroll = document.getElementById('mg-body-scroll');
+
+let mgActiveFilter = 'all';
+let mgSearchQuery = '';
+let mgSpotlightSpeciesId = null;
+let mgSpotlightRafId = null;
+let mgSpotlightFrame = 0;
+let mgWasPausedBefore = false;
+let mgPausedByGuide = false;
+
+function isMonsterGhostSpecies(sp) {
+    if (!sp) return false;
+    const n = sp.name || '';
+    if (n.includes('רוח') || n.includes('רפאים') || n.includes('פנטום') || n.includes('ספקטר') || n.includes('שדון') || n.includes('מלאך') || n.includes('סרף')) {
+        return true;
+    }
+    return [10, 52, 54, 57, 59, 62, 65, 68, 70, 72, 74, 77, 84, 86, 89, 94, 95].includes(sp.id);
+}
+
+function getMonsterTypeLabel(sp) {
+    if (!sp) return '⚔️ רגילה';
+    if (sp.type === 'boss') return '👑 בוס';
+    if (sp.type === 'tank') return '🛡️ טנק';
+    if (sp.type === 'fast' || sp.speed >= 4.5) return '⚡ מהירה';
+    if (sp.type === 'shooter' || sp.shootCd > 0) return '🎯 יורה';
+    if (isMonsterGhostSpecies(sp)) return '👻 רוח';
+    return '⚔️ רגילה';
+}
+
+function getMonsterGuideTraits(sp) {
+    const traits = [];
+    if (sp.type === 'boss') traits.push('👑 מפלצת בוס מיוחדת');
+    if (sp.type === 'tank') traits.push('🛡️ טנק משוריין עם הרבה חיים');
+    if (sp.speed >= 10) traits.push(`🏎️ מהירות על-קולית (${sp.speed})!`);
+    else if (sp.speed >= 4.5) traits.push(`⚡ תנועה מהירה (${sp.speed})`);
+    if (sp.shootCd > 0) {
+        const shots = sp.multiShot || 1;
+        if (shots >= 16) traits.push(`🌟 מטח 360° של ${shots} יריות במכה!`);
+        else if (shots > 1) traits.push(`🎯 יורה ${shots} יריות במכה אחת`);
+        else traits.push('🎯 תוקפת גם בירי מרחוק');
+    } else {
+        traits.push('🗡️ תוקפת במגע ישיר בלבד');
+    }
+    if (isMonsterGhostSpecies(sp)) traits.push('👻 חצי-שקופה / רוח רפאים');
+    if (sp.id >= 51) traits.push('✨ עיצוב 3D זוהר עם נצנצים');
+    return traits;
+}
+
+function renderMonsterPreview(targetCanvas, species, animFrame = 42) {
+    if (!targetCanvas || !species) return;
+    const pCtx = targetCanvas.getContext('2d');
+    if (!pCtx) return;
+    const w = targetCanvas.width;
+    const h = targetCanvas.height;
+    pCtx.clearRect(0, 0, w, h);
+
+    // הילת רקע מעגלית עדינה
+    const bgGrad = pCtx.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w * 0.48);
+    bgGrad.addColorStop(0, 'rgba(255, 255, 255, 0.08)');
+    bgGrad.addColorStop(0.65, 'rgba(15, 23, 42, 0.32)');
+    bgGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    pCtx.fillStyle = bgGrad;
+    pCtx.beginPath();
+    pCtx.arc(w / 2, h / 2, w * 0.48, 0, Math.PI * 2);
+    pCtx.fill();
+
+    const savedCtx = ctx;
+    const savedFrame = frameCount;
+    const savedFastMode = perfFastDrawMode;
+    try {
+        ctx = pCtx;
+        frameCount = animFrame;
+        perfFastDrawMode = false; // איכות מלאה במדריך המפלצות
+
+        const previewMonster = new Monster(species, true);
+        previewMonster.animSeed = 0;
+        previewMonster.x = 0;
+        previewMonster.y = 0;
+
+        // התאמת קנה מידה אוטומטית כך שגם סליים קטן וגם בוס ענק עם כנפיים ייכנסו בשלמותם
+        const visualFactor = (species.id >= 81 || species.type === 'boss') ? 2.55 : (species.id >= 51 ? 2.15 : 1.72);
+        const targetExtent = Math.min(w, h) * 0.44;
+        const scale = Math.min(1.85, Math.max(0.45, targetExtent / Math.max(12, species.radius * visualFactor)));
+
+        pCtx.save();
+        pCtx.translate(w / 2, h / 2);
+        pCtx.scale(scale, scale);
+        previewMonster.draw();
+        pCtx.restore();
+    } finally {
+        ctx = savedCtx;
+        frameCount = savedFrame;
+        perfFastDrawMode = savedFastMode;
+    }
+}
+
+function filterMonsterSpeciesList() {
+    const q = (mgSearchQuery || '').trim().toLowerCase();
+    return MONSTER_SPECIES.filter(sp => {
+        if (mgActiveFilter === 'boss' && sp.type !== 'boss') return false;
+        if (mgActiveFilter === 'shooter' && !(sp.shootCd > 0)) return false;
+        if (mgActiveFilter === 'fast' && !(sp.speed >= 4.5 || sp.type === 'fast')) return false;
+        if (mgActiveFilter === 'tank' && sp.type !== 'tank') return false;
+        if (mgActiveFilter === 'ghost' && !isMonsterGhostSpecies(sp)) return false;
+        if (mgActiveFilter === 'new51' && sp.id < 51) return false;
+        if (q) {
+            const idStr = String(sp.id);
+            const nameLower = (sp.name || '').toLowerCase();
+            const biome = getWaveBiome(sp.id);
+            const biomeLower = biome && biome.name ? biome.name.toLowerCase() : '';
+            if (!nameLower.includes(q) && !idStr.includes(q) && !biomeLower.includes(q)) {
+                return false;
+            }
+        }
+        return true;
+    });
+}
+
+function renderMonsterGuideGrid() {
+    if (!mgGridEl) return;
+    const list = filterMonsterSpeciesList();
+    if (mgCountBadge) {
+        mgCountBadge.innerText = `מציג ${list.length} / ${MONSTER_SPECIES.length}`;
+    }
+    mgGridEl.innerHTML = '';
+
+    if (list.length === 0) {
+        mgGridEl.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 36px; color: #94a3b8; font-size: 16px;">לא נמצאו מפלצות שתואמות לחיפוש 🔍</div>';
+        return;
+    }
+
+    const frag = document.createDocumentFragment();
+    const previewJobs = [];
+
+    for (const sp of list) {
+        const card = document.createElement('div');
+        card.className = 'mg-card' + (sp.type === 'boss' ? ' is-boss' : '');
+        card.dataset.speciesId = String(sp.id);
+
+        const hpFormatted = sp.hp.toLocaleString('he-IL');
+        const touchDmg = sp.touchDmg || 0;
+        const speedStr = Number.isInteger(sp.speed) ? sp.speed.toFixed(1) : String(sp.speed);
+        const xpVal = 10 + sp.id * 3;
+        const shots = sp.multiShot || 1;
+        let shootSummary = 'מגע בלבד';
+        let shootColor = '#94a3b8';
+        if (sp.shootCd > 0) {
+            shootSummary = shots > 1
+                ? `${shots} יריות × ${sp.bulletDmg || 0}`
+                : `${sp.bulletDmg || 0} נזק לירייה`;
+            shootColor = shots >= 16 ? '#facc15' : '#f472b6';
+        }
+
+        const topRow = document.createElement('div');
+        topRow.className = 'mg-card-top';
+        topRow.innerHTML = `<span class="mg-wave-badge">גל #${sp.id}</span><span class="mg-type-badge">${getMonsterTypeLabel(sp)}</span>`;
+
+        const previewWrap = document.createElement('div');
+        previewWrap.className = 'mg-preview-wrap';
+        const miniCanvas = document.createElement('canvas');
+        miniCanvas.width = 96;
+        miniCanvas.height = 96;
+        previewWrap.appendChild(miniCanvas);
+        previewJobs.push({ canvas: miniCanvas, species: sp });
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'mg-card-name';
+        nameEl.textContent = sp.name;
+
+        const statsEl = document.createElement('div');
+        statsEl.className = 'mg-stats-mini';
+        statsEl.innerHTML = `
+            <div class="mg-stat-pill"><span class="mg-stat-label">❤️ חיים</span><span class="mg-stat-val" style="color:#f87171;">${hpFormatted}</span></div>
+            <div class="mg-stat-pill"><span class="mg-stat-label">💥 מגע</span><span class="mg-stat-val" style="color:#fb923c;">${touchDmg}</span></div>
+            <div class="mg-stat-pill"><span class="mg-stat-label">⚡ מהירות</span><span class="mg-stat-val" style="color:#38bdf8;">${speedStr}</span></div>
+            <div class="mg-stat-pill"><span class="mg-stat-label">💎 XP</span><span class="mg-stat-val" style="color:#34d399;">${xpVal}</span></div>
+            <div class="mg-stat-pill full-row"><span class="mg-stat-label">🎯 ירי</span><span class="mg-stat-val" style="color:${shootColor};">${shootSummary}</span></div>
+        `;
+
+        card.appendChild(topRow);
+        card.appendChild(previewWrap);
+        card.appendChild(nameEl);
+        card.appendChild(statsEl);
+
+        card.addEventListener('click', () => {
+            openMonsterSpotlight(sp.id);
+        });
+
+        frag.appendChild(card);
+    }
+
+    mgGridEl.appendChild(frag);
+
+    // ציור כל התצוגות המקדימות האמיתיות (באצוות קטנות כדי שהפתיחה תהיה מיידית וחלקה!)
+    for (const job of previewJobs) {
+        renderMonsterPreview(job.canvas, job.species, 42);
+    }
+}
+
+function stopMonsterSpotlightAnim() {
+    if (mgSpotlightRafId !== null) {
+        cancelAnimationFrame(mgSpotlightRafId);
+        mgSpotlightRafId = null;
+    }
+}
+
+function openMonsterSpotlight(speciesId) {
+    const sp = MONSTER_SPECIES.find(s => s.id === speciesId);
+    if (!sp || !mgSpotlightEl) return;
+
+    mgSpotlightSpeciesId = sp.id;
+    mgSpotlightEl.classList.remove('hidden');
+    if (mgGridEl) mgGridEl.classList.add('hidden');
+    if (mgBodyScroll) mgBodyScroll.scrollTop = 0;
+
+    const biome = getWaveBiome(sp.id);
+    const waveEl = document.getElementById('mg-spot-wave');
+    const typeEl = document.getElementById('mg-spot-type');
+    const biomeEl = document.getElementById('mg-spot-biome');
+    const nameEl = document.getElementById('mg-spot-name');
+    const traitsEl = document.getElementById('mg-spot-traits');
+    const statsEl = document.getElementById('mg-spot-stats');
+
+    if (waveEl) waveEl.textContent = `גל #${sp.id} / ${MAX_WAVES}`;
+    if (typeEl) typeEl.textContent = getMonsterTypeLabel(sp);
+    if (biomeEl) biomeEl.textContent = biome ? `${biome.icon} ${biome.name}` : '';
+    if (nameEl) nameEl.textContent = sp.name;
+
+    if (traitsEl) {
+        traitsEl.innerHTML = getMonsterGuideTraits(sp)
+            .map(tr => `<span class="mg-trait-tag">${tr}</span>`)
+            .join('');
+    }
+
+    const effectiveHp = Math.max(1, Math.round(sp.hp * monsterHpMultiplierSetting));
+    const effectiveTouch = Math.max(0, Math.round((sp.touchDmg || 0) * monsterTouchDamageMultiplierSetting));
+    const effectiveSpeed = Number((sp.speed * monsterSpeedMultiplierSetting).toFixed(2));
+    const shots = sp.multiShot || 1;
+    const shotsPerSec = sp.shootCd > 0 ? (60 / sp.shootCd).toFixed(2) : '0';
+    const xpVal = 10 + sp.id * 3;
+    let baseScore = sp.id * 60 + (sp.type === 'boss' ? 300 : (sp.type === 'tank' ? 100 : 0));
+
+    if (statsEl) {
+        const hpExtra = monsterHpMultiplierSetting !== 1 ? ` <span style="font-size:11.5px;color:#94a3b8;">(במכפיל נוכחי: ${effectiveHp.toLocaleString('he-IL')})</span>` : '';
+        const touchExtra = monsterTouchDamageMultiplierSetting !== 1 ? ` <span style="font-size:11.5px;color:#94a3b8;">(נוכחי: ${effectiveTouch})</span>` : '';
+        const speedExtra = monsterSpeedMultiplierSetting !== 1 ? ` <span style="font-size:11.5px;color:#94a3b8;">(נוכחי: ${effectiveSpeed})</span>` : '';
+
+        const shootBlock = sp.shootCd > 0 ? `
+            <div class="mg-spot-stat">
+                <div class="mg-spot-stat-title">🎯 נזק מכל ירייה</div>
+                <div class="mg-spot-stat-value" style="color:#f472b6;">${sp.bulletDmg || 0} חיים לירייה</div>
+            </div>
+            <div class="mg-spot-stat">
+                <div class="mg-spot-stat-title">🌟 כמות יריות במכה</div>
+                <div class="mg-spot-stat-value" style="color:#facc15;">${shots} ${shots > 1 ? 'יריות בבת אחת!' : 'ירייה'}</div>
+            </div>
+            <div class="mg-spot-stat">
+                <div class="mg-spot-stat-title">⏱️ קצב ומהירות ירי</div>
+                <div class="mg-spot-stat-value" style="color:#c084fc;">${shotsPerSec}/שנייה (מהירות כדור ${sp.bulletSpeed || 0})</div>
+            </div>
+        ` : `
+            <div class="mg-spot-stat">
+                <div class="mg-spot-stat-title">🎯 התקפת ירי</div>
+                <div class="mg-spot-stat-value" style="color:#94a3b8;">לא יורה (תוקפת במגע)</div>
+            </div>
+        `;
+
+        statsEl.innerHTML = `
+            <div class="mg-spot-stat">
+                <div class="mg-spot-stat-title">❤️ חיים (HP)</div>
+                <div class="mg-spot-stat-value" style="color:#f87171;">${sp.hp.toLocaleString('he-IL')}${hpExtra}</div>
+            </div>
+            <div class="mg-spot-stat">
+                <div class="mg-spot-stat-title">💥 כמה חיים מורידה במגע</div>
+                <div class="mg-spot-stat-value" style="color:#fb923c;">${sp.touchDmg || 0} חיים${touchExtra}</div>
+            </div>
+            <div class="mg-spot-stat">
+                <div class="mg-spot-stat-title">⚡ מהירות תנועה</div>
+                <div class="mg-spot-stat-value" style="color:#38bdf8;">${sp.speed}${speedExtra}</div>
+            </div>
+            ${shootBlock}
+            <div class="mg-spot-stat">
+                <div class="mg-spot-stat-title">📏 גודל (רדיוס)</div>
+                <div class="mg-spot-stat-value" style="color:#e2e8f0;">${sp.radius} px</div>
+            </div>
+            <div class="mg-spot-stat">
+                <div class="mg-spot-stat-title">💎 שווי איזמרגד (XP)</div>
+                <div class="mg-spot-stat-value" style="color:#34d399;">${xpVal} XP</div>
+            </div>
+            <div class="mg-spot-stat">
+                <div class="mg-spot-stat-title">🏆 ניקוד בסיסי בחיסול</div>
+                <div class="mg-spot-stat-value" style="color:#fde047;">+${baseScore.toLocaleString('he-IL')} נקודות</div>
+            </div>
+        `;
+    }
+
+    const prevBtn = document.getElementById('mg-spot-prev-btn');
+    const nextBtn = document.getElementById('mg-spot-next-btn');
+    if (prevBtn) prevBtn.disabled = (sp.id <= 1);
+    if (nextBtn) nextBtn.disabled = (sp.id >= MONSTER_SPECIES.length);
+
+    // אנימציה חיה מוגדלת של המפלצת הנבחרת!
+    stopMonsterSpotlightAnim();
+    mgSpotlightFrame = 0;
+    const animateSpotlight = () => {
+        if (!monsterGuideModal || monsterGuideModal.classList.contains('hidden') || mgSpotlightSpeciesId !== sp.id) {
+            stopMonsterSpotlightAnim();
+            return;
+        }
+        mgSpotlightFrame += 1;
+        renderMonsterPreview(mgSpotCanvas, sp, mgSpotlightFrame);
+        mgSpotlightRafId = requestAnimationFrame(animateSpotlight);
+    };
+    renderMonsterPreview(mgSpotCanvas, sp, 1);
+    if (typeof requestAnimationFrame === 'function') {
+        mgSpotlightRafId = requestAnimationFrame(animateSpotlight);
+    }
+}
+
+function closeMonsterSpotlight() {
+    stopMonsterSpotlightAnim();
+    mgSpotlightSpeciesId = null;
+    if (mgSpotlightEl) mgSpotlightEl.classList.add('hidden');
+    if (mgGridEl) mgGridEl.classList.remove('hidden');
+}
+
+function openMonsterGuide(initialSpeciesId = null) {
+    if (!monsterGuideModal) return;
+    if (gameState === 'playing' && !mgPausedByGuide) {
+        mgWasPausedBefore = isPaused;
+        isPaused = true;
+        mgPausedByGuide = true;
+        if (typeof updatePauseButtonUI === 'function') updatePauseButtonUI();
+    }
+    monsterGuideModal.classList.remove('hidden');
+    closeMonsterSpotlight();
+    renderMonsterGuideGrid();
+    if (initialSpeciesId) {
+        openMonsterSpotlight(initialSpeciesId);
+    }
+}
+
+function closeMonsterGuide() {
+    stopMonsterSpotlightAnim();
+    mgSpotlightSpeciesId = null;
+    if (mgSpotlightEl) mgSpotlightEl.classList.add('hidden');
+    if (mgGridEl) mgGridEl.classList.remove('hidden');
+    if (monsterGuideModal) monsterGuideModal.classList.add('hidden');
+    if (mgPausedByGuide) {
+        isPaused = mgWasPausedBefore;
+        mgPausedByGuide = false;
+        if (typeof updatePauseButtonUI === 'function') updatePauseButtonUI();
+    }
+}
+
+// חיבור כפתורי מדריך המפלצות
+const openMonsterGuideBtn = document.getElementById('open-monster-guide-btn');
+if (openMonsterGuideBtn) {
+    bindReliableClick(openMonsterGuideBtn, () => {
+        sfx.init();
+        openMonsterGuide();
+    });
+}
+const hudGuideBtn = document.getElementById('hud-guide-btn');
+if (hudGuideBtn) {
+    bindReliableClick(hudGuideBtn, () => {
+        sfx.init();
+        openMonsterGuide();
+    });
+}
+const monsterTrackerEl = document.getElementById('monster-tracker');
+if (monsterTrackerEl) {
+    bindReliableClick(monsterTrackerEl, () => {
+        sfx.init();
+        openMonsterGuide();
+    });
+}
+const closeMonsterGuideBtn = document.getElementById('close-monster-guide-btn');
+if (closeMonsterGuideBtn) {
+    bindReliableClick(closeMonsterGuideBtn, () => closeMonsterGuide());
+}
+if (mgSearchInput) {
+    mgSearchInput.addEventListener('input', () => {
+        mgSearchQuery = mgSearchInput.value || '';
+        closeMonsterSpotlight();
+        renderMonsterGuideGrid();
+    });
+}
+document.querySelectorAll('.mg-filter-btn').forEach(btn => {
+    bindReliableClick(btn, () => {
+        document.querySelectorAll('.mg-filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        mgActiveFilter = btn.dataset.mgFilter || 'all';
+        closeMonsterSpotlight();
+        renderMonsterGuideGrid();
+    });
+});
+const mgSpotBackBtn = document.getElementById('mg-spot-back-btn');
+if (mgSpotBackBtn) {
+    bindReliableClick(mgSpotBackBtn, () => closeMonsterSpotlight());
+}
+const mgSpotPrevBtn = document.getElementById('mg-spot-prev-btn');
+if (mgSpotPrevBtn) {
+    bindReliableClick(mgSpotPrevBtn, () => {
+        if (mgSpotlightSpeciesId && mgSpotlightSpeciesId > 1) {
+            openMonsterSpotlight(mgSpotlightSpeciesId - 1);
+        }
+    });
+}
+const mgSpotNextBtn = document.getElementById('mg-spot-next-btn');
+if (mgSpotNextBtn) {
+    bindReliableClick(mgSpotNextBtn, () => {
+        if (mgSpotlightSpeciesId && mgSpotlightSpeciesId < MONSTER_SPECIES.length) {
+            openMonsterSpotlight(mgSpotlightSpeciesId + 1);
+        }
+    });
+}
+const mgSpotFightBtn = document.getElementById('mg-spot-fight-btn');
+if (mgSpotFightBtn) {
+    bindReliableClick(mgSpotFightBtn, () => {
+        const targetWave = mgSpotlightSpeciesId || 1;
+        mgPausedByGuide = false; // jumpToWave מתחיל משחק חדש פעיל
+        closeMonsterGuide();
+        isPaused = false;
+        jumpToWave(targetWave, false, true, 0);
+    });
+}
+if (monsterGuideModal) {
+    monsterGuideModal.addEventListener('click', (e) => {
+        if (e.target === monsterGuideModal) {
+            closeMonsterGuide();
+        }
+    });
+}
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && monsterGuideModal && !monsterGuideModal.classList.contains('hidden')) {
+        e.preventDefault();
+        if (mgSpotlightSpeciesId !== null) {
+            closeMonsterSpotlight();
+        } else {
+            closeMonsterGuide();
+        }
+    }
+});
 
 // אתחול רשימות השלבים בתיבות הבחירה והגדרות ברירת מחדל
 populateWaveDropdowns();
