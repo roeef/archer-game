@@ -1972,6 +1972,53 @@
             border-color: #facc15;
             box-shadow: 0 8px 24px rgba(250, 204, 21, 0.35);
         }
+        .mg-card.is-duel-beaten {
+            border-color: #34d399;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.32);
+        }
+        .mg-duel-beaten-ribbon {
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #ecfdf5;
+            background: linear-gradient(135deg, #059669, #10b981);
+            border: 1px solid #6ee7b7;
+            border-radius: 9px;
+            padding: 3px 8px;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        }
+        .mg-duel-bar {
+            background: rgba(6, 78, 59, 0.32);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            border-radius: 12px;
+            padding: 8px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .mg-duel-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            max-height: 76px;
+            overflow-y: auto;
+        }
+        .mg-duel-pill {
+            background: rgba(16, 185, 129, 0.22);
+            border: 1px solid #34d399;
+            color: #a7f3d0;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 3px 10px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.12s ease;
+        }
+        .mg-duel-pill:hover {
+            transform: scale(1.04);
+            background: rgba(16, 185, 129, 0.42);
+            color: #ffffff;
+        }
         .mg-card-top {
             display: flex;
             justify-content: space-between;
@@ -2857,12 +2904,17 @@
                 </div>
                 <div class="mg-filters" id="mg-filters-bar">
                     <button class="mg-filter-btn active" data-mg-filter="all">🌐 הכל (100)</button>
+                    <button class="mg-filter-btn" data-mg-filter="duel_beaten" id="mg-filter-duel-beaten" style="border-color: rgba(52, 211, 153, 0.6); color: #6ee7b7;">🏆 נוצחו בדו-קרב (0)</button>
                     <button class="mg-filter-btn" data-mg-filter="boss">👑 בוסים</button>
                     <button class="mg-filter-btn" data-mg-filter="shooter">🎯 יורות</button>
                     <button class="mg-filter-btn" data-mg-filter="fast">⚡ מהירות (4.5+)</button>
                     <button class="mg-filter-btn" data-mg-filter="tank">🛡️ טנקים</button>
                     <button class="mg-filter-btn" data-mg-filter="ghost">👻 רוחות / שקופות</button>
                     <button class="mg-filter-btn" data-mg-filter="new51">✨ גלים 51–100 (3D)</button>
+                </div>
+                <div class="mg-duel-bar" id="mg-duel-beaten-bar">
+                    <div id="mg-duel-beaten-header" style="font-size: 13px; font-weight: bold; color: #34d399;">🏆 מפלצות שניצחת בדו-קרב (0 / 100):</div>
+                    <div id="mg-duel-beaten-list" class="mg-duel-pills"></div>
                 </div>
             </div>
 
@@ -2878,6 +2930,7 @@
                                 <span id="mg-spot-wave" class="mg-wave-badge" style="font-size: 13px;">גל 1</span>
                                 <span id="mg-spot-type" class="mg-type-badge" style="font-size: 12.5px;">סוג</span>
                                 <span id="mg-spot-biome" style="font-size: 12.5px; color: #a5f3fc; font-weight: bold;">אזור</span>
+                                <span id="mg-spot-duel-badge" style="display: none; font-size: 12px; font-weight: 800; color: #ecfdf5; background: linear-gradient(135deg, #059669, #10b981); border: 1px solid #6ee7b7; padding: 2px 10px; border-radius: 12px;">🏆 נוצחה בדו-קרב 1v1!</span>
                             </div>
                             <h3 id="mg-spot-name" style="margin: 0; font-size: 22px; color: #facc15; text-shadow: 0 0 12px rgba(250, 204, 21, 0.35);">שם המפלצת</h3>
                             <div id="mg-spot-traits" class="mg-trait-tags"></div>
@@ -17311,6 +17364,9 @@ function triggerVictory() {
     const vDuelRetry = document.getElementById('victory-duel-retry-btn');
     const vGuideBtn = document.getElementById('victory-guide-btn');
     if (isSingleMonsterDuel && singleDuelSpecies) {
+        if (typeof markDuelMonsterAsBeaten === 'function') {
+            markDuelMonsterAsBeaten(singleDuelSpecies.id);
+        }
         if (vTitle) vTitle.innerText = '🏆 ניצחת בדו-קרב 1 נגד 1!';
         if (vSub) vSub.innerText = `כל הכבוד! הבסת לבד את ${singleDuelSpecies.name} (גל #${singleDuelSpecies.id}) בלי לעלות דרגה!`;
         if (vSummary) vSummary.innerHTML = `⚔️ מפלצת שנוצחה: <span style="color:#38bdf8;font-weight:bold;">${singleDuelSpecies.name}</span> | ❤️ חיים: <span style="color:#f87171;font-weight:bold;">${singleDuelSpecies.hp.toLocaleString('he-IL')}</span> | 🚫 ללא עליית דרגות`;
@@ -18610,6 +18666,22 @@ if (closeTestModalBtn && testModeModal) {
 ------------------------------------------------------------- */
 let maxBeatenWave = 0;
 let beatenWaves = new Set();
+let duelBeatenMonsterIds = new Set();
+
+function markDuelMonsterAsBeaten(speciesId) {
+    const id = parseInt(speciesId, 10);
+    if (!id || id < 1 || id > MAX_WAVES) return;
+    duelBeatenMonsterIds.add(id);
+    try {
+        localStorage.setItem(
+            getWorldStorageKey('archer_game_duel_beaten_monsters'),
+            JSON.stringify(Array.from(duelBeatenMonsterIds).sort((a, b) => a - b))
+        );
+    } catch (e) {}
+    if (typeof renderDuelBeatenSummary === 'function') {
+        renderDuelBeatenSummary();
+    }
+}
 
 function isTomAndNivName(name) {
     const n = name || '';
@@ -18624,6 +18696,19 @@ function isTomAndNivWorld() {
 function initBeatenWaves() {
     maxBeatenWave = 0;
     beatenWaves.clear();
+    duelBeatenMonsterIds.clear();
+    try {
+        const savedDuel = localStorage.getItem(getWorldStorageKey('archer_game_duel_beaten_monsters'));
+        if (savedDuel) {
+            const arrDuel = JSON.parse(savedDuel);
+            if (Array.isArray(arrDuel)) {
+                arrDuel.forEach(id => {
+                    const parsed = parseInt(id, 10);
+                    if (parsed >= 1 && parsed <= MAX_WAVES) duelBeatenMonsterIds.add(parsed);
+                });
+            }
+        }
+    } catch (e) {}
     try {
         const savedMax = localStorage.getItem(getWorldStorageKey('archer_game_max_beaten_wave'));
         if (savedMax !== null) {
@@ -18743,6 +18828,7 @@ function deleteWorld(worldId) {
         localStorage.removeItem(`archer_game_high_wave_${worldId}`);
         localStorage.removeItem(`archer_game_max_beaten_wave_${worldId}`);
         localStorage.removeItem(`archer_game_beaten_waves_${worldId}`);
+        localStorage.removeItem(`archer_game_duel_beaten_monsters_${worldId}`);
     } catch (e) {}
     
     worldsList.splice(idx, 1);
@@ -18760,9 +18846,12 @@ function resetActiveWorldProgress() {
         localStorage.removeItem(getWorldStorageKey('archer_game_high_wave'));
         localStorage.removeItem(getWorldStorageKey('archer_game_max_beaten_wave'));
         localStorage.removeItem(getWorldStorageKey('archer_game_beaten_waves'));
+        localStorage.removeItem(getWorldStorageKey('archer_game_duel_beaten_monsters'));
     } catch (e) {}
     maxBeatenWave = 0;
     beatenWaves.clear();
+    duelBeatenMonsterIds.clear();
+    if (typeof renderDuelBeatenSummary === 'function') renderDuelBeatenSummary();
     highScore = 0;
     highLevel = 0;
     highWave = 0;
@@ -20559,9 +20648,44 @@ function renderMonsterPreview(targetCanvas, species, animFrame = 42) {
     }
 }
 
+function renderDuelBeatenSummary() {
+    const headerEl = document.getElementById('mg-duel-beaten-header');
+    const listEl = document.getElementById('mg-duel-beaten-list');
+    const filterBtnEl = document.getElementById('mg-filter-duel-beaten');
+    const sortedIds = Array.from(duelBeatenMonsterIds).sort((a, b) => a - b);
+
+    if (filterBtnEl) {
+        filterBtnEl.textContent = `🏆 נוצחו בדו-קרב (${sortedIds.length})`;
+    }
+    if (headerEl) {
+        headerEl.textContent = `🏆 מפלצות שניצחת בדו-קרב (${sortedIds.length} / ${MONSTER_SPECIES.length}):`;
+    }
+    if (!listEl) return;
+
+    listEl.innerHTML = '';
+    if (sortedIds.length === 0) {
+        listEl.innerHTML = '<span style="font-size: 12px; color: #94a3b8;">עדיין לא ניצחת אף מפלצת בדו-קרב — לחץ על כל מפלצת ונסה ⚔️ דו-קרב 1 נגד 1 כדי שתיכתב כאן!</span>';
+        return;
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const id of sortedIds) {
+        const sp = MONSTER_SPECIES.find(s => s.id === id);
+        if (!sp) continue;
+        const pill = document.createElement('button');
+        pill.className = 'mg-duel-pill';
+        pill.textContent = `✅ #${sp.id} ${sp.name}`;
+        pill.title = `לחץ לצפייה ב-${sp.name}`;
+        pill.addEventListener('click', () => openMonsterSpotlight(sp.id));
+        frag.appendChild(pill);
+    }
+    listEl.appendChild(frag);
+}
+
 function filterMonsterSpeciesList() {
     const q = (mgSearchQuery || '').trim().toLowerCase();
     return MONSTER_SPECIES.filter(sp => {
+        if (mgActiveFilter === 'duel_beaten' && !duelBeatenMonsterIds.has(sp.id)) return false;
         if (mgActiveFilter === 'boss' && sp.type !== 'boss') return false;
         if (mgActiveFilter === 'shooter' && !(sp.shootCd > 0)) return false;
         if (mgActiveFilter === 'fast' && !(sp.speed >= 4.5 || sp.type === 'fast')) return false;
@@ -20582,6 +20706,7 @@ function filterMonsterSpeciesList() {
 }
 
 function renderMonsterGuideGrid() {
+    renderDuelBeatenSummary();
     if (!mgGridEl) return;
     const list = filterMonsterSpeciesList();
     if (mgCountBadge) {
@@ -20598,8 +20723,9 @@ function renderMonsterGuideGrid() {
     const previewJobs = [];
 
     for (const sp of list) {
+        const isDuelBeaten = duelBeatenMonsterIds.has(sp.id);
         const card = document.createElement('div');
-        card.className = 'mg-card' + (sp.type === 'boss' ? ' is-boss' : '');
+        card.className = 'mg-card' + (sp.type === 'boss' ? ' is-boss' : '') + (isDuelBeaten ? ' is-duel-beaten' : '');
         card.dataset.speciesId = String(sp.id);
 
         const hpFormatted = sp.hp.toLocaleString('he-IL');
@@ -20646,6 +20772,12 @@ function renderMonsterGuideGrid() {
         `;
 
         card.appendChild(topRow);
+        if (isDuelBeaten) {
+            const ribbon = document.createElement('div');
+            ribbon.className = 'mg-duel-beaten-ribbon';
+            ribbon.textContent = '🏆 נוצחה בדו-קרב 1 נגד 1!';
+            card.appendChild(ribbon);
+        }
         card.appendChild(previewWrap);
         card.appendChild(nameEl);
         card.appendChild(statsEl);
@@ -20693,6 +20825,10 @@ function openMonsterSpotlight(speciesId) {
     if (typeEl) typeEl.textContent = getMonsterTypeLabel(sp);
     if (biomeEl) biomeEl.textContent = biome ? `${biome.icon} ${biome.name}` : '';
     if (nameEl) nameEl.textContent = sp.name;
+    const spotDuelBadge = document.getElementById('mg-spot-duel-badge');
+    if (spotDuelBadge) {
+        spotDuelBadge.style.display = duelBeatenMonsterIds.has(sp.id) ? 'inline-block' : 'none';
+    }
 
     if (traitsEl) {
         traitsEl.innerHTML = getMonsterGuideTraits(sp)
