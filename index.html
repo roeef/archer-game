@@ -18967,6 +18967,14 @@ const PERM_SHOP_CATALOG = [
         baseCost: 1600,
         stepCost: 0,
         getDesc: (lvl) => `מתחיל כל משחק עם <b>גובלין עוזר יורה</b> לצידך (כל קנייה נוספת מחזקת אותו!).<br>רמת גובלין התחלתית: <b style="color:#facc15;">${lvl > 0 ? 'רמה ' + lvl : 'אין עדיין'}</b>.`
+    },
+    {
+        id: 'mechanical_boss',
+        icon: '🤖',
+        name: 'בוס מכני התחלתי',
+        baseCost: 2000,
+        stepCost: 0,
+        getDesc: (lvl) => `מזמן <b>בוס מכני עוצמתי (500 חיים)</b> כבר בתחילת כל משחק! כל קנייה נוספת מוסיפה לו <b>+300 חיים ו-+25 נזק</b>.<br>רמת בוס התחלתית: <b style="color:#38bdf8;">${lvl > 0 ? 'רמה ' + lvl + ' (' + (500 + (lvl - 1) * 300) + ' חיים)' : 'אין עדיין'}</b>.`
     }
 ];
 
@@ -19084,6 +19092,18 @@ function applyPermanentShopUpgradesToRun() {
     if (expLvl > 0) {
         upgrades.explosiveCount = (upgrades.explosiveCount || 0) + expLvl;
         upgrades.counts.explosive_touch = (upgrades.counts.explosive_touch || 0) + expLvl;
+    }
+    const mechBossLvl = getPermUpgradeLevel('mechanical_boss');
+    if (mechBossLvl > 0 && typeof MechanicalBossHelper === 'function') {
+        const boss = new MechanicalBossHelper();
+        if (mechBossLvl > 1) {
+            boss.level = mechBossLvl;
+            boss.maxHp += (mechBossLvl - 1) * 300;
+            boss.hp = boss.maxHp;
+            boss.touchDamage = (boss.touchDamage || 50) + (mechBossLvl - 1) * 25;
+        }
+        helperMonsters.push(boss);
+        upgrades.counts.mechanical_boss = (upgrades.counts.mechanical_boss || 0) + mechBossLvl;
     }
 }
 
