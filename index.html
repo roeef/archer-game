@@ -18889,6 +18889,14 @@ let permShopApplyInDuel = false;
 // חנות השדרוגים הקבועים (שדרוגים רגילים התחלתיים בלבד — מסודרים מהזול ליקר, מחיר קבוע ללא עלייה!)
 const PERM_SHOP_CATALOG = [
     {
+        id: 'explosive_touch',
+        icon: '💣',
+        name: 'פיצוץ מגע התחלתי',
+        baseCost: 400,
+        stepCost: 0,
+        getDesc: (lvl) => `מוסיף <b>+1 פיצוץ מגע</b> הגנתי שמוכן כבר בתחילת כל משחק.<br>פיצוצים התחלתיים: <b style="color:#fb923c;">${lvl}</b>.`
+    },
+    {
         id: 'movespeed',
         icon: '👟',
         name: 'מגפי קלות התחלתיות',
@@ -18935,14 +18943,6 @@ const PERM_SHOP_CATALOG = [
         baseCost: 1200,
         stepCost: 0,
         getDesc: (lvl) => `מוסיף <b>+50 חיים מקסימליים והתחלתיים</b> בכל משחק לתמיד.<br>תוספת נוכחית: <b style="color:#f87171;">+${lvl * 50} חיים</b>.`
-    },
-    {
-        id: 'explosive_touch',
-        icon: '💣',
-        name: 'פיצוץ מגע התחלתי',
-        baseCost: 1200,
-        stepCost: 0,
-        getDesc: (lvl) => `מוסיף <b>+1 פיצוץ מגע</b> הגנתי שמוכן כבר בתחילת כל משחק.<br>פיצוצים התחלתיים: <b style="color:#fb923c;">${lvl}</b>.`
     },
     {
         id: 'multishot',
