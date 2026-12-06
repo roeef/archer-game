@@ -18894,7 +18894,7 @@ const PERM_SHOP_CATALOG = [
         name: 'פיצוץ מגע התחלתי',
         baseCost: 400,
         stepCost: 0,
-        getDesc: (lvl) => `מוסיף <b>+1 פיצוץ מגע</b> הגנתי שמוכן כבר בתחילת כל משחק.<br>פיצוצים התחלתיים: <b style="color:#fb923c;">${lvl}</b>.`
+        getDesc: (lvl) => `מוסיף <b>+1 פיצוץ מגע</b> הגנתי שמוכן כבר בתחילת כל משחק רגיל <span style="color:#fbbf24;">(לא עובד בדו-קרב ממדריך המפלצות)</span>.<br>פיצוצים התחלתיים: <b style="color:#fb923c;">${lvl}</b>.`
     },
     {
         id: 'movespeed',
@@ -19035,7 +19035,7 @@ function updatePermanentCoinsUI() {
     if (toggleEl) toggleEl.checked = !!permShopApplyInDuel;
 }
 
-function applyPermanentShopUpgradesToRun() {
+function applyPermanentShopUpgradesToRun(isDuelMode = false) {
     const msLvl = getPermUpgradeLevel('movespeed');
     if (msLvl > 0) {
         upgrades.moveSpeed += msLvl * 1.0;
@@ -19089,7 +19089,7 @@ function applyPermanentShopUpgradesToRun() {
         upgrades.counts.helper_monster = (upgrades.counts.helper_monster || 0) + helperLvl;
     }
     const expLvl = getPermUpgradeLevel('explosive_touch');
-    if (expLvl > 0) {
+    if (expLvl > 0 && !isDuelMode && !isSingleMonsterDuel) {
         upgrades.explosiveCount = (upgrades.explosiveCount || 0) + expLvl;
         upgrades.counts.explosive_touch = (upgrades.counts.explosive_touch || 0) + expLvl;
     }
@@ -21529,13 +21529,13 @@ function startSingleMonsterDuel(speciesId) {
 
     resetGame();
 
-    if (permShopApplyInDuel && typeof applyPermanentShopUpgradesToRun === 'function') {
-        applyPermanentShopUpgradesToRun();
-    }
-
     // הפעלת מצב דו-קרב 1 נגד 1 ממדריך המפלצות: מפלצת אחת בלבד, ללא עליית דרגות, וניצחון מיידי עם חיסולה!
     isSingleMonsterDuel = true;
     singleDuelSpecies = sp;
+    if (permShopApplyInDuel && typeof applyPermanentShopUpgradesToRun === 'function') {
+        applyPermanentShopUpgradesToRun(true);
+    }
+    upgrades.explosiveCount = 0; // פיצוץ מגע התחלתי אף פעם לא עובד בדו-קרב ממדריך המפלצות!
     currentWave = sp.id;
     waveKillsNeeded = 1;
     waveSpawnCount = 1;
