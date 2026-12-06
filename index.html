@@ -18886,14 +18886,14 @@ let permanentCoins = 0;
 let permanentUpgrades = {};
 let permShopApplyInDuel = false;
 
-// חנות השדרוגים הקבועים (שדרוגים רגילים התחלתיים בלבד — ללא גרסאות אינסופיות/מגה!)
+// חנות השדרוגים הקבועים (שדרוגים רגילים התחלתיים בלבד — מסודרים מהזול ליקר!)
 const PERM_SHOP_CATALOG = [
     {
         id: 'movespeed',
         icon: '👟',
         name: 'מגפי קלות התחלתיות',
-        baseCost: 100,
-        stepCost: 75,
+        baseCost: 60,
+        stepCost: 45,
         getDesc: (lvl) => `מוסיף <b>+1.0 מהירות תנועה</b> בתחילת כל משחק לתמיד.<br>תוספת נוכחית: <b style="color:#38bdf8;">+${lvl.toFixed(1)} מהירות</b> (התחלה ב-${(5 + lvl).toFixed(1)}).`
     },
     {
@@ -18903,6 +18903,14 @@ const PERM_SHOP_CATALOG = [
         baseCost: 60,
         stepCost: 45,
         getDesc: (lvl) => `מוסיף <b>+3 יריות לשנייה</b> בתחילת כל משחק לתמיד.<br>תוספת נוכחית: <b style="color:#facc15;">+${lvl * 3} יריות/שנייה</b>.`
+    },
+    {
+        id: 'ammo',
+        icon: '📦',
+        name: 'מלאי חצים התחלתי',
+        baseCost: 80,
+        stepCost: 60,
+        getDesc: (lvl) => `מוסיף <b>+100 חצים</b> למלאי ההתחלתי שלך בכל משחק.<br>תוספת נוכחית: <b style="color:#fde047;">+${(lvl * 100).toLocaleString('he-IL')} חצים</b>.`
     },
     {
         id: 'damage',
@@ -18916,9 +18924,25 @@ const PERM_SHOP_CATALOG = [
         id: 'pierce',
         icon: '🎯',
         name: 'חץ חודר התחלתי',
-        baseCost: 110,
-        stepCost: 85,
+        baseCost: 120,
+        stepCost: 90,
         getDesc: (lvl) => `כל חץ חודר עוד <b>+1 מפלצת</b> כבר מתחילת המשחק.<br>חדירה נוכחית: <b style="color:#38bdf8;">${1 + lvl} מפלצות לחץ</b>.`
+    },
+    {
+        id: 'max_hp',
+        icon: '💖',
+        name: 'חיים התחלתיים',
+        baseCost: 120,
+        stepCost: 90,
+        getDesc: (lvl) => `מוסיף <b>+50 חיים מקסימליים והתחלתיים</b> בכל משחק לתמיד.<br>תוספת נוכחית: <b style="color:#f87171;">+${lvl * 50} חיים</b>.`
+    },
+    {
+        id: 'explosive_touch',
+        icon: '💣',
+        name: 'פיצוץ מגע התחלתי',
+        baseCost: 120,
+        stepCost: 90,
+        getDesc: (lvl) => `מוסיף <b>+1 פיצוץ מגע</b> הגנתי שמוכן כבר בתחילת כל משחק.<br>פיצוצים התחלתיים: <b style="color:#fb923c;">${lvl}</b>.`
     },
     {
         id: 'multishot',
@@ -18932,41 +18956,17 @@ const PERM_SHOP_CATALOG = [
         id: 'luck',
         icon: '🍀',
         name: 'מזל התחלתי',
-        baseCost: 130,
-        stepCost: 95,
+        baseCost: 150,
+        stepCost: 110,
         getDesc: (lvl) => `מוסיף <b>+1 רמת מזל</b> מתחילת כל משחק (עוד איזמרגדים מכל מפלצת!).<br>מזל התחלתי נוכחי: <b style="color:#34d399;">רמה ${lvl}</b>.`
-    },
-    {
-        id: 'max_hp',
-        icon: '💖',
-        name: 'חיים התחלתיים',
-        baseCost: 100,
-        stepCost: 75,
-        getDesc: (lvl) => `מוסיף <b>+50 חיים מקסימליים והתחלתיים</b> בכל משחק לתמיד.<br>תוספת נוכחית: <b style="color:#f87171;">+${lvl * 50} חיים</b>.`
-    },
-    {
-        id: 'ammo',
-        icon: '📦',
-        name: 'מלאי חצים התחלתי',
-        baseCost: 80,
-        stepCost: 60,
-        getDesc: (lvl) => `מוסיף <b>+100 חצים</b> למלאי ההתחלתי שלך בכל משחק.<br>תוספת נוכחית: <b style="color:#fde047;">+${(lvl * 100).toLocaleString('he-IL')} חצים</b>.`
     },
     {
         id: 'helper_monster',
         icon: '👺',
         name: 'גובלין לעזרה התחלתי',
-        baseCost: 180,
+        baseCost: 160,
         stepCost: 120,
         getDesc: (lvl) => `מתחיל כל משחק עם <b>גובלין עוזר יורה</b> לצידך (כל קנייה נוספת מחזקת אותו!).<br>רמת גובלין התחלתית: <b style="color:#facc15;">${lvl > 0 ? 'רמה ' + lvl : 'אין עדיין'}</b>.`
-    },
-    {
-        id: 'explosive_touch',
-        icon: '💣',
-        name: 'פיצוץ מגע התחלתי',
-        baseCost: 160,
-        stepCost: 110,
-        getDesc: (lvl) => `מוסיף <b>+1 פיצוץ מגע</b> הגנתי שמוכן כבר בתחילת כל משחק.<br>פיצוצים התחלתיים: <b style="color:#fb923c;">${lvl}</b>.`
     }
 ];
 
