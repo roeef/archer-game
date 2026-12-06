@@ -2181,6 +2181,33 @@
             cursor: not-allowed;
             opacity: 0.72;
         }
+        .ps-sell-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 2px;
+        }
+        .ps-wear-note {
+            font-size: 11.5px;
+            color: #fca5a5;
+            text-align: center;
+        }
+        .ps-sell-btn {
+            width: 100%;
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            border: 1.5px solid #fb7185;
+            background: linear-gradient(135deg, #be123c, #9f1239);
+            color: #fff1f2;
+            cursor: pointer;
+            transition: transform 0.12s ease, opacity 0.12s ease;
+        }
+        .ps-sell-btn:hover {
+            transform: scale(1.02);
+            background: linear-gradient(135deg, #e11d48, #be123c);
+        }
         .mg-card-top {
             display: flex;
             justify-content: space-between;
@@ -2370,11 +2397,11 @@
                 ⚙️ בחר רמת קושי למשחק:
             </div>
             <div class="difficulty-container">
-                <button class="diff-pill" data-diff="beginner" title="רבע מכמות המפלצות בכל גל">🌱 מתחיל (1/4)</button>
-                <button class="diff-pill" data-diff="good" title="חצי מכמות המפלצות בכל גל">👍 טוב (1/2)</button>
-                <button class="diff-pill active" data-diff="advanced" title="כמות מפלצות רגילה">⚔️ מתקדם (רגיל)</button>
-                <button class="diff-pill" data-diff="master" title="כפול מפלצות בכל גל!">🏆 מאסטר (כפול 2)</button>
-                <button class="diff-pill" data-diff="ultimate_master" title="פי 4 מפלצות בכל גל!">👑 מאסטר אולטימטיבי (כפול 4!)</button>
+                <button class="diff-pill" data-diff="beginner" title="חצי חוזק למפלצות (חיים ונזק ×0.5)">🌱 מתחיל (חצי חוזק)</button>
+                <button class="diff-pill" data-diff="good" title="מפלצות ב-75% חוזק (חיים ונזק ×0.75)">👍 טוב (75% חוזק)</button>
+                <button class="diff-pill active" data-diff="advanced" title="חוזק מפלצות רגיל (×1)">⚔️ מתקדם (רגיל)</button>
+                <button class="diff-pill" data-diff="master" title="מפלצות חזקות פי 2 (חיים ונזק ×2)!">🏆 מאסטר (חוזק ×2)</button>
+                <button class="diff-pill" data-diff="ultimate_master" title="מפלצות חזקות פי 4 (חיים ונזק ×4)!">👑 מאסטר אולטימטיבי (חוזק ×4!)</button>
             </div>
             <div style="margin-top: 10px; font-size: 15.5px; font-weight: bold; color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.4); display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
                 <span>👑 שיא נקודות: <span id="start-high-score">0</span></span>
@@ -2804,11 +2831,11 @@
         </div>
         <div style="margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
             <span style="font-size: 13px; color: #94a3b8; font-weight: bold;">קושי:</span>
-            <button class="diff-pill" data-diff="beginner">🌱 מתחיל (1/4)</button>
-            <button class="diff-pill" data-diff="good">👍 טוב (1/2)</button>
+            <button class="diff-pill" data-diff="beginner">🌱 מתחיל (חצי חוזק)</button>
+            <button class="diff-pill" data-diff="good">👍 טוב (75% חוזק)</button>
             <button class="diff-pill active" data-diff="advanced">⚔️ מתקדם (רגיל)</button>
-            <button class="diff-pill" data-diff="master">🏆 מאסטר (כפול 2)</button>
-            <button class="diff-pill" data-diff="ultimate_master">👑 מאסטר אולטימטיבי (כפול 4)</button>
+            <button class="diff-pill" data-diff="master">🏆 מאסטר (חוזק ×2)</button>
+            <button class="diff-pill" data-diff="ultimate_master">👑 מאסטר אולטימטיבי (חוזק ×4)</button>
         </div>
         <button id="in-game-jump-close-btn" class="btn" style="background: #334155; font-size: 13px; padding: 6px 20px;">סגור וחזור למשחק</button>
     </div>
@@ -3146,6 +3173,7 @@
                     💡 <b style="color:#fde047;">איך מרוויחים כסף נצחי?</b>
                     ניצחון גל <b>בפעם הראשונה</b> במשחק רגיל: <b style="color:#4ade80;">גל 1 = +10 💰, גל 2 = +20 💰, גל 3 = +30 💰... (×10!)</b> (בבדיקת משחק לא מקבלים כסף).
                     ניצחון מפלצת <b>בפעם הראשונה</b> בדו-קרב ממדריך המפלצות: <b style="color:#38bdf8;">מפלצת #1 = +1 💰, #2 = +2 💰, #3 = +3 💰... (×1!)</b>.
+                    <br>💸 <b style="color:#fda4af;">מכירת שדרוגים:</b> אפשר למכור בחזרה כל שדרוג! כל שימוש אמיתי בשדרוג במשחק מוריד <b>50 💰</b> מההחזר שתקבל במכירה (למשל פיצוץ מגע בכל פיצוץ, והרחבת חצים רק אם <b>2 חצים ומעלה</b> מאותה ירייה פוגעים במפלצות!).
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <span style="color:#94a3b8;">🛡️ בחנות יש את השדרוגים הרגילים ההתחלתיים בלבד (ללא גרסאות אינסופיות/מגה).</span>
@@ -4245,60 +4273,65 @@ function updateHighScoreDisplays() {
 }
 let frameCount = 0;
 
-/* רמת קושי של המשחק (מתחיל = 1/4 מפלצות, טוב = חצי, מתקדם = רגיל, מאסטר = כפול 2, מאסטר אולטימטיבי = כפול 4!) */
+/* רמת קושי של המשחק — משנה את חוזק המפלצות (חיים + נזק מגע + נזק יריות), ולא את כמות המפלצות! */
 let gameDifficulty = 'advanced'; // 'beginner', 'good', 'advanced', 'master', 'ultimate_master'
 const DIFFICULTY_SETTINGS = {
     beginner: {
         id: 'beginner',
         name: 'מתחיל',
-        badge: '🌱 מתחיל (1/4 מפלצות)',
+        badge: '🌱 מתחיל (חוזק ×0.5)',
         color: '#38bdf8',
         border: '#0ea5e9',
         bg: 'rgba(14, 165, 233, 0.18)',
-        multiplier: 0.25, // חלקי 4 מפלצות!
-        spawnRateFactor: 1.75
+        multiplier: 0.5, // חצי חוזק למפלצות!
+        spawnRateFactor: 1.0
     },
     good: {
         id: 'good',
         name: 'טוב',
-        badge: '👍 טוב (חצי מפלצות)',
+        badge: '👍 טוב (חוזק ×0.75)',
         color: '#34d399',
         border: '#10b981',
         bg: 'rgba(16, 185, 129, 0.18)',
-        multiplier: 0.5, // חלקי 2 מפלצות!
-        spawnRateFactor: 1.35
+        multiplier: 0.75, // 75% חוזק למפלצות!
+        spawnRateFactor: 1.0
     },
     advanced: {
         id: 'advanced',
         name: 'מתקדם',
-        badge: '⚔️ מתקדם (רגיל)',
+        badge: '⚔️ מתקדם (רגיל ×1)',
         color: '#60a5fa',
         border: '#3b82f6',
         bg: 'rgba(59, 130, 246, 0.18)',
-        multiplier: 1.0, // כמות מפלצות רגילה
+        multiplier: 1.0, // חוזק מפלצות רגיל
         spawnRateFactor: 1.0
     },
     master: {
         id: 'master',
         name: 'מאסטר',
-        badge: '🏆 מאסטר (כפול 2 מפלצות!)',
+        badge: '🏆 מאסטר (חוזק ×2!)',
         color: '#fbbf24',
         border: '#f59e0b',
         bg: 'rgba(245, 158, 11, 0.18)',
-        multiplier: 2.0, // כפול 2 מפלצות!
-        spawnRateFactor: 0.6
+        multiplier: 2.0, // כפול 2 חוזק למפלצות!
+        spawnRateFactor: 1.0
     },
     ultimate_master: {
         id: 'ultimate_master',
         name: 'מאסטר אולטימטיבי',
-        badge: '👑 מאסטר אולטימטיבי (כפול 4 מפלצות!)',
+        badge: '👑 מאסטר אולטימטיבי (חוזק ×4!)',
         color: '#fb7185',
         border: '#f43f5e',
         bg: 'rgba(244, 63, 94, 0.22)',
-        multiplier: 4.0, // כפול 4 מפלצות!
-        spawnRateFactor: 0.3
+        multiplier: 4.0, // פי 4 חוזק למפלצות!
+        spawnRateFactor: 1.0
     }
 };
+
+function getDifficultyStrengthMultiplier() {
+    const conf = DIFFICULTY_SETTINGS[gameDifficulty];
+    return conf ? conf.multiplier : 1.0;
+}
 
 function setDifficulty(diff) {
     if (diff === 'easy') diff = 'good';
@@ -5105,6 +5138,12 @@ class Player {
         const currentMoveSpeed = upgrades.moveSpeed * playerSpeedMultiplierSetting * biomeSpeedMultiplier;
         this.x += dx * currentMoveSpeed;
         this.y += dy * currentMoveSpeed;
+        if ((dx !== 0 || dy !== 0) && typeof getPermUpgradeLevel === 'function' && getPermUpgradeLevel('movespeed') > 0) {
+            _permRunMoveFrames++;
+            if (_permRunMoveFrames % 180 === 0 && typeof recordPermanentUpgradeUse === 'function') {
+                recordPermanentUpgradeUse('movespeed');
+            }
+        }
 
         // Boundaries - חסימת יציאה מהמסך: השחקן לעולם לא יכול לעבור את גבולות המסך
         this.x = Math.max(this.radius, Math.min(canvas.width - this.radius, this.x));
@@ -5463,17 +5502,34 @@ class Player {
         const giantDmgMult = (typeof giantPotionTimer !== 'undefined' && giantPotionTimer > 0) ? 2.0 : 1.0;
         const arrowDmg = Math.max(1, Math.round(upgrades.arrowDamage * playerArrowDamageMultiplierSetting * giantDmgMult));
 
+        // מעקב שחיקת שדרוגים קבועים בירי (הרחבת חצים: רק אם 2+ חצים מהמטח הזה פוגעים!)
+        const volleyTracker = (count >= 2 && typeof getPermUpgradeLevel === 'function' && getPermUpgradeLevel('multishot') > 0)
+            ? { hits: 0, counted: false }
+            : null;
+        if (typeof _permRunShotsFired !== 'undefined') {
+            _permRunShotsFired++;
+            _permRunArrowsUsed += count;
+            if (typeof getPermUpgradeLevel === 'function' && getPermUpgradeLevel('speed') > 0 && _permRunShotsFired % 10 === 0) {
+                recordPermanentUpgradeUse('speed');
+            }
+            if (typeof getPermUpgradeLevel === 'function' && getPermUpgradeLevel('ammo') > 0 && _permRunArrowsUsed > initialArrowsSetting && (_permRunArrowsUsed - initialArrowsSetting) % 20 < count) {
+                recordPermanentUpgradeUse('ammo');
+            }
+        }
+
         for (let i = 0; i < count; i++) {
             const offset = (count > 1) ? (i - (count - 1) / 2) * spread : 0;
             const arrowAngle = baseAngle + offset;
-            arrows.push(new Arrow(
+            const newArr = new Arrow(
                 this.x + Math.cos(arrowAngle) * 20,
                 this.y + Math.sin(arrowAngle) * 20,
                 arrowAngle,
                 arrowSpd,
                 arrowDmg,
                 upgrades.piercing
-            ));
+            );
+            if (volleyTracker) newArr.volleyTracker = volleyTracker;
+            arrows.push(newArr);
         }
     }
 
@@ -5481,6 +5537,9 @@ class Player {
         if (this.invulnerableTimer > 0) return;
         upgrades.hp -= amount;
         this.invulnerableTimer = 45;
+        if (typeof recordPermanentUpgradeUse === 'function' && getPermUpgradeLevel('max_hp') > 0) {
+            recordPermanentUpgradeUse('max_hp');
+        }
         sfx.playPlayerHurt();
         addFloatingText(this.x, this.y - 20, `-${amount}`, "#ef4444");
 
@@ -6376,7 +6435,11 @@ class MechanicalBossHelper {
                 hadCollision = true;
                 if (this.touchCd === 0) {
                     // המפלצת חוטפת נזק מהבוס
+                    const wasAliveBeforeBoss = m.alive;
                     m.takeDamage(this.touchDamage);
+                    if (wasAliveBeforeBoss && !m.alive && typeof recordPermanentUpgradeUse === 'function' && getPermUpgradeLevel('mechanical_boss') > 0) {
+                        recordPermanentUpgradeUse('mechanical_boss');
+                    }
                     addFloatingText(m.x, m.y - 18, `בוס מכני: -${this.touchDamage} ⚙️`, "#f97316");
 
                     // והבוס חוטף נזק מהמפלצת שנגעה בו!
@@ -6784,6 +6847,9 @@ class HelperBullet {
             const dist = Math.hypot(m.x - this.x, m.y - this.y);
             if (dist < m.radius + this.radius) {
                 m.takeDamage(this.damage);
+                if (!m.alive && typeof recordPermanentUpgradeUse === 'function' && getPermUpgradeLevel('helper_monster') > 0) {
+                    recordPermanentUpgradeUse('helper_monster');
+                }
                 addFloatingText(m.x, m.y - 14, `עוזר: -${this.damage}`, "#4ade80");
                 this.alive = false;
                 break;
@@ -8874,13 +8940,14 @@ class Monster {
     constructor(species, isPreview = false) {
         this.isPreview = isPreview;
         this.species = species;
-        this.maxHp = Math.max(1, Math.round(species.hp * monsterHpMultiplierSetting));
+        const diffStr = isPreview ? 1.0 : getDifficultyStrengthMultiplier();
+        this.maxHp = Math.max(1, Math.round(species.hp * monsterHpMultiplierSetting * diffStr));
         this.hp = this.maxHp;
         this.radius = species.radius;
         this.speed = species.speed * monsterSpeedMultiplierSetting;
         this.color = species.color;
         this.type = species.type;
-        this.touchDmg = Math.max(0, Math.round((species.touchDmg || 0) * monsterTouchDamageMultiplierSetting));
+        this.touchDmg = Math.max(0, Math.round((species.touchDmg || 0) * monsterTouchDamageMultiplierSetting * diffStr));
         this.shootCd = species.shootCd ? Math.max(10, Math.round(species.shootCd / monsterFireRateMultiplierSetting)) : 0;
         this.shootTimer = Math.floor(Math.random() * (this.shootCd || 60));
         this.frozenTimer = 0; // זמן הקפאה של מכשף קרח / אלכימאי
@@ -9125,7 +9192,11 @@ class Monster {
                 if (target instanceof MechanicalBossHelper) {
                     if (target.touchCd === 0) {
                         target.takeDamage(Math.max(16, this.touchDmg || 16));
+                        const wasAlive = this.alive;
                         this.takeDamage(target.touchDamage);
+                        if (wasAlive && !this.alive && typeof recordPermanentUpgradeUse === 'function' && getPermUpgradeLevel('mechanical_boss') > 0) {
+                            recordPermanentUpgradeUse('mechanical_boss');
+                        }
                         target.touchCd = 12;
                     }
                 } else {
@@ -9197,7 +9268,11 @@ class Monster {
                 if (target instanceof MechanicalBossHelper) {
                     if (target.touchCd === 0) {
                         target.takeDamage(16);
+                        const wasAlive = this.alive;
                         this.takeDamage(target.touchDamage);
+                        if (wasAlive && !this.alive && typeof recordPermanentUpgradeUse === 'function' && getPermUpgradeLevel('mechanical_boss') > 0) {
+                            recordPermanentUpgradeUse('mechanical_boss');
+                        }
                         target.touchCd = 12;
                     }
                 } else if (this.touchDmg > 0) {
@@ -9222,7 +9297,11 @@ class Monster {
                 if (target instanceof MechanicalBossHelper) {
                     if (target.touchCd === 0) {
                         target.takeDamage(Math.max(16, this.touchDmg || 16));
+                        const wasAlive = this.alive;
                         this.takeDamage(target.touchDamage);
+                        if (wasAlive && !this.alive && typeof recordPermanentUpgradeUse === 'function' && getPermUpgradeLevel('mechanical_boss') > 0) {
+                            recordPermanentUpgradeUse('mechanical_boss');
+                        }
                         target.touchCd = 12;
                     }
                 } else {
@@ -9254,7 +9333,7 @@ class Monster {
         const spread = 0.22;
 
         const bulletSpeed = (this.species.bulletSpeed || 3.5) * monsterBulletSpeedMultiplierSetting;
-        const baseDmg = (this.species.bulletDmg || 10) * monsterBulletDamageMultiplierSetting;
+        const baseDmg = (this.species.bulletDmg || 10) * monsterBulletDamageMultiplierSetting * getDifficultyStrengthMultiplier();
         const shrinkDmgMult = (typeof this.bulletDmgMult !== 'undefined') ? this.bulletDmgMult : 1.0;
         const bulletDmg = Math.max(1, Math.round(baseDmg * shrinkDmgMult));
 
@@ -9338,6 +9417,9 @@ class Monster {
             xpOrbs.push(new XpOrb(ex, ey, baseValue, false));
         } else {
             // אם יש כמה איזמרגדים (מזל), נפרוס אותם במעגל יפה מסביב למרכז
+            if (typeof recordPermanentUpgradeUse === 'function' && getPermUpgradeLevel('luck') > 0) {
+                recordPermanentUpgradeUse('luck');
+            }
             for (let i = 0; i < dropCount; i++) {
                 const angle = (i / dropCount) * Math.PI * 2;
                 const dist = 16;
@@ -9398,15 +9480,16 @@ class Monster {
 
         this.species = nextSpecies;
 
-        // שדרוג מאפיינים לפי המפלצת הבאה
-        this.maxHp = Math.max(1, Math.round(nextSpecies.hp * monsterHpMultiplierSetting));
+        // שדרוג מאפיינים לפי המפלצת הבאה (כולל מכפיל חוזק של רמת הקושי)
+        const diffStrUp = getDifficultyStrengthMultiplier();
+        this.maxHp = Math.max(1, Math.round(nextSpecies.hp * monsterHpMultiplierSetting * diffStrUp));
         this.hp = this.maxHp; // ריפוי מלא למפלצת בעליית דרגה!
 
         this.radius = nextSpecies.radius;
         this.speed = nextSpecies.speed * monsterSpeedMultiplierSetting;
         this.color = nextSpecies.color;
         this.type = nextSpecies.type;
-        this.touchDmg = Math.max(0, Math.round((nextSpecies.touchDmg || 0) * monsterTouchDamageMultiplierSetting));
+        this.touchDmg = Math.max(0, Math.round((nextSpecies.touchDmg || 0) * monsterTouchDamageMultiplierSetting * diffStrUp));
         this.shootCd = nextSpecies.shootCd ? Math.max(10, Math.round(nextSpecies.shootCd / monsterFireRateMultiplierSetting)) : 0;
         this.shootTimer = 0;
         this.xpToNext = (10 + nextSpecies.id * 3) * 2;
@@ -9442,13 +9525,14 @@ class Monster {
 
         const hpRatio = this.maxHp > 0 ? Math.max(0.1, this.hp / this.maxHp) : 1;
         this.species = prevSpecies;
-        this.maxHp = Math.max(1, Math.round(prevSpecies.hp * monsterHpMultiplierSetting));
+        const diffStrDown = getDifficultyStrengthMultiplier();
+        this.maxHp = Math.max(1, Math.round(prevSpecies.hp * monsterHpMultiplierSetting * diffStrDown));
         this.hp = Math.max(1, Math.min(this.maxHp, Math.round(this.maxHp * hpRatio)));
         this.radius = prevSpecies.radius;
         this.speed = prevSpecies.speed * monsterSpeedMultiplierSetting;
         this.color = prevSpecies.color;
         this.type = prevSpecies.type;
-        this.touchDmg = Math.max(0, Math.round((prevSpecies.touchDmg || 0) * monsterTouchDamageMultiplierSetting));
+        this.touchDmg = Math.max(0, Math.round((prevSpecies.touchDmg || 0) * monsterTouchDamageMultiplierSetting * diffStrDown));
         this.shootCd = prevSpecies.shootCd ? Math.max(10, Math.round(prevSpecies.shootCd / monsterFireRateMultiplierSetting)) : 0;
         this.xpToNext = (10 + prevSpecies.id * 3) * 2;
         this.evolveGlowTimer = 30;
@@ -13366,6 +13450,9 @@ function triggerPlayerTouchExplosion(touchingMonster) {
 
     // מוריד פיצוץ 1 ממלאי הפיצוצים
     upgrades.explosiveCount--;
+    if (typeof recordPermanentUpgradeUse === 'function' && getPermUpgradeLevel('explosive_touch') > 0) {
+        recordPermanentUpgradeUse('explosive_touch');
+    }
     updateHUD();
 
     const blastRadius = 120;
@@ -15246,15 +15333,15 @@ function startWave(waveNum) {
         addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "👻 זהירות: קירות רדופים הופיעו! (רוחות רפאים חוצות דרכם בחופשיות!)", "#c084fc");
     }
 
-    // Kills needed to complete this wave (מותאם לרמת הקושי החדשה: מתחיל, טוב, מתקדם, מאסטר, מאסטר אולטימטיבי)
+    // כמות המפלצות בכל גל קבועה (רמת הקושי משנה את חוזק המפלצות, לא את הכמות!)
     const baseKills = 6 + waveNum * 2;
     const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
-    waveKillsNeeded = Math.max(2, Math.round(baseKills * diffConf.multiplier));
-    waveDisplay.innerText = `${currentWave} / ${MAX_WAVES} [${biome.icon} ${biome.name}] (${diffConf.name}: ${waveKillsNeeded} מפלצות)`;
+    waveKillsNeeded = Math.max(2, baseKills);
+    waveDisplay.innerText = `${currentWave} / ${MAX_WAVES} [${biome.icon} ${biome.name}] (${diffConf.name} ×${diffConf.multiplier} חוזק | ${waveKillsNeeded} מפלצות)`;
 
     // מפלצת ראשונה יוצאת מיד (תוך 15 פריימים = רבע שנייה) כדי שלעולם לא יהיה מסך שחור וריק ללא מפלצות!
     const baseSpawnRate = Math.max(35, 110 - currentWave * 2);
-    const spawnRate = Math.max(20, Math.round(baseSpawnRate * diffConf.spawnRateFactor));
+    const spawnRate = Math.max(20, baseSpawnRate);
     waveSpawnTimer = Math.max(0, spawnRate - 15);
 
     addFloatingText(canvas.width / 2, canvas.height / 2 - 50, `גל ${currentWave}: מפלצת רמה ${currentSpecies.id} - ${currentSpecies.name}! [אזור: ${biome.icon} ${biome.name}]`, biome.accent || "#f59e0b");
@@ -15273,10 +15360,9 @@ function handleWaveSpawning() {
 
     waveSpawnTimer++;
 
-    // קצב יציאת המפלצות מותאם לרמת הגל ולרמת הקושי
-    const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
+    // קצב יציאת המפלצות קבוע לפי הגל (רמת הקושי משנה את חוזק המפלצות, לא את כמותן)
     const baseSpawnRate = Math.max(35, 110 - currentWave * 2);
-    const spawnRate = Math.max(20, Math.round(baseSpawnRate * diffConf.spawnRateFactor));
+    const spawnRate = Math.max(20, baseSpawnRate);
 
     if (waveSpawnTimer >= spawnRate && waveSpawnCount < waveKillsNeeded) {
         waveSpawnTimer = 0;
@@ -17607,6 +17693,9 @@ function triggerVictory() {
 function resetGame(waveToStart = 1) {
     isSingleMonsterDuel = false;
     singleDuelSpecies = null;
+    _permRunShotsFired = 0;
+    _permRunArrowsUsed = 0;
+    _permRunMoveFrames = 0;
     upgrades = {
         fireDelay: 18,
         bonusShotsPerSec: 0,
@@ -18884,7 +18973,11 @@ let beatenWaves = new Set();
 let duelBeatenMonsterIds = new Set();
 let permanentCoins = 0;
 let permanentUpgrades = {};
+let permanentUpgradeWear = {};
 let permShopApplyInDuel = false;
+let _permRunShotsFired = 0;
+let _permRunArrowsUsed = 0;
+let _permRunMoveFrames = 0;
 
 // חנות השדרוגים הקבועים (שדרוגים רגילים התחלתיים בלבד — מסודרים מהזול ליקר, מחיר קבוע ללא עלייה!)
 const PERM_SHOP_CATALOG = [
@@ -18982,15 +19075,55 @@ function getPermUpgradeLevel(id) {
     return Math.max(0, parseInt((permanentUpgrades && permanentUpgrades[id]) || 0, 10) || 0);
 }
 
+function getPermUpgradeWear(id) {
+    return Math.max(0, parseInt((permanentUpgradeWear && permanentUpgradeWear[id]) || 0, 10) || 0);
+}
+
 function getPermShopPrice(item) {
     const lvl = getPermUpgradeLevel(item.id);
     return item.baseCost + lvl * item.stepCost;
+}
+
+function getPermShopSellPrice(item) {
+    if (!item) return 0;
+    const wear = getPermUpgradeWear(item.id);
+    return Math.max(0, item.baseCost - wear * 50);
+}
+
+function recordPermanentUpgradeUse(id) {
+    // סופר שימוש רק כשהשדרוג הקבוע באמת פעיל במשחק (לא בבדיקת משחק!)
+    if (isTestMode && !(isSingleMonsterDuel && permShopApplyInDuel)) return;
+    if (isSingleMonsterDuel && id === 'explosive_touch') return;
+    if (getPermUpgradeLevel(id) <= 0) return;
+    permanentUpgradeWear[id] = getPermUpgradeWear(id) + 1;
+    savePermanentShopData();
+}
+
+function sellPermanentUpgrade(itemId) {
+    const item = PERM_SHOP_CATALOG.find(i => i.id === itemId);
+    if (!item) return { sold: false, refund: 0 };
+    const lvl = getPermUpgradeLevel(item.id);
+    if (lvl <= 0) return { sold: false, refund: 0 };
+    const refund = getPermShopSellPrice(item);
+    permanentCoins += refund;
+    permanentUpgrades[item.id] = lvl - 1;
+    permanentUpgradeWear[item.id] = 0; // איפוס שחיקה לרמה הבאה שנשארה (אם קיימת)
+    savePermanentShopData();
+    updatePermanentCoinsUI();
+    if (typeof sfx !== 'undefined' && sfx && typeof sfx.playCoin === 'function') {
+        sfx.playCoin();
+    }
+    if (typeof renderPermShopGrid === 'function') {
+        renderPermShopGrid();
+    }
+    return { sold: true, refund };
 }
 
 function savePermanentShopData() {
     try {
         localStorage.setItem(getWorldStorageKey('archer_game_perm_coins'), String(Math.max(0, Math.floor(permanentCoins || 0))));
         localStorage.setItem(getWorldStorageKey('archer_game_perm_upgrades'), JSON.stringify(permanentUpgrades || {}));
+        localStorage.setItem(getWorldStorageKey('archer_game_perm_wear'), JSON.stringify(permanentUpgradeWear || {}));
         localStorage.setItem(getWorldStorageKey('archer_game_perm_duel_toggle'), permShopApplyInDuel ? '1' : '0');
     } catch (e) {}
 }
@@ -18998,6 +19131,7 @@ function savePermanentShopData() {
 function loadPermanentShopData() {
     permanentCoins = 0;
     permanentUpgrades = {};
+    permanentUpgradeWear = {};
     permShopApplyInDuel = false;
     try {
         const savedCoins = localStorage.getItem(getWorldStorageKey('archer_game_perm_coins'));
@@ -19009,6 +19143,13 @@ function loadPermanentShopData() {
             const parsed = JSON.parse(savedUp);
             if (parsed && typeof parsed === 'object') {
                 permanentUpgrades = parsed;
+            }
+        }
+        const savedWear = localStorage.getItem(getWorldStorageKey('archer_game_perm_wear'));
+        if (savedWear) {
+            const parsedWear = JSON.parse(savedWear);
+            if (parsedWear && typeof parsedWear === 'object') {
+                permanentUpgradeWear = parsedWear;
             }
         }
         permShopApplyInDuel = (localStorage.getItem(getWorldStorageKey('archer_game_perm_duel_toggle')) === '1');
@@ -19304,6 +19445,7 @@ function deleteWorld(worldId) {
         localStorage.removeItem(`archer_game_duel_beaten_monsters_${worldId}`);
         localStorage.removeItem(`archer_game_perm_coins_${worldId}`);
         localStorage.removeItem(`archer_game_perm_upgrades_${worldId}`);
+        localStorage.removeItem(`archer_game_perm_wear_${worldId}`);
         localStorage.removeItem(`archer_game_perm_duel_toggle_${worldId}`);
     } catch (e) {}
     
@@ -19325,6 +19467,7 @@ function resetActiveWorldProgress() {
         localStorage.removeItem(getWorldStorageKey('archer_game_duel_beaten_monsters'));
         localStorage.removeItem(getWorldStorageKey('archer_game_perm_coins'));
         localStorage.removeItem(getWorldStorageKey('archer_game_perm_upgrades'));
+        localStorage.removeItem(getWorldStorageKey('archer_game_perm_wear'));
         localStorage.removeItem(getWorldStorageKey('archer_game_perm_duel_toggle'));
     } catch (e) {}
     maxBeatenWave = 0;
@@ -19332,6 +19475,7 @@ function resetActiveWorldProgress() {
     duelBeatenMonsterIds.clear();
     permanentCoins = 0;
     permanentUpgrades = {};
+    permanentUpgradeWear = {};
     permShopApplyInDuel = false;
     updatePermanentCoinsUI();
     if (typeof renderDuelBeatenSummary === 'function') renderDuelBeatenSummary();
@@ -20668,6 +20812,25 @@ function gameLoop() {
                     arr.hitTargets.add(m);
                     m.takeDamage(arr.damage);
 
+                    // מעקב שחיקת שדרוגים קבועים (-50 💰 לכל שימוש אמיתי):
+                    // 1. הרחבת חצים: נספר אך ורק כששני חצים שונים ומעלה מאותה ירייה פוגעים במפלצות!
+                    if (arr.volleyTracker && !arr.volleyTracker.counted && !arr._countedInVolley) {
+                        arr._countedInVolley = true;
+                        arr.volleyTracker.hits++;
+                        if (arr.volleyTracker.hits >= 2) {
+                            arr.volleyTracker.counted = true;
+                            if (typeof recordPermanentUpgradeUse === 'function') recordPermanentUpgradeUse('multishot');
+                        }
+                    }
+                    // 2. חץ חודר: נספר רק כשאחד החצים חדר למפלצת שנייה!
+                    if (arr.hitTargets.size === 2 && typeof recordPermanentUpgradeUse === 'function' && getPermUpgradeLevel('pierce') > 0) {
+                        recordPermanentUpgradeUse('pierce');
+                    }
+                    // 3. חיצים חדים: נספר בחיסול מפלצת עם חץ!
+                    if (!m.alive && typeof recordPermanentUpgradeUse === 'function' && getPermUpgradeLevel('damage') > 0) {
+                        recordPermanentUpgradeUse('damage');
+                    }
+
                     // אם נרכש שדרוג חצי כיווץ מפלצות (דרגה 40+): המפלצת קטנה ב-20% מגודלה הנוכחי
                     // המפלצות שהתכווצו הופכות גם לפחות מהירות והיריות שלהן מורידות פחות חיים!
                     if ((upgrades.shrinkArrows || 0) > 0 && m.alive) {
@@ -21669,6 +21832,34 @@ function renderPermShopGrid() {
         });
 
         card.appendChild(buyBtn);
+
+        if (lvl > 0) {
+            const wear = getPermUpgradeWear(item.id);
+            const sellRefund = getPermShopSellPrice(item);
+            const sellWrap = document.createElement('div');
+            sellWrap.className = 'ps-sell-wrap';
+
+            const wearNote = document.createElement('div');
+            wearNote.className = 'ps-wear-note';
+            wearNote.textContent = wear > 0
+                ? `שימושים: ${wear} (הפחתה: -${(wear * 50).toLocaleString('he-IL')} 💰 ממחיר המכירה)`
+                : `חדש לגמרי! (0 שימושים — החזר מלא!)`;
+
+            const sellBtn = document.createElement('button');
+            sellBtn.className = 'ps-sell-btn';
+            sellBtn.textContent = sellRefund > 0
+                ? `💸 מכור רמה 1 (קבל +${sellRefund.toLocaleString('he-IL')} 💰)`
+                : `🗑️ מחק רמה 1 (0 💰 — נשחק לגמרי)`;
+            sellBtn.addEventListener('click', () => {
+                sfx.init();
+                sellPermanentUpgrade(item.id);
+            });
+
+            sellWrap.appendChild(wearNote);
+            sellWrap.appendChild(sellBtn);
+            card.appendChild(sellWrap);
+        }
+
         frag.appendChild(card);
     }
     psGridEl.appendChild(frag);
