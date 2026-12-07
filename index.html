@@ -2397,11 +2397,11 @@
                 ⚙️ בחר רמת קושי למשחק:
             </div>
             <div class="difficulty-container">
-                <button class="diff-pill" data-diff="beginner" title="חצי חוזק למפלצות (חיים ונזק ×0.5)">🌱 מתחיל (חצי חוזק)</button>
-                <button class="diff-pill" data-diff="good" title="מפלצות ב-75% חוזק (חיים ונזק ×0.75)">👍 טוב (75% חוזק)</button>
-                <button class="diff-pill active" data-diff="advanced" title="חוזק מפלצות רגיל (×1)">⚔️ מתקדם (רגיל)</button>
-                <button class="diff-pill" data-diff="master" title="מפלצות חזקות פי 2 (חיים ונזק ×2)!">🏆 מאסטר (חוזק ×2)</button>
-                <button class="diff-pill" data-diff="ultimate_master" title="מפלצות חזקות פי 4 (חיים ונזק ×4)!">👑 מאסטר אולטימטיבי (חוזק ×4!)</button>
+                <button class="diff-pill" data-diff="beginner" title="חצי חוזק למפלצות (חיים ונזק ×0.5) • כסף נצחי בגלים: 50%">🌱 מתחיל (50% חוזק • 50% 💰)</button>
+                <button class="diff-pill" data-diff="good" title="מפלצות ב-75% חוזק (חיים ונזק ×0.75) • כסף נצחי בגלים: 75%">👍 טוב (75% חוזק • 75% 💰)</button>
+                <button class="diff-pill active" data-diff="advanced" title="חוזק מפלצות רגיל (×1) • כסף נצחי בגלים: 100%">⚔️ מתקדם (רגיל • 100% 💰)</button>
+                <button class="diff-pill" data-diff="master" title="מפלצות חזקות פי 2 (חיים ונזק ×2) • כסף נצחי בגלים: 200%!">🏆 מאסטר (חוזק ×2 • 200% 💰)</button>
+                <button class="diff-pill" data-diff="ultimate_master" title="מפלצות חזקות פי 4 (חיים ונזק ×4) • כסף נצחי בגלים: 400%!">👑 מאסטר אולטימטיבי (חוזק ×4 • 400% 💰!)</button>
             </div>
             <div style="margin-top: 10px; font-size: 15.5px; font-weight: bold; color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.4); display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
                 <span>👑 שיא נקודות: <span id="start-high-score">0</span></span>
@@ -3171,7 +3171,9 @@
             <div class="ps-info-bar">
                 <div>
                     💡 <b style="color:#fde047;">איך מרוויחים כסף נצחי?</b>
-                    ניצחון גל <b>בפעם הראשונה</b> במשחק רגיל: <b style="color:#4ade80;">גל 1 = +10 💰, גל 2 = +20 💰, גל 3 = +30 💰... (×10!)</b> (בבדיקת משחק לא מקבלים כסף).
+                    ניצחון גל <b>בפעם הראשונה</b> במשחק רגיל: <b style="color:#4ade80;">גל 1 = 10 💰, גל 2 = 20 💰, גל 3 = 30 💰... (×10!)</b> לפי רמת הקושי:
+                    <b style="color:#38bdf8;">מתחיל 50%</b> • <b style="color:#34d399;">טוב 75%</b> • <b style="color:#60a5fa;">מתקדם 100%</b> • <b style="color:#fbbf24;">מאסטר 200%</b> • <b style="color:#fb7185;">אולטימטיבי 400%</b>!
+                    (אם תנצח אחר כך את אותו גל ברמת קושי גבוהה יותר, תקבל את ההפרש לפרס הגבוה יותר! בבדיקת משחק לא מקבלים כסף).
                     ניצחון מפלצת <b>בפעם הראשונה</b> בדו-קרב ממדריך המפלצות: <b style="color:#38bdf8;">מפלצת #1 = +1 💰, #2 = +2 💰, #3 = +3 💰... (×1!)</b>.
                     <br>💸 <b style="color:#fda4af;">מכירת שדרוגים:</b> אפשר למכור בחזרה כל שדרוג! כל שימוש אמיתי בשדרוג במשחק מוריד <b>50 💰</b> מההחזר שתקבל במכירה (למשל פיצוץ מגע בכל פיצוץ, והרחבת חצים רק אם <b>2 חצים ומעלה</b> מאותה ירייה פוגעים במפלצות!).
                 </div>
@@ -4331,6 +4333,15 @@ const DIFFICULTY_SETTINGS = {
 function getDifficultyStrengthMultiplier() {
     const conf = DIFFICULTY_SETTINGS[gameDifficulty];
     return conf ? conf.multiplier : 1.0;
+}
+
+function getDifficultyWaveCoinMultiplier(diffId = gameDifficulty) {
+    const conf = DIFFICULTY_SETTINGS[diffId];
+    return conf ? conf.multiplier : 1.0;
+}
+
+function getWavePermanentCoinReward(waveNum, diffId = gameDifficulty) {
+    return Math.max(1, Math.round(waveNum * 10 * getDifficultyWaveCoinMultiplier(diffId)));
 }
 
 function setDifficulty(diff) {
@@ -18970,6 +18981,7 @@ if (closeTestModalBtn && testModeModal) {
 ------------------------------------------------------------- */
 let maxBeatenWave = 0;
 let beatenWaves = new Set();
+let beatenWaveBestCoins = {};
 let duelBeatenMonsterIds = new Set();
 let permanentCoins = 0;
 let permanentUpgrades = {};
@@ -19302,6 +19314,7 @@ function isTomAndNivWorld() {
 function initBeatenWaves() {
     maxBeatenWave = 0;
     beatenWaves.clear();
+    beatenWaveBestCoins = {};
     duelBeatenMonsterIds.clear();
     try {
         const savedDuel = localStorage.getItem(getWorldStorageKey('archer_game_duel_beaten_monsters'));
@@ -19345,6 +19358,20 @@ function initBeatenWaves() {
         for (let i = 1; i <= maxBeatenWave; i++) {
             beatenWaves.add(i);
         }
+        const savedWaveBestCoins = localStorage.getItem(getWorldStorageKey('archer_game_wave_best_coins'));
+        if (savedWaveBestCoins) {
+            const parsedBest = JSON.parse(savedWaveBestCoins);
+            if (parsedBest && typeof parsedBest === 'object') {
+                beatenWaveBestCoins = parsedBest;
+            }
+        }
+        // תאימות לאחור: גלים שכבר נוצחו לפני העדכון נחשבים כאילו קיבלו את הפרס הרגיל (100%),
+        // כך שאפשר עדיין לשדרג אותם ל-200% (מאסטר) או 400% (מאסטר אולטימטיבי)!
+        beatenWaves.forEach(w => {
+            if (beatenWaveBestCoins[w] === undefined) {
+                beatenWaveBestCoins[w] = w * 10;
+            }
+        });
     } catch (e) {}
     updateBeatenWavesUI();
     loadPermanentShopData();
@@ -19359,15 +19386,28 @@ function markWaveAsBeaten(waveNum) {
     if (waveNum > maxBeatenWave) {
         maxBeatenWave = waveNum;
     }
+    const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
+    const targetCoins = getWavePermanentCoinReward(waveNum, gameDifficulty);
+    const prevBestCoins = Math.max(0, parseInt(beatenWaveBestCoins[waveNum] || 0, 10) || 0);
+    let deltaCoins = 0;
+    if (targetCoins > prevBestCoins) {
+        deltaCoins = targetCoins - prevBestCoins;
+        beatenWaveBestCoins[waveNum] = targetCoins;
+    }
     try {
         localStorage.setItem(getWorldStorageKey('archer_game_max_beaten_wave'), maxBeatenWave.toString());
         localStorage.setItem(getWorldStorageKey('archer_game_beaten_waves'), JSON.stringify(Array.from(beatenWaves)));
+        localStorage.setItem(getWorldStorageKey('archer_game_wave_best_coins'), JSON.stringify(beatenWaveBestCoins));
     } catch (e) {}
     updateBeatenWavesUI();
-    if (isFirstTimeWave) {
-        const waveCoins = waveNum * 10; // גל 1 = 10, גל 2 = 20, גל 3 = 30 ... בקפיצות של 10!
-        addPermanentCoins(waveCoins);
-        addFloatingText(canvas.width / 2, canvas.height / 2 - 90, `🎉 גל ${waveNum} נוצח לראשונה! +${waveCoins} 💰 כסף נצחי!`, '#fde047');
+    if (deltaCoins > 0) {
+        const pctLabel = Math.round(getDifficultyWaveCoinMultiplier(gameDifficulty) * 100) + '%';
+        addPermanentCoins(deltaCoins);
+        if (isFirstTimeWave) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 90, `🎉 גל ${waveNum} נוצח לראשונה (${diffConf.name} ${pctLabel})! +${deltaCoins} 💰 כסף נצחי!`, '#fde047');
+        } else {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 90, `⬆️ שדרוג פרס גל ${waveNum} ל-${diffConf.name} (${pctLabel})! +${deltaCoins} 💰 כסף נצחי!`, '#fde047');
+        }
     } else {
         addFloatingText(canvas.width / 2, canvas.height / 2 - 90, `🎉 גל ${waveNum} נוצח בהצלחה!`, '#4ade80');
     }
@@ -19442,6 +19482,7 @@ function deleteWorld(worldId) {
         localStorage.removeItem(`archer_game_high_wave_${worldId}`);
         localStorage.removeItem(`archer_game_max_beaten_wave_${worldId}`);
         localStorage.removeItem(`archer_game_beaten_waves_${worldId}`);
+        localStorage.removeItem(`archer_game_wave_best_coins_${worldId}`);
         localStorage.removeItem(`archer_game_duel_beaten_monsters_${worldId}`);
         localStorage.removeItem(`archer_game_perm_coins_${worldId}`);
         localStorage.removeItem(`archer_game_perm_upgrades_${worldId}`);
@@ -19464,6 +19505,7 @@ function resetActiveWorldProgress() {
         localStorage.removeItem(getWorldStorageKey('archer_game_high_wave'));
         localStorage.removeItem(getWorldStorageKey('archer_game_max_beaten_wave'));
         localStorage.removeItem(getWorldStorageKey('archer_game_beaten_waves'));
+        localStorage.removeItem(getWorldStorageKey('archer_game_wave_best_coins'));
         localStorage.removeItem(getWorldStorageKey('archer_game_duel_beaten_monsters'));
         localStorage.removeItem(getWorldStorageKey('archer_game_perm_coins'));
         localStorage.removeItem(getWorldStorageKey('archer_game_perm_upgrades'));
@@ -19472,6 +19514,7 @@ function resetActiveWorldProgress() {
     } catch (e) {}
     maxBeatenWave = 0;
     beatenWaves.clear();
+    beatenWaveBestCoins = {};
     duelBeatenMonsterIds.clear();
     permanentCoins = 0;
     permanentUpgrades = {};
