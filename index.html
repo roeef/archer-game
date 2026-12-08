@@ -19068,6 +19068,14 @@ const PERM_SHOP_CATALOG = [
         getDesc: (lvl) => `מוסיף <b>+1 פיצוץ מגע</b> הגנתי שמוכן כבר בתחילת כל משחק רגיל <span style="color:#fbbf24;">(לא עובד בדו-קרב ממדריך המפלצות)</span>.<br>פיצוצים התחלתיים: <b style="color:#fb923c;">${lvl}</b>.`
     },
     {
+        id: 'helper_monster',
+        icon: '👺',
+        name: 'מפלצת לעזרה התחלתית (גובלין יורה)',
+        baseCost: 500,
+        stepCost: 0,
+        getDesc: (lvl) => `מתחיל כל משחק עם <b>מפלצת לעזרה (גובלין יורה)</b> לצידך (כל קנייה נוספת מחזקת אותה!).<br>רמה התחלתית: <b style="color:#facc15;">${lvl > 0 ? 'רמה ' + lvl : 'אין עדיין'}</b>.`
+    },
+    {
         id: 'movespeed',
         icon: '👟',
         name: 'מגפי קלות התחלתיות',
@@ -19130,14 +19138,6 @@ const PERM_SHOP_CATALOG = [
         baseCost: 1500,
         stepCost: 0,
         getDesc: (lvl) => `מוסיף <b>+1 רמת מזל</b> מתחילת כל משחק (עוד איזמרגדים מכל מפלצת!).<br>מזל התחלתי נוכחי: <b style="color:#34d399;">רמה ${lvl}</b>.`
-    },
-    {
-        id: 'helper_monster',
-        icon: '👺',
-        name: 'גובלין לעזרה התחלתי',
-        baseCost: 1600,
-        stepCost: 0,
-        getDesc: (lvl) => `מתחיל כל משחק עם <b>גובלין עוזר יורה</b> לצידך (כל קנייה נוספת מחזקת אותו!).<br>רמת גובלין התחלתית: <b style="color:#facc15;">${lvl > 0 ? 'רמה ' + lvl : 'אין עדיין'}</b>.`
     },
     {
         id: 'mechanical_boss',
