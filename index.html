@@ -3118,16 +3118,13 @@
                 <div class="mg-filters" id="mg-filters-bar">
                     <button class="mg-filter-btn active" data-mg-filter="all">🌐 הכל (100)</button>
                     <button class="mg-filter-btn" data-mg-filter="duel_beaten" id="mg-filter-duel-beaten" style="border-color: rgba(52, 211, 153, 0.6); color: #6ee7b7;">🏆 נוצחו בדו-קרב (0)</button>
+                    <button class="mg-filter-btn" data-mg-filter="duel_unbeaten" id="mg-filter-duel-unbeaten" style="border-color: rgba(251, 146, 60, 0.65); color: #fdba74;">🔥 לא נוצחו (100)</button>
                     <button class="mg-filter-btn" data-mg-filter="boss">👑 בוסים</button>
                     <button class="mg-filter-btn" data-mg-filter="shooter">🎯 יורות</button>
                     <button class="mg-filter-btn" data-mg-filter="fast">⚡ מהירות (4.5+)</button>
                     <button class="mg-filter-btn" data-mg-filter="tank">🛡️ טנקים</button>
                     <button class="mg-filter-btn" data-mg-filter="ghost">👻 רוחות / שקופות</button>
                     <button class="mg-filter-btn" data-mg-filter="new51">✨ גלים 51–100 (3D)</button>
-                </div>
-                <div class="mg-duel-bar" id="mg-duel-beaten-bar">
-                    <div id="mg-duel-beaten-header" style="font-size: 13px; font-weight: bold; color: #34d399;">🏆 מפלצות שניצחת בדו-קרב (0 / 100):</div>
-                    <div id="mg-duel-beaten-list" class="mg-duel-pills"></div>
                 </div>
             </div>
 
@@ -21407,43 +21404,24 @@ function renderMonsterPreview(targetCanvas, species, animFrame = 42) {
 }
 
 function renderDuelBeatenSummary() {
-    const headerEl = document.getElementById('mg-duel-beaten-header');
-    const listEl = document.getElementById('mg-duel-beaten-list');
     const filterBtnEl = document.getElementById('mg-filter-duel-beaten');
-    const sortedIds = Array.from(duelBeatenMonsterIds).sort((a, b) => a - b);
+    const unbeatenFilterBtnEl = document.getElementById('mg-filter-duel-unbeaten');
+    const beatenCount = duelBeatenMonsterIds.size;
+    const unbeatenCount = Math.max(0, MONSTER_SPECIES.length - beatenCount);
 
     if (filterBtnEl) {
-        filterBtnEl.textContent = `🏆 נוצחו בדו-קרב (${sortedIds.length})`;
+        filterBtnEl.textContent = `🏆 נוצחו בדו-קרב (${beatenCount})`;
     }
-    if (headerEl) {
-        headerEl.textContent = `🏆 מפלצות שניצחת בדו-קרב (${sortedIds.length} / ${MONSTER_SPECIES.length}):`;
+    if (unbeatenFilterBtnEl) {
+        unbeatenFilterBtnEl.textContent = `🔥 לא נוצחו (${unbeatenCount})`;
     }
-    if (!listEl) return;
-
-    listEl.innerHTML = '';
-    if (sortedIds.length === 0) {
-        listEl.innerHTML = '<span style="font-size: 12px; color: #94a3b8;">עדיין לא ניצחת אף מפלצת בדו-קרב — לחץ על כל מפלצת ונסה ⚔️ דו-קרב 1 נגד 1 כדי שתיכתב כאן!</span>';
-        return;
-    }
-
-    const frag = document.createDocumentFragment();
-    for (const id of sortedIds) {
-        const sp = MONSTER_SPECIES.find(s => s.id === id);
-        if (!sp) continue;
-        const pill = document.createElement('button');
-        pill.className = 'mg-duel-pill';
-        pill.textContent = `✅ #${sp.id} ${sp.name}`;
-        pill.title = `לחץ לצפייה ב-${sp.name}`;
-        pill.addEventListener('click', () => openMonsterSpotlight(sp.id));
-        frag.appendChild(pill);
-    }
-    listEl.appendChild(frag);
 }
 
 function filterMonsterSpeciesList() {
     const q = (mgSearchQuery || '').trim().toLowerCase();
     return MONSTER_SPECIES.filter(sp => {
         if (mgActiveFilter === 'duel_beaten' && !duelBeatenMonsterIds.has(sp.id)) return false;
+        if (mgActiveFilter === 'duel_unbeaten' && duelBeatenMonsterIds.has(sp.id)) return false;
         if (mgActiveFilter === 'boss' && sp.type !== 'boss') return false;
         if (mgActiveFilter === 'shooter' && !(sp.shootCd > 0)) return false;
         if (mgActiveFilter === 'fast' && !(sp.speed >= 4.5 || sp.type === 'fast')) return false;
