@@ -2204,9 +2204,16 @@
             cursor: pointer;
             transition: transform 0.12s ease, opacity 0.12s ease;
         }
-        .ps-sell-btn:hover {
+        .ps-sell-btn:hover:not(:disabled) {
             transform: scale(1.02);
             background: linear-gradient(135deg, #e11d48, #be123c);
+        }
+        .ps-sell-btn:disabled {
+            background: #1e293b;
+            border-color: #475569;
+            color: #94a3b8;
+            opacity: 0.72;
+            cursor: not-allowed;
         }
         .mg-card-top {
             display: flex;
@@ -19143,6 +19150,7 @@ function sellPermanentUpgrade(itemId) {
     const lvl = getPermUpgradeLevel(item.id);
     if (lvl <= 0) return { sold: false, refund: 0 };
     const refund = getPermShopSellPrice(item);
+    if (refund < 1) return { sold: false, refund: 0 };
     permanentCoins += refund;
     permanentUpgrades[item.id] = lvl - 1;
     permanentUpgradeWear[item.id] = 0; // איפוס שחיקה לרמה הבאה שנשארה (אם קיימת)
@@ -21975,10 +21983,12 @@ function renderPermShopGrid() {
 
             const sellBtn = document.createElement('button');
             sellBtn.className = 'ps-sell-btn';
-            sellBtn.textContent = sellRefund > 0
+            sellBtn.disabled = sellRefund < 1;
+            sellBtn.textContent = sellRefund >= 1
                 ? `💸 מכור רמה 1 (קבל +${sellRefund.toLocaleString('he-IL')} 💰)`
-                : `🗑️ מחק רמה 1 (0 💰 — נשחק לגמרי)`;
+                : `🔒 לא ניתן למכור (שווי 0 💰 — נשחק לגמרי)`;
             sellBtn.addEventListener('click', () => {
+                if (sellRefund < 1) return;
                 sfx.init();
                 sellPermanentUpgrade(item.id);
             });
