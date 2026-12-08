@@ -2873,7 +2873,7 @@
 
             <div style="font-size: 13.5px; font-weight: bold; color: #f59e0b; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(148, 163, 184, 0.25); padding-bottom: 6px;">
                 <span>רשימת 50 השלבים:</span>
-                <span id="beaten-stages-counter-label" style="color: #4ade80; font-size: 13px;">נוצחו: 0 / 50</span>
+                <span id="beaten-stages-counter-label" style="color: #4ade80; font-size: 13px;">נוצחו: 0 / 100</span>
             </div>
 
             <!-- רשת 50 השלבים -->
@@ -4358,6 +4358,40 @@ function getWavePermanentCoinReward(waveNum, diffId = gameDifficulty) {
 
 function getDuelPermanentCoinReward(speciesId, diffId = gameDifficulty) {
     return Math.max(1, Math.round(speciesId * getDifficultyWaveCoinMultiplier(diffId)));
+}
+
+const DIFFICULTY_RANK_ORDER = {
+    beginner: 1,
+    good: 2,
+    advanced: 3,
+    master: 4,
+    ultimate_master: 5
+};
+
+const DIFFICULTY_SHORT_LABELS = {
+    beginner: { icon: '🌱', name: 'מתחיל', color: '#38bdf8' },
+    good: { icon: '👍', name: 'טוב', color: '#34d399' },
+    advanced: { icon: '⚔️', name: 'מתקדם', color: '#60a5fa' },
+    master: { icon: '🏆', name: 'מאסטר', color: '#fbbf24' },
+    ultimate_master: { icon: '👑', name: 'אולטימטיבי', color: '#fb7185' }
+};
+
+function getDifficultyRank(diffId) {
+    return DIFFICULTY_RANK_ORDER[diffId] || 0;
+}
+
+function inferDifficultyFromCoins(bestCoins, baseCoins) {
+    if (!bestCoins || !baseCoins) return 'advanced';
+    const ratio = bestCoins / baseCoins;
+    if (ratio >= 3.0) return 'ultimate_master';
+    if (ratio >= 1.5) return 'master';
+    if (ratio >= 0.88) return 'advanced';
+    if (ratio >= 0.62) return 'good';
+    return 'beginner';
+}
+
+function getDifficultyShortInfo(diffId) {
+    return DIFFICULTY_SHORT_LABELS[diffId] || DIFFICULTY_SHORT_LABELS.advanced;
 }
 
 function setDifficulty(diff) {
@@ -19011,8 +19045,10 @@ if (closeTestModalBtn && testModeModal) {
 let maxBeatenWave = 0;
 let beatenWaves = new Set();
 let beatenWaveBestCoins = {};
+let beatenWaveBestDiff = {};
 let duelBeatenMonsterIds = new Set();
 let duelMonsterBestCoins = {};
+let duelMonsterBestDiff = {};
 let permanentCoins = 0;
 let permanentUpgrades = {};
 let permanentUpgradeWear = {};
@@ -19322,6 +19358,9 @@ function markDuelMonsterAsBeaten(speciesId) {
         coinReward = targetCoins - prevBest;
         duelMonsterBestCoins[id] = targetCoins;
     }
+    if (getDifficultyRank(gameDifficulty) > getDifficultyRank(duelMonsterBestDiff[id])) {
+        duelMonsterBestDiff[id] = gameDifficulty;
+    }
     try {
         localStorage.setItem(
             getWorldStorageKey('archer_game_duel_beaten_monsters'),
@@ -19330,6 +19369,10 @@ function markDuelMonsterAsBeaten(speciesId) {
         localStorage.setItem(
             getWorldStorageKey('archer_game_duel_best_coins'),
             JSON.stringify(duelMonsterBestCoins)
+        );
+        localStorage.setItem(
+            getWorldStorageKey('archer_game_duel_best_diff'),
+            JSON.stringify(duelMonsterBestDiff)
         );
     } catch (e) {}
     if (coinReward > 0) {
@@ -19361,8 +19404,10 @@ function initBeatenWaves() {
     maxBeatenWave = 0;
     beatenWaves.clear();
     beatenWaveBestCoins = {};
+    beatenWaveBestDiff = {};
     duelBeatenMonsterIds.clear();
     duelMonsterBestCoins = {};
+    duelMonsterBestDiff = {};
     try {
         const savedDuel = localStorage.getItem(getWorldStorageKey('archer_game_duel_beaten_monsters'));
         if (savedDuel) {
@@ -19381,10 +19426,20 @@ function initBeatenWaves() {
                 duelMonsterBestCoins = parsedDuelBest;
             }
         }
+        const savedDuelDiff = localStorage.getItem(getWorldStorageKey('archer_game_duel_best_diff'));
+        if (savedDuelDiff) {
+            const parsedDuelDiff = JSON.parse(savedDuelDiff);
+            if (parsedDuelDiff && typeof parsedDuelDiff === 'object') {
+                duelMonsterBestDiff = parsedDuelDiff;
+            }
+        }
         // תאימות לאחור: מפלצות שכבר נוצחו בדו-קרב לפני העדכון נחשבות כ-100%, כך שאפשר לשדרג במאסטר (200%) או אולטימטיבי (400%)!
         duelBeatenMonsterIds.forEach(id => {
             if (duelMonsterBestCoins[id] === undefined) {
                 duelMonsterBestCoins[id] = id;
+            }
+            if (!duelMonsterBestDiff[id]) {
+                duelMonsterBestDiff[id] = inferDifficultyFromCoins(duelMonsterBestCoins[id], id);
             }
         });
     } catch (e) {}
@@ -19425,11 +19480,21 @@ function initBeatenWaves() {
                 beatenWaveBestCoins = parsedBest;
             }
         }
+        const savedWaveBestDiff = localStorage.getItem(getWorldStorageKey('archer_game_wave_best_diff'));
+        if (savedWaveBestDiff) {
+            const parsedWaveDiff = JSON.parse(savedWaveBestDiff);
+            if (parsedWaveDiff && typeof parsedWaveDiff === 'object') {
+                beatenWaveBestDiff = parsedWaveDiff;
+            }
+        }
         // תאימות לאחור: גלים שכבר נוצחו לפני העדכון נחשבים כאילו קיבלו את הפרס הרגיל (100%),
         // כך שאפשר עדיין לשדרג אותם ל-200% (מאסטר) או 400% (מאסטר אולטימטיבי)!
         beatenWaves.forEach(w => {
             if (beatenWaveBestCoins[w] === undefined) {
                 beatenWaveBestCoins[w] = w * 10;
+            }
+            if (!beatenWaveBestDiff[w]) {
+                beatenWaveBestDiff[w] = inferDifficultyFromCoins(beatenWaveBestCoins[w], w * 10);
             }
         });
     } catch (e) {}
@@ -19454,10 +19519,14 @@ function markWaveAsBeaten(waveNum) {
         deltaCoins = targetCoins - prevBestCoins;
         beatenWaveBestCoins[waveNum] = targetCoins;
     }
+    if (getDifficultyRank(gameDifficulty) > getDifficultyRank(beatenWaveBestDiff[waveNum])) {
+        beatenWaveBestDiff[waveNum] = gameDifficulty;
+    }
     try {
         localStorage.setItem(getWorldStorageKey('archer_game_max_beaten_wave'), maxBeatenWave.toString());
         localStorage.setItem(getWorldStorageKey('archer_game_beaten_waves'), JSON.stringify(Array.from(beatenWaves)));
         localStorage.setItem(getWorldStorageKey('archer_game_wave_best_coins'), JSON.stringify(beatenWaveBestCoins));
+        localStorage.setItem(getWorldStorageKey('archer_game_wave_best_diff'), JSON.stringify(beatenWaveBestDiff));
     } catch (e) {}
     updateBeatenWavesUI();
     if (deltaCoins > 0) {
@@ -19543,8 +19612,10 @@ function deleteWorld(worldId) {
         localStorage.removeItem(`archer_game_max_beaten_wave_${worldId}`);
         localStorage.removeItem(`archer_game_beaten_waves_${worldId}`);
         localStorage.removeItem(`archer_game_wave_best_coins_${worldId}`);
+        localStorage.removeItem(`archer_game_wave_best_diff_${worldId}`);
         localStorage.removeItem(`archer_game_duel_beaten_monsters_${worldId}`);
         localStorage.removeItem(`archer_game_duel_best_coins_${worldId}`);
+        localStorage.removeItem(`archer_game_duel_best_diff_${worldId}`);
         localStorage.removeItem(`archer_game_perm_coins_${worldId}`);
         localStorage.removeItem(`archer_game_perm_upgrades_${worldId}`);
         localStorage.removeItem(`archer_game_perm_wear_${worldId}`);
@@ -19567,8 +19638,10 @@ function resetActiveWorldProgress() {
         localStorage.removeItem(getWorldStorageKey('archer_game_max_beaten_wave'));
         localStorage.removeItem(getWorldStorageKey('archer_game_beaten_waves'));
         localStorage.removeItem(getWorldStorageKey('archer_game_wave_best_coins'));
+        localStorage.removeItem(getWorldStorageKey('archer_game_wave_best_diff'));
         localStorage.removeItem(getWorldStorageKey('archer_game_duel_beaten_monsters'));
         localStorage.removeItem(getWorldStorageKey('archer_game_duel_best_coins'));
+        localStorage.removeItem(getWorldStorageKey('archer_game_duel_best_diff'));
         localStorage.removeItem(getWorldStorageKey('archer_game_perm_coins'));
         localStorage.removeItem(getWorldStorageKey('archer_game_perm_upgrades'));
         localStorage.removeItem(getWorldStorageKey('archer_game_perm_wear'));
@@ -19577,8 +19650,10 @@ function resetActiveWorldProgress() {
     maxBeatenWave = 0;
     beatenWaves.clear();
     beatenWaveBestCoins = {};
+    beatenWaveBestDiff = {};
     duelBeatenMonsterIds.clear();
     duelMonsterBestCoins = {};
+    duelMonsterBestDiff = {};
     permanentCoins = 0;
     permanentUpgrades = {};
     permanentUpgradeWear = {};
@@ -19721,10 +19796,12 @@ function renderStageSelectVictoryList() {
         
         let statusBadge = '';
         if (isBeaten) {
+            const waveBestDiff = beatenWaveBestDiff[w] || inferDifficultyFromCoins(beatenWaveBestCoins[w], w * 10);
+            const wdInfo = getDifficultyShortInfo(waveBestDiff);
             card.style.background = 'rgba(34, 197, 94, 0.15)';
             card.style.border = '1.5px solid #22c55e';
             card.style.cursor = 'pointer';
-            statusBadge = '<span style="color: #4ade80; font-size: 11px; font-weight: bold;">🏆 נוצח!</span>';
+            statusBadge = `<div style="color: #4ade80; font-size: 11px; font-weight: bold;">🏆 נוצח!</div><div style="color: ${wdInfo.color}; font-size: 10.5px; font-weight: 800; margin-top: 2px;">${wdInfo.icon} ${wdInfo.name}</div>`;
         } else if (isCurrent) {
             card.style.background = 'rgba(245, 158, 11, 0.2)';
             card.style.border = '2px solid #f59e0b';
@@ -21513,9 +21590,11 @@ function renderMonsterGuideGrid() {
 
         card.appendChild(topRow);
         if (isDuelBeaten) {
+            const duelBestDiff = duelMonsterBestDiff[sp.id] || inferDifficultyFromCoins(duelMonsterBestCoins[sp.id], sp.id);
+            const ddInfo = getDifficultyShortInfo(duelBestDiff);
             const ribbon = document.createElement('div');
             ribbon.className = 'mg-duel-beaten-ribbon';
-            ribbon.textContent = '🏆 נוצחה בדו-קרב 1 נגד 1!';
+            ribbon.innerHTML = `🏆 נוצחה בדו-קרב • <span style="background:rgba(15,23,42,0.72);padding:1px 6px;border-radius:6px;color:${ddInfo.color};">${ddInfo.icon} ${ddInfo.name}</span>`;
             card.appendChild(ribbon);
         }
         card.appendChild(previewWrap);
@@ -21567,7 +21646,14 @@ function openMonsterSpotlight(speciesId) {
     if (nameEl) nameEl.textContent = sp.name;
     const spotDuelBadge = document.getElementById('mg-spot-duel-badge');
     if (spotDuelBadge) {
-        spotDuelBadge.style.display = duelBeatenMonsterIds.has(sp.id) ? 'inline-block' : 'none';
+        if (duelBeatenMonsterIds.has(sp.id)) {
+            const duelBestDiff = duelMonsterBestDiff[sp.id] || inferDifficultyFromCoins(duelMonsterBestCoins[sp.id], sp.id);
+            const ddInfo = getDifficultyShortInfo(duelBestDiff);
+            spotDuelBadge.textContent = `🏆 נוצחה בדו-קרב • ${ddInfo.icon} ${ddInfo.name}`;
+            spotDuelBadge.style.display = 'inline-block';
+        } else {
+            spotDuelBadge.style.display = 'none';
+        }
     }
 
     if (traitsEl) {
