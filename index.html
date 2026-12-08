@@ -3191,10 +3191,9 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <span style="color:#94a3b8;">🛡️ בחנות יש את השדרוגים הרגילים ההתחלתיים בלבד (ללא גרסאות אינסופיות/מגה).</span>
-                    <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: #a5f3fc; font-weight: bold; margin-right: auto;">
-                        <input type="checkbox" id="ps-apply-in-duel-toggle" style="width: 15px; height: 15px; cursor: pointer;">
-                        ⚔️ הפעל שדרוגים קבועים גם בדו-קרב 1v1 ממדריך המפלצות
-                    </label>
+                    <span style="color: #4ade80; font-weight: bold; margin-right: auto;">
+                        ⚔️ השדרוגים הקבועים פעילים תמיד גם בדו-קרב במדריך המפלצות (למעט פיצוץ מגע)!
+                    </span>
                 </div>
             </div>
             <div class="ps-body">
@@ -19052,7 +19051,7 @@ let duelMonsterBestDiff = {};
 let permanentCoins = 0;
 let permanentUpgrades = {};
 let permanentUpgradeWear = {};
-let permShopApplyInDuel = false;
+let permShopApplyInDuel = true;
 let _permRunShotsFired = 0;
 let _permRunArrowsUsed = 0;
 let _permRunMoveFrames = 0;
@@ -19169,8 +19168,8 @@ function getPermShopSellPrice(item) {
 }
 
 function recordPermanentUpgradeUse(id) {
-    // סופר שימוש רק כשהשדרוג הקבוע באמת פעיל במשחק (לא בבדיקת משחק!)
-    if (isTestMode && !(isSingleMonsterDuel && permShopApplyInDuel)) return;
+    // סופר שימוש רק כשהשדרוג הקבוע באמת פעיל במשחק או בדו-קרב (לא בבדיקת משחק!)
+    if (isTestMode && !isSingleMonsterDuel) return;
     if (isSingleMonsterDuel && id === 'explosive_touch') return;
     if (getPermUpgradeLevel(id) <= 0) return;
     permanentUpgradeWear[id] = getPermUpgradeWear(id) + 1;
@@ -19211,7 +19210,7 @@ function loadPermanentShopData() {
     permanentCoins = 0;
     permanentUpgrades = {};
     permanentUpgradeWear = {};
-    permShopApplyInDuel = false;
+    permShopApplyInDuel = true;
     try {
         const savedCoins = localStorage.getItem(getWorldStorageKey('archer_game_perm_coins'));
         if (savedCoins !== null) {
@@ -19231,7 +19230,6 @@ function loadPermanentShopData() {
                 permanentUpgradeWear = parsedWear;
             }
         }
-        permShopApplyInDuel = (localStorage.getItem(getWorldStorageKey('archer_game_perm_duel_toggle')) === '1');
     } catch (e) {}
     updatePermanentCoinsUI();
 }
@@ -19657,7 +19655,7 @@ function resetActiveWorldProgress() {
     permanentCoins = 0;
     permanentUpgrades = {};
     permanentUpgradeWear = {};
-    permShopApplyInDuel = false;
+    permShopApplyInDuel = true;
     updatePermanentCoinsUI();
     if (typeof renderDuelBeatenSummary === 'function') renderDuelBeatenSummary();
     highScore = 0;
@@ -21894,7 +21892,7 @@ function startSingleMonsterDuel(speciesId) {
     // הפעלת מצב דו-קרב 1 נגד 1 ממדריך המפלצות: מפלצת אחת בלבד, ללא עליית דרגות, וניצחון מיידי עם חיסולה!
     isSingleMonsterDuel = true;
     singleDuelSpecies = sp;
-    if (permShopApplyInDuel && typeof applyPermanentShopUpgradesToRun === 'function') {
+    if (typeof applyPermanentShopUpgradesToRun === 'function') {
         applyPermanentShopUpgradesToRun(true);
     }
     upgrades.explosiveCount = 0; // פיצוץ מגע התחלתי אף פעם לא עובד בדו-קרב ממדריך המפלצות!
