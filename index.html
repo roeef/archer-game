@@ -2736,6 +2736,64 @@
         .ps-buy-btn:active:not(:disabled), .btn-buy:active, .btn-equip:active, .quick-cmd-btn:active {
             transform: translateY(1px) scale(0.97);
         }
+        /* Extra Wizard 15-Wizard Picker Modal (דרגה 120) */
+        #extra-wizard-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 22, 0.92);
+            backdrop-filter: blur(8px);
+            z-index: 980;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            direction: rtl;
+        }
+        #extra-wizard-modal-overlay.hidden {
+            display: none !important;
+        }
+        #extra-wizard-modal {
+            width: 96%;
+            max-width: 1080px;
+            max-height: 93vh;
+            overflow-y: auto;
+            background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+            border: 2px solid #c084fc;
+            border-radius: 18px;
+            padding: 14px 18px;
+            box-shadow: 0 0 40px rgba(192, 132, 252, 0.45);
+            color: #f8fafc;
+            box-sizing: border-box;
+        }
+        .extra-wizard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+            gap: 9px;
+            margin-top: 10px;
+        }
+        .extra-wizard-card {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1.5px solid rgba(148, 163, 184, 0.35);
+            border-radius: 12px;
+            padding: 9px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+            text-align: right;
+        }
+        .extra-wizard-card:hover:not(.owned) {
+            transform: translateY(-2px) scale(1.02);
+            border-color: #facc15;
+            box-shadow: 0 0 16px rgba(250, 204, 21, 0.35);
+        }
+        .extra-wizard-card.owned {
+            opacity: 0.55;
+            cursor: not-allowed;
+            border-color: #22c55e;
+            background: rgba(20, 83, 45, 0.25);
+        }
     </style>
 </head>
 <body>
@@ -3142,6 +3200,17 @@
         </div>
     </div>
 
+    <!-- Extra Wizard Picker Modal Overlay (דרגה 120: מכשף נוסף — בחירה מכל 15 המכשפים!) -->
+    <div id="extra-wizard-modal-overlay" class="hidden">
+        <div id="extra-wizard-modal">
+            <h2 style="margin: 0; font-size: 22px; color: #facc15; text-align: center; text-shadow: 0 0 12px rgba(250, 204, 21, 0.4);">🧙‍♂️✨ מכשף נוסף — בחר עוד מכשף מכל 15 המכשפים במשחק!</h2>
+            <p id="extra-wizard-subtitle" style="margin: 5px 0 0 0; font-size: 13px; color: #cbd5e1; text-align: center;">
+                המכשף שתבחר יצטרף למכשף הקיים שלך! לחיצה על <b>יכולת חזקה [W/Z]</b> תפעיל את היכולות החזקות של <b>כל המכשפים שלך ביחד</b>, ולחיצה על <b>יכולת חלשה [R/X]</b> תפעיל את כל היכולות החלשות ביחד!
+            </p>
+            <div id="extra-wizard-grid" class="extra-wizard-grid"></div>
+        </div>
+    </div>
+
     <!-- Game Over Screen -->
     <div id="game-over-screen" class="overlay hidden">
         <h1 id="game-over-title" style="color: #ef4444;">💀 המשחק נגמר!</h1>
@@ -3391,6 +3460,11 @@
                     <button class="level-pill" data-level="90">דרגה 90 (מתקפת בוסים 🤖⚔️)</button>
                     <button class="level-pill" data-level="95">דרגה 95 (מפלצת האינסוף ♾️👹)</button>
                     <button class="level-pill" data-level="100" style="color: #fbbf24; font-weight: bold; border-color: #f59e0b;">דרגה 100 (כל השדרוגים 0-40 👑🌟)</button>
+                    <button class="level-pill" data-level="120" style="color: #c084fc; font-weight: bold; border-color: #a855f7;">דרגה 120 (מכשף נוסף 🧙‍♂️✨)</button>
+                    <button class="level-pill" data-level="135" style="color: #e879f9; font-weight: bold; border-color: #d946ef;">דרגה 135 (צבא מפלצות האינסוף ♾️👹⚔️)</button>
+                    <button class="level-pill" data-level="150" style="color: #fde047; font-weight: bold; border-color: #eab308;">דרגה 150 (כל השדרוגים 1-95 👑🌌)</button>
+                    <button class="level-pill" data-level="200">דרגה 200</button>
+                    <button class="level-pill" data-level="300" style="color: #f87171; font-weight: bold; border-color: #ef4444;">דרגה 300 (מקס בדיקה 👑🔥)</button>
                 </div>
             </div>
 
@@ -3673,7 +3747,7 @@
                     <button id="toggle-chat-btn" class="hud-action-btn">💬 צ'אט</button>
                     <button id="test-lvlup-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; color: #fff; font-weight: bold; cursor: pointer;" title="עלה דרגה מידית לבדיקת שדרוגים">+1 דרגה</button>
                     <button id="test-lvlup10-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #8b5cf6, #d946ef); border: 1.5px solid #d8b4fe; color: #fff; font-weight: bold; cursor: pointer;" title="עלה 10 דרגות מידית">+10 דרגות</button>
-                    <button id="test-lvlup100-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #f59e0b, #ef4444); border: 1.5px solid #fde047; color: #fff; font-weight: bold; cursor: pointer;" title="קפוץ מידית לדרגה 100!">👑 דרגה 100</button>
+                    <button id="test-lvlup100-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #f59e0b, #ef4444); border: 1.5px solid #fde047; color: #fff; font-weight: bold; cursor: pointer;" title="קפוץ מידית לדרגה 300!">👑 דרגה 300</button>
                 </div>
             </div>
 
@@ -4554,6 +4628,7 @@ const WEAPONS_CATALOG = [
 
 // Wizard Class & Abilities System (דרגה 12, דרגה 20 - החלף מכשף, דרגה 30 - החלף מכשף 2, דרגה 40 - החלף מכשף 3, דרגה 50 - החלף מכשף 4)
 let wizardClass = null; // null, 'fire', 'ice', 'plant', 'water', 'wind', 'earth', 'tech', 'necromancer', 'alchemy', 'lava', 'vampire', 'poison', 'engineer', 'sand', 'alien'
+let extraWizardClasses = []; // מכשפים נוספים שנבחרו דרך שדרוג "מכשף נוסף" (דרגה 120) — פועלים במקביל למכשף הראשי!
 let wizardClassChosen = false;
 let wizardTier2Chosen = false;
 let wizardTier3Chosen = false;
@@ -17294,222 +17369,98 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 30. חצי ברק קוסמיים (נפתח בדרגה 105)
+    // 30. מכשף נוסף (נפתח בדרגה 120) — מציג את כל 15 המכשפים ומוסיף מכשף נוסף שפועל במקביל!
     {
-        id: 'cosmic_arrows',
-        name: 'חצי ברק קוסמיים ⚡🌌',
-        unlockLevel: 105,
-        isLegendary: true,
-        tierName: 'נפתח בדרגה 105',
-        badgeClass: 'badge-legendary',
-        isMaxed: () => false,
-        getDesc: () => {
-            const cnt = (upgrades.counts && upgrades.counts.cosmic_arrows) || 0;
-            const curDmg = Math.round(upgrades.arrowDamage || 25);
-            const nextDmg = Math.round(curDmg * 2);
-            return `<b>מכפיל פי 2 (×2) את נזק החצים שלך</b> + מוסיף <b>+2 חצים בכל ירייה</b> + <b>+500 חצים</b> למלאי!<br>נזק חץ כרגע: <b>⚡ ${curDmg.toLocaleString('he-IL')}</b> (חצים בירייה: <b>${upgrades.multiShot}</b>).<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: נזק חץ קופץ ל-<b>⚡ ${nextDmg.toLocaleString('he-IL')}</b>!`;
-        },
-        icon: '⚡🌌',
-        apply: () => {
-            upgrades.arrowDamage = Math.round((upgrades.arrowDamage || 25) * 2);
-            upgrades.multiShot = (upgrades.multiShot || 1) + 2;
-            upgrades.arrowsLeft = (upgrades.arrowsLeft || 0) + 500;
-            upgrades.counts = upgrades.counts || {};
-            upgrades.counts.cosmic_arrows = (upgrades.counts.cosmic_arrows || 0) + 1;
-            const px = player ? player.x : canvas.width / 2;
-            const py = player ? player.y : canvas.height / 2;
-            addFloatingText(px, py - 38, `⚡🌌 חצי ברק קוסמיים! נזק ×2 (${upgrades.arrowDamage.toLocaleString('he-IL')}), +2 חצים ו-+500 מלאי!`, "#38bdf8");
-            for (let i = 0; i < 22; i++) {
-                particles.push(new Particle(px, py, i % 2 === 0 ? '#38bdf8' : '#fde047', 4.8, 3.2, 26));
-            }
-            sfx.playLevelUp();
-            updateHUD();
-        }
-    },
-    // 31. מזל קוסמי (נפתח בדרגה 110)
-    {
-        id: 'cosmic_luck',
-        name: 'מזל קוסמי 🍀🌌',
-        unlockLevel: 110,
-        isLegendary: true,
-        tierName: 'נפתח בדרגה 110',
-        badgeClass: 'badge-legendary',
-        isMaxed: () => false,
-        getDesc: () => {
-            const cnt = (upgrades.counts && upgrades.counts.cosmic_luck) || 0;
-            const curLuck = upgrades.luck || 0;
-            const nextLuck = curLuck + 30;
-            const curOrbs = (1 + curLuck / 3).toFixed(1);
-            const nextOrbs = (1 + nextLuck / 3).toFixed(1);
-            return `שדרוג מזל אדיר שמוסיף <b>+30 רמות מזל בבת אחת (+10 איזמרגדים שלמים מכל מפלצת!)</b><br>רמת מזל כרגע: <b>${curLuck}</b> (~<b>${curOrbs}</b> איזמרגדים למפלצת).<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: מזל <b>${nextLuck}</b> (~<b>${nextOrbs}</b> איזמרגדים למפלצת!)`;
-        },
-        icon: '🍀🌌',
-        apply: () => {
-            upgrades.luck = (upgrades.luck || 0) + 30;
-            upgrades.counts = upgrades.counts || {};
-            upgrades.counts.cosmic_luck = (upgrades.counts.cosmic_luck || 0) + 1;
-            const px = player ? player.x : canvas.width / 2;
-            const py = player ? player.y : canvas.height / 2;
-            addFloatingText(px, py - 38, `🍀🌌 מזל קוסמי! +30 רמות מזל (+10 איזמרגדים למפלצת! סה"כ ${upgrades.luck})`, "#34d399");
-            for (let i = 0; i < 24; i++) {
-                particles.push(new Particle(px, py, i % 2 === 0 ? '#34d399' : '#fde047', 4.5, 3, 26));
-            }
-            sfx.playLevelUp();
-            updateHUD();
-        }
-    },
-    // 32. כפיל צבא הבוסים (נפתח בדרגה 115)
-    {
-        id: 'boss_army_x3',
-        name: 'צבא בוסים קוסמיים 🤖👑',
-        unlockLevel: 115,
-        isLegendary: true,
-        tierName: 'נפתח בדרגה 115',
-        badgeClass: 'badge-legendary',
-        isMaxed: () => false,
-        getDesc: () => {
-            const bosses = helperMonsters.filter(h => h instanceof MechanicalBossHelper);
-            const cnt = (upgrades.counts && upgrades.counts.boss_army_x3) || 0;
-            return `מזמן בבת אחת <b>3 בוסים מכניים קוסמיים</b> (כל אחד עם <b>25,000 חיים ו-1,200 נזק מגע</b>!) וגם <b>מכפיל ×2 את החיים והנזק ומרפא מלא</b> את כל הבוסים המכניים שכבר איתך!<br>בוסים בצבא כרגע: <b>${bosses.length}</b>.<br>נרכש: <b>${cnt} פעמים</b>.`;
-        },
-        icon: '🤖👑',
-        apply: () => {
-            // חיזוק פי 2 וריפוי מלא לכל הבוסים הקיימים
-            helperMonsters.forEach(h => {
-                if (h instanceof MechanicalBossHelper) {
-                    h.level = (h.level || 1) + 10;
-                    h.maxHp = Math.round((h.maxHp || 500) * 2);
-                    h.hp = h.maxHp;
-                    h.touchDamage = Math.round((h.touchDamage || 50) * 2);
-                }
-            });
-            // זימון 3 בוסים קוסמיים חדשים
-            for (let i = 0; i < 3; i++) {
-                const b = new MechanicalBossHelper();
-                b.level = 25;
-                b.maxHp = 25000;
-                b.hp = 25000;
-                b.touchDamage = 1200;
-                b.speed = 4.4;
-                b.radius = 30;
-                b.color = '#6366f1';
-                b.isArmoredBoss = true;
-                if (player) {
-                    const angle = (i / 3) * Math.PI * 2 + Math.random() * 0.4;
-                    b.x = player.x + Math.cos(angle) * 65;
-                    b.y = player.y + Math.sin(angle) * 65;
-                }
-                helperMonsters.push(b);
-            }
-            upgrades.counts = upgrades.counts || {};
-            upgrades.counts.boss_army_x3 = (upgrades.counts.boss_army_x3 || 0) + 1;
-            const totalBosses = helperMonsters.filter(h => h instanceof MechanicalBossHelper).length;
-            const px = player ? player.x : canvas.width / 2;
-            const py = player ? player.y : canvas.height / 2;
-            addFloatingText(px, py - 38, `🤖👑 +3 בוסים קוסמיים + חיזוק ×2 לצבא! (סה"כ ${totalBosses} בוסים!)`, "#818cf8");
-            for (let i = 0; i < 24; i++) {
-                particles.push(new Particle(px, py, '#818cf8', 4.5, 3, 26));
-            }
-            sfx.playLevelUp();
-            updateHUD();
-        }
-    },
-    // 33. כוח עליון (נפתח בדרגה 120)
-    {
-        id: 'supreme_power',
-        name: 'כוח עליון 🔥💫',
+        id: 'extra_wizard',
+        name: 'מכשף נוסף 🧙‍♂️✨',
         unlockLevel: 120,
         isLegendary: true,
+        opensModal: true,
         tierName: 'נפתח בדרגה 120',
         badgeClass: 'badge-legendary',
-        isMaxed: () => false,
+        isMaxed: () => getAllActiveWizards().length >= ALL_WIZARD_CLASSES_META.length,
         getDesc: () => {
-            const cnt = (upgrades.counts && upgrades.counts.supreme_power) || 0;
-            return `חבילת כוח קוסמית אדירה בבת אחת:<br><b>+50 פיצוצי מגע והתקפה</b> • <b>+15 יריות/שנייה</b> • <b>+3 חצים עוקבים</b> • <b>×2 מקס חיים וריפוי מלא</b>!<br>נרכש: <b>${cnt} פעמים</b>.`;
+            const active = getAllActiveWizards();
+            const cnt = (upgrades.counts && upgrades.counts.extra_wizard) || 0;
+            const activeNames = active.length > 0 ? active.map(c => getWizardDisplayName(c)).join(' + ') : 'אין עדיין';
+            return `פותח בחירה מ<b>כל 15 המכשפים במשחק</b> ומוסיף לך <b>עוד מכשף פעיל</b>!<br>הפעלת <b>יכולת חזקה</b> מפעילה את היכולות החזקות של <b>כל המכשפים שלך ביחד</b>, והפעלת <b>יכולת חלשה</b> מפעילה את כל היכולות החלשות ביחד!<br>פעילים כרגע (${active.length}/15): <b>${activeNames}</b>.<br>נרכש: <b>${cnt} פעמים</b>.`;
         },
-        icon: '🔥💫',
-        apply: () => {
-            upgrades.explosiveCount = (upgrades.explosiveCount || 0) + 50;
-            upgrades.bonusShotsPerSec = (upgrades.bonusShotsPerSec || 0) + 15;
-            const baseRps = 60 / (upgrades.fireDelay || 18);
-            upgrades.fireRate = (baseRps + upgrades.bonusShotsPerSec) / baseRps;
-            upgrades.homingArrows = (upgrades.homingArrows || 0) + 3;
-            upgrades.maxHp = Math.round((upgrades.maxHp || 100) * 2);
-            upgrades.hp = upgrades.maxHp;
-            if (player) {
-                player.maxHp = upgrades.maxHp;
-                player.hp = upgrades.hp;
+        icon: '🧙‍♂️✨',
+        apply: (autoPick = false) => {
+            if (autoPick) {
+                const owned = new Set(getAllActiveWizards());
+                const unowned = ALL_WIZARD_CLASSES_META.filter(w => !owned.has(w.id));
+                if (unowned.length > 0) {
+                    const chosen = unowned[Math.floor(Math.random() * unowned.length)];
+                    addExtraWizardClass(chosen.id, true);
+                }
+                return;
             }
-            upgrades.counts = upgrades.counts || {};
-            upgrades.counts.supreme_power = (upgrades.counts.supreme_power || 0) + 1;
-            const px = player ? player.x : canvas.width / 2;
-            const py = player ? player.y : canvas.height / 2;
-            addFloatingText(px, py - 38, `🔥💫 כוח עליון! +50 פיצוצים, +15 קצב ירי, +3 עוקבים ו-×2 חיים!`, "#fb923c");
-            for (let i = 0; i < 26; i++) {
-                particles.push(new Particle(px, py, i % 2 === 0 ? '#fb923c' : '#f43f5e', 5, 3.2, 26));
-            }
-            sfx.playExplosion();
-            updateHUD();
+            openExtraWizardModal();
         }
     },
-    // 34. מפלצת האינסוף אולטימטיבית (נפתח בדרגה 125)
+    // 31. צבא מפלצות האינסוף (נפתח בדרגה 135) — מזמן מפלצת האינסוף רמה 15, ובכל קנייה יוצר עוד אחת!
     {
-        id: 'infinity_monster_omega',
-        name: 'מפלצת האינסוף אולטימטיבית ♾️🐉',
-        unlockLevel: 125,
+        id: 'infinity_monster_army',
+        name: 'צבא מפלצות האינסוף ♾️👹⚔️',
+        unlockLevel: 135,
         isLegendary: true,
-        tierName: 'נפתח בדרגה 125',
+        tierName: 'נפתח בדרגה 135',
         badgeClass: 'badge-legendary',
         isMaxed: () => false,
         getDesc: () => {
-            const inf = helperMonsters.find(h => h instanceof InfinityMonsterHelper);
-            const cnt = (upgrades.counts && upgrades.counts.infinity_monster_omega) || 0;
-            const curInfo = inf ? `רמה ${inf.level} (נזק ירי: ${inf.damage.toLocaleString('he-IL')}, קליעים: ${inf.multiShot})` : 'תזומן מיד ברמת-על!';
-            return `מעצים את <b>מפלצת האינסוף</b> ב-<b>+5 רמות בבת אחת</b>: <b>+1,000 נזק ירי, +1,000 נזק מגע, מקסימום 15 קליעים במטח וירי במהירות מקסימלית!</b><br>מצב כרגע: <b>${curInfo}</b>.<br>נרכש: <b>${cnt} פעמים</b>.`;
+            const infCount = helperMonsters.filter(h => h instanceof InfinityMonsterHelper).length;
+            const cnt = (upgrades.counts && upgrades.counts.infinity_monster_army) || 0;
+            return `מזמן <b>מפלצת האינסוף רמה 15</b> (חיים <b>♾️</b>, נזק ירי <b>1,860</b>, נזק מגע <b>1,550</b>, <b>15 קליעים במטח</b> וירי מהיר במיוחד)!<br><b>כל קנייה נוספת לא משדרגת את הקודמת — אלא מזמנת עוד מפלצת האינסוף רמה 15 חדשה לצבא שלך!</b><br>מפלצות אינסוף פעילות כרגע: <b>${infCount}</b>.<br>נרכש: <b>${cnt} פעמים</b>.`;
         },
-        icon: '♾️🐉',
+        icon: '♾️👹⚔️',
         apply: () => {
-            let existing = helperMonsters.find(h => h instanceof InfinityMonsterHelper);
-            if (!existing) {
-                existing = new InfinityMonsterHelper();
-                helperMonsters.push(existing);
+            const inf = new InfinityMonsterHelper();
+            inf.level = 15;
+            inf.damage = 180 + 14 * 120;      // 1,860
+            inf.touchDamage = 150 + 14 * 100; // 1,550
+            inf.multiShot = 15;
+            inf.shootCd = 6;
+            inf.speed = 5.5;
+            inf.maxHp = Infinity;
+            inf.hp = Infinity;
+            if (player) {
+                const existingCount = helperMonsters.filter(h => h instanceof InfinityMonsterHelper).length;
+                const angle = (existingCount * 1.15) + Math.random() * 0.4;
+                inf.x = Math.max(30, Math.min(canvas.width - 30, player.x + Math.cos(angle) * 65));
+                inf.y = Math.max(30, Math.min(canvas.height - 30, player.y + Math.sin(angle) * 65));
             }
-            existing.level = (existing.level || 1) + 5;
-            existing.damage = (existing.damage || 120) + 1000;
-            existing.touchDamage = (existing.touchDamage || 100) + 1000;
-            existing.multiShot = 15;
-            existing.shootCd = 6;
-            existing.speed = 5.5;
-            existing.hp = Infinity;
+            helperMonsters.push(inf);
             upgrades.counts = upgrades.counts || {};
-            upgrades.counts.infinity_monster_omega = (upgrades.counts.infinity_monster_omega || 0) + 1;
+            upgrades.counts.infinity_monster_army = (upgrades.counts.infinity_monster_army || 0) + 1;
+            const totalInf = helperMonsters.filter(h => h instanceof InfinityMonsterHelper).length;
             const px = player ? player.x : canvas.width / 2;
             const py = player ? player.y : canvas.height / 2;
-            addFloatingText(px, py - 40, `♾️🐉 מפלצת האינסוף אולטימטיבית! רמה ${existing.level} (${existing.damage.toLocaleString('he-IL')} נזק, 15 קליעים!)`, "#e879f9");
-            for (let i = 0; i < 28; i++) {
-                particles.push(new Particle(existing.x, existing.y, i % 2 === 0 ? '#e879f9' : '#facc15', 5.2, 3.4, 28));
+            addFloatingText(px, py - 40, `♾️👹⚔️ מפלצת האינסוף רמה 15 הצטרפה לצבא! (סה"כ ${totalInf} מפלצות אינסוף!)`, "#e879f9");
+            for (let i = 0; i < 26; i++) {
+                particles.push(new Particle(inf.x, inf.y, i % 2 === 0 ? '#e879f9' : '#facc15', 5, 3.2, 26));
             }
             sfx.playLevelUp();
             updateHUD();
         }
     },
-    // 35. כל השדרוגים (0–95) (נפתח בדרגה 130)
+    // 32. כל השדרוגים (1–95) (נפתח בדרגה 150)
     {
-        id: 'all_upgrades_100',
-        name: 'כל השדרוגים (0–95) 👑🌌♾️',
-        unlockLevel: 130,
+        id: 'all_upgrades_1_95',
+        name: 'כל השדרוגים (1–95) 👑🌌♾️',
+        unlockLevel: 150,
         isLegendary: true,
-        tierName: 'נפתח בדרגה 130',
+        tierName: 'נפתח בדרגה 150',
         badgeClass: 'badge-legendary',
         isMaxed: () => false,
         getDesc: () => {
-            const cnt = (upgrades.counts && upgrades.counts.all_upgrades_100) || 0;
-            const baseCount = UPGRADE_POOL.filter(u => (u.unlockLevel || 0) <= 95 && u.id !== 'all_upgrades_40' && u.id !== 'all_upgrades_100').length;
-            return `שדרוג-העל הסופי של דרגה 130! מפעיל בבת אחת את <b>כל ${baseCount} השדרוגים מדרגה 0 עד דרגה 95</b> (כולל חץ חודר אינסופי, חצים עוקבים, חיים אינסופיים ×3, מזל מפלצתי +9, מתקפת בוסים ומפלצת האינסוף)!<br>נרכש: <b>${cnt} פעמים</b>.`;
+            const cnt = (upgrades.counts && upgrades.counts.all_upgrades_1_95) || 0;
+            const baseCount = UPGRADE_POOL.filter(u => (u.unlockLevel || 0) >= 1 && (u.unlockLevel || 0) <= 95).length;
+            return `שדרוג-העל הסופי של דרגה 150! מפעיל בבת אחת את <b>כל ${baseCount} השדרוגים שנפתחים מדרגה 1 עד דרגה 95</b> (כולל חץ חודר אינסופי, חצים עוקבים, חיים אינסופיים ×3, מזל מפלצתי +9, מתקפת בוסים ומפלצת האינסוף)!<br>נרכש: <b>${cnt} פעמים</b>.`;
         },
         icon: '👑🌌♾️',
         apply: () => {
-            const targets = UPGRADE_POOL.filter(u => (u.unlockLevel || 0) <= 95 && u.id !== 'all_upgrades_40' && u.id !== 'all_upgrades_100');
+            const targets = UPGRADE_POOL.filter(u => (u.unlockLevel || 0) >= 1 && (u.unlockLevel || 0) <= 95);
             const origPlayLevelUp = sfx.playLevelUp;
             const origPlayExplosion = sfx.playExplosion;
             const origFloatingLen = floatingTexts.length;
@@ -17525,11 +17476,11 @@ const UPGRADE_POOL = [
             }
             floatingTexts.length = origFloatingLen;
             upgrades.counts = upgrades.counts || {};
-            upgrades.counts.all_upgrades_100 = (upgrades.counts.all_upgrades_100 || 0) + 1;
-            const cnt = upgrades.counts.all_upgrades_100;
+            upgrades.counts.all_upgrades_1_95 = (upgrades.counts.all_upgrades_1_95 || 0) + 1;
+            const cnt = upgrades.counts.all_upgrades_1_95;
             const px = player ? player.x : canvas.width / 2;
             const py = player ? player.y : canvas.height / 2;
-            addFloatingText(px, py - 42, `👑🌌♾️ הופעלו כל ${targets.length} השדרוגים (דרגות 0–95) בבת אחת! (פעם ${cnt})`, "#facc15");
+            addFloatingText(px, py - 42, `👑🌌♾️ הופעלו כל ${targets.length} השדרוגים (דרגות 1–95) בבת אחת! (פעם ${cnt})`, "#facc15");
             for (let i = 0; i < 36; i++) {
                 particles.push(new Particle(px, py, i % 2 === 0 ? '#facc15' : '#e879f9', 5.5, 3.8, 30));
             }
@@ -17615,6 +17566,15 @@ function triggerUpgradeChoice() {
                 hasTriggered = false;
                 return;
             }
+            if (upg.opensModal) {
+                if (pendingUpgradePoints > 0) {
+                    pendingUpgradePoints--;
+                }
+                upgradeModal.classList.add('hidden');
+                upg.apply(false);
+                updateHUD();
+                return;
+            }
             upg.apply();
             if (pendingUpgradePoints > 0) {
                 pendingUpgradePoints--;
@@ -17642,7 +17602,7 @@ function triggerUpgradeChoice() {
             });
             if (available.length > 0) {
                 const chosen = available[Math.floor(Math.random() * available.length)];
-                chosen.apply();
+                chosen.apply(true);
                 addChatMessage('צ\'אט [הצבעה]', `🗳️ הצ'אט הצביע ובחר בשדרוג: ${chosen.name}!`, '#facc15', '🗳️', false, true);
                 if (pendingUpgradePoints > 0) {
                     pendingUpgradePoints--;
@@ -18014,16 +17974,120 @@ function selectWizardClass(type, tier = null) {
     }
 }
 
+const ALL_WIZARD_CLASSES_META = [
+    { id: 'fire',        icon: '🔥', name: 'מכשף אש',       strong: 'הדף אש 💥',       weak: 'כדור אש עוקב ☄️',  color: '#ef4444' },
+    { id: 'ice',         icon: '❄️', name: 'מכשף קרח',      strong: 'חומה קפואה 🛡️',   weak: 'הקפאה כפולה 🧊',   color: '#38bdf8' },
+    { id: 'plant',       icon: '🌿', name: 'מכשף צמחים',    strong: 'ריפוי +100 💚',   weak: '5 קוצים 🌵',       color: '#22c55e' },
+    { id: 'water',       icon: '💧', name: 'מכשף מים',      strong: 'צונאמי 🌊',       weak: '4 זרמי מים 💧',    color: '#0ea5e9' },
+    { id: 'wind',        icon: '🌪️', name: 'מכשף רוח',      strong: 'טורנדו ענק 🌪️',   weak: 'זינוק רוח 💨',     color: '#2dd4bf' },
+    { id: 'earth',       icon: '🪨', name: 'מכשף אדמה',     strong: 'רעידת אדמה 🌋',   weak: '3 חומות סלע 🪨',   color: '#f59e0b' },
+    { id: 'lava',        icon: '🌋', name: 'מכשף לבה',      strong: 'הר געש 🌋',       weak: 'עטיפת לבה 🔥',     color: '#f97316' },
+    { id: 'vampire',     icon: '🧛', name: 'מכשף ערפד',     strong: '15 עטלפים 🦇',    weak: 'שאיבת נשמה 👻',    color: '#fb7185' },
+    { id: 'poison',      icon: '☠️', name: 'מכשף רעל',      strong: '8 עכבישים 🕷️',    weak: 'רשת קורים 🕸️',     color: '#10b981' },
+    { id: 'tech',        icon: '🤖', name: 'מכשף טכנולוגיה', strong: 'תותח לייזר 🤖',   weak: 'פצצת EMP ⚡',      color: '#22d3ee' },
+    { id: 'necromancer', icon: '💀', name: 'מכשף שלדים',    strong: '5 שלדים 💀',      weak: 'הורדת דרגה ⬇️',    color: '#c084fc' },
+    { id: 'alchemy',     icon: '🧪', name: 'מכשף שיקויים',  strong: 'שיקוי ענקים ⚗️',  weak: 'שיקוי אקראי 🧪',   color: '#a3e635' },
+    { id: 'engineer',    icon: '🧱', name: 'מכשף מהנדס',    strong: 'מבצר על 🏰',      weak: '12 מוקשים 💣',     color: '#fbbf24' },
+    { id: 'sand',        icon: '🏜️', name: 'מכשף חול',      strong: '6 מומיות 🏜️',     weak: 'חול טובעני ⏳',    color: '#fde047' },
+    { id: 'alien',       icon: '🛸', name: 'מכשף חייזרים',  strong: '2 עב"מים 🛸',     weak: '2 כדורי פלזמה 🟢', color: '#4ade80' }
+];
+
+function getAllActiveWizards() {
+    const list = [];
+    if (wizardClass) list.push(wizardClass);
+    for (let i = 0; i < extraWizardClasses.length; i++) {
+        if (extraWizardClasses[i] && !list.includes(extraWizardClasses[i])) {
+            list.push(extraWizardClasses[i]);
+        }
+    }
+    return list;
+}
+
+function addExtraWizardClass(type, silentAuto = false) {
+    if (!type) return false;
+    const active = getAllActiveWizards();
+    if (active.includes(type)) return false;
+
+    if (!wizardClass) {
+        wizardClass = type;
+        wizardClassChosen = true;
+    } else {
+        extraWizardClasses.push(type);
+    }
+    upgrades.counts = upgrades.counts || {};
+    upgrades.counts.extra_wizard = (upgrades.counts.extra_wizard || 0) + 1;
+    strongCooldownTimer = 0;
+    weakCooldownTimer = 0;
+
+    const overlay = document.getElementById('extra-wizard-modal-overlay');
+    if (overlay) overlay.classList.add('hidden');
+    if (abilitiesHud) abilitiesHud.classList.remove('hidden');
+
+    const meta = ALL_WIZARD_CLASSES_META.find(w => w.id === type);
+    const px = player ? player.x : canvas.width / 2;
+    const py = player ? player.y : canvas.height / 2;
+    const totalWizards = getAllActiveWizards().length;
+    addFloatingText(px, py - 45, `🧙‍♂️✨ נוסף ${meta ? (meta.icon + ' ' + meta.name) : type}! (${totalWizards} מכשפים פועלים יחד!)`, meta ? meta.color : '#facc15');
+    sfx.playLevelUp();
+    updateAbilitiesHUD(true);
+    updateHUD();
+
+    if (!silentAuto) {
+        if (pendingUpgradePoints > 0) {
+            triggerUpgradeChoice();
+        } else {
+            gameState = 'playing';
+        }
+    }
+    return true;
+}
+
+function openExtraWizardModal() {
+    const overlay = document.getElementById('extra-wizard-modal-overlay');
+    const grid = document.getElementById('extra-wizard-grid');
+    if (!overlay || !grid) return;
+    if (typeof clearMovementKeys === 'function') clearMovementKeys();
+    gameState = 'wizard_select';
+    if (upgradeModal) upgradeModal.classList.add('hidden');
+
+    const owned = new Set(getAllActiveWizards());
+    grid.innerHTML = '';
+    ALL_WIZARD_CLASSES_META.forEach(w => {
+        const isOwned = owned.has(w.id);
+        const card = document.createElement('div');
+        card.className = `extra-wizard-card${isOwned ? ' owned' : ''}`;
+        card.dataset.extraWizardId = w.id;
+        card.style.borderColor = isOwned ? '#22c55e' : w.color;
+        card.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span style="font-size:15px;font-weight:900;color:${w.color};">${w.icon} ${w.name}</span>
+                ${isOwned ? '<span style="font-size:10.5px;background:#16a34a;color:#fff;padding:1px 6px;border-radius:8px;font-weight:bold;">✓ פעיל</span>' : ''}
+            </div>
+            <div style="font-size:11.5px;color:#e2e8f0;line-height:1.35;">
+                ⚡ <b>חזקה:</b> ${w.strong}<br>
+                ✨ <b>חלשה:</b> ${w.weak}
+            </div>
+            <button type="button" class="btn" style="margin-top:auto;padding:5px 8px;font-size:12px;width:100%;background:${isOwned ? '#334155' : `linear-gradient(135deg, ${w.color}, #1e293b)`};border:1px solid ${isOwned ? '#475569' : w.color};${isOwned ? 'opacity:0.65;cursor:not-allowed;' : ''}">${isOwned ? '✓ כבר פעיל אצלך' : `➕ הוסף ${w.name}`}</button>
+        `;
+        if (!isOwned) {
+            card.onclick = () => addExtraWizardClass(w.id, false);
+        }
+        grid.appendChild(card);
+    });
+    overlay.classList.remove('hidden');
+}
+
 function activateAbility(slotNum) {
-    if (!wizardClass || gameState !== 'playing') return;
+    if (getAllActiveWizards().length === 0 || gameState !== 'playing') return;
     if (slotNum === 1) activateStrongAbility();
     else if (slotNum === 2) activateWeakAbility();
 }
 
-function activateStrongAbility() {
-    if (strongCooldownTimer > 0 || !wizardClass || gameState !== 'playing' || !player) return;
-
-    if (wizardClass === 'fire') {
+function executeSingleStrongAbility(cls) {
+    const savedClass = wizardClass;
+    wizardClass = cls;
+    try {
+        if (wizardClass === 'fire') {
         sfx.playFlame();
         fireShockwaves.push(new FireShockwave(player.x, player.y));
         addFloatingText(player.x, player.y - 35, "הדף אש! 🔥", "#f97316");
@@ -18165,15 +18229,26 @@ function activateStrongAbility() {
         alienUFOs.push(new AlienUFO(player.x + 80, player.y - 60, 1));
         addFloatingText(player.x, player.y - 35, "חטיפת עב\"ם! 2 חלליות ל-30 שניות! 🛸👽", "#4ade80");
     }
+    } finally {
+        wizardClass = savedClass;
+    }
+}
 
+function activateStrongAbility() {
+    const activeWizards = getAllActiveWizards();
+    if (strongCooldownTimer > 0 || activeWizards.length === 0 || gameState !== 'playing' || !player) return;
+    for (let i = 0; i < activeWizards.length; i++) {
+        executeSingleStrongAbility(activeWizards[i]);
+    }
     strongCooldownTimer = STRONG_COOLDOWN_MAX;
     updateAbilitiesHUD();
 }
 
-function activateWeakAbility(forcedAlchemyEffect = null) {
-    if (weakCooldownTimer > 0 || !wizardClass || gameState !== 'playing' || !player) return;
-
-    if (wizardClass === 'fire') {
+function executeSingleWeakAbility(cls, forcedAlchemyEffect = null) {
+    const savedClass = wizardClass;
+    wizardClass = cls;
+    try {
+        if (wizardClass === 'fire') {
         sfx.playFlame();
         let target = null;
         let minDist = Infinity;
@@ -18188,7 +18263,7 @@ function activateWeakAbility(forcedAlchemyEffect = null) {
             addFloatingText(player.x, player.y - 25, "כדור אש עוקב! ☄️", "#ef4444");
         } else {
             addFloatingText(player.x, player.y - 25, "אין מפלצות כרגע!", "#cbd5e1");
-            return;
+            return false;
         }
     } else if (wizardClass === 'ice') {
         sfx.playFrost();
@@ -18208,7 +18283,7 @@ function activateWeakAbility(forcedAlchemyEffect = null) {
             addFloatingText(player.x, player.y - 25, `הקפאה כפולה! (-${freezeDmg} נזק) ❄️`, "#38bdf8");
         } else {
             addFloatingText(player.x, player.y - 25, "אין מפלצות להקפיא!", "#cbd5e1");
-            return;
+            return false;
         }
     } else if (wizardClass === 'plant') {
         sfx.playNature();
@@ -18387,7 +18462,7 @@ function activateWeakAbility(forcedAlchemyEffect = null) {
             }
         } else {
             addFloatingText(player.x, player.y - 25, "אין מפלצות לשאוב מהן נשמה!", "#cbd5e1");
-            return;
+            return false;
         }
     } else if (wizardClass === 'poison') {
         // רשת קורים רעילה ענקית ל-5 שניות שתופסת מפלצות במקום ומרעילה כל שנייה!
@@ -18439,19 +18514,35 @@ function activateWeakAbility(forcedAlchemyEffect = null) {
         plasmaOrbs.push(new PlasmaOrb(player.x, player.y, baseA + 0.22));
         addFloatingText(player.x, player.y - 30, "לייזר פלזמה כפול קופץ ל-20 שניות! 🟢🛸", "#4ade80");
     }
+        return true;
+    } finally {
+        wizardClass = savedClass;
+    }
+}
 
+function activateWeakAbility(forcedAlchemyEffect = null) {
+    const activeWizards = getAllActiveWizards();
+    if (weakCooldownTimer > 0 || activeWizards.length === 0 || gameState !== 'playing' || !player) return;
+    let anyCast = false;
+    for (let i = 0; i < activeWizards.length; i++) {
+        if (executeSingleWeakAbility(activeWizards[i], forcedAlchemyEffect)) {
+            anyCast = true;
+        }
+    }
+    if (!anyCast) return;
     weakCooldownTimer = WEAK_COOLDOWN_MAX;
     updateAbilitiesHUD();
 }
 
 let _lastAbilitiesHudKey = '';
 function updateAbilitiesHUD(force = false) {
-    if (!wizardClass) return;
+    const activeWizards = getAllActiveWizards();
+    if (activeWizards.length === 0) return;
 
     const isMobile = isMobileDevice();
     const sSec = strongCooldownTimer <= 0 ? 0 : Math.ceil(strongCooldownTimer / 60);
     const wSec = weakCooldownTimer <= 0 ? 0 : Math.ceil(weakCooldownTimer / 60);
-    const cacheKey = `${wizardClass}|${sSec}|${wSec}|${isMobile ? 1 : 0}`;
+    const cacheKey = `${activeWizards.join(',')}|${sSec}|${wSec}|${isMobile ? 1 : 0}`;
     if (!force && cacheKey === _lastAbilitiesHudKey) return;
     _lastAbilitiesHudKey = cacheKey;
 
@@ -18548,6 +18639,16 @@ function updateAbilitiesHUD(force = false) {
         strongIconEl.innerText = '🛸';
         weakNameEl.innerText = `פלזמה כפולה ${weakKey}`;
         weakIconEl.innerText = '🟢';
+    }
+
+    if (extraWizardClasses.length > 0) {
+        const extraIcons = extraWizardClasses.map(c => {
+            const m = ALL_WIZARD_CLASSES_META.find(w => w.id === c);
+            return m ? m.icon : '✨';
+        }).join('');
+        const extraSuffix = extraWizardClasses.length === 1 ? ` +1 (${extraIcons})` : ` +${extraWizardClasses.length} (${extraIcons})`;
+        if (strongNameEl) strongNameEl.innerText = `${strongNameEl.innerText}${extraSuffix}`;
+        if (weakNameEl) weakNameEl.innerText = `${weakNameEl.innerText}${extraSuffix}`;
     }
 
     if (strongCooldownTimer <= 0) {
@@ -18910,6 +19011,9 @@ function resetGame(waveToStart = 1) {
     pendingUpgradePoints = 0;
     pendingWaveNext = null;
     wizardClass = null;
+    extraWizardClasses = [];
+    const extraWizEl = document.getElementById('extra-wizard-modal-overlay');
+    if (extraWizEl) extraWizEl.classList.add('hidden');
     wizardClassChosen = false;
     wizardTier2Chosen = false;
     wizardTier3Chosen = false;
@@ -19023,7 +19127,7 @@ function populateWaveDropdowns() {
 function populateLevelDropdown() {
     if (!levelSelectDropdown) return;
     levelSelectDropdown.innerHTML = '';
-    for (let lvl = 0; lvl <= 100; lvl++) {
+    for (let lvl = 0; lvl <= 300; lvl++) {
         const opt = document.createElement('option');
         opt.value = lvl;
         let note = '';
@@ -19055,6 +19159,10 @@ function populateLevelDropdown() {
         else if (lvl === 90) note = ' 🤖⚔️ (מתקפת בוסים - בוס מכני דרגה 10!)';
         else if (lvl === 95) note = ' ♾️👹 (מפלצת האינסוף - בת ברית עם חיים אינסופיים!)';
         else if (lvl === 100) note = ' 👑🌟 (כל השדרוגים 0–40 בבת אחת!)';
+        else if (lvl === 120) note = ' 🧙‍♂️✨ (מכשף נוסף — בחירה מכל 15 המכשפים!)';
+        else if (lvl === 135) note = ' ♾️👹⚔️ (צבא מפלצות האינסוף — רמה 15!)';
+        else if (lvl === 150) note = ' 👑🌌♾️ (כל השדרוגים 1–95 בבת אחת!)';
+        else if (lvl === 300) note = ' 👑🔥 (מקסימום בדיקת משחק!)';
         opt.innerText = `דרגה ${lvl}${note}`;
         levelSelectDropdown.appendChild(opt);
     }
@@ -19074,7 +19182,7 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false, startLeve
     }
 
     waveNum = Math.max(1, Math.min(MAX_WAVES, parseInt(waveNum) || 1));
-    startLevel = Math.max(0, Math.min(100, parseInt(startLevel) || 0));
+    startLevel = Math.max(0, Math.min(300, parseInt(startLevel) || 0));
 
     sfx.init();
     startScreen.classList.add('hidden');
@@ -21053,6 +21161,9 @@ function startStageToWin(chosenWave) {
     upgrades.xpToNext = getXpToNextForLevel(0); // קשה יותר לעלות דרגה, אך מאפשר להגיע לדרגה 100!
     pendingUpgradePoints = 0;
     wizardClass = null;
+    extraWizardClasses = [];
+    const extraWizEl = document.getElementById('extra-wizard-modal-overlay');
+    if (extraWizEl) extraWizEl.classList.add('hidden');
     wizardClassChosen = false;
     wizardTier2Chosen = false;
     wizardTier3Chosen = false;
@@ -21285,7 +21396,7 @@ if (quickAutoUpgradesBtn) {
             });
             if (available.length > 0) {
                 const chosen = available[Math.floor(Math.random() * available.length)];
-                chosen.apply();
+                chosen.apply(true);
             }
         }
         upgradeModal.classList.add('hidden');
@@ -21342,12 +21453,13 @@ const testLvlup100HudBtn = document.getElementById('test-lvlup100-hud-btn');
 if (testLvlup100HudBtn) {
     testLvlup100HudBtn.onclick = () => {
         if (!isTestMode || isSingleMonsterDuel || gameState !== 'playing') return;
-        if (upgrades.level < 100) {
-            upgrades.level = 100;
+        if (upgrades.level < 300) {
+            upgrades.level = 300;
             pendingUpgradePoints = 0; // במצב בדיקה לא מקבלים שדרוגים על דרגות שדולגו!
-            if (levelDisplay) levelDisplay.innerText = 100;
+            if (levelDisplay) levelDisplay.innerText = 300;
+            upgrades.xpToNext = getXpToNextForLevel(300);
             if (player) {
-                addFloatingText(player.x, player.y - 45, "👑 קפיצה לדרגה 100 מקסימלית!", "#fbbf24");
+                addFloatingText(player.x, player.y - 45, "👑 קפיצה לדרגה 300 מקסימלית!", "#fbbf24");
             }
             if (!wizardTier5Chosen) {
                 wizardClassChosen = true;
@@ -21525,6 +21637,9 @@ function goToHomeScreen() {
     // איפוס קשת ומכשף
     player = null;
     wizardClass = null;
+    extraWizardClasses = [];
+    const extraWizEl = document.getElementById('extra-wizard-modal-overlay');
+    if (extraWizEl) extraWizEl.classList.add('hidden');
     wizardClassChosen = false;
     wizardTier2Chosen = false;
     wizardTier3Chosen = false;
