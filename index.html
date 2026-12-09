@@ -1933,9 +1933,9 @@
         }
         .mg-filter-btn.active {
             background: linear-gradient(135deg, #0284c7, #7c3aed);
-            border-color: #38bdf8;
-            color: #ffffff;
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+            border-color: #38bdf8 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
         }
         .mg-body {
             flex: 1;
@@ -21789,6 +21789,7 @@ const mgSpotCanvas = document.getElementById('mg-spot-canvas');
 const mgBodyScroll = document.getElementById('mg-body-scroll');
 
 let mgActiveFilter = 'all';
+let mgActiveFilters = new Set();
 let mgSearchQuery = '';
 let mgSpotlightSpeciesId = null;
 let mgSpotlightRafId = null;
@@ -21944,18 +21945,65 @@ function renderDuelBeatenSummary() {
     }
 }
 
+function isMonsterTankSpecies(sp) {
+    if (!sp) return false;
+    if (sp.type === 'tank') return true;
+    const n = sp.name || '';
+    return n.includes('טנק') || n.includes('שריון') || n.includes('קולוסוס') || n.includes('טיטאן') || n.includes('גולם') || n.includes('מבצר') || n.includes('🛡️');
+}
+
+function matchesMonsterGuideFilter(sp, filterKey) {
+    if (!filterKey || filterKey === 'all') return true;
+    if (filterKey === 'duel_beaten') return duelBeatenMonsterIds.has(sp.id);
+    if (filterKey === 'duel_unbeaten') return !duelBeatenMonsterIds.has(sp.id);
+    if (filterKey === 'boss') return sp.type === 'boss';
+    if (filterKey === 'shooter') return (sp.shootCd > 0);
+    if (filterKey === 'fast') return (sp.speed >= 4.5 || sp.type === 'fast');
+    if (filterKey === 'tank') return isMonsterTankSpecies(sp);
+    if (filterKey === 'ghost') return isMonsterGhostSpecies(sp);
+    if (filterKey === 'new51') return (sp.id >= 51 && sp.id <= 100);
+    if (filterKey === 'new101') return (sp.id >= 101);
+    return true;
+}
+
+function updateMonsterGuideFilterButtonsUI() {
+    document.querySelectorAll('.mg-filter-btn').forEach(btn => {
+        const key = btn.dataset.mgFilter || 'all';
+        if (key === 'all') {
+            btn.classList.toggle('active', mgActiveFilters.size === 0);
+        } else {
+            btn.classList.toggle('active', mgActiveFilters.has(key));
+        }
+    });
+}
+
+function toggleMonsterGuideFilter(filterKey) {
+    const key = filterKey || 'all';
+    if (key === 'all') {
+        mgActiveFilters.clear();
+        mgActiveFilter = 'all';
+    } else {
+        if (mgActiveFilters.has(key)) {
+            mgActiveFilters.delete(key);
+        } else {
+            mgActiveFilters.add(key);
+        }
+        mgActiveFilter = mgActiveFilters.size === 0 ? 'all' : Array.from(mgActiveFilters)[0];
+    }
+    updateMonsterGuideFilterButtonsUI();
+    closeMonsterSpotlight();
+    renderMonsterGuideGrid();
+}
+
 function filterMonsterSpeciesList() {
     const q = (mgSearchQuery || '').trim().toLowerCase();
+    const activeList = mgActiveFilters.size > 0
+        ? Array.from(mgActiveFilters)
+        : (mgActiveFilter && mgActiveFilter !== 'all' ? [mgActiveFilter] : []);
     return MONSTER_SPECIES.filter(sp => {
-        if (mgActiveFilter === 'duel_beaten' && !duelBeatenMonsterIds.has(sp.id)) return false;
-        if (mgActiveFilter === 'duel_unbeaten' && duelBeatenMonsterIds.has(sp.id)) return false;
-        if (mgActiveFilter === 'boss' && sp.type !== 'boss') return false;
-        if (mgActiveFilter === 'shooter' && !(sp.shootCd > 0)) return false;
-        if (mgActiveFilter === 'fast' && !(sp.speed >= 4.5 || sp.type === 'fast')) return false;
-        if (mgActiveFilter === 'tank' && sp.type !== 'tank') return false;
-        if (mgActiveFilter === 'ghost' && !isMonsterGhostSpecies(sp)) return false;
-        if (mgActiveFilter === 'new51' && (sp.id < 51 || sp.id > 100)) return false;
-        if (mgActiveFilter === 'new101' && sp.id < 101) return false;
+        for (let i = 0; i < activeList.length; i++) {
+            if (!matchesMonsterGuideFilter(sp, activeList[i])) return false;
+        }
         if (q) {
             const idStr = String(sp.id);
             const nameLower = (sp.name || '').toLowerCase();
@@ -21974,7 +22022,10 @@ function renderMonsterGuideGrid() {
     if (!mgGridEl) return;
     const list = filterMonsterSpeciesList();
     if (mgCountBadge) {
-        mgCountBadge.innerText = `מציג ${list.length} / ${MONSTER_SPECIES.length}`;
+        const fCount = mgActiveFilters.size;
+        mgCountBadge.innerText = fCount >= 2
+            ? `מציג ${list.length} / ${MONSTER_SPECIES.length} (${fCount} מסננים פעילים)`
+            : `מציג ${list.length} / ${MONSTER_SPECIES.length}`;
     }
     mgGridEl.innerHTML = '';
 
@@ -22309,11 +22360,7 @@ if (mgSearchInput) {
 }
 document.querySelectorAll('.mg-filter-btn').forEach(btn => {
     bindReliableClick(btn, () => {
-        document.querySelectorAll('.mg-filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        mgActiveFilter = btn.dataset.mgFilter || 'all';
-        closeMonsterSpotlight();
-        renderMonsterGuideGrid();
+        toggleMonsterGuideFilter(btn.dataset.mgFilter || 'all');
     });
 });
 const mgSpotBackBtn = document.getElementById('mg-spot-back-btn');
