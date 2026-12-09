@@ -6,7 +6,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>משחק הקשת: 100 סוגי מפלצות</title>
+    <title>משחק הקשת: 150 סוגי מפלצות</title>
     <style>
         * {
             box-sizing: border-box;
@@ -2381,7 +2381,7 @@
     <!-- Start Screen -->
     <div id="start-screen" class="overlay">
         <h1>🏹 משחק הקשת נגד 50 המפלצות</h1>
-        <p>אתה קשת מיומן במבוך מסוכן. עליך להביס 100 סוגים של מפלצות בדרגות שונות (כולל מפלצות תלת-ממד זוהרות, מנצנצות, רוחות שקופות, מפלצות מהירות עד 12 ובוס גל 100 שיורה 21 יריות במכה)! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
+        <p>אתה קשת מיומן במבוך מסוכן. עליך להביס 150 סוגים של מפלצות בדרגות שונות (כולל מפלצות תלת-ממד זוהרות, טנקי-על, יורות רב-קניות, מפלצות מהירות עד 20, ובוס גל 150 עם מיליון חיים שיורה 35 יריות במכה)! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
         
         <div class="controls-info" style="font-size: 13.5px; padding: 10px 18px; margin: 4px 0 8px 0; max-width: 640px;">
             <strong>🎮 הוראות שליטה:</strong><br>
@@ -2444,7 +2444,7 @@
                 </div>
             </div>
             <div id="start-screen-beaten-badge" style="font-size: 13.5px; font-weight: bold; color: #4ade80; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(74, 222, 128, 0.35); padding: 5px 16px; border-radius: 20px; box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);">
-                🏆 שלבים שניצחת: <span id="start-screen-beaten-count">0</span> / 100
+                🏆 שלבים שניצחת: <span id="start-screen-beaten-count">0</span> / 150
             </div>
         </div>
     </div>
@@ -2789,7 +2789,7 @@
     <!-- Victory Screen -->
     <div id="victory-screen" class="overlay hidden">
         <h1 id="victory-title" style="color: #10b981;">🏆 ניצחון מוחץ!</h1>
-        <p id="victory-subtitle">הבסת את כל 100 סוגי המפלצות והצלת את היקום כולו! אתה אלוף הקשתים האגדי!</p>
+        <p id="victory-subtitle">הבסת את כל 150 סוגי המפלצות והצלת את היקום כולו! אתה אלוף הקשתים האגדי!</p>
         <p id="victory-summary-line" style="font-size: 20px; color: #f59e0b;">הגעת לגל: 100 | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">0</span> | ניקוד סופי: <span id="victory-score">0</span></p>
         <p style="font-size: 15.5px; color: #facc15; font-weight: bold; margin-top: 4px;">👑 שיא נקודות: <span id="victory-high-score">0</span> | <span style="color: #c084fc;">⭐ שיא דרגה: <span id="victory-high-level">0</span></span> | <span style="color: #38bdf8;">🌊 שיא גל: <span id="victory-high-wave">0</span></span></p>
         <p id="victory-new-high-score-msg" style="display: none; font-size: 18px; color: #4ade80; font-weight: bold; margin-top: 4px;">🎉 שברת שיא נקודות חדש!</p>
@@ -2835,6 +2835,14 @@
             <button class="stage-pill" data-wave="90">גל 90 (ארכון הנבולה 🔮👑)</button>
             <button class="stage-pill" data-wave="95">גל 95 (סרף היהלום ⚔️👑)</button>
             <button class="stage-pill" data-wave="100" style="color: #fde047; font-weight: bold; border-color: #facc15;">גל 100 (בוס 21 יריות! 👑🌌✨)</button>
+            <button class="stage-pill" data-wave="110">גל 110 (אדמירל המטח 🎯👑)</button>
+            <button class="stage-pill" data-wave="115">גל 115 (קולוסוס השריון 🛡️👑)</button>
+            <button class="stage-pill" data-wave="120">גל 120 (מלך הסערה ⚡👑)</button>
+            <button class="stage-pill" data-wave="130">גל 130 (מגה-בוס סייבר 🤖👑)</button>
+            <button class="stage-pill" data-wave="140">גל 140 (קיסר הדרקונים 🐉👑)</button>
+            <button class="stage-pill" data-wave="147">גל 147 (מגה-טנק 900K 🛡️)</button>
+            <button class="stage-pill" data-wave="149">גל 149 (מהירות 20! ⚡💨)</button>
+            <button class="stage-pill" data-wave="150" style="color: #ff99cc; font-weight: bold; border-color: #ff2a85;">גל 150 (מיליון חיים • 35 יריות! 👑💥🌌)</button>
         </div>
         <div style="margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
             <span style="font-size: 13px; color: #94a3b8; font-weight: bold;">קושי:</span>
@@ -2873,7 +2881,7 @@
 
             <div style="font-size: 13.5px; font-weight: bold; color: #f59e0b; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed rgba(148, 163, 184, 0.25); padding-bottom: 6px;">
                 <span>רשימת 50 השלבים:</span>
-                <span id="beaten-stages-counter-label" style="color: #4ade80; font-size: 13px;">נוצחו: 0 / 100</span>
+                <span id="beaten-stages-counter-label" style="color: #4ade80; font-size: 13px;">נוצחו: 0 / 150</span>
             </div>
 
             <!-- רשת 50 השלבים -->
@@ -2962,6 +2970,14 @@
                     <button class="stage-pill" data-wave="90">גל 90 (ארכון הנבולה 🔮👑)</button>
                     <button class="stage-pill" data-wave="95">גל 95 (סרף היהלום ⚔️👑)</button>
                     <button class="stage-pill" data-wave="100" style="color: #fde047; font-weight: bold; border-color: #facc15;">גל 100 (בוס 21 יריות! 👑🌌✨)</button>
+            <button class="stage-pill" data-wave="110">גל 110 (אדמירל המטח 🎯👑)</button>
+            <button class="stage-pill" data-wave="115">גל 115 (קולוסוס השריון 🛡️👑)</button>
+            <button class="stage-pill" data-wave="120">גל 120 (מלך הסערה ⚡👑)</button>
+            <button class="stage-pill" data-wave="130">גל 130 (מגה-בוס סייבר 🤖👑)</button>
+            <button class="stage-pill" data-wave="140">גל 140 (קיסר הדרקונים 🐉👑)</button>
+            <button class="stage-pill" data-wave="147">גל 147 (מגה-טנק 900K 🛡️)</button>
+            <button class="stage-pill" data-wave="149">גל 149 (מהירות 20! ⚡💨)</button>
+            <button class="stage-pill" data-wave="150" style="color: #ff99cc; font-weight: bold; border-color: #ff2a85;">גל 150 (מיליון חיים • 35 יריות! 👑💥🌌)</button>
                 </div>
             </div>
 
@@ -3091,8 +3107,8 @@
         <div class="mg-panel">
             <div class="mg-header">
                 <div>
-                    <h2 class="mg-title">📖 מדריך המפלצות המלא (100 סוגי מפלצות)</h2>
-                    <div id="mg-subtitle" style="font-size: 12.5px; color: #94a3b8; margin-top: 2px;">בחר רמת קושי (50%–400% חוזק וכסף נצחי!) ולחץ על מפלצת לדו-קרב 1v1! בסיס: <b style="color:#fde047;">+1 💰 ל-#1 ... עד +100 💰 ל-#100</b> (עד <b style="color:#fb7185;">+400 💰</b> באולטימטיבי!).</div>
+                    <h2 class="mg-title">📖 מדריך המפלצות המלא (150 סוגי מפלצות)</h2>
+                    <div id="mg-subtitle" style="font-size: 12.5px; color: #94a3b8; margin-top: 2px;">בחר רמת קושי (50%–400% חוזק וכסף נצחי!) ולחץ על מפלצת לדו-קרב 1v1! בסיס: <b style="color:#fde047;">+1 💰 ל-#1 ... עד +150 💰 ל-#150</b> (עד <b style="color:#fb7185;">+600 💰</b> באולטימטיבי!).</div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span class="ps-balance-pill" style="font-size: 14px; padding: 5px 12px;">💰 כסף נצחי: <span id="mg-perm-coins-display">0</span></span>
@@ -3104,8 +3120,8 @@
 
             <div class="mg-controls">
                 <div class="mg-search-row">
-                    <input type="text" id="mg-search-input" placeholder="🔍 חפש מפלצת לפי שם או מספר גל (למשל: דרקון, בוס, 100, רוח)...">
-                    <span id="mg-count-badge" style="font-size: 13px; font-weight: bold; color: #38bdf8; white-space: nowrap;">מציג 100 / 100</span>
+                    <input type="text" id="mg-search-input" placeholder="🔍 חפש מפלצת לפי שם או מספר גל (למשל: דרקון, בוס, 150, טנק, רוח)...">
+                    <span id="mg-count-badge" style="font-size: 13px; font-weight: bold; color: #38bdf8; white-space: nowrap;">מציג 150 / 150</span>
                 </div>
                 <div id="mg-difficulty-bar" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 10px; padding: 6px 10px;">
                     <span style="font-size: 12.5px; font-weight: bold; color: #38bdf8; white-space: nowrap;">⚙️ רמת קושי (חוזק + 💰):</span>
@@ -3116,15 +3132,16 @@
                     <button class="diff-pill" data-diff="ultimate_master" title="חוזק מפלצות ×4 • 400% כסף נצחי!">👑 אולטימטיבי (×4 • 400% 💰)</button>
                 </div>
                 <div class="mg-filters" id="mg-filters-bar">
-                    <button class="mg-filter-btn active" data-mg-filter="all">🌐 הכל (100)</button>
+                    <button class="mg-filter-btn active" data-mg-filter="all">🌐 הכל (150)</button>
                     <button class="mg-filter-btn" data-mg-filter="duel_beaten" id="mg-filter-duel-beaten" style="border-color: rgba(52, 211, 153, 0.6); color: #6ee7b7;">🏆 נוצחו בדו-קרב (0)</button>
-                    <button class="mg-filter-btn" data-mg-filter="duel_unbeaten" id="mg-filter-duel-unbeaten" style="border-color: rgba(251, 146, 60, 0.65); color: #fdba74;">🔥 לא נוצחו (100)</button>
+                    <button class="mg-filter-btn" data-mg-filter="duel_unbeaten" id="mg-filter-duel-unbeaten" style="border-color: rgba(251, 146, 60, 0.65); color: #fdba74;">🔥 לא נוצחו (150)</button>
                     <button class="mg-filter-btn" data-mg-filter="boss">👑 בוסים</button>
                     <button class="mg-filter-btn" data-mg-filter="shooter">🎯 יורות</button>
                     <button class="mg-filter-btn" data-mg-filter="fast">⚡ מהירות (4.5+)</button>
                     <button class="mg-filter-btn" data-mg-filter="tank">🛡️ טנקים</button>
                     <button class="mg-filter-btn" data-mg-filter="ghost">👻 רוחות / שקופות</button>
                     <button class="mg-filter-btn" data-mg-filter="new51">✨ גלים 51–100 (3D)</button>
+                    <button class="mg-filter-btn" data-mg-filter="new101" style="border-color: rgba(255, 42, 133, 0.7); color: #ff99cc;">🚀 גלים 101–150 (חדש!)</button>
                 </div>
             </div>
 
@@ -3521,7 +3538,77 @@ const MONSTER_SPECIES = [
     { id: 97, name: "כוכב קווזאר מנצנץ 🌟⚡", type: "shooter", color: "#fef08a", radius: 29, speed: 5.4, hp: 14800, touchDmg: 0, bulletDmg: 94, bulletSpeed: 7.4, shootCd: 32, multiShot: 14 },
     { id: 98, name: "טיטאן הטסרקט השקוף 🧊🌌", type: "tank", color: "#7c3aed", radius: 52, speed: 3.4, hp: 21200, touchDmg: 192, bulletDmg: 90, bulletSpeed: 6.0, shootCd: 44, multiShot: 9 },
     { id: 99, name: "דרקון אור-הכוכבים השקוף 🐉✨", type: "chaser", color: "#f0abfc", radius: 30, speed: 11.4, hp: 16400, touchDmg: 198, shootCd: 0 },
-    { id: 100, name: "אלוהי האינסוף והגלקסיות 👑🌌✨ (בוס גל 100 - 21 יריות!)", type: "boss", color: "#ffd700", radius: 64, speed: 5.0, hp: 33600, touchDmg: 220, bulletDmg: 95, bulletSpeed: 6.8, shootCd: 36, multiShot: 21 }
+    { id: 100, name: "אלוהי האינסוף והגלקסיות 👑🌌✨ (בוס גל 100 - 21 יריות!)", type: "boss", color: "#ffd700", radius: 64, speed: 5.0, hp: 33600, touchDmg: 220, bulletDmg: 95, bulletSpeed: 6.8, shootCd: 36, multiShot: 21 },
+
+    // Tiers 101-105 (⚡🚀 מימד הסילון והפלזמה המהירה)
+    { id: 101, name: "פנתר סילון קוונטי ⚡🐆", type: "chaser", color: "#38bdf8", radius: 24, speed: 12.5, hp: 28000, touchDmg: 225, shootCd: 0 },
+    { id: 102, name: "תותחן סופר-נובה 🎯☀️", type: "shooter", color: "#facc15", radius: 28, speed: 5.8, hp: 32000, touchDmg: 0, bulletDmg: 100, bulletSpeed: 7.6, shootCd: 32, multiShot: 15 },
+    { id: 103, name: "מבצר טיטניום נייד 🛡️🔩", type: "tank", color: "#94a3b8", radius: 50, speed: 3.6, hp: 58000, touchDmg: 235, bulletDmg: 96, bulletSpeed: 6.2, shootCd: 44, multiShot: 10 },
+    { id: 104, name: "ברק ננו-סוניק ⚡💨", type: "chaser", color: "#22d3ee", radius: 24, speed: 13.2, hp: 36000, touchDmg: 240, shootCd: 0 },
+    { id: 105, name: "קיסר הסילון הקוסמי 🚀👑 (בוס)", type: "boss", color: "#0ea5e9", radius: 56, speed: 6.5, hp: 78000, touchDmg: 255, bulletDmg: 105, bulletSpeed: 7.4, shootCd: 34, multiShot: 22 },
+
+    // Tiers 106-110 (🔫💥 ארמדת היורים והתותחים)
+    { id: 106, name: "צלף פולסאר כפול 🎯⚡", type: "shooter", color: "#a78bfa", radius: 27, speed: 6.2, hp: 42000, touchDmg: 0, bulletDmg: 108, bulletSpeed: 7.8, shootCd: 30, multiShot: 16 },
+    { id: 107, name: "שד כוכב שביט ☄️🔥", type: "chaser", color: "#fb923c", radius: 25, speed: 13.8, hp: 46000, touchDmg: 260, shootCd: 0 },
+    { id: 108, name: "דרדנוט אובסידיאן 🛡️🌋", type: "tank", color: "#ef4444", radius: 52, speed: 3.8, hp: 88000, touchDmg: 270, bulletDmg: 104, bulletSpeed: 6.4, shootCd: 42, multiShot: 12 },
+    { id: 109, name: "משגר מטר לייזרים 🔫🌈", type: "shooter", color: "#f472b6", radius: 29, speed: 6.6, hp: 54000, touchDmg: 0, bulletDmg: 112, bulletSpeed: 8.0, shootCd: 28, multiShot: 18 },
+    { id: 110, name: "אדמירל המטח הגלקטי 🎯👑 (בוס יורה)", type: "boss", color: "#ec4899", radius: 58, speed: 5.6, hp: 120000, touchDmg: 285, bulletDmg: 116, bulletSpeed: 7.8, shootCd: 32, multiShot: 24 },
+
+    // Tiers 111-115 (🛡️💎 ממלכת הטיטאנים המשוריינים)
+    { id: 111, name: "גולם פלדה-כוכבים 🛡️⭐", type: "tank", color: "#60a5fa", radius: 52, speed: 4.0, hp: 115000, touchDmg: 295, bulletDmg: 112, bulletSpeed: 6.4, shootCd: 42, multiShot: 12 },
+    { id: 112, name: "בז ברק-על 🦅⚡", type: "chaser", color: "#fde047", radius: 25, speed: 14.5, hp: 68000, touchDmg: 300, shootCd: 0 },
+    { id: 113, name: "מבצר קריסטל-אש 🏰🔥", type: "tank", color: "#f97316", radius: 54, speed: 4.1, hp: 145000, touchDmg: 310, bulletDmg: 118, bulletSpeed: 6.6, shootCd: 40, multiShot: 14 },
+    { id: 114, name: "קוסם חור-לבן 🌟🎯", type: "shooter", color: "#e0f2fe", radius: 28, speed: 6.8, hp: 82000, touchDmg: 0, bulletDmg: 122, bulletSpeed: 8.1, shootCd: 28, multiShot: 19 },
+    { id: 115, name: "קולוסוס השריון הנצחי 🛡️👑 (בוס טנק)", type: "boss", color: "#2dd4bf", radius: 60, speed: 4.8, hp: 210000, touchDmg: 330, bulletDmg: 125, bulletSpeed: 7.4, shootCd: 34, multiShot: 24 },
+
+    // Tiers 116-120 (💨⚡ סופת המהירות העל-אורית)
+    { id: 116, name: "צ'יטה קוונטית מהירה ⚡🐆", type: "chaser", color: "#34d399", radius: 25, speed: 15.2, hp: 96000, touchDmg: 335, shootCd: 0 },
+    { id: 117, name: "טנק טורבו-פלזמה 🚀🛡️", type: "tank", color: "#06b6d4", radius: 50, speed: 7.4, hp: 185000, touchDmg: 345, bulletDmg: 126, bulletSpeed: 7.0, shootCd: 40, multiShot: 14 },
+    { id: 118, name: "רוח הברק האולטרה-מהירה 👻⚡", type: "chaser", color: "#67e8f9", radius: 25, speed: 16.0, hp: 112000, touchDmg: 355, shootCd: 0 },
+    { id: 119, name: "צלף היפר-נובה 🎯💥", type: "shooter", color: "#fb7185", radius: 28, speed: 8.4, hp: 125000, touchDmg: 0, bulletDmg: 132, bulletSpeed: 8.4, shootCd: 26, multiShot: 20 },
+    { id: 120, name: "מלך הסערה העל-אורית ⚡👑💨 (בוס מהירות)", type: "boss", color: "#38bdf8", radius: 58, speed: 14.0, hp: 290000, touchDmg: 375, bulletDmg: 138, bulletSpeed: 8.2, shootCd: 30, multiShot: 26 },
+
+    // Tiers 121-125 (🔥🌌 תותחי המגמה והחלל העמוק)
+    { id: 121, name: "תותח מגמה רב-קני 🌋🔫", type: "shooter", color: "#f97316", radius: 30, speed: 6.4, hp: 145000, touchDmg: 0, bulletDmg: 140, bulletSpeed: 8.2, shootCd: 28, multiShot: 21 },
+    { id: 122, name: "לווייתן ברזל קוסמי 🐋🛡️", type: "tank", color: "#3b82f6", radius: 54, speed: 4.5, hp: 275000, touchDmg: 385, bulletDmg: 136, bulletSpeed: 6.8, shootCd: 38, multiShot: 15 },
+    { id: 123, name: "דרקון קומטה בוער 🐉☄️", type: "chaser", color: "#f43f5e", radius: 28, speed: 16.6, hp: 165000, touchDmg: 395, shootCd: 0 },
+    { id: 124, name: "מרכבת כוכבים יורה ☄️🎯", type: "shooter", color: "#fde047", radius: 29, speed: 7.6, hp: 180000, touchDmg: 0, bulletDmg: 145, bulletSpeed: 8.5, shootCd: 26, multiShot: 22 },
+    { id: 125, name: "טיטאן השמש השחורה ☀️👑 (בוס)", type: "boss", color: "#f59e0b", radius: 60, speed: 6.2, hp: 380000, touchDmg: 415, bulletDmg: 150, bulletSpeed: 8.0, shootCd: 30, multiShot: 27 },
+
+    // Tiers 126-130 (🤖⚡ לגיון המכונות האולטרה-כבדות)
+    { id: 126, name: "רובוט סילון תוקף 🤖💨", type: "chaser", color: "#22d3ee", radius: 26, speed: 17.2, hp: 205000, touchDmg: 425, shootCd: 0 },
+    { id: 127, name: "צריח אומגה רב-ירי 🗼🔫", type: "shooter", color: "#c084fc", radius: 30, speed: 5.8, hp: 225000, touchDmg: 0, bulletDmg: 154, bulletSpeed: 8.6, shootCd: 26, multiShot: 23 },
+    { id: 128, name: "מפלצת טנק-ענק טיטניום 🛡️🤖", type: "tank", color: "#64748b", radius: 56, speed: 4.8, hp: 390000, touchDmg: 440, bulletDmg: 150, bulletSpeed: 7.0, shootCd: 38, multiShot: 16 },
+    { id: 129, name: "סייר סייבר-אור ⚡🤖", type: "chaser", color: "#4ade80", radius: 26, speed: 17.8, hp: 245000, touchDmg: 450, shootCd: 0 },
+    { id: 130, name: "מגה-בוס הסייבר האינסופי 🤖👑⚡ (בוס)", type: "boss", color: "#06b6d4", radius: 62, speed: 7.2, hp: 490000, touchDmg: 470, bulletDmg: 160, bulletSpeed: 8.4, shootCd: 28, multiShot: 28 },
+
+    // Tiers 131-135 (💎🔮 מימד הקוונטום והאסטרואידים)
+    { id: 131, name: "מטאור קריסטל היפרסוני 💎☄️", type: "chaser", color: "#38bdf8", radius: 27, speed: 18.2, hp: 275000, touchDmg: 480, shootCd: 0 },
+    { id: 132, name: "קוסם 24 הקרניים 🔮🎯", type: "shooter", color: "#a855f7", radius: 30, speed: 7.2, hp: 300000, touchDmg: 0, bulletDmg: 164, bulletSpeed: 8.8, shootCd: 26, multiShot: 24 },
+    { id: 133, name: "מבצר יהלום אבסולוטי 💎🛡️", type: "tank", color: "#14b8a6", radius: 56, speed: 5.0, hp: 510000, touchDmg: 495, bulletDmg: 160, bulletSpeed: 7.2, shootCd: 36, multiShot: 18 },
+    { id: 134, name: "עין החור-השחור היורה 👁️🕳️", type: "shooter", color: "#818cf8", radius: 31, speed: 7.8, hp: 335000, touchDmg: 0, bulletDmg: 170, bulletSpeed: 8.9, shootCd: 25, multiShot: 25 },
+    { id: 135, name: "שליט הקוונטום העליון 🔮👑🌌 (בוס)", type: "boss", color: "#c084fc", radius: 62, speed: 8.0, hp: 610000, touchDmg: 520, bulletDmg: 175, bulletSpeed: 8.5, shootCd: 28, multiShot: 30 },
+
+    // Tiers 136-140 (🐉🔥 שושלת דרקוני המהירות והשריון)
+    { id: 136, name: "דרקון ברק-על (מהירות 18.6) 🐉⚡", type: "chaser", color: "#facc15", radius: 28, speed: 18.6, hp: 370000, touchDmg: 530, shootCd: 0 },
+    { id: 137, name: "גולם כוכב-נויטרון 🛡️🌟", type: "tank", color: "#fbbf24", radius: 58, speed: 5.4, hp: 640000, touchDmg: 545, bulletDmg: 172, bulletSpeed: 7.4, shootCd: 36, multiShot: 18 },
+    { id: 138, name: "אביר מטח סופר-לייזר ⚔️🔫", type: "shooter", color: "#f43f5e", radius: 31, speed: 8.5, hp: 410000, touchDmg: 0, bulletDmg: 180, bulletSpeed: 9.0, shootCd: 24, multiShot: 26 },
+    { id: 139, name: "עוף חול היפר-סוניק 🕊️⚡", type: "chaser", color: "#fb923c", radius: 28, speed: 19.0, hp: 440000, touchDmg: 560, shootCd: 0 },
+    { id: 140, name: "קיסר הדרקונים האולטימטיבי 🐉👑🔥 (בוס)", type: "boss", color: "#ef4444", radius: 64, speed: 9.2, hp: 730000, touchDmg: 585, bulletDmg: 188, bulletSpeed: 8.8, shootCd: 26, multiShot: 31 },
+
+    // Tiers 141-145 (🌌🛡️ שערי הנצח והמבצרים הכבדים)
+    { id: 141, name: "משחתת גלקסיות יורה 🚀🎯", type: "shooter", color: "#22d3ee", radius: 32, speed: 8.8, hp: 490000, touchDmg: 0, bulletDmg: 192, bulletSpeed: 9.2, shootCd: 24, multiShot: 27 },
+    { id: 142, name: "טנק כוכב-לכת משוריין 🪐🛡️", type: "tank", color: "#7c3aed", radius: 58, speed: 5.8, hp: 770000, touchDmg: 600, bulletDmg: 188, bulletSpeed: 7.6, shootCd: 34, multiShot: 20 },
+    { id: 143, name: "פנטום טאכיון שקוף 👻💨", type: "chaser", color: "#a5f3fc", radius: 28, speed: 19.4, hp: 530000, touchDmg: 615, shootCd: 0 },
+    { id: 144, name: "ארכי-צלף 28 היריות 🎯✨", type: "shooter", color: "#fde047", radius: 32, speed: 9.2, hp: 570000, touchDmg: 0, bulletDmg: 200, bulletSpeed: 9.3, shootCd: 24, multiShot: 28 },
+    { id: 145, name: "טיטאן הנצח והתוהו 🌌👑🛡️ (בוס ענק)", type: "boss", color: "#8b5cf6", radius: 66, speed: 9.8, hp: 860000, touchDmg: 645, bulletDmg: 208, bulletSpeed: 9.0, shootCd: 26, multiShot: 32 },
+
+    // Tiers 146-150 (👑💥🌌 פסגת 150 הגלים — מהירות 20, מיליון חיים, ו-35 יריות במכה!)
+    { id: 146, name: "משגר סערת הכוכבים (30 יריות!) 🌟🔫", type: "shooter", color: "#f472b6", radius: 33, speed: 9.6, hp: 650000, touchDmg: 0, bulletDmg: 215, bulletSpeed: 9.4, shootCd: 24, multiShot: 30 },
+    { id: 147, name: "מגה-טנק האומגה (900,000 חיים!) 🛡️💎👑", type: "tank", color: "#0ea5e9", radius: 60, speed: 6.2, hp: 900000, touchDmg: 670, bulletDmg: 210, bulletSpeed: 7.8, shootCd: 32, multiShot: 22 },
+    { id: 148, name: "שד סופר-טאכיון (מהירות 19.7!) ⚡🔥", type: "chaser", color: "#fb7185", radius: 29, speed: 19.7, hp: 720000, touchDmg: 690, shootCd: 0 },
+    { id: 149, name: "רוח הטאכיון האינסופית (מהירות 20!) ⚡💨🌌", type: "chaser", color: "#fef08a", radius: 30, speed: 20.0, hp: 780000, touchDmg: 720, shootCd: 0 },
+    { id: 150, name: "אלוהי האומגה האינסופי 👑💥🌌 (בוס גל 150 - מיליון חיים ו-35 יריות!)", type: "boss", color: "#ff2a85", radius: 70, speed: 11.0, hp: 1000000, touchDmg: 800, bulletDmg: 240, bulletSpeed: 9.5, shootCd: 28, multiShot: 35 }
 ];
 
 /* -------------------------------------------------------------
@@ -4140,7 +4227,7 @@ let alienUFOs = [];            // מכשף חייזרים (חזקה): 2 חללי
 let plasmaOrbs = [];           // מכשף חייזרים (חלשה): 2 כדורי פלזמה קופצים בין קירות
 
 let currentWave = 1;
-const MAX_WAVES = 100;
+const MAX_WAVES = 150;
 let waveKillsNeeded = 0;
 let isSingleMonsterDuel = false;
 let singleDuelSpecies = null;
@@ -9650,8 +9737,8 @@ class Monster {
                 return g;
             };
 
-            // ===== מפלצות #51–#100: יצורי-על מפורטים בתלת-ממד זוהר (דרקונים, אבירים, רוחות, עוף חול, מלאכים ואל גל 100!) =====
-            if (id >= 51 && id <= 100) {
+            // ===== מפלצות #51–#150: יצורי-על מפורטים בתלת-ממד זוהר (דרקונים, אבירים, רוחות, טנקי-על, יורים ובוסי גל 100 ו-150!) =====
+            if (id >= 51 && id <= 150) {
                 const hover = Math.sin(t * 0.08 + id) * 3.0;
 
                 // הילת אור רכה תלת-ממדית (מהירה ללא shadowBlur כבד, נראית עשירה וזוהרת!)
@@ -10965,6 +11052,143 @@ class Monster {
                         for (let s = 0; s < 16; s++) {
                             const a = t * 0.08 + (s * Math.PI * 2) / 16;
                             drawSparkle(Math.cos(a) * (r * 1.56), Math.sin(a) * (r * 1.32), 9, cols100[s % cols100.length], s * 0.6);
+                        }
+                    }
+                    // #150: אלוהי האומגה האינסופי 👑💥🌌 (בוס גל 150 — מיליון חיים ו-35 יריות במכה!)
+                    else if (id === 150) {
+                        const flap = Math.sin(t * 0.13) * 0.17;
+                        // סופרנובת 16-קודקודים + 3 טבעות גלקסיה מסתובבות נגדית
+                        draw3DStar(0, 0, r * 1.58, r * 0.82, 16, t * 0.035, '#ffffff', '#ff2a85', '#fde047');
+                        drawOrbRing(r * 1.66, r * 0.5, t * 0.05, '#ff2a85', true);
+                        drawOrbRing(r * 1.56, r * 0.44, -t * 0.055 + 1.0, '#38bdf8', true);
+                        drawOrbRing(r * 1.44, r * 0.38, t * 0.065 + 2.1, '#fde047', true);
+
+                        // 8 כנפי אומגה אדירות בצבעי מג'נטה, ספיר, סגול וזהב טהור!
+                        drawEpicWing(-1, r * 1.85, r * 1.24, '#be185d', '#ff2a85', '#ffffff', flap - 0.34, 'dragon');
+                        drawEpicWing(1, r * 1.85, r * 1.24, '#be185d', '#ff2a85', '#ffffff', flap - 0.34, 'dragon');
+                        drawEpicWing(-1, r * 1.72, r * 1.06, '#0284c7', '#38bdf8', '#fef08a', flap - 0.08, 'feather');
+                        drawEpicWing(1, r * 1.72, r * 1.06, '#0284c7', '#38bdf8', '#fef08a', flap - 0.08, 'feather');
+                        drawEpicWing(-1, r * 1.56, r * 0.88, '#6d28d9', '#c084fc', '#ffffff', -flap + 0.18, 'dragon');
+                        drawEpicWing(1, r * 1.56, r * 0.88, '#6d28d9', '#c084fc', '#ffffff', -flap + 0.18, 'dragon');
+                        drawEpicWing(-1, r * 1.36, r * 0.68, '#b45309', '#facc15', '#ffffff', flap + 0.38, 'feather');
+                        drawEpicWing(1, r * 1.36, r * 0.68, '#b45309', '#facc15', '#ffffff', flap + 0.38, 'feather');
+
+                        // שריון אומגה אולטימטיבי עם ליבת סופרנובה זוהרת
+                        drawGolemArmor(r * 0.96, '#ffffff', '#ff2a85', '#0f172a', '#fde047', '#38bdf8');
+                        drawCurvedHorns(-r * 0.8, r * 0.48, r * 0.74, '#ffffff', '#ff2a85');
+                        drawRoyalCrown(-r * 1.0, r * 1.32, r * 0.84, '#ffd700', '#ff2a85');
+                        drawOrbRing(r * 1.66, r * 0.5, t * 0.05, '#fde047', false);
+                        drawFierceEyes(-r * 0.2, r * 0.36, r * 0.28, '#fef08a', 'royal');
+
+                        // 8 שרידי קובייה ויהלום 3D מרחפים סביב בוס גל 150
+                        const omegaCols = ['#ff2a85', '#38bdf8', '#fde047', '#c084fc', '#4ade80', '#fb923c', '#ffffff', '#f43f5e'];
+                        for (let k = 0; k < 8; k++) {
+                            const a = -t * 0.06 + (k * Math.PI * 2) / 8;
+                            const ox = Math.cos(a) * (r * 1.34), oy = Math.sin(a) * (r * 1.06);
+                            if (k % 2 === 0) draw3DDiamond(ox, oy, r * 0.15, r * 0.25, '#ffffff', omegaCols[k], '#4c1d95', '#0f172a', '#fde047');
+                            else draw3DCube(ox, oy, r * 0.16, '#ffffff', omegaCols[k], '#0f172a', '#ffffff');
+                        }
+                        for (let s = 0; s < 20; s++) {
+                            const a = t * 0.09 + (s * Math.PI * 2) / 20;
+                            drawSparkle(Math.cos(a) * (r * 1.62), Math.sin(a) * (r * 1.38), 9.5, omegaCols[s % omegaCols.length], s * 0.5);
+                        }
+                    }
+                    // #101–#149: דור-על של מפלצות מהירות (עד מהירות 20!), יורות רב-קניות, טנקי-ענק ובוסי ענק!
+                    else if (id >= 101 && id <= 149) {
+                        const baseCol = this.color || '#38bdf8';
+                        const accentCols = ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#c084fc', '#fb923c'];
+                        const accCol = accentCols[id % accentCols.length];
+                        const flap = Math.sin(t * (this.speed >= 15 ? 0.24 : 0.14) + id) * 0.2;
+
+                        if (this.type === 'boss') {
+                            // בוסים גלים 105–145: 4 כנפיים, שריון טיטאן, טבעות גלקסיה, כתר וקרניים!
+                            draw3DStar(0, 0, r * 1.36, r * 0.68, 10, t * 0.035 + id, '#ffffff', baseCol, accCol);
+                            drawOrbRing(r * 1.48, r * 0.42, t * 0.045, baseCol, true);
+                            drawOrbRing(r * 1.36, r * 0.36, -t * 0.05 + 1.1, accCol, true);
+                            const wStyle = (id % 2 === 0) ? 'dragon' : 'feather';
+                            drawEpicWing(-1, r * 1.65, r * 1.04, '#1e1b4b', baseCol, '#ffffff', flap - 0.22, wStyle);
+                            drawEpicWing(1, r * 1.65, r * 1.04, '#1e1b4b', baseCol, '#ffffff', flap - 0.22, wStyle);
+                            drawEpicWing(-1, r * 1.35, r * 0.72, '#0f172a', accCol, '#fef08a', -flap + 0.25, 'feather');
+                            drawEpicWing(1, r * 1.35, r * 0.72, '#0f172a', accCol, '#fef08a', -flap + 0.25, 'feather');
+                            drawGolemArmor(r * 0.9, '#ffffff', baseCol, '#0f172a', accCol, '#fef08a');
+                            drawCurvedHorns(-r * 0.74, r * 0.44, r * 0.62, '#ffffff', baseCol);
+                            drawRoyalCrown(-r * 0.92, r * 1.14, r * 0.7, '#facc15', baseCol);
+                            drawOrbRing(r * 1.48, r * 0.42, t * 0.045, '#ffffff', false);
+                            drawFierceEyes(-r * 0.18, r * 0.33, r * 0.25, accCol, 'royal');
+                            for (let k = 0; k < 4; k++) {
+                                const a = -t * 0.06 + (k * Math.PI * 2) / 4;
+                                draw3DDiamond(Math.cos(a) * (r * 1.24), Math.sin(a) * (r * 0.95), r * 0.14, r * 0.22, '#ffffff', accCol, baseCol, '#0f172a', '#ffffff');
+                            }
+                            for (let s = 0; s < 10; s++) {
+                                const a = t * 0.08 + (s * Math.PI * 2) / 10;
+                                drawSparkle(Math.cos(a) * (r * 1.46), Math.sin(a) * (r * 1.22), 8, s % 2 ? accCol : '#ffffff', s);
+                            }
+                        } else if (this.type === 'tank') {
+                            // טנקים משוריינים כבדים (#103..#147): שריון גולם עצום + מגני 3D מסתובבים + תותחים!
+                            drawOrbRing(r * 1.34, r * 0.34, t * 0.03, baseCol, true);
+                            drawGolemArmor(r * 0.96, '#f8fafc', baseCol, '#0f172a', '#ffffff', accCol);
+                            drawCurvedHorns(-r * 0.68, r * 0.48, r * 0.46, '#ffffff', accCol);
+                            if (id >= 142) drawRoyalCrown(-r * 0.88, r * 0.95, r * 0.56, '#38bdf8', '#fde047');
+                            drawFierceEyes(-r * 0.22, r * 0.34, r * 0.24, accCol, 'visor');
+                            // 4 מגני קובייה 3D מסתובבים סביב הטנק
+                            for (let k = 0; k < 4; k++) {
+                                const a = t * 0.045 + (k * Math.PI * 2) / 4;
+                                const ox = Math.cos(a) * (r * 1.18), oy = Math.sin(a) * (r * 0.92);
+                                draw3DCube(ox, oy, r * 0.18, '#ffffff', baseCol, '#0f172a', accCol);
+                            }
+                            drawOrbRing(r * 1.34, r * 0.34, t * 0.03, accCol, false);
+                            for (let s = 0; s < 6; s++) {
+                                const a = -t * 0.06 + (s * Math.PI * 2) / 6;
+                                drawSparkle(Math.cos(a) * (r * 1.36), Math.sin(a) * (r * 1.1), 7, accCol, s);
+                            }
+                        } else if (this.type === 'shooter') {
+                            // יורים רב-קניים (#102..#146): כוכב 3D מסתובב + קנים זוהרים + טבעת לייזר!
+                            draw3DStar(0, 0, r * 1.32, r * 0.64, 8, t * 0.05 + id, '#ffffff', baseCol, accCol);
+                            drawOrbRing(r * 1.36, r * 0.38, -t * 0.06, accCol, true);
+                            drawSculptedCrest(r * 0.82, '#ffffff', baseCol, '#0f172a', accCol);
+                            // קני ירי מסתובבים
+                            const barrels = Math.min(8, Math.max(4, Math.floor((this.species.multiShot || 8) / 4)));
+                            for (let b = 0; b < barrels; b++) {
+                                const a = t * 0.04 + (b * Math.PI * 2) / barrels;
+                                draw3DDiamond(Math.cos(a) * (r * 1.06), Math.sin(a) * (r * 1.06), r * 0.12, r * 0.2, '#ffffff', accCol, baseCol, '#0f172a', '#ffffff');
+                            }
+                            drawFierceEyes(-r * 0.12, r * 0.3, r * 0.24, '#fef08a', id % 2 === 0 ? 'royal' : 'visor');
+                            drawOrbRing(r * 1.36, r * 0.38, -t * 0.06, '#ffffff', false);
+                            for (let s = 0; s < 7; s++) {
+                                const a = t * 0.1 + (s * Math.PI * 2) / 7;
+                                drawSparkle(Math.cos(a) * (r * 1.42), Math.sin(a) * (r * 1.18), 7, s % 2 ? '#ffffff' : accCol, s);
+                            }
+                        } else {
+                            // מפלצות מהירות-על (#101..#149, כולל רוח הטאכיון מהירות 20!): כנפי סילון חדות, הילת טאכיון ושובלי ברק!
+                            const isTachyonGhost = (id === 118 || id === 143 || id === 149);
+                            if (isTachyonGhost) ctx.globalAlpha = 0.68 + 0.26 * Math.sin(t * 0.16);
+                            // שובלי מהירות-על
+                            ctx.save();
+                            ctx.strokeStyle = accCol;
+                            ctx.lineWidth = 2.2;
+                            for (let tr = -1; tr <= 1; tr++) {
+                                const ty = tr * r * 0.42;
+                                const len = r * (1.2 + 0.35 * Math.sin(t * 0.3 + tr));
+                                ctx.beginPath();
+                                ctx.moveTo(-r * 0.4, ty);
+                                ctx.lineTo(-r * 0.4 - len, ty + Math.sin(t * 0.25 + tr) * 5);
+                                ctx.stroke();
+                            }
+                            ctx.restore();
+                            drawEpicWing(-1, r * 1.62, r * 0.92, '#0f172a', baseCol, '#ffffff', flap - 0.15, (id % 3 === 0) ? 'dragon' : 'feather');
+                            drawEpicWing(1, r * 1.62, r * 0.92, '#0f172a', baseCol, '#ffffff', flap - 0.15, (id % 3 === 0) ? 'dragon' : 'feather');
+                            if (isTachyonGhost) {
+                                drawPhantomCloak(r * 0.92, '#ffffff', baseCol, accCol);
+                            } else {
+                                drawSculptedCrest(r * 0.88, '#ffffff', baseCol, '#0f172a', accCol);
+                            }
+                            drawCurvedHorns(-r * 0.64, r * 0.36, r * 0.5, '#ffffff', baseCol);
+                            if (id === 149) drawRoyalCrown(-r * 0.88, r * 0.92, r * 0.58, '#fef08a', '#38bdf8');
+                            drawFierceEyes(-r * 0.16, r * 0.32, r * 0.25, '#fef08a', isTachyonGhost ? 'phantom' : 'predator');
+                            for (let s = 0; s < (id >= 148 ? 10 : 6); s++) {
+                                const a = t * 0.18 + (s * Math.PI * 2) / (id >= 148 ? 10 : 6);
+                                drawSparkle(Math.cos(a) * (r * 1.44), Math.sin(a) * (r * 1.15), 7.5, s % 2 ? '#fef08a' : '#ffffff', s);
+                            }
                         }
                     }
                 }
@@ -14129,7 +14353,14 @@ const BIOMES = {
 
 function getWaveBiome(waveNum) {
     const w = parseInt(waveNum) || 1;
-    if (w >= 100) return BIOMES.emperor; // אלוהי האינסוף (גל 100 - 21 יריות!) 👑🌌✨
+    if (w >= 150) return BIOMES.emperor; // אלוהי האומגה האינסופי (גל 150 - מיליון חיים ו-35 יריות!) 👑💥🌌
+    if (w >= 141) return (w % 3 === 0) ? BIOMES.abyss : ((w % 3 === 1) ? BIOMES.cosmic : BIOMES.cyber);
+    if (w === 140 || w === 130 || w === 120 || w === 110) return BIOMES.emperor;
+    if (w >= 131) return (w % 3 === 0) ? BIOMES.volcano : ((w % 3 === 1) ? BIOMES.crystal_cave : BIOMES.shield_forge);
+    if (w >= 121) return (w % 3 === 0) ? BIOMES.cyber : ((w % 3 === 1) ? BIOMES.volcano : BIOMES.cosmic);
+    if (w >= 111) return (w % 3 === 0) ? BIOMES.ocean : ((w % 3 === 1) ? BIOMES.shield_forge : BIOMES.crystal_cave);
+    if (w >= 101) return (w % 3 === 0) ? BIOMES.shield_forge : ((w % 3 === 1) ? BIOMES.cyber : BIOMES.cosmic);
+    if (w === 100) return BIOMES.emperor; // אלוהי האינסוף (גל 100 - 21 יריות!) 👑🌌✨
     if (w >= 91) return (w % 2 === 0) ? BIOMES.cosmic : BIOMES.crystal_cave;
     if (w >= 81) return (w % 3 === 0) ? BIOMES.necro_altar : ((w % 3 === 1) ? BIOMES.crystal_cave : BIOMES.cosmic);
     if (w === 80) return BIOMES.emperor; // אל המהירות והברק האינסופי (גל 80) ⚡👑🌌
@@ -17745,8 +17976,8 @@ function triggerVictory() {
         if (vGuideBtn) vGuideBtn.style.display = 'inline-block';
     } else {
         if (vTitle) vTitle.innerText = '🏆 ניצחון מוחץ!';
-        if (vSub) vSub.innerText = 'הבסת את כל 100 סוגי המפלצות והצלת את היקום כולו! אתה אלוף הקשתים האגדי!';
-        if (vSummary) vSummary.innerHTML = `הגעת לגל: 100 | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">${upgrades.level}</span> | ניקוד סופי: <span id="victory-score">${isTestMode ? '0 (מצב בדיקה 🧪)' : score}</span>`;
+        if (vSub) vSub.innerText = 'הבסת את כל 150 סוגי המפלצות והצלת את היקום כולו! אתה אלוף הקשתים האגדי!';
+        if (vSummary) vSummary.innerHTML = `הגעת לגל: ${MAX_WAVES} | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">${upgrades.level}</span> | ניקוד סופי: <span id="victory-score">${isTestMode ? '0 (מצב בדיקה 🧪)' : score}</span>`;
         if (vDuelRetry) vDuelRetry.style.display = 'none';
         if (vGuideBtn) vGuideBtn.style.display = 'none';
     }
@@ -17948,7 +18179,15 @@ function populateWaveDropdowns() {
             else if (sp.id === 85) note = ' 🌸👑 (קיסרית הלוטוס הזוהרת)';
             else if (sp.id === 90) note = ' 🔮👑 (ארכון הנבולה התלת-ממדי)';
             else if (sp.id === 95) note = ' ⚔️👑 (סרף היהלום האינסופי)';
-            else if (sp.id === 100) note = ' 👑🌌✨ (אלוהי האינסוף - 42,000 חיים ו-21 יריות במכה!)';
+            else if (sp.id === 100) note = ' 👑🌌✨ (אלוהי האינסוף - 33,600 חיים ו-21 יריות במכה!)';
+            else if (sp.id === 110) note = ' 🎯👑 (אדמירל המטח - 24 יריות!)';
+            else if (sp.id === 115) note = ' 🛡️👑 (קולוסוס השריון הנצחי)';
+            else if (sp.id === 120) note = ' ⚡👑💨 (מלך הסערה - מהירות 14!)';
+            else if (sp.id === 130) note = ' 🤖👑⚡ (מגה-בוס הסייבר - 28 יריות!)';
+            else if (sp.id === 140) note = ' 🐉👑🔥 (קיסר הדרקונים - 31 יריות!)';
+            else if (sp.id === 147) note = ' 🛡️💎 (מגה-טנק האומגה - 900,000 חיים!)';
+            else if (sp.id === 149) note = ' ⚡💨🌌 (מהירות 20! הכי מהיר במשחק!)';
+            else if (sp.id === 150) note = ' 👑💥🌌 (אלוהי האומגה - מיליון חיים ו-35 יריות במכה!)';
             opt.innerText = `גל ${sp.id}: ${sp.name}${note}`;
             dd.appendChild(opt);
         });
@@ -21414,8 +21653,10 @@ function getMonsterGuideTraits(sp) {
     const traits = [];
     if (sp.type === 'boss') traits.push('👑 מפלצת בוס מיוחדת');
     if (sp.type === 'tank') traits.push('🛡️ טנק משוריין עם הרבה חיים');
-    if (sp.speed >= 10) traits.push(`🏎️ מהירות על-קולית (${sp.speed})!`);
+    if (sp.speed >= 15) traits.push(`🚀 מהירות אולטרה-על-אורית (${sp.speed})!`);
+    else if (sp.speed >= 10) traits.push(`🏎️ מהירות על-קולית (${sp.speed})!`);
     else if (sp.speed >= 4.5) traits.push(`⚡ תנועה מהירה (${sp.speed})`);
+    if (sp.hp >= 500000) traits.push(`💎 כוח חיים אדיר (${sp.hp.toLocaleString('he-IL')} HP)!`);
     if (sp.shootCd > 0) {
         const shots = sp.multiShot || 1;
         if (shots >= 16) traits.push(`🌟 מטח 360° של ${shots} יריות במכה!`);
@@ -21502,7 +21743,8 @@ function filterMonsterSpeciesList() {
         if (mgActiveFilter === 'fast' && !(sp.speed >= 4.5 || sp.type === 'fast')) return false;
         if (mgActiveFilter === 'tank' && sp.type !== 'tank') return false;
         if (mgActiveFilter === 'ghost' && !isMonsterGhostSpecies(sp)) return false;
-        if (mgActiveFilter === 'new51' && sp.id < 51) return false;
+        if (mgActiveFilter === 'new51' && (sp.id < 51 || sp.id > 100)) return false;
+        if (mgActiveFilter === 'new101' && sp.id < 101) return false;
         if (q) {
             const idStr = String(sp.id);
             const nameLower = (sp.name || '').toLowerCase();
