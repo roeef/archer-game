@@ -2757,11 +2757,11 @@
                     <h3 style="color: #4ade80; font-size: 18px; margin-bottom: 4px;">מכשף חייזרים [3]</h3>
                     <div class="wizard-ability-box">
                         <b style="color: #86efac;">🛸 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
-                        <b>"חטיפת עב"ם"</b> — <b>2 חלליות עב"ם</b> טסות מעל הלוח ל-<b>12 שניות</b> עם קרן אור ירוקה שחוטפת מפלצות לשמיים ומעלימה אותן לגמרי!
+                        <b>"חטיפת עב"ם"</b> — <b>2 חלליות עב"ם</b> טסות מעל הלוח ל-<b>30 שניות</b> עם קרן אור ירוקה שחוטפת מפלצות לשמיים ומעלימה אותן לגמרי!
                     </div>
                     <div class="wizard-ability-box">
                         <b style="color: #bbf7d0;">🟢 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
-                        <b>"לייזר פלזמה כפול"</b> — יורה <b>2 כדורי פלזמה ירוקים ענקיים</b> שקופצים בין הקירות ומחסלים מפלצות בדרך!
+                        <b>"לייזר פלזמה כפול"</b> — יורה <b>2 כדורי פלזמה ירוקים ענקיים</b> שקופצים בין הקירות למשך <b>20 שניות</b> ומחסלים מפלצות בדרך!
                     </div>
                     <button class="btn-wizard-select btn-wizard-alien" id="btn-wizard-alien">החלף למכשף חייזרים 🛸 [מקש 3]</button>
                 </div>
@@ -8897,8 +8897,8 @@ class AlienUFO {
         this.y = Math.max(50, Math.min(canvas.height - 50, y));
         this.radius = 26;
         this.speed = 5.0;
-        this.life = 720; // 12 שניות = 720 פריימים
-        this.maxLife = 720;
+        this.life = 1800; // 30 שניות = 1800 פריימים
+        this.maxLife = 1800;
         this.abductCd = 0;
         this.offsetIdx = offsetIdx;
         this.beamTarget = null;
@@ -8993,8 +8993,9 @@ class PlasmaOrb {
         this.vx = Math.cos(angle) * 10.5;
         this.vy = Math.sin(angle) * 10.5;
         this.radius = 20;
-        this.bouncesLeft = 6;
-        this.life = 300; // 5 שניות
+        this.bouncesLeft = Infinity;
+        this.life = 1200; // 20 שניות = 1200 פריימים
+        this.maxLife = 1200;
         this.hitCooldowns = new Map();
         this.alive = true;
     }
@@ -17535,10 +17536,10 @@ function activateStrongAbility() {
         addFloatingText(player.x, player.y - 35, "סופת חול! 6 מומיות זהב + פירמידת שמש ל-14 שניות! 🏜️☀️", "#fde047");
     } else if (wizardClass === 'alien') {
         sfx.playFrost();
-        // 2 חלליות עב"ם טסות וחוטפות מפלצות לשמיים ל-12 שניות!
+        // 2 חלליות עב"ם טסות וחוטפות מפלצות לשמיים ל-30 שניות!
         alienUFOs.push(new AlienUFO(player.x - 80, player.y - 60, 0));
         alienUFOs.push(new AlienUFO(player.x + 80, player.y - 60, 1));
-        addFloatingText(player.x, player.y - 35, "חטיפת עב\"ם! 2 חלליות ל-12 שניות! 🛸👽", "#4ade80");
+        addFloatingText(player.x, player.y - 35, "חטיפת עב\"ם! 2 חלליות ל-30 שניות! 🛸👽", "#4ade80");
     }
 
     strongCooldownTimer = STRONG_COOLDOWN_MAX;
@@ -17808,11 +17809,11 @@ function activateWeakAbility(forcedAlchemyEffect = null) {
         addFloatingText(player.x, player.y - 30, "3 בריכות חול טובעני ל-6 שניות! ⏳🏜️", "#fde047");
     } else if (wizardClass === 'alien') {
         sfx.playShoot();
-        // 2 כדורי פלזמה ירוקים ענקיים שקופצים בין הקירות!
+        // 2 כדורי פלזמה ירוקים ענקיים שקופצים בין הקירות ל-20 שניות!
         const baseA = player.angle || 0;
         plasmaOrbs.push(new PlasmaOrb(player.x, player.y, baseA - 0.22));
         plasmaOrbs.push(new PlasmaOrb(player.x, player.y, baseA + 0.22));
-        addFloatingText(player.x, player.y - 30, "לייזר פלזמה כפול קופץ! 🟢🛸", "#4ade80");
+        addFloatingText(player.x, player.y - 30, "לייזר פלזמה כפול קופץ ל-20 שניות! 🟢🛸", "#4ade80");
     }
 
     weakCooldownTimer = WEAK_COOLDOWN_MAX;
