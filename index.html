@@ -3204,7 +3204,6 @@
                     <b style="color:#38bdf8;">מתחיל 50%</b> • <b style="color:#34d399;">טוב 75%</b> • <b style="color:#60a5fa;">מתקדם 100%</b> • <b style="color:#fbbf24;">מאסטר 200%</b> • <b style="color:#fb7185;">אולטימטיבי 400%</b>!
                     (אם תנצח אחר כך את אותו גל ברמת קושי גבוהה יותר, תקבל את ההפרש לפרס הגבוה יותר! בבדיקת משחק לא מקבלים כסף).
                     ניצחון מפלצת <b>בפעם הראשונה</b> בדו-קרב ממדריך המפלצות: <b style="color:#38bdf8;">מפלצת #1 = 1 💰, #2 = 2 💰, #3 = 3 💰... (×1!)</b> — וגם כאן לפי רמת הקושי (50% עד 400% עם שדרוג הפרש!).
-                    <br>💸 <b style="color:#fda4af;">מכירת שדרוגים:</b> אפשר למכור בחזרה כל שדרוג! כל שימוש אמיתי בשדרוג במשחק מוריד <b>50 💰</b> מההחזר שתקבל במכירה (למשל פיצוץ מגע בכל פיצוץ, והרחבת חצים רק אם <b>2 חצים ומעלה</b> מאותה ירייה פוגעים במפלצות!).
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <span style="color:#94a3b8;">🛡️ בחנות יש את השדרוגים הרגילים ההתחלתיים בלבד (ללא גרסאות אינסופיות/מגה).</span>
@@ -19597,24 +19596,8 @@ function recordPermanentUpgradeUse(id) {
 }
 
 function sellPermanentUpgrade(itemId) {
-    const item = PERM_SHOP_CATALOG.find(i => i.id === itemId);
-    if (!item) return { sold: false, refund: 0 };
-    const lvl = getPermUpgradeLevel(item.id);
-    if (lvl <= 0) return { sold: false, refund: 0 };
-    const refund = getPermShopSellPrice(item);
-    if (refund < 1) return { sold: false, refund: 0 };
-    permanentCoins += refund;
-    permanentUpgrades[item.id] = lvl - 1;
-    permanentUpgradeWear[item.id] = 0; // איפוס שחיקה לרמה הבאה שנשארה (אם קיימת)
-    savePermanentShopData();
-    updatePermanentCoinsUI();
-    if (typeof sfx !== 'undefined' && sfx && typeof sfx.playCoin === 'function') {
-        sfx.playCoin();
-    }
-    if (typeof renderPermShopGrid === 'function') {
-        renderPermShopGrid();
-    }
-    return { sold: true, refund };
+    // מכירת שדרוגים בחנות הקבועה מבוטלת לבקשת המשתמש
+    return { sold: false, refund: 0 };
 }
 
 function savePermanentShopData() {
@@ -22506,35 +22489,6 @@ function renderPermShopGrid() {
         });
 
         card.appendChild(buyBtn);
-
-        if (lvl > 0) {
-            const wear = getPermUpgradeWear(item.id);
-            const sellRefund = getPermShopSellPrice(item);
-            const sellWrap = document.createElement('div');
-            sellWrap.className = 'ps-sell-wrap';
-
-            const wearNote = document.createElement('div');
-            wearNote.className = 'ps-wear-note';
-            wearNote.textContent = wear > 0
-                ? `שימושים: ${wear} (הפחתה: -${(wear * 50).toLocaleString('he-IL')} 💰 ממחיר המכירה)`
-                : `חדש לגמרי! (0 שימושים — החזר מלא!)`;
-
-            const sellBtn = document.createElement('button');
-            sellBtn.className = 'ps-sell-btn';
-            sellBtn.disabled = sellRefund < 1;
-            sellBtn.textContent = sellRefund >= 1
-                ? `💸 מכור רמה 1 (קבל +${sellRefund.toLocaleString('he-IL')} 💰)`
-                : `🔒 לא ניתן למכור (שווי 0 💰 — נשחק לגמרי)`;
-            sellBtn.addEventListener('click', () => {
-                if (sellRefund < 1) return;
-                sfx.init();
-                sellPermanentUpgrade(item.id);
-            });
-
-            sellWrap.appendChild(wearNote);
-            sellWrap.appendChild(sellBtn);
-            card.appendChild(sellWrap);
-        }
 
         frag.appendChild(card);
     }
