@@ -17293,6 +17293,249 @@ const UPGRADE_POOL = [
             sfx.playLevelUp();
             updateHUD();
         }
+    },
+    // 30. חצי ברק קוסמיים (נפתח בדרגה 105)
+    {
+        id: 'cosmic_arrows',
+        name: 'חצי ברק קוסמיים ⚡🌌',
+        unlockLevel: 105,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 105',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => false,
+        getDesc: () => {
+            const cnt = (upgrades.counts && upgrades.counts.cosmic_arrows) || 0;
+            const curDmg = Math.round(upgrades.arrowDamage || 25);
+            const nextDmg = Math.round(curDmg * 2);
+            return `<b>מכפיל פי 2 (×2) את נזק החצים שלך</b> + מוסיף <b>+2 חצים בכל ירייה</b> + <b>+500 חצים</b> למלאי!<br>נזק חץ כרגע: <b>⚡ ${curDmg.toLocaleString('he-IL')}</b> (חצים בירייה: <b>${upgrades.multiShot}</b>).<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: נזק חץ קופץ ל-<b>⚡ ${nextDmg.toLocaleString('he-IL')}</b>!`;
+        },
+        icon: '⚡🌌',
+        apply: () => {
+            upgrades.arrowDamage = Math.round((upgrades.arrowDamage || 25) * 2);
+            upgrades.multiShot = (upgrades.multiShot || 1) + 2;
+            upgrades.arrowsLeft = (upgrades.arrowsLeft || 0) + 500;
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.cosmic_arrows = (upgrades.counts.cosmic_arrows || 0) + 1;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 38, `⚡🌌 חצי ברק קוסמיים! נזק ×2 (${upgrades.arrowDamage.toLocaleString('he-IL')}), +2 חצים ו-+500 מלאי!`, "#38bdf8");
+            for (let i = 0; i < 22; i++) {
+                particles.push(new Particle(px, py, i % 2 === 0 ? '#38bdf8' : '#fde047', 4.8, 3.2, 26));
+            }
+            sfx.playLevelUp();
+            updateHUD();
+        }
+    },
+    // 31. מזל קוסמי (נפתח בדרגה 110)
+    {
+        id: 'cosmic_luck',
+        name: 'מזל קוסמי 🍀🌌',
+        unlockLevel: 110,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 110',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => false,
+        getDesc: () => {
+            const cnt = (upgrades.counts && upgrades.counts.cosmic_luck) || 0;
+            const curLuck = upgrades.luck || 0;
+            const nextLuck = curLuck + 30;
+            const curOrbs = (1 + curLuck / 3).toFixed(1);
+            const nextOrbs = (1 + nextLuck / 3).toFixed(1);
+            return `שדרוג מזל אדיר שמוסיף <b>+30 רמות מזל בבת אחת (+10 איזמרגדים שלמים מכל מפלצת!)</b><br>רמת מזל כרגע: <b>${curLuck}</b> (~<b>${curOrbs}</b> איזמרגדים למפלצת).<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: מזל <b>${nextLuck}</b> (~<b>${nextOrbs}</b> איזמרגדים למפלצת!)`;
+        },
+        icon: '🍀🌌',
+        apply: () => {
+            upgrades.luck = (upgrades.luck || 0) + 30;
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.cosmic_luck = (upgrades.counts.cosmic_luck || 0) + 1;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 38, `🍀🌌 מזל קוסמי! +30 רמות מזל (+10 איזמרגדים למפלצת! סה"כ ${upgrades.luck})`, "#34d399");
+            for (let i = 0; i < 24; i++) {
+                particles.push(new Particle(px, py, i % 2 === 0 ? '#34d399' : '#fde047', 4.5, 3, 26));
+            }
+            sfx.playLevelUp();
+            updateHUD();
+        }
+    },
+    // 32. כפיל צבא הבוסים (נפתח בדרגה 115)
+    {
+        id: 'boss_army_x3',
+        name: 'צבא בוסים קוסמיים 🤖👑',
+        unlockLevel: 115,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 115',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => false,
+        getDesc: () => {
+            const bosses = helperMonsters.filter(h => h instanceof MechanicalBossHelper);
+            const cnt = (upgrades.counts && upgrades.counts.boss_army_x3) || 0;
+            return `מזמן בבת אחת <b>3 בוסים מכניים קוסמיים</b> (כל אחד עם <b>25,000 חיים ו-1,200 נזק מגע</b>!) וגם <b>מכפיל ×2 את החיים והנזק ומרפא מלא</b> את כל הבוסים המכניים שכבר איתך!<br>בוסים בצבא כרגע: <b>${bosses.length}</b>.<br>נרכש: <b>${cnt} פעמים</b>.`;
+        },
+        icon: '🤖👑',
+        apply: () => {
+            // חיזוק פי 2 וריפוי מלא לכל הבוסים הקיימים
+            helperMonsters.forEach(h => {
+                if (h instanceof MechanicalBossHelper) {
+                    h.level = (h.level || 1) + 10;
+                    h.maxHp = Math.round((h.maxHp || 500) * 2);
+                    h.hp = h.maxHp;
+                    h.touchDamage = Math.round((h.touchDamage || 50) * 2);
+                }
+            });
+            // זימון 3 בוסים קוסמיים חדשים
+            for (let i = 0; i < 3; i++) {
+                const b = new MechanicalBossHelper();
+                b.level = 25;
+                b.maxHp = 25000;
+                b.hp = 25000;
+                b.touchDamage = 1200;
+                b.speed = 4.4;
+                b.radius = 30;
+                b.color = '#6366f1';
+                b.isArmoredBoss = true;
+                if (player) {
+                    const angle = (i / 3) * Math.PI * 2 + Math.random() * 0.4;
+                    b.x = player.x + Math.cos(angle) * 65;
+                    b.y = player.y + Math.sin(angle) * 65;
+                }
+                helperMonsters.push(b);
+            }
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.boss_army_x3 = (upgrades.counts.boss_army_x3 || 0) + 1;
+            const totalBosses = helperMonsters.filter(h => h instanceof MechanicalBossHelper).length;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 38, `🤖👑 +3 בוסים קוסמיים + חיזוק ×2 לצבא! (סה"כ ${totalBosses} בוסים!)`, "#818cf8");
+            for (let i = 0; i < 24; i++) {
+                particles.push(new Particle(px, py, '#818cf8', 4.5, 3, 26));
+            }
+            sfx.playLevelUp();
+            updateHUD();
+        }
+    },
+    // 33. כוח עליון (נפתח בדרגה 120)
+    {
+        id: 'supreme_power',
+        name: 'כוח עליון 🔥💫',
+        unlockLevel: 120,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 120',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => false,
+        getDesc: () => {
+            const cnt = (upgrades.counts && upgrades.counts.supreme_power) || 0;
+            return `חבילת כוח קוסמית אדירה בבת אחת:<br><b>+50 פיצוצי מגע והתקפה</b> • <b>+15 יריות/שנייה</b> • <b>+3 חצים עוקבים</b> • <b>×2 מקס חיים וריפוי מלא</b>!<br>נרכש: <b>${cnt} פעמים</b>.`;
+        },
+        icon: '🔥💫',
+        apply: () => {
+            upgrades.explosiveCount = (upgrades.explosiveCount || 0) + 50;
+            upgrades.bonusShotsPerSec = (upgrades.bonusShotsPerSec || 0) + 15;
+            const baseRps = 60 / (upgrades.fireDelay || 18);
+            upgrades.fireRate = (baseRps + upgrades.bonusShotsPerSec) / baseRps;
+            upgrades.homingArrows = (upgrades.homingArrows || 0) + 3;
+            upgrades.maxHp = Math.round((upgrades.maxHp || 100) * 2);
+            upgrades.hp = upgrades.maxHp;
+            if (player) {
+                player.maxHp = upgrades.maxHp;
+                player.hp = upgrades.hp;
+            }
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.supreme_power = (upgrades.counts.supreme_power || 0) + 1;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 38, `🔥💫 כוח עליון! +50 פיצוצים, +15 קצב ירי, +3 עוקבים ו-×2 חיים!`, "#fb923c");
+            for (let i = 0; i < 26; i++) {
+                particles.push(new Particle(px, py, i % 2 === 0 ? '#fb923c' : '#f43f5e', 5, 3.2, 26));
+            }
+            sfx.playExplosion();
+            updateHUD();
+        }
+    },
+    // 34. מפלצת האינסוף אולטימטיבית (נפתח בדרגה 125)
+    {
+        id: 'infinity_monster_omega',
+        name: 'מפלצת האינסוף אולטימטיבית ♾️🐉',
+        unlockLevel: 125,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 125',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => false,
+        getDesc: () => {
+            const inf = helperMonsters.find(h => h instanceof InfinityMonsterHelper);
+            const cnt = (upgrades.counts && upgrades.counts.infinity_monster_omega) || 0;
+            const curInfo = inf ? `רמה ${inf.level} (נזק ירי: ${inf.damage.toLocaleString('he-IL')}, קליעים: ${inf.multiShot})` : 'תזומן מיד ברמת-על!';
+            return `מעצים את <b>מפלצת האינסוף</b> ב-<b>+5 רמות בבת אחת</b>: <b>+1,000 נזק ירי, +1,000 נזק מגע, מקסימום 15 קליעים במטח וירי במהירות מקסימלית!</b><br>מצב כרגע: <b>${curInfo}</b>.<br>נרכש: <b>${cnt} פעמים</b>.`;
+        },
+        icon: '♾️🐉',
+        apply: () => {
+            let existing = helperMonsters.find(h => h instanceof InfinityMonsterHelper);
+            if (!existing) {
+                existing = new InfinityMonsterHelper();
+                helperMonsters.push(existing);
+            }
+            existing.level = (existing.level || 1) + 5;
+            existing.damage = (existing.damage || 120) + 1000;
+            existing.touchDamage = (existing.touchDamage || 100) + 1000;
+            existing.multiShot = 15;
+            existing.shootCd = 6;
+            existing.speed = 5.5;
+            existing.hp = Infinity;
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.infinity_monster_omega = (upgrades.counts.infinity_monster_omega || 0) + 1;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 40, `♾️🐉 מפלצת האינסוף אולטימטיבית! רמה ${existing.level} (${existing.damage.toLocaleString('he-IL')} נזק, 15 קליעים!)`, "#e879f9");
+            for (let i = 0; i < 28; i++) {
+                particles.push(new Particle(existing.x, existing.y, i % 2 === 0 ? '#e879f9' : '#facc15', 5.2, 3.4, 28));
+            }
+            sfx.playLevelUp();
+            updateHUD();
+        }
+    },
+    // 35. כל השדרוגים (0–95) (נפתח בדרגה 130)
+    {
+        id: 'all_upgrades_100',
+        name: 'כל השדרוגים (0–95) 👑🌌♾️',
+        unlockLevel: 130,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 130',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => false,
+        getDesc: () => {
+            const cnt = (upgrades.counts && upgrades.counts.all_upgrades_100) || 0;
+            const baseCount = UPGRADE_POOL.filter(u => (u.unlockLevel || 0) <= 95 && u.id !== 'all_upgrades_40' && u.id !== 'all_upgrades_100').length;
+            return `שדרוג-העל הסופי של דרגה 130! מפעיל בבת אחת את <b>כל ${baseCount} השדרוגים מדרגה 0 עד דרגה 95</b> (כולל חץ חודר אינסופי, חצים עוקבים, חיים אינסופיים ×3, מזל מפלצתי +9, מתקפת בוסים ומפלצת האינסוף)!<br>נרכש: <b>${cnt} פעמים</b>.`;
+        },
+        icon: '👑🌌♾️',
+        apply: () => {
+            const targets = UPGRADE_POOL.filter(u => (u.unlockLevel || 0) <= 95 && u.id !== 'all_upgrades_40' && u.id !== 'all_upgrades_100');
+            const origPlayLevelUp = sfx.playLevelUp;
+            const origPlayExplosion = sfx.playExplosion;
+            const origFloatingLen = floatingTexts.length;
+            try {
+                sfx.playLevelUp = () => {};
+                sfx.playExplosion = () => {};
+                for (let i = 0; i < targets.length; i++) {
+                    targets[i].apply();
+                }
+            } finally {
+                sfx.playLevelUp = origPlayLevelUp;
+                sfx.playExplosion = origPlayExplosion;
+            }
+            floatingTexts.length = origFloatingLen;
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.all_upgrades_100 = (upgrades.counts.all_upgrades_100 || 0) + 1;
+            const cnt = upgrades.counts.all_upgrades_100;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 42, `👑🌌♾️ הופעלו כל ${targets.length} השדרוגים (דרגות 0–95) בבת אחת! (פעם ${cnt})`, "#facc15");
+            for (let i = 0; i < 36; i++) {
+                particles.push(new Particle(px, py, i % 2 === 0 ? '#facc15' : '#e879f9', 5.5, 3.8, 30));
+            }
+            sfx.playLevelUp();
+            updateHUD();
+        }
     }
 ];
 
