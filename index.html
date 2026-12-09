@@ -2605,11 +2605,11 @@
         </div>
     </div>
 
-    <!-- Wizard Tier 3 Replacement Modal Overlay (דרגה 30: החלף מכשף 2) -->
+    <!-- Wizard Tier 3 Replacement Modal Overlay (דרגה 40: החלף מכשף 2) -->
     <div id="wizard-tier3-modal-overlay" class="hidden">
         <div id="wizard-tier3-modal">
-            <h1 style="font-size: 28px; color: #c084fc; margin-bottom: 4px;">⚡🧙‍♂️ החלף מכשף 2 - דרגה 30!</h1>
-            <p style="font-size: 14px; margin-bottom: 8px; color: #cbd5e1; max-width: 780px;">עלית לדרגה 30! החלף את המכשף הקיים שלך במכשף עילית חזק עוד יותר (לחץ על כרטיס או הקש <b>1</b>, <b>2</b>, או <b>3</b> במקלדת):</p>
+            <h1 style="font-size: 28px; color: #c084fc; margin-bottom: 4px;">⚡🧙‍♂️ החלף מכשף 2 - דרגה 40!</h1>
+            <p style="font-size: 14px; margin-bottom: 8px; color: #cbd5e1; max-width: 780px;">עלית לדרגה 40! החלף את המכשף הקיים שלך במכשף עילית חזק עוד יותר (לחץ על כרטיס או הקש <b>1</b>, <b>2</b>, או <b>3</b> במקלדת):</p>
             <div class="wizard-cards">
                 <!-- Tech Wizard -->
                 <div class="wizard-card tech" id="card-wizard-tech">
@@ -2660,11 +2660,11 @@
         </div>
     </div>
 
-    <!-- Wizard Tier 4 Replacement Modal Overlay (דרגה 40: החלף מכשף 3) -->
+    <!-- Wizard Tier 4 Replacement Modal Overlay (דרגה 30: החלף מכשף 3) -->
     <div id="wizard-tier4-modal-overlay" class="hidden">
         <div id="wizard-tier4-modal">
-            <h1 style="font-size: 28px; color: #fb923c; margin-bottom: 4px;">🌋👑 החלף מכשף 3 - דרגה 40!</h1>
-            <p style="font-size: 14px; margin-bottom: 8px; color: #cbd5e1; max-width: 780px;">עלית לדרגה 40! החלף את המכשף הקיים שלך במכשף אגדי (לחץ על כרטיס או הקש <b>1</b>, <b>2</b>, או <b>3</b> במקלדת):</p>
+            <h1 style="font-size: 28px; color: #fb923c; margin-bottom: 4px;">🌋👑 החלף מכשף 3 - דרגה 30!</h1>
+            <p style="font-size: 14px; margin-bottom: 8px; color: #cbd5e1; max-width: 780px;">עלית לדרגה 30! החלף את המכשף הקיים שלך במכשף אגדי (לחץ על כרטיס או הקש <b>1</b>, <b>2</b>, או <b>3</b> במקלדת):</p>
             <div class="wizard-cards">
                 <!-- Lava Wizard -->
                 <div class="wizard-card lava" id="card-wizard-lava">
@@ -3004,9 +3004,9 @@
                     <button class="level-pill" data-level="15">דרגה 15 (פיצוץ מגע 💣)</button>
                     <button class="level-pill" data-level="20">דרגה 20 (החלף מכשף 🔄🧙‍♂️)</button>
                     <button class="level-pill" data-level="25">דרגה 25 (בוס מכני 🤖)</button>
-                    <button class="level-pill" data-level="30">דרגה 30 (החלף מכשף 2 ⚡🧙‍♂️)</button>
+                    <button class="level-pill" data-level="30">דרגה 30 (החלף מכשף 3 🌋👑)</button>
                     <button class="level-pill" data-level="35">דרגה 35 (הגדלת חץ 🏹)</button>
-                    <button class="level-pill" data-level="40">דרגה 40 (החלף מכשף 3 🌋👑)</button>
+                    <button class="level-pill" data-level="40">דרגה 40 (החלף מכשף 2 ⚡🧙‍♂️)</button>
                     <button class="level-pill" data-level="45">דרגה 45 (אריזת חצים כפולה 📦📦)</button>
                     <button class="level-pill" data-level="50">דרגה 50 (החלף מכשף 4 👑🛸)</button>
                     <button class="level-pill" data-level="55">דרגה 55 (חץ אינסופי ♾️)</button>
@@ -15747,14 +15747,14 @@ function gainXP(amount) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "💖 עלית לדרגה 20: נפתח שדרוג 'לב עולה' (+120 מקס חיים)!", "#ec4899");
         } else if (upgrades.level === 25) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🤖 עלית לדרגה 25: נפתח שדרוג 'בוס מכני' (עוזר עוצמתי עם 500 חיים)!", "#06b6d4");
-        } else if (upgrades.level === 30 && !wizardTier3Chosen) {
-            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "⚡🧙‍♂️ עלית לדרגה 30: החלף מכשף 2 (מכשף עילית!) ונפתח 'הקטנה עצמית'!", "#c084fc");
+        } else if (upgrades.level === 30 && !wizardTier4Chosen) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🌋👑 עלית לדרגה 30: החלף מכשף 3 (לבה / ערפד / רעל) ונפתח 'הקטנה עצמית'!", "#fb923c");
         } else if (upgrades.level === 30) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🫧 עלית לדרגה 30: נפתח שדרוג 'הקטנה עצמית' (מקטין אותך ב-20% ומקל על חמיקה)!", "#38bdf8");
         } else if (upgrades.level === 35) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🏹 עלית לדרגה 35: נפתח שדרוג 'הגדלת חץ מיידית' (+30% גודל חץ)! ", "#38bdf8");
-        } else if (upgrades.level === 40 && !wizardTier4Chosen) {
-            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🌋👑 עלית לדרגה 40: החלף מכשף 3 (לבה / ערפד / רעל) ונפתח 'חצי כיווץ'!", "#fb923c");
+        } else if (upgrades.level === 40 && !wizardTier3Chosen) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "⚡🧙‍♂️ עלית לדרגה 40: החלף מכשף 2 (טכנולוגיה / שלדים / אלכימאי) ונפתח 'חצי כיווץ'!", "#c084fc");
         } else if (upgrades.level === 40) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🫧 עלית לדרגה 40: נפתח שדרוג 'חצי כיווץ מפלצות' (מכווץ, מאט ומחליש נזק יריות)!", "#c084fc");
         } else if (upgrades.level === 45) {
@@ -15791,22 +15791,22 @@ function gainXP(amount) {
         if (levelsGained > 1) {
             pendingUpgradePoints += (levelsGained - 1);
         }
-        // דרגה 12: מכשף | 20: החלף מכשף | 30: החלף 2 | 40: החלף 3 | 50: החלף 4 (במקום שדרוג!)
+        // דרגה 12: מכשף | 20: החלף מכשף | 30: החלף 3 (לבה/ערפד/רעל) | 40: החלף 2 (טכנולוגיה/שלדים/אלכימאי) | 50: החלף 4 (במקום שדרוג!)
         if (upgrades.level >= 50 && !wizardTier5Chosen) {
             wizardClassChosen = true;
             wizardTier2Chosen = true;
-            wizardTier3Chosen = true;
             wizardTier4Chosen = true;
-            triggerWizardTier5Selection();
-        } else if (upgrades.level >= 40 && !wizardTier4Chosen) {
-            wizardClassChosen = true;
-            wizardTier2Chosen = true;
             wizardTier3Chosen = true;
-            triggerWizardTier4Selection();
-        } else if (upgrades.level >= 30 && !wizardTier3Chosen) {
+            triggerWizardTier5Selection();
+        } else if (upgrades.level >= 40 && !wizardTier3Chosen) {
             wizardClassChosen = true;
             wizardTier2Chosen = true;
+            wizardTier4Chosen = true;
             triggerWizardTier3Selection();
+        } else if (upgrades.level >= 30 && !wizardTier4Chosen) {
+            wizardClassChosen = true;
+            wizardTier2Chosen = true;
+            triggerWizardTier4Selection();
         } else if (upgrades.level >= 20 && !wizardTier2Chosen) {
             wizardClassChosen = true;
             triggerWizardTier2Selection();
@@ -17164,10 +17164,22 @@ function selectWizardClass(type, tier = null) {
 
     wizardClass = type;
     wizardClassChosen = true;
-    if (resolvedTier >= 2) wizardTier2Chosen = true;
-    if (resolvedTier >= 3) wizardTier3Chosen = true;
-    if (resolvedTier >= 4) wizardTier4Chosen = true;
-    if (resolvedTier >= 5) wizardTier5Chosen = true;
+    // סדר הדרגות המעודכן: 12 (tier 1) -> 20 (tier 2) -> 30 (tier 4: החלף 3) -> 40 (tier 3: החלף 2) -> 50 (tier 5: החלף 4)
+    if (resolvedTier === 2) {
+        wizardTier2Chosen = true;
+    } else if (resolvedTier === 4) {
+        wizardTier2Chosen = true;
+        wizardTier4Chosen = true;
+    } else if (resolvedTier === 3) {
+        wizardTier2Chosen = true;
+        wizardTier4Chosen = true;
+        wizardTier3Chosen = true;
+    } else if (resolvedTier === 5) {
+        wizardTier2Chosen = true;
+        wizardTier4Chosen = true;
+        wizardTier3Chosen = true;
+        wizardTier5Chosen = true;
+    }
 
     // איפוס זמני טעינה בהחלפת מכשף כדי שהשחקן יוכל לנסות מיד את היכולות החדשות!
     strongCooldownTimer = 0;
@@ -18214,9 +18226,9 @@ function populateLevelDropdown() {
         else if (lvl === 15) note = ' 💣 (פיצוץ מגע)';
         else if (lvl === 20) note = ' 🔄🧙‍♂️ (החלף מכשף + לב עולה 💖)';
         else if (lvl === 25) note = ' 🤖 (בוס מכני)';
-        else if (lvl === 30) note = ' ⚡🧙‍♂️ (החלף מכשף 2 + הקטנה עצמית 🫧)';
+        else if (lvl === 30) note = ' 🌋👑 (החלף מכשף 3 + הקטנה עצמית 🫧)';
         else if (lvl === 35) note = ' 🏹 (הגדלת חץ מיידית +30%)';
-        else if (lvl === 40) note = ' 🌋👑 (החלף מכשף 3 + חצי כיווץ מפלצות 🫧)';
+        else if (lvl === 40) note = ' ⚡🧙‍♂️ (החלף מכשף 2 + חצי כיווץ מפלצות 🫧)';
         else if (lvl === 45) note = ' 📦📦 (אריזת חצים כפולה - 1,000 חצים!)';
         else if (lvl === 50) note = ' 👑🛸 (החלף מכשף 4 + מגה חץ 🏹💥)';
         else if (lvl === 55) note = ' ♾️ (חץ חודר אינסופי)';
@@ -18282,18 +18294,18 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false, startLeve
     if (isTestMode && startLevel >= 50 && !wizardTier5Chosen) {
         wizardClassChosen = true;
         wizardTier2Chosen = true;
-        wizardTier3Chosen = true;
         wizardTier4Chosen = true;
-        triggerWizardTier5Selection();
-    } else if (isTestMode && startLevel >= 40 && !wizardTier4Chosen) {
-        wizardClassChosen = true;
-        wizardTier2Chosen = true;
         wizardTier3Chosen = true;
-        triggerWizardTier4Selection();
-    } else if (isTestMode && startLevel >= 30 && !wizardTier3Chosen) {
+        triggerWizardTier5Selection();
+    } else if (isTestMode && startLevel >= 40 && !wizardTier3Chosen) {
         wizardClassChosen = true;
         wizardTier2Chosen = true;
+        wizardTier4Chosen = true;
         triggerWizardTier3Selection();
+    } else if (isTestMode && startLevel >= 30 && !wizardTier4Chosen) {
+        wizardClassChosen = true;
+        wizardTier2Chosen = true;
+        triggerWizardTier4Selection();
     } else if (isTestMode && startLevel >= 20 && !wizardTier2Chosen) {
         wizardClassChosen = true;
         triggerWizardTier2Selection();
@@ -20369,14 +20381,14 @@ if (testLvlup10HudBtn) {
             addFloatingText(player.x, player.y - 45, "+10 דרגות לבדיקה! ⚡", "#d946ef");
         }
         if (upgrades.level >= 50 && !wizardTier5Chosen) {
-            wizardClassChosen = true; wizardTier2Chosen = true; wizardTier3Chosen = true; wizardTier4Chosen = true;
+            wizardClassChosen = true; wizardTier2Chosen = true; wizardTier4Chosen = true; wizardTier3Chosen = true;
             triggerWizardTier5Selection();
-        } else if (upgrades.level >= 40 && !wizardTier4Chosen) {
-            wizardClassChosen = true; wizardTier2Chosen = true; wizardTier3Chosen = true;
-            triggerWizardTier4Selection();
-        } else if (upgrades.level >= 30 && !wizardTier3Chosen) {
-            wizardClassChosen = true; wizardTier2Chosen = true;
+        } else if (upgrades.level >= 40 && !wizardTier3Chosen) {
+            wizardClassChosen = true; wizardTier2Chosen = true; wizardTier4Chosen = true;
             triggerWizardTier3Selection();
+        } else if (upgrades.level >= 30 && !wizardTier4Chosen) {
+            wizardClassChosen = true; wizardTier2Chosen = true;
+            triggerWizardTier4Selection();
         } else if (upgrades.level >= 20 && !wizardTier2Chosen) {
             wizardClassChosen = true;
             triggerWizardTier2Selection();
