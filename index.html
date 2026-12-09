@@ -21820,6 +21820,51 @@ function isMonsterGhostSpecies(sp) {
     return [10, 52, 54, 57, 59, 62, 65, 68, 70, 72, 74, 77, 84, 86, 89, 94, 95].includes(sp.id);
 }
 
+function getMonsterDimensions(sp) {
+    const r = (sp && sp.radius) ? sp.radius : 15;
+    const id = (sp && sp.id) ? sp.id : 1;
+    const n = (sp && sp.name) ? sp.name : '';
+    const isWinged = (
+        id === 2 || id === 26 || id === 29 || id === 30 || id === 36 || id === 46 || id === 49 ||
+        id === 51 || id === 54 || id === 55 || id === 66 || id === 75 || id === 80 || id === 82 ||
+        id === 84 || id === 85 || id === 86 || id === 94 || id === 95 || id === 99 || id === 100 ||
+        (id >= 101 && (sp.type === 'chaser' || sp.type === 'boss' || id === 122)) ||
+        n.includes('דרקון') || n.includes('כנפי') || n.includes('עטלף') || n.includes('בז') ||
+        n.includes('חול') || n.includes('פרפר') || n.includes('מלאך')
+    );
+    let wFactor = 2.0;
+    let hFactor = 2.0;
+    if (id === 150) {
+        wFactor = 3.7;
+        hFactor = 3.2;
+    } else if (id === 100) {
+        wFactor = 3.5;
+        hFactor = 3.0;
+    } else if (sp && sp.type === 'boss' && id >= 51) {
+        wFactor = 3.3;
+        hFactor = 2.9;
+    } else if (sp && sp.type === 'boss') {
+        wFactor = 2.6;
+        hFactor = 2.5;
+    } else if (sp && sp.type === 'tank' && id >= 51) {
+        wFactor = 2.8;
+        hFactor = 2.5;
+    } else if (sp && sp.type === 'tank') {
+        wFactor = 2.3;
+        hFactor = 2.2;
+    } else if (isWinged) {
+        wFactor = 3.2;
+        hFactor = 2.3;
+    } else if (sp && (sp.type === 'shooter' || isMonsterGhostSpecies(sp)) && id >= 51) {
+        wFactor = 2.6;
+        hFactor = 2.7;
+    }
+    return {
+        width: Math.max(10, Math.round(r * wFactor)),
+        height: Math.max(10, Math.round(r * hFactor))
+    };
+}
+
 function getMonsterTypeLabel(sp) {
     if (!sp) return '⚔️ רגילה';
     if (sp.type === 'boss') return '👑 בוס';
@@ -21973,6 +22018,7 @@ function renderMonsterGuideGrid() {
         const shootIntervalSec = sp.shootCd > 0 ? (sp.shootCd / 60).toFixed(2) : null;
         const bulletSpdStr = sp.bulletSpeed ? (Number.isInteger(sp.bulletSpeed) ? sp.bulletSpeed.toFixed(1) : String(sp.bulletSpeed)) : '0';
         const duelCoinsVal = getDuelPermanentCoinReward(sp.id, gameDifficulty);
+        const dims = getMonsterDimensions(sp);
 
         const topRow = document.createElement('div');
         topRow.className = 'mg-card-top';
@@ -22006,6 +22052,8 @@ function renderMonsterGuideGrid() {
             <div class="mg-stat-pill"><span class="mg-stat-label">💥 נזק מגע</span><span class="mg-stat-val" style="color:#fb923c;">${touchDmg}</span></div>
             <div class="mg-stat-pill"><span class="mg-stat-label">⚡ מהירות</span><span class="mg-stat-val" style="color:#38bdf8;">${speedStr}</span></div>
             <div class="mg-stat-pill"><span class="mg-stat-label">💰 דו-קרב</span><span class="mg-stat-val" style="color:#fde047;">+${duelCoinsVal}</span></div>
+            <div class="mg-stat-pill"><span class="mg-stat-label">↕️ גובה</span><span class="mg-stat-val" style="color:#e2e8f0;">${dims.height} px</span></div>
+            <div class="mg-stat-pill"><span class="mg-stat-label">↔️ רוחב</span><span class="mg-stat-val" style="color:#cbd5e1;">${dims.width} px</span></div>
             ${shootingRowsHtml}
         `;
 
@@ -22144,6 +22192,7 @@ function openMonsterSpotlight(speciesId) {
             ? (duelAlreadyClaimed > 0 ? `+${duelRemainingCoins} 💰 שדרוג (מתוך ${duelTargetCoins} 💰)` : `+${duelTargetCoins} 💰 (${diffConf.name} ${diffPct}%)`)
             : `✅ נאסף (${duelAlreadyClaimed} 💰)`;
 
+        const spotDims = getMonsterDimensions(sp);
         statsEl.innerHTML = `
             <div class="mg-spot-stat">
                 <div class="mg-spot-stat-title">❤️ חיים (${diffConf.name} ${diffPct}%)</div>
@@ -22163,8 +22212,12 @@ function openMonsterSpotlight(speciesId) {
             </div>
             ${shootBlock}
             <div class="mg-spot-stat">
-                <div class="mg-spot-stat-title">📏 גודל (רדיוס)</div>
-                <div class="mg-spot-stat-value" style="color:#e2e8f0;">${sp.radius} px</div>
+                <div class="mg-spot-stat-title">↕️ גובה המפלצת</div>
+                <div class="mg-spot-stat-value" style="color:#e2e8f0;">${spotDims.height} px</div>
+            </div>
+            <div class="mg-spot-stat">
+                <div class="mg-spot-stat-title">↔️ רוחב המפלצת</div>
+                <div class="mg-spot-stat-value" style="color:#cbd5e1;">${spotDims.width} px</div>
             </div>
             <div class="mg-spot-stat">
                 <div class="mg-spot-stat-title">💎 שווי איזמרגד (XP)</div>
