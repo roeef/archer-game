@@ -2601,7 +2601,7 @@
                     <button class="btn-wizard-select btn-wizard-earth" id="btn-wizard-earth">החלף למכשף אדמה 🪨 [מקש 3]</button>
                 </div>
             </div>
-            <button class="btn-wizard-select" id="btn-keep-wizard-tier2" style="margin-top: 12px; max-width: 420px; background: linear-gradient(135deg, #334155, #1e293b); color: #e2e8f0; border: 1.5px solid #64748b;">🛡️ הישאר במכשף הקודם [מקש 0]</button>
+            <button class="btn-wizard-select" id="btn-keep-wizard-tier2" style="margin-top: 12px; max-width: 520px; background: linear-gradient(135deg, #334155, #1e293b); color: #e2e8f0; border: 1.5px solid #64748b;">🛡️ הישאר במכשף הקודם וקח שדרוג במקום [מקש 0]</button>
         </div>
     </div>
 
@@ -2656,7 +2656,7 @@
                     <button class="btn-wizard-select btn-wizard-alchemy" id="btn-wizard-alchemy">החלף למכשף אלכימאי 🧪 [מקש 3]</button>
                 </div>
             </div>
-            <button class="btn-wizard-select" id="btn-keep-wizard-tier3" style="margin-top: 12px; max-width: 420px; background: linear-gradient(135deg, #334155, #1e293b); color: #e2e8f0; border: 1.5px solid #64748b;">🛡️ הישאר במכשף הקודם [מקש 0]</button>
+            <button class="btn-wizard-select" id="btn-keep-wizard-tier3" style="margin-top: 12px; max-width: 520px; background: linear-gradient(135deg, #334155, #1e293b); color: #e2e8f0; border: 1.5px solid #64748b;">🛡️ הישאר במכשף הקודם וקח שדרוג במקום [מקש 0]</button>
         </div>
     </div>
 
@@ -2711,7 +2711,7 @@
                     <button class="btn-wizard-select btn-wizard-poison" id="btn-wizard-poison">החלף למכשף רעל 🕷️ [מקש 3]</button>
                 </div>
             </div>
-            <button class="btn-wizard-select" id="btn-keep-wizard-tier4" style="margin-top: 12px; max-width: 420px; background: linear-gradient(135deg, #334155, #1e293b); color: #e2e8f0; border: 1.5px solid #64748b;">🛡️ הישאר במכשף הקודם [מקש 0]</button>
+            <button class="btn-wizard-select" id="btn-keep-wizard-tier4" style="margin-top: 12px; max-width: 520px; background: linear-gradient(135deg, #334155, #1e293b); color: #e2e8f0; border: 1.5px solid #64748b;">🛡️ הישאר במכשף הקודם וקח שדרוג במקום [מקש 0]</button>
         </div>
     </div>
 
@@ -2766,7 +2766,7 @@
                     <button class="btn-wizard-select btn-wizard-alien" id="btn-wizard-alien">החלף למכשף חייזרים 🛸 [מקש 3]</button>
                 </div>
             </div>
-            <button class="btn-wizard-select" id="btn-keep-wizard-tier5" style="margin-top: 12px; max-width: 420px; background: linear-gradient(135deg, #334155, #1e293b); color: #e2e8f0; border: 1.5px solid #64748b;">🛡️ הישאר במכשף הקודם [מקש 0]</button>
+            <button class="btn-wizard-select" id="btn-keep-wizard-tier5" style="margin-top: 12px; max-width: 520px; background: linear-gradient(135deg, #334155, #1e293b); color: #e2e8f0; border: 1.5px solid #64748b;">🛡️ הישאר במכשף הקודם וקח שדרוג במקום [מקש 0]</button>
         </div>
     </div>
 
@@ -17110,15 +17110,15 @@ function keepCurrentWizard(tier) {
     if (abilitiesHud) abilitiesHud.classList.remove('hidden');
 
     if (player) {
-        addFloatingText(player.x, player.y - 45, `נשארת עם ${getWizardDisplayName(wizardClass)}! 🛡️`, "#94a3b8");
+        addFloatingText(player.x, player.y - 45, `נשארת עם ${getWizardDisplayName(wizardClass)} — קח שדרוג במקום! 🛡️⬆️`, "#94a3b8");
     }
     sfx.playLevelUp();
     updateAbilitiesHUD();
+    // קבלת שדרוג רגיל במקום החלפת מכשף! (אם היו כבר שדרוגים ממתינים, מוסיף עוד אחד)
     if (pendingUpgradePoints > 0) {
-        triggerUpgradeChoice();
-    } else {
-        gameState = 'playing';
+        pendingUpgradePoints++;
     }
+    triggerUpgradeChoice();
 }
 
 function triggerWizardTier2Selection() {
@@ -17150,7 +17150,7 @@ function triggerWizardTier2Selection() {
     if (keepBtn2) {
         if (wizardClass) {
             keepBtn2.style.display = '';
-            keepBtn2.innerText = `🛡️ הישאר במכשף הקודם (${getWizardDisplayName(wizardClass)}) [מקש 0]`;
+            keepBtn2.innerText = `🛡️ הישאר במכשף הקודם וקח שדרוג במקום (${getWizardDisplayName(wizardClass)}) [מקש 0]`;
             keepBtn2.onclick = (e) => { e.stopPropagation(); keepCurrentWizard(2); };
         } else {
             keepBtn2.style.display = 'none';
@@ -17198,7 +17198,7 @@ function triggerWizardTier3Selection() {
     if (keepBtn3) {
         if (wizardClass) {
             keepBtn3.style.display = '';
-            keepBtn3.innerText = `🛡️ הישאר במכשף הקודם (${getWizardDisplayName(wizardClass)}) [מקש 0]`;
+            keepBtn3.innerText = `🛡️ הישאר במכשף הקודם וקח שדרוג במקום (${getWizardDisplayName(wizardClass)}) [מקש 0]`;
             keepBtn3.onclick = (e) => { e.stopPropagation(); keepCurrentWizard(3); };
         } else {
             keepBtn3.style.display = 'none';
@@ -17248,7 +17248,7 @@ function triggerWizardTier4Selection() {
     if (keepBtn4) {
         if (wizardClass) {
             keepBtn4.style.display = '';
-            keepBtn4.innerText = `🛡️ הישאר במכשף הקודם (${getWizardDisplayName(wizardClass)}) [מקש 0]`;
+            keepBtn4.innerText = `🛡️ הישאר במכשף הקודם וקח שדרוג במקום (${getWizardDisplayName(wizardClass)}) [מקש 0]`;
             keepBtn4.onclick = (e) => { e.stopPropagation(); keepCurrentWizard(4); };
         } else {
             keepBtn4.style.display = 'none';
@@ -17298,7 +17298,7 @@ function triggerWizardTier5Selection() {
     if (keepBtn5) {
         if (wizardClass) {
             keepBtn5.style.display = '';
-            keepBtn5.innerText = `🛡️ הישאר במכשף הקודם (${getWizardDisplayName(wizardClass)}) [מקש 0]`;
+            keepBtn5.innerText = `🛡️ הישאר במכשף הקודם וקח שדרוג במקום (${getWizardDisplayName(wizardClass)}) [מקש 0]`;
             keepBtn5.onclick = (e) => { e.stopPropagation(); keepCurrentWizard(5); };
         } else {
             keepBtn5.style.display = 'none';
