@@ -20170,18 +20170,37 @@ function buyPermanentUpgrade(itemId) {
     return true;
 }
 
+function getDuelClaimedCoins(speciesId) {
+    const id = parseInt(speciesId, 10);
+    if (!id || !duelBeatenMonsterIds.has(id)) return 0;
+    const storedCoins = Math.max(0, parseInt(duelMonsterBestCoins[id] || 0, 10) || 0);
+    const bestDiff = duelMonsterBestDiff[id];
+    const diffCoins = bestDiff ? getDuelPermanentCoinReward(id, bestDiff) : id;
+    return Math.max(storedCoins, diffCoins);
+}
+
+function getDuelRemainingCoinReward(speciesId, diffId = gameDifficulty) {
+    const id = parseInt(speciesId, 10);
+    if (!id || id < 1 || id > MAX_WAVES) return 0;
+    const target = getDuelPermanentCoinReward(id, diffId);
+    const claimed = getDuelClaimedCoins(id);
+    return Math.max(0, target - claimed);
+}
+
 function markDuelMonsterAsBeaten(speciesId) {
     const id = parseInt(speciesId, 10);
     if (!id || id < 1 || id > MAX_WAVES) return 0;
     const isFirstTime = !duelBeatenMonsterIds.has(id);
-    duelBeatenMonsterIds.add(id);
     const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
     const targetCoins = getDuelPermanentCoinReward(id, gameDifficulty);
-    const prevBest = Math.max(0, parseInt(duelMonsterBestCoins[id] || 0, 10) || 0);
+    const prevBest = getDuelClaimedCoins(id);
+    duelBeatenMonsterIds.add(id);
     let coinReward = 0;
     if (targetCoins > prevBest) {
         coinReward = targetCoins - prevBest;
         duelMonsterBestCoins[id] = targetCoins;
+    } else if (prevBest > 0) {
+        duelMonsterBestCoins[id] = prevBest;
     }
     if (getDifficultyRank(gameDifficulty) > getDifficultyRank(duelMonsterBestDiff[id])) {
         duelMonsterBestDiff[id] = gameDifficulty;
@@ -22532,7 +22551,14 @@ function renderMonsterGuideGrid() {
         const shots = sp.multiShot || 1;
         const shootIntervalSec = sp.shootCd > 0 ? (sp.shootCd / 60).toFixed(2) : null;
         const bulletSpdStr = sp.bulletSpeed ? (Number.isInteger(sp.bulletSpeed) ? sp.bulletSpeed.toFixed(1) : String(sp.bulletSpeed)) : '0';
-        const duelCoinsVal = getDuelPermanentCoinReward(sp.id, gameDifficulty);
+        const duelTargetVal = getDuelPermanentCoinReward(sp.id, gameDifficulty);
+        const duelClaimedVal = getDuelClaimedCoins(sp.id);
+        const duelCoinsVal = getDuelRemainingCoinReward(sp.id, gameDifficulty);
+        const duelCardRewardHtml = duelCoinsVal > 0
+            ? (duelClaimedVal > 0
+                ? `<span class="mg-stat-val" style="color:#fde047;" title="שדרוג הפרש: ${duelTargetVal} − ${duelClaimedVal} שכבר קיבלת">+${duelCoinsVal} ⬆️</span>`
+                : `<span class="mg-stat-val" style="color:#fde047;">+${duelCoinsVal}</span>`)
+            : `<span class="mg-stat-val" style="color:#4ade80;" title="כבר נאסף (${duelClaimedVal} 💰)">+0 ✅</span>`;
         const dims = getMonsterDimensions(sp);
 
         const topRow = document.createElement('div');
@@ -22566,7 +22592,7 @@ function renderMonsterGuideGrid() {
             <div class="mg-stat-pill"><span class="mg-stat-label">❤️ חיים</span><span class="mg-stat-val" style="color:#f87171;">${hpFormatted}</span></div>
             <div class="mg-stat-pill"><span class="mg-stat-label">💥 נזק מגע</span><span class="mg-stat-val" style="color:#fb923c;">${touchDmg}</span></div>
             <div class="mg-stat-pill"><span class="mg-stat-label">⚡ מהירות</span><span class="mg-stat-val" style="color:#38bdf8;">${speedStr}</span></div>
-            <div class="mg-stat-pill"><span class="mg-stat-label">💰 דו-קרב</span><span class="mg-stat-val" style="color:#fde047;">+${duelCoinsVal}</span></div>
+            <div class="mg-stat-pill"><span class="mg-stat-label">💰 דו-קרב</span>${duelCardRewardHtml}</div>
             <div class="mg-stat-pill"><span class="mg-stat-label">↕️ גובה</span><span class="mg-stat-val" style="color:#e2e8f0;">${dims.height} px</span></div>
             <div class="mg-stat-pill"><span class="mg-stat-label">↔️ רוחב</span><span class="mg-stat-val" style="color:#cbd5e1;">${dims.width} px</span></div>
             ${shootingRowsHtml}
@@ -22678,11 +22704,20 @@ function openMonsterSpotlight(speciesId) {
     const xpVal = 10 + sp.id * 3;
     let baseScore = sp.id * 60 + (sp.type === 'boss' ? 300 : (sp.type === 'tank' ? 100 : 0));
     const duelTargetCoins = getDuelPermanentCoinReward(sp.id, gameDifficulty);
-    const duelAlreadyClaimed = Math.max(0, parseInt(duelMonsterBestCoins[sp.id] || 0, 10) || 0);
-    const duelRemainingCoins = Math.max(0, duelTargetCoins - duelAlreadyClaimed);
+    const duelAlreadyClaimed = getDuelClaimedCoins(sp.id);
+    const duelRemainingCoins = getDuelRemainingCoinReward(sp.id, gameDifficulty);
+    const duelBestDiffId = getDuelMonsterBestDiff(sp.id);
+    const duelBestDiffInfo = duelBestDiffId ? getDifficultyShortInfo(duelBestDiffId) : null;
     const fightBtnEl = document.getElementById('mg-spot-fight-btn');
     if (fightBtnEl) {
-        const rewardTag = duelRemainingCoins > 0 ? ` • +${duelRemainingCoins} 💰` : '';
+        let rewardTag = '';
+        if (duelRemainingCoins > 0) {
+            rewardTag = duelAlreadyClaimed > 0
+                ? ` • +${duelRemainingCoins} 💰 שדרוג`
+                : ` • +${duelRemainingCoins} 💰`;
+        } else {
+            rewardTag = ` • +0 💰 (כבר נוצחה)`;
+        }
         fightBtnEl.textContent = `⚔️ דו-קרב 1 נגד 1 (${diffConf.name}${rewardTag})`;
     }
 
@@ -22719,9 +22754,12 @@ function openMonsterSpotlight(speciesId) {
             </div>
         `;
 
+        const claimedDiffSuffix = duelBestDiffInfo ? ` ב-${duelBestDiffInfo.name}` : '';
         const duelRewardText = duelRemainingCoins > 0
-            ? (duelAlreadyClaimed > 0 ? `+${duelRemainingCoins} 💰 שדרוג (מתוך ${duelTargetCoins} 💰)` : `+${duelTargetCoins} 💰 (${diffConf.name} ${diffPct}%)`)
-            : `✅ נאסף (${duelAlreadyClaimed} 💰)`;
+            ? (duelAlreadyClaimed > 0
+                ? `+${duelRemainingCoins} 💰 שדרוג (${duelTargetCoins} − ${duelAlreadyClaimed} שכבר קיבלת${claimedDiffSuffix})`
+                : `+${duelRemainingCoins} 💰 (${diffConf.name} ${diffPct}%)`)
+            : `+0 💰 (כבר נאסף ${duelAlreadyClaimed} 💰${claimedDiffSuffix})`;
 
         const spotDims = getMonsterDimensions(sp);
         statsEl.innerHTML = `
