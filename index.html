@@ -3166,11 +3166,11 @@
         <p style="font-size: 15.5px; color: #facc15; font-weight: bold; margin-top: 4px;">👑 שיא נקודות: <span id="victory-high-score">0</span> | <span style="color: #c084fc;">⭐ שיא דרגה: <span id="victory-high-level">0</span></span> | <span style="color: #38bdf8;">🌊 שיא גל: <span id="victory-high-wave">0</span></span></p>
         <p id="victory-new-high-score-msg" style="display: none; font-size: 18px; color: #4ade80; font-weight: bold; margin-top: 4px;">🎉 שברת שיא נקודות חדש!</p>
         <div style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
-            <button id="victory-duel-retry-btn" class="btn" style="display: none; padding: 12px 22px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; border: 1.5px solid #fde047; cursor: pointer;">⚔️ דו-קרב נוסף</button>
-            <button id="victory-guide-btn" class="btn" style="display: none; padding: 12px 20px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #0284c7, #06b6d4); color: #ffffff; border: 1.5px solid #67e8f9; cursor: pointer;">📖 חזרה למדריך מפלצות</button>
+            <button id="victory-duel-retry-btn" class="btn" style="display: none; padding: 12px 22px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; border: 1.5px solid #fde047; cursor: pointer;">⚔️ קרב נוסף</button>
+            <button id="victory-guide-btn" class="btn" style="display: none; padding: 12px 20px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #0284c7, #06b6d4); color: #ffffff; border: 1.5px solid #67e8f9; cursor: pointer;">📖 חזרה למדריך</button>
             <button id="victory-perm-shop-btn" class="btn" style="padding: 12px 20px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; border: 1.5px solid #fde047; cursor: pointer;">🏪 חנות שדרוגים קבועים</button>
             <button id="victory-restart-btn" class="btn" style="padding: 12px 24px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); color: #ffffff; border: 1.5px solid #4ade80; box-shadow: 0 0 16px rgba(34, 197, 94, 0.45); cursor: pointer;">🔄 התחל מגל 1</button>
-            <button id="victory-home-btn" class="btn" style="padding: 12px 20px; font-size: 15px; background: #1e293b; color: #94a3b8; border: 1.5px solid #475569; cursor: pointer;">🏠 מסך ראשי</button>
+            <button id="victory-home-btn" class="btn" style="padding: 12px 20px; font-size: 15px; background: #1e293b; color: #e2e8f0; border: 1.5px solid #64748b; cursor: pointer;">🏠 חזרה למסך הראשי</button>
         </div>
     </div>
 
@@ -18520,6 +18520,9 @@ function triggerVictory() {
     const vSummary = document.getElementById('victory-summary-line');
     const vDuelRetry = document.getElementById('victory-duel-retry-btn');
     const vGuideBtn = document.getElementById('victory-guide-btn');
+    const vPermShopBtn = document.getElementById('victory-perm-shop-btn');
+    const vRestartBtn = document.getElementById('victory-restart-btn');
+    const vHomeBtn = document.getElementById('victory-home-btn');
     if (isSingleMonsterDuel && singleDuelSpecies) {
         let duelCoinReward = 0;
         const wasAlreadyBeaten = duelBeatenMonsterIds.has(singleDuelSpecies.id);
@@ -18535,14 +18538,21 @@ function triggerVictory() {
         if (vTitle) vTitle.innerText = '🏆 ניצחת בדו-קרב 1 נגד 1!';
         if (vSub) vSub.innerText = `כל הכבוד! הבסת לבד את ${singleDuelSpecies.name} (גל #${singleDuelSpecies.id}) ברמת קושי ${diffConf.name} (${pctLabel}) בלי לעלות דרגה!`;
         if (vSummary) vSummary.innerHTML = `⚔️ מפלצת שנוצחה: <span style="color:#38bdf8;font-weight:bold;">${singleDuelSpecies.name}</span> | ⚙️ קושי: <span style="color:${diffConf.color};font-weight:bold;">${diffConf.name}</span> | ❤️ חיים: <span style="color:#f87171;font-weight:bold;">${actualDuelHp.toLocaleString('he-IL')}</span>${coinLine}`;
+        // בדו-קרב ממדריך המפלצות מוצגים רק 3 כפתורים: קרב נוסף, חזרה למדריך, וחזרה למסך הראשי
         if (vDuelRetry) vDuelRetry.style.display = 'inline-block';
         if (vGuideBtn) vGuideBtn.style.display = 'inline-block';
+        if (vHomeBtn) vHomeBtn.style.display = 'inline-block';
+        if (vPermShopBtn) vPermShopBtn.style.display = 'none';
+        if (vRestartBtn) vRestartBtn.style.display = 'none';
     } else {
         if (vTitle) vTitle.innerText = '🏆 ניצחון מוחץ!';
         if (vSub) vSub.innerText = 'הבסת את כל 150 סוגי המפלצות והצלת את היקום כולו! אתה אלוף הקשתים האגדי!';
         if (vSummary) vSummary.innerHTML = `הגעת לגל: ${MAX_WAVES} | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">${upgrades.level}</span> | ניקוד סופי: <span id="victory-score">${isTestMode ? '0 (מצב בדיקה 🧪)' : score}</span>`;
         if (vDuelRetry) vDuelRetry.style.display = 'none';
         if (vGuideBtn) vGuideBtn.style.display = 'none';
+        if (vPermShopBtn) vPermShopBtn.style.display = 'inline-block';
+        if (vRestartBtn) vRestartBtn.style.display = 'inline-block';
+        if (vHomeBtn) vHomeBtn.style.display = 'inline-block';
     }
     const victoryLevelEl = document.getElementById('victory-level');
     if (victoryLevelEl) victoryLevelEl.innerText = upgrades.level;
