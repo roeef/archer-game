@@ -92,35 +92,15 @@
             cursor: pointer;
         }
 
-        /* Top Stats Bar - All HUD meters cleanly positioned ABOVE the game board */
-        #top-stats-bar {
-            flex-shrink: 0;
-            width: 100%;
-            min-height: 36px;
-            background: linear-gradient(180deg, #0b1120 0%, #090d16 100%);
-            border-bottom: 2px solid #1e293b;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
-            padding: 4px 12px;
-            box-sizing: border-box;
-            z-index: 25;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 6px 10px;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-
-        /* Bottom Control Deck - Pure controls: Joystick + Action Buttons + Wizard Abilities below the game board */
+        /* Bottom Control Deck - Compact single-height bar with joystick, stats and buttons below the game board */
         #bottom-control-deck {
             flex-shrink: 0;
             width: 100%;
-            min-height: 62px;
+            min-height: 64px;
             background: #090d16;
             border-top: 2px solid #1e293b;
             box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.7);
-            padding: 4px 12px;
+            padding: 4px 10px;
             box-sizing: border-box;
             z-index: 25;
             display: flex;
@@ -138,14 +118,13 @@
             flex-shrink: 0;
         }
 
-        #deck-center-buttons {
+        #deck-center-stats {
             flex: 1 1 auto;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            gap: 3px;
             min-width: 0;
+            width: 100%;
         }
 
         .deck-row {
@@ -2763,78 +2742,6 @@
 
 <div id="app-wrapper">
 <div id="game-container">
-    <!-- סרגל מדדים עליון - חיים, דרגה, חצים, רמת קושי, גל, ניקוד, שיאים, כסף נצחי ומונה סוגים -->
-    <div id="top-stats-bar">
-        <div class="deck-stat-item">
-            <span>❤️</span>
-            <div class="bar-container">
-                <div id="hp-fill" class="bar-fill"></div>
-                <div id="hp-text" class="bar-text">100 / 100</div>
-            </div>
-        </div>
-
-        <div class="deck-stat-item" style="padding: 0; background: transparent; border: none;">
-            <div class="level-xp-widget" title="דרגת הקשת ואחוזי התקדמות ניסיון">
-                <div class="level-octagon">
-                    <svg class="octagon-svg" viewBox="0 0 40 40">
-                        <polygon points="12,2 28,2 38,12 38,28 28,38 12,38 2,28 2,12" 
-                                 fill="rgba(15, 23, 42, 0.95)" 
-                                 stroke="#38bdf8" 
-                                 stroke-width="2.5" 
-                                 stroke-linejoin="round"/>
-                        <polygon points="13,5 27,5 35,13 35,27 27,35 13,35 5,27 5,13" 
-                                 fill="none" 
-                                 stroke="rgba(56, 189, 248, 0.35)" 
-                                 stroke-width="1" />
-                    </svg>
-                    <span id="level-display" class="octagon-level-num">0</span>
-                </div>
-                <div class="xp-gauge-container">
-                    <div id="xp-fill" class="bar-fill"></div>
-                    <div id="xp-text" class="bar-text">0%</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="deck-stat-item" id="arrows-hud-container">
-            <span id="arrows-hud-badge" style="font-weight: bold; color: #38bdf8; background: rgba(56, 189, 248, 0.15); border: 1.5px solid #38bdf8; padding: 1.5px 7px; border-radius: 10px; font-size: 12px;">🏹 <span id="arrows-count-display">100</span></span>
-        </div>
-
-        <div class="deck-stat-item" id="explosive-hud-container" style="display: none;">
-            <span id="explosive-hud-badge" style="font-weight: bold; color: #fb923c; background: rgba(249, 115, 22, 0.15); border: 1px solid #f97316; padding: 1.5px 7px; border-radius: 10px; font-size: 12px;">💣 <span id="explosive-count-display">0</span></span>
-        </div>
-
-        <div class="deck-stat-item" id="dagger-quick-hud-container" style="display: none; background: rgba(148, 163, 184, 0.15); border: 1.5px solid #94a3b8; padding: 1.5px 7px; border-radius: 10px;">
-            <span id="dagger-quick-hud-badge" style="font-weight: bold; color: #e2e8f0; font-size: 12px;" title="לחיצה ימנית, כפתור צד או מקש F להטלת פגיון בכל עת">🖱️ 🗡️x0</span>
-        </div>
-
-        <div class="deck-stat-item">
-            <span id="diff-hud-badge" style="font-weight: bold; color: #fde047; background: rgba(234, 179, 8, 0.18); border: 1px solid #eab308; padding: 1.5px 7px; border-radius: 10px; font-size: 11.5px;">⚙️ רגיל</span>
-        </div>
-
-        <span style="color: #334155; font-size: 12px;">|</span>
-
-        <div class="deck-stat-item">
-            <span>👾 גל: <span id="wave-display" style="color: #f59e0b; font-size: 13px; font-weight: bold;">1 / 150</span></span>
-        </div>
-
-        <div class="deck-stat-item">
-            <span>🎯 ניקוד: <span id="score-display" style="color: #38bdf8;">0</span></span>
-            <span style="color: #475569; font-size: 11px;">|</span>
-            <span>👑 שיא: <span id="high-score-display" style="color: #facc15;">0</span></span>
-            <span style="color: #475569; font-size: 11px;">|</span>
-            <span>⭐ דרגה: <span id="high-level-display" style="color: #c084fc;">0</span></span>
-            <span style="color: #475569; font-size: 11px;">|</span>
-            <span>🌊 גל: <span id="high-wave-display" style="color: #38bdf8;">0</span></span>
-            <span style="color: #475569; font-size: 11px;">|</span>
-            <span>💰 נצחי: <span id="hud-perm-coins-display" style="color: #fde047; font-weight: bold;">0</span></span>
-        </div>
-
-        <div class="deck-stat-item">
-            <div id="monster-tracker" style="cursor: pointer;" title="לחץ לפתיחת מדריך המפלצות המלא!">סוגים: <span id="discovered-types">0</span>/150</div>
-        </div>
-    </div>
-
     <!-- אזור הלוח הנקי לחלוטין - ללא שום מדד או ג'ויסטיק שמסתירים את המשחק! -->
     <div id="canvas-wrapper">
         <canvas id="gameCanvas" width="960" height="640"></canvas>
@@ -3693,7 +3600,7 @@
     </div>
     </div> <!-- end canvas-wrapper -->
 
-    <!-- לוח בקרה תחתון - ג'ויסטיק, כפתורי שליטה ויכולות המכשף (מתחת ללוח המשחק) -->
+    <!-- לוח בקרה ומדדים תחתון - כל המדדים, הג'ויסטיק, כפתורי ההקפאה והיכולות ממוקמים כאן מתחת ללוח המשחק -->
     <div id="bottom-control-deck">
         <!-- צד שמאל: כפתור הקפאה מהיר למובייל ובקר ג'ויסטיק וירטואלי -->
         <div id="deck-left-controls">
@@ -3707,21 +3614,94 @@
             </div>
         </div>
 
-        <!-- מרכז: כפתורי הפעולה של המשחק -->
-        <div id="deck-center-buttons">
-            <div class="deck-buttons-wrap" id="deck-row-bottom">
-                <button id="hud-pause-btn" class="hud-action-btn" title="הקפאת / המשך משחק (רווח / מגע)" style="background: rgba(245, 158, 11, 0.25); border: 1.5px solid #f59e0b; color: #fbbf24; cursor: pointer;">⏸️ הקפאה</button>
-                <button id="hud-guide-btn" class="hud-action-btn" title="פתיחת מדריך המפלצות המלא (150 מפלצות)" style="background: rgba(6, 182, 212, 0.22); border: 1.5px solid #22d3ee; color: #67e8f9; cursor: pointer;">📖 מדריך</button>
-                <button id="hud-home-btn" class="hud-action-btn" title="חזרה למסך הבית ולשינוי הגדרות" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #38bdf8; color: #38bdf8;">🏠 בית</button>
-                <button id="in-game-wave-btn" class="hud-action-btn">⏩ גל</button>
-                <button id="toggle-chat-btn" class="hud-action-btn">💬 צ'אט</button>
-                <button id="test-lvlup-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; color: #fff; font-weight: bold; cursor: pointer;" title="עלה דרגה מידית לבדיקת שדרוגים">+1 דרגה</button>
-                <button id="test-lvlup10-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #8b5cf6, #d946ef); border: 1.5px solid #d8b4fe; color: #fff; font-weight: bold; cursor: pointer;" title="עלה 10 דרגות מידית">+10 דרגות</button>
-                <button id="test-lvlup100-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #f59e0b, #ef4444); border: 1.5px solid #fde047; color: #fff; font-weight: bold; cursor: pointer;" title="קפוץ מידית לדרגה 100!">👑 דרגה 100</button>
+        <!-- מרכז: שורה מאוחדת (חיים, דרגה, חצים, קושי וכפתורי המשחק) + פס ניקוד דק מתחתיה -->
+        <div id="deck-center-stats">
+            <!-- שורה ראשית מאוחדת: חיים, דרגה+XP, חצים, רמת קושי וכפתורי המשחק (הקפאה, מדריך, בית, גל, צ'אט) -->
+            <div class="deck-row" id="deck-row-bottom">
+                <div class="deck-stat-item">
+                    <span>❤️</span>
+                    <div class="bar-container">
+                        <div id="hp-fill" class="bar-fill"></div>
+                        <div id="hp-text" class="bar-text">100 / 100</div>
+                    </div>
+                </div>
+
+                <div class="deck-stat-item" style="padding: 0; background: transparent; border: none;">
+                    <div class="level-xp-widget" title="דרגת הקשת ואחוזי התקדמות ניסיון">
+                        <div class="level-octagon">
+                            <svg class="octagon-svg" viewBox="0 0 40 40">
+                                <polygon points="12,2 28,2 38,12 38,28 28,38 12,38 2,28 2,12" 
+                                         fill="rgba(15, 23, 42, 0.95)" 
+                                         stroke="#38bdf8" 
+                                         stroke-width="2.5" 
+                                         stroke-linejoin="round"/>
+                                <polygon points="13,5 27,5 35,13 35,27 27,35 13,35 5,27 5,13" 
+                                         fill="none" 
+                                         stroke="rgba(56, 189, 248, 0.35)" 
+                                         stroke-width="1" />
+                            </svg>
+                            <span id="level-display" class="octagon-level-num">0</span>
+                        </div>
+                        <div class="xp-gauge-container">
+                            <div id="xp-fill" class="bar-fill"></div>
+                            <div id="xp-text" class="bar-text">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="deck-stat-item" id="arrows-hud-container">
+                    <span id="arrows-hud-badge" style="font-weight: bold; color: #38bdf8; background: rgba(56, 189, 248, 0.15); border: 1.5px solid #38bdf8; padding: 1.5px 7px; border-radius: 10px; font-size: 12px;">🏹 <span id="arrows-count-display">100</span></span>
+                </div>
+
+                <div class="deck-stat-item" id="explosive-hud-container" style="display: none;">
+                    <span id="explosive-hud-badge" style="font-weight: bold; color: #fb923c; background: rgba(249, 115, 22, 0.15); border: 1px solid #f97316; padding: 1.5px 7px; border-radius: 10px; font-size: 12px;">💣 <span id="explosive-count-display">0</span></span>
+                </div>
+
+                <div class="deck-stat-item" id="dagger-quick-hud-container" style="display: none; background: rgba(148, 163, 184, 0.15); border: 1.5px solid #94a3b8; padding: 1.5px 7px; border-radius: 10px;">
+                    <span id="dagger-quick-hud-badge" style="font-weight: bold; color: #e2e8f0; font-size: 12px;" title="לחיצה ימנית, כפתור צד או מקש F להטלת פגיון בכל עת">🖱️ 🗡️x0</span>
+                </div>
+
+                <div class="deck-stat-item">
+                    <span id="diff-hud-badge" style="font-weight: bold; color: #fde047; background: rgba(234, 179, 8, 0.18); border: 1px solid #eab308; padding: 1.5px 7px; border-radius: 10px; font-size: 11.5px;">⚙️ רגיל</span>
+                </div>
+
+                <div class="deck-buttons-wrap">
+                    <button id="hud-pause-btn" class="hud-action-btn" title="הקפאת / המשך משחק (רווח / מגע)" style="background: rgba(245, 158, 11, 0.25); border: 1.5px solid #f59e0b; color: #fbbf24; cursor: pointer;">⏸️ הקפאה</button>
+                    <button id="hud-guide-btn" class="hud-action-btn" title="פתיחת מדריך המפלצות המלא (150 מפלצות)" style="background: rgba(6, 182, 212, 0.22); border: 1.5px solid #22d3ee; color: #67e8f9; cursor: pointer;">📖 מדריך</button>
+                    <button id="hud-home-btn" class="hud-action-btn" title="חזרה למסך הבית ולשינוי הגדרות" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #38bdf8; color: #38bdf8;">🏠 בית</button>
+                    <button id="in-game-wave-btn" class="hud-action-btn">⏩ גל</button>
+                    <button id="toggle-chat-btn" class="hud-action-btn">💬 צ'אט</button>
+                    <button id="test-lvlup-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; color: #fff; font-weight: bold; cursor: pointer;" title="עלה דרגה מידית לבדיקת שדרוגים">+1 דרגה</button>
+                    <button id="test-lvlup10-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #8b5cf6, #d946ef); border: 1.5px solid #d8b4fe; color: #fff; font-weight: bold; cursor: pointer;" title="עלה 10 דרגות מידית">+10 דרגות</button>
+                    <button id="test-lvlup100-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #f59e0b, #ef4444); border: 1.5px solid #fde047; color: #fff; font-weight: bold; cursor: pointer;" title="קפוץ מידית לדרגה 100!">👑 דרגה 100</button>
+                </div>
+            </div>
+
+            <!-- שורת מידע דקה: גל, ניקוד, שיאים, כסף נצחי ומונה סוגי מפלצות -->
+            <div class="deck-row" id="deck-row-info">
+                <div class="deck-stat-item">
+                    <span>👾 גל: <span id="wave-display" style="color: #f59e0b; font-size: 13px; font-weight: bold;">1 / 150</span></span>
+                </div>
+                <span style="color: #475569; font-size: 11px;">|</span>
+                <div class="deck-stat-item">
+                    <span>🎯 ניקוד: <span id="score-display" style="color: #38bdf8;">0</span></span>
+                    <span style="color: #475569; font-size: 11px;">|</span>
+                    <span>👑 שיא: <span id="high-score-display" style="color: #facc15;">0</span></span>
+                    <span style="color: #475569; font-size: 11px;">|</span>
+                    <span>⭐ דרגה: <span id="high-level-display" style="color: #c084fc;">0</span></span>
+                    <span style="color: #475569; font-size: 11px;">|</span>
+                    <span>🌊 גל: <span id="high-wave-display" style="color: #38bdf8;">0</span></span>
+                    <span style="color: #475569; font-size: 11px;">|</span>
+                    <span>💰 נצחי: <span id="hud-perm-coins-display" style="color: #fde047; font-weight: bold;">0</span></span>
+                </div>
+                <span style="color: #475569; font-size: 11px;">|</span>
+                <div class="deck-stat-item">
+                    <div id="monster-tracker" style="cursor: pointer;" title="לחץ לפתיחת מדריך המפלצות המלא!">סוגים: <span id="discovered-types">0</span>/150</div>
+                </div>
             </div>
         </div>
 
-        <!-- צד ימין: יכולות מכשף (דרגה 12+) — יחד עם הכפתורים והג'ויסטיק למטה -->
+        <!-- צד ימין: יכולות מכשף (דרגה 12+) -->
         <div id="deck-right-abilities">
             <div id="abilities-hud" class="hidden">
                 <div class="ability-slot" id="slot-strong" title="לחץ או הקש W / PgUp / Z / 1">
@@ -4373,7 +4353,6 @@ let player = null;
 // התאמה דינמית מושלמת של הלוח לאורך ולרוחב המסך (מעל ללוח המדדים והבקרה התחתון, ללא הסתרות!)
 function resizeGameCanvas() {
     const container = document.getElementById('game-container');
-    const topBar = document.getElementById('top-stats-bar');
     const deck = document.getElementById('bottom-control-deck');
     if (!container || !canvas) return;
 
@@ -4383,9 +4362,8 @@ function resizeGameCanvas() {
     container.style.width = `${winW}px`;
     container.style.height = `${winH}px`;
 
-    const topH = (topBar && topBar.offsetHeight > 0) ? topBar.offsetHeight : 38;
-    const deckH = (deck && deck.offsetHeight > 0) ? deck.offsetHeight : 64;
-    const availH = Math.max(200, winH - topH - deckH);
+    const deckH = (deck && deck.offsetHeight > 0) ? deck.offsetHeight : (winW <= 820 ? 90 : 96);
+    const availH = Math.max(200, winH - deckH);
     const aspect = winW / availH;
     let targetW, targetH;
 
