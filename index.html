@@ -20404,9 +20404,25 @@ function createNewWorld(worldName) {
     switchActiveWorld(newId);
 }
 
+let editingWorldId = null;
+
+function renameWorld(worldId, newName) {
+    const target = worldsList.find(w => w.id === worldId);
+    if (!target) return false;
+    const trimmed = String(newName || '').trim().slice(0, 30);
+    if (!trimmed) return false;
+    target.name = trimmed;
+    editingWorldId = null;
+    saveWorldsMetadata();
+    updateActiveWorldDisplay();
+    renderWorldsList();
+    return true;
+}
+
 function switchActiveWorld(worldId) {
     const target = worldsList.find(w => w.id === worldId);
     if (!target) return;
+    editingWorldId = null;
     activeWorldId = target.id;
     saveWorldsMetadata();
     
@@ -20523,22 +20539,106 @@ function renderWorldsList() {
             worldHighWave = Math.max(worldMaxBeaten, parseInt(localStorage.getItem(kWave)) || 0);
         } catch (e) {}
 
+        const isEditing = (editingWorldId === w.id);
         const card = document.createElement('div');
-        card.style.cssText = `display: flex; justify-content: space-between; align-items: center; background: ${isActive ? 'rgba(59, 130, 246, 0.22)' : 'rgba(30, 41, 59, 0.7)'}; border: 1.5px solid ${isActive ? '#60a5fa' : '#475569'}; border-radius: 12px; padding: 10px 14px; gap: 8px; flex-wrap: wrap;`;
+        card.style.cssText = `display: flex; justify-content: space-between; align-items: center; background: ${isActive ? 'rgba(59, 130, 246, 0.22)' : 'rgba(30, 41, 59, 0.7)'}; border: 1.5px solid ${isEditing ? '#facc15' : (isActive ? '#60a5fa' : '#475569')}; border-radius: 12px; padding: 10px 14px; gap: 8px; flex-wrap: wrap;`;
 
         const info = document.createElement('div');
-        info.innerHTML = `
-            <div style="font-size: 15px; font-weight: bold; color: ${isActive ? '#facc15' : '#ffffff'}; display: flex; align-items: center; gap: 6px;">
-                ${isActive ? '👑' : '🌍'} ${w.name} ${isActive ? '<span style="font-size: 11.5px; background: #2563eb; color: #fff; padding: 2px 7px; border-radius: 10px;">פעיל כעת</span>' : ''}
-            </div>
-            <div style="font-size: 12.5px; color: #94a3b8; margin-top: 3px;">
-                👑 שיא נקודות: <b>${worldHighScore}</b> | ⭐ שיא דרגה: <b>${worldHighLevel}</b> | 🌊 שיא גל: <b>${worldHighWave}/${MAX_WAVES}</b>
-            </div>
-        `;
+        info.style.cssText = 'flex: 1 1 220px; min-width: 0;';
+
+        if (isEditing) {
+            const editRow = document.createElement('div');
+            editRow.style.cssText = 'display: flex; gap: 6px; align-items: center; flex-wrap: wrap;';
+
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.maxLength = 30;
+            nameInput.value = w.name;
+            nameInput.placeholder = 'הכנס שם חדש לעולם...';
+            nameInput.style.cssText = 'flex: 1; min-width: 140px; padding: 6px 10px; border-radius: 8px; border: 1.5px solid #facc15; background: #0f172a; color: #ffffff; font-size: 14px; font-weight: bold; outline: none; direction: rtl;';
+
+            const saveBtn = document.createElement('button');
+            saveBtn.className = 'btn';
+            saveBtn.style.cssText = 'padding: 6px 12px; font-size: 13px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); border: 1px solid #4ade80; cursor: pointer;';
+            saveBtn.innerText = '✔️ שמור';
+            const commitRename = () => {
+                if (!renameWorld(w.id, nameInput.value)) {
+                    editingWorldId = null;
+                    renderWorldsList();
+                }
+            };
+            saveBtn.onclick = commitRename;
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.className = 'btn';
+            cancelBtn.style.cssText = 'padding: 6px 10px; font-size: 13px; background: #334155; border: 1px solid #64748b; cursor: pointer;';
+            cancelBtn.innerText = '✖️';
+            cancelBtn.title = 'ביטול';
+            cancelBtn.onclick = () => {
+                editingWorldId = null;
+                renderWorldsList();
+            };
+
+            nameInput.onkeydown = (e) => {
+                e.stopPropagation();
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    commitRename();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    editingWorldId = null;
+                    renderWorldsList();
+                }
+            };
+
+            editRow.appendChild(nameInput);
+            editRow.appendChild(saveBtn);
+            editRow.appendChild(cancelBtn);
+            info.appendChild(editRow);
+
+            setTimeout(() => {
+                if (typeof nameInput.focus === 'function') nameInput.focus();
+                if (typeof nameInput.select === 'function') nameInput.select();
+            }, 0);
+        } else {
+            const titleRow = document.createElement('div');
+            titleRow.style.cssText = `font-size: 15px; font-weight: bold; color: ${isActive ? '#facc15' : '#ffffff'}; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;`;
+            const iconSpan = document.createElement('span');
+            iconSpan.textContent = isActive ? '👑' : '🌍';
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = w.name;
+            titleRow.appendChild(iconSpan);
+            titleRow.appendChild(nameSpan);
+            if (isActive) {
+                const activePill = document.createElement('span');
+                activePill.style.cssText = 'font-size: 11.5px; background: #2563eb; color: #fff; padding: 2px 7px; border-radius: 10px;';
+                activePill.textContent = 'פעיל כעת';
+                titleRow.appendChild(activePill);
+            }
+            info.appendChild(titleRow);
+        }
+
+        const statsRow = document.createElement('div');
+        statsRow.style.cssText = 'font-size: 12.5px; color: #94a3b8; margin-top: 4px;';
+        statsRow.innerHTML = `👑 שיא נקודות: <b>${worldHighScore}</b> | ⭐ שיא דרגה: <b>${worldHighLevel}</b> | 🌊 שיא גל: <b>${worldHighWave}/${MAX_WAVES}</b>`;
+        info.appendChild(statsRow);
         card.appendChild(info);
 
         const actions = document.createElement('div');
-        actions.style.cssText = 'display: flex; gap: 6px; align-items: center;';
+        actions.style.cssText = 'display: flex; gap: 6px; align-items: center; flex-wrap: wrap;';
+
+        if (!isEditing) {
+            const renameBtn = document.createElement('button');
+            renameBtn.className = 'btn';
+            renameBtn.style.cssText = 'padding: 6px 11px; font-size: 12.5px; font-weight: bold; background: linear-gradient(135deg, #f59e0b, #d97706); border: 1px solid #fde047; color: #ffffff; cursor: pointer;';
+            renameBtn.innerText = '✏️ שנה שם';
+            renameBtn.title = 'שינוי שם העולם';
+            renameBtn.onclick = () => {
+                editingWorldId = w.id;
+                renderWorldsList();
+            };
+            actions.appendChild(renameBtn);
+        }
 
         if (!isActive) {
             const playBtn = document.createElement('button');
@@ -20795,6 +20895,7 @@ const newWorldNameInput = document.getElementById('new-world-name-input');
 
 if (openWorldsModalBtn && worldsModal) {
     bindReliableClick(openWorldsModalBtn, () => {
+        editingWorldId = null;
         renderWorldsList();
         worldsModal.classList.remove('hidden');
         sfx.init();
@@ -20803,6 +20904,7 @@ if (openWorldsModalBtn && worldsModal) {
 }
 if (closeWorldsModalBtn && worldsModal) {
     closeWorldsModalBtn.onclick = () => {
+        editingWorldId = null;
         worldsModal.classList.add('hidden');
         sfx.init();
         sfx.playHit();
@@ -20810,6 +20912,7 @@ if (closeWorldsModalBtn && worldsModal) {
 }
 if (closeWorldsModalX && worldsModal) {
     closeWorldsModalX.onclick = () => {
+        editingWorldId = null;
         worldsModal.classList.add('hidden');
         sfx.init();
         sfx.playHit();
