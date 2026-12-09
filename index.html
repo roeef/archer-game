@@ -2381,7 +2381,7 @@
     <!-- Start Screen -->
     <div id="start-screen" class="overlay">
         <h1>🏹 משחק הקשת נגד 50 המפלצות</h1>
-        <p>אתה קשת מיומן במבוך מסוכן. עליך להביס 150 סוגים של מפלצות בדרגות שונות (כולל מפלצות תלת-ממד זוהרות, טנקי-על, יורות רב-קניות, מפלצות מהירות עד 20, ובוס גל 150 עם מיליון חיים שיורה 35 יריות במכה)! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
+        <p>אתה קשת מיומן במבוך מסוכן. עליך להביס 150 סוגים של מפלצות בדרגות שונות (כולל מפלצות תלת-ממד זוהרות, טנקי-על עד מיליון חיים, יורות רב-קניות, מפלצות מהירות עד 20, ובוס גל 150 שיורה 35 יריות במכה)! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
         
         <div class="controls-info" style="font-size: 13.5px; padding: 10px 18px; margin: 4px 0 8px 0; max-width: 640px;">
             <strong>🎮 הוראות שליטה:</strong><br>
@@ -2840,9 +2840,9 @@
             <button class="stage-pill" data-wave="120">גל 120 (מלך הסערה ⚡👑)</button>
             <button class="stage-pill" data-wave="130">גל 130 (מגה-בוס סייבר 🤖👑)</button>
             <button class="stage-pill" data-wave="140">גל 140 (קיסר הדרקונים 🐉👑)</button>
-            <button class="stage-pill" data-wave="147">גל 147 (מגה-טנק 900K 🛡️)</button>
+            <button class="stage-pill" data-wave="147">גל 147 (מגה-טנק 1M 🛡️)</button>
             <button class="stage-pill" data-wave="149">גל 149 (מהירות 20! ⚡💨)</button>
-            <button class="stage-pill" data-wave="150" style="color: #ff99cc; font-weight: bold; border-color: #ff2a85;">גל 150 (מיליון חיים • 35 יריות! 👑💥🌌)</button>
+            <button class="stage-pill" data-wave="150" style="color: #ff99cc; font-weight: bold; border-color: #ff2a85;">גל 150 (בוס 35 יריות! 👑💥🌌)</button>
         </div>
         <div style="margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
             <span style="font-size: 13px; color: #94a3b8; font-weight: bold;">קושי:</span>
@@ -2975,9 +2975,9 @@
             <button class="stage-pill" data-wave="120">גל 120 (מלך הסערה ⚡👑)</button>
             <button class="stage-pill" data-wave="130">גל 130 (מגה-בוס סייבר 🤖👑)</button>
             <button class="stage-pill" data-wave="140">גל 140 (קיסר הדרקונים 🐉👑)</button>
-            <button class="stage-pill" data-wave="147">גל 147 (מגה-טנק 900K 🛡️)</button>
+            <button class="stage-pill" data-wave="147">גל 147 (מגה-טנק 1M 🛡️)</button>
             <button class="stage-pill" data-wave="149">גל 149 (מהירות 20! ⚡💨)</button>
-            <button class="stage-pill" data-wave="150" style="color: #ff99cc; font-weight: bold; border-color: #ff2a85;">גל 150 (מיליון חיים • 35 יריות! 👑💥🌌)</button>
+            <button class="stage-pill" data-wave="150" style="color: #ff99cc; font-weight: bold; border-color: #ff2a85;">גל 150 (בוס 35 יריות! 👑💥🌌)</button>
                 </div>
             </div>
 
@@ -3604,10 +3604,10 @@ const MONSTER_SPECIES = [
 
     // Tiers 146-150 (👑💥🌌 פסגת 150 הגלים — מהירות 20, מיליון חיים, ו-35 יריות במכה!)
     { id: 146, name: "משגר סערת הכוכבים 🌟🔫", type: "shooter", color: "#f472b6", radius: 33, speed: 9.6, hp: 650000, touchDmg: 0, bulletDmg: 215, bulletSpeed: 9.4, shootCd: 24, multiShot: 30 },
-    { id: 147, name: "מגה-טנק האומגה 🛡️💎👑", type: "tank", color: "#0ea5e9", radius: 60, speed: 6.2, hp: 900000, touchDmg: 670, bulletDmg: 210, bulletSpeed: 7.8, shootCd: 32, multiShot: 22 },
+    { id: 147, name: "מגה-טנק האומגה 🛡️💎👑", type: "tank", color: "#0ea5e9", radius: 60, speed: 6.2, hp: 1000000, touchDmg: 670, bulletDmg: 210, bulletSpeed: 7.8, shootCd: 32, multiShot: 20 },
     { id: 148, name: "שד סופר-טאכיון ⚡🔥", type: "chaser", color: "#fb7185", radius: 29, speed: 19.7, hp: 720000, touchDmg: 690, shootCd: 0 },
     { id: 149, name: "רוח הטאכיון האינסופית ⚡💨🌌", type: "chaser", color: "#fef08a", radius: 30, speed: 20.0, hp: 780000, touchDmg: 720, shootCd: 0 },
-    { id: 150, name: "אלוהי האומגה האינסופי 👑💥🌌 (בוס)", type: "boss", color: "#ff2a85", radius: 70, speed: 11.0, hp: 1000000, touchDmg: 800, bulletDmg: 240, bulletSpeed: 9.5, shootCd: 28, multiShot: 35 }
+    { id: 150, name: "אלוהי האומגה האינסופי 👑💥🌌 (בוס)", type: "boss", color: "#ff2a85", radius: 70, speed: 11.0, hp: 90000, touchDmg: 800, bulletDmg: 240, bulletSpeed: 9.5, shootCd: 28, multiShot: 35 }
 ];
 
 /* -------------------------------------------------------------
@@ -18365,9 +18365,9 @@ function populateWaveDropdowns() {
             else if (sp.id === 120) note = ' ⚡👑💨 (מלך הסערה - מהירות 14!)';
             else if (sp.id === 130) note = ' 🤖👑⚡ (מגה-בוס הסייבר - 28 יריות!)';
             else if (sp.id === 140) note = ' 🐉👑🔥 (קיסר הדרקונים - 31 יריות!)';
-            else if (sp.id === 147) note = ' 🛡️💎 (מגה-טנק האומגה - 900,000 חיים!)';
+            else if (sp.id === 147) note = ' 🛡️💎 (מגה-טנק האומגה - מיליון חיים ו-20 יריות!)';
             else if (sp.id === 149) note = ' ⚡💨🌌 (מהירות 20! הכי מהיר במשחק!)';
-            else if (sp.id === 150) note = ' 👑💥🌌 (אלוהי האומגה - מיליון חיים ו-35 יריות במכה!)';
+            else if (sp.id === 150) note = ' 👑💥🌌 (אלוהי האומגה - 90,000 חיים ו-35 יריות במכה!)';
             opt.innerText = `גל ${sp.id}: ${sp.name}${note}`;
             dd.appendChild(opt);
         });
