@@ -2392,14 +2392,14 @@
             0%, 100% {
                 box-shadow:
                     inset 0 1px 0 rgba(255, 255, 255, 0.42),
-                    inset 0 -2.5px 0 rgba(0, 0, 0, 0.32),
-                    0 0 16px rgba(244, 63, 94, 0.7);
+                    inset 0 -2.5px 0 rgba(0, 0, 0, 0.34),
+                    0 0 16px rgba(239, 68, 68, 0.78);
             }
             50% {
                 box-shadow:
                     inset 0 1px 0 rgba(255, 255, 255, 0.52),
-                    inset 0 -2.5px 0 rgba(0, 0, 0, 0.32),
-                    0 0 26px rgba(251, 113, 133, 0.95);
+                    inset 0 -2.5px 0 rgba(0, 0, 0, 0.34),
+                    0 0 28px rgba(248, 113, 113, 0.98);
             }
         }
 
@@ -2552,39 +2552,40 @@
         .diff-pill:active {
             transform: translateY(1px) scale(0.97);
         }
-        .diff-pill[data-diff="beginner"]:hover { border-color: #38bdf8; }
-        .diff-pill[data-diff="good"]:hover { border-color: #34d399; }
-        .diff-pill[data-diff="advanced"]:hover { border-color: #60a5fa; }
-        .diff-pill[data-diff="master"]:hover { border-color: #fbbf24; }
-        .diff-pill[data-diff="ultimate_master"]:hover { border-color: #fb7185; }
+        .diff-pill[data-diff="beginner"]:hover { border-color: #4ade80; }
+        .diff-pill[data-diff="good"]:hover { border-color: #60a5fa; }
+        .diff-pill[data-diff="advanced"]:hover { border-color: #fde047; }
+        .diff-pill[data-diff="master"]:hover { border-color: #fb923c; }
+        .diff-pill[data-diff="ultimate_master"]:hover { border-color: #f87171; }
 
         .diff-pill.active[data-diff="beginner"] {
-            background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 100%);
-            border-color: #7dd3fc;
+            background: linear-gradient(135deg, #15803d 0%, #22c55e 100%);
+            border-color: #86efac;
             color: #ffffff;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2.5px 0 rgba(0, 0, 0, 0.3), 0 0 16px rgba(14, 165, 233, 0.65);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -2.5px 0 rgba(0, 0, 0, 0.3), 0 0 18px rgba(34, 197, 94, 0.72);
         }
         .diff-pill.active[data-diff="good"] {
-            background: linear-gradient(135deg, #047857 0%, #10b981 100%);
-            border-color: #6ee7b7;
-            color: #ffffff;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2.5px 0 rgba(0, 0, 0, 0.3), 0 0 16px rgba(16, 185, 129, 0.65);
-        }
-        .diff-pill.active[data-diff="advanced"] {
             background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
             border-color: #93c5fd;
             color: #ffffff;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2.5px 0 rgba(0, 0, 0, 0.3), 0 0 16px rgba(59, 130, 246, 0.68);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -2.5px 0 rgba(0, 0, 0, 0.3), 0 0 18px rgba(59, 130, 246, 0.72);
+        }
+        .diff-pill.active[data-diff="advanced"] {
+            background: linear-gradient(135deg, #eab308 0%, #facc15 100%);
+            border-color: #fef08a;
+            color: #1c1917;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2.5px 0 rgba(0, 0, 0, 0.24), 0 0 18px rgba(250, 204, 21, 0.78);
         }
         .diff-pill.active[data-diff="master"] {
-            background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
-            border-color: #fde047;
+            background: linear-gradient(135deg, #c2410c 0%, #f97316 100%);
+            border-color: #fdba74;
             color: #ffffff;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2.5px 0 rgba(0, 0, 0, 0.3), 0 0 18px rgba(245, 158, 11, 0.72);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -2.5px 0 rgba(0, 0, 0, 0.3), 0 0 18px rgba(249, 115, 22, 0.75);
         }
         .diff-pill.active[data-diff="ultimate_master"] {
-            background: linear-gradient(135deg, #be123c 0%, #f43f5e 52%, #ec4899 100%);
-            border-color: #fda4af;
+            background: linear-gradient(135deg, #991b1b 0%, #dc2626 52%, #ef4444 100%);
+            border-color: #fca5a5;
             color: #ffffff;
             animation: ultCrownGlow 2.2s ease-in-out infinite;
         }
@@ -3468,11 +3469,11 @@
                     <button class="mg-filter-btn" data-mg-filter="duel_beaten" id="mg-filter-duel-beaten" style="border-color: rgba(52, 211, 153, 0.6); color: #6ee7b7;">🏆 נוצחו בדו-קרב (0)</button>
                     <button class="mg-filter-btn" data-mg-filter="duel_unbeaten" id="mg-filter-duel-unbeaten" style="border-color: rgba(251, 146, 60, 0.65); color: #fdba74;">🔥 לא נוצחו (150)</button>
                     <button class="mg-filter-btn" data-mg-filter="beaten_not_ult" id="mg-filter-beaten-not-ult" style="border-color: rgba(250, 204, 21, 0.7); color: #fde047;" title="מפלצות שכבר ניצחת בדו-קרב אבל עדיין לא במאסטר אולטימטיבי">⬆️ נוצחו לא במאסטר אולטימטיבי (0)</button>
-                    <button class="mg-filter-btn" data-mg-filter="beaten_beginner" id="mg-filter-beaten-beginner" style="border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc;">🌱 נוצחו במתחיל (0)</button>
-                    <button class="mg-filter-btn" data-mg-filter="beaten_good" id="mg-filter-beaten-good" style="border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7;">👍 נוצחו בטוב (0)</button>
-                    <button class="mg-filter-btn" data-mg-filter="beaten_advanced" id="mg-filter-beaten-advanced" style="border-color: rgba(96, 165, 250, 0.55); color: #93c5fd;">⚔️ נוצחו במתקדם (0)</button>
-                    <button class="mg-filter-btn" data-mg-filter="beaten_master" id="mg-filter-beaten-master" style="border-color: rgba(251, 191, 36, 0.6); color: #fcd34d;">🏆 נוצחו במאסטר (0)</button>
-                    <button class="mg-filter-btn" data-mg-filter="beaten_ultimate" id="mg-filter-beaten-ultimate" style="border-color: rgba(251, 113, 133, 0.65); color: #fda4af;">👑 נוצחו במאסטר אולטימטיבי (0)</button>
+                    <button class="mg-filter-btn" data-mg-filter="beaten_beginner" id="mg-filter-beaten-beginner" style="border-color: rgba(34, 197, 94, 0.6); color: #4ade80;">🌱 נוצחו במתחיל (0)</button>
+                    <button class="mg-filter-btn" data-mg-filter="beaten_good" id="mg-filter-beaten-good" style="border-color: rgba(59, 130, 246, 0.6); color: #60a5fa;">👍 נוצחו בטוב (0)</button>
+                    <button class="mg-filter-btn" data-mg-filter="beaten_advanced" id="mg-filter-beaten-advanced" style="border-color: rgba(234, 179, 8, 0.65); color: #fde047;">⚔️ נוצחו במתקדם (0)</button>
+                    <button class="mg-filter-btn" data-mg-filter="beaten_master" id="mg-filter-beaten-master" style="border-color: rgba(249, 115, 22, 0.65); color: #fb923c;">🏆 נוצחו במאסטר (0)</button>
+                    <button class="mg-filter-btn" data-mg-filter="beaten_ultimate" id="mg-filter-beaten-ultimate" style="border-color: rgba(239, 68, 68, 0.7); color: #f87171;">👑 נוצחו במאסטר אולטימטיבי (0)</button>
                     <button class="mg-filter-btn" data-mg-filter="boss">👑 בוסים</button>
                     <button class="mg-filter-btn" data-mg-filter="shooter">🎯 יורות</button>
                     <button class="mg-filter-btn" data-mg-filter="melee">🗡️ לא יורות</button>
@@ -3541,7 +3542,7 @@
                 <div>
                     💡 <b style="color:#fde047;">איך מרוויחים כסף נצחי?</b>
                     ניצחון גל <b>בפעם הראשונה</b> במשחק רגיל: <b style="color:#4ade80;">גל 1 = 10 💰, גל 2 = 20 💰, גל 3 = 30 💰... (×10!)</b> לפי רמת הקושי:
-                    <b style="color:#38bdf8;">מתחיל 50%</b> • <b style="color:#34d399;">טוב 75%</b> • <b style="color:#60a5fa;">מתקדם 100%</b> • <b style="color:#fbbf24;">מאסטר 200%</b> • <b style="color:#fb7185;">מאסטר אולטימטיבי 400%</b>!
+                    <b style="color:#4ade80;">מתחיל 50%</b> • <b style="color:#60a5fa;">טוב 75%</b> • <b style="color:#fde047;">מתקדם 100%</b> • <b style="color:#fb923c;">מאסטר 200%</b> • <b style="color:#f87171;">מאסטר אולטימטיבי 400%</b>!
                     (אם תנצח אחר כך את אותו גל ברמת קושי גבוהה יותר, תקבל את ההפרש לפרס הגבוה יותר! בבדיקת משחק לא מקבלים כסף).
                     ניצחון מפלצת <b>בפעם הראשונה</b> בדו-קרב ממדריך המפלצות: <b style="color:#38bdf8;">מפלצת #1 = 1 💰, #2 = 2 💰, #3 = 3 💰... (×1!)</b> — וגם כאן לפי רמת הקושי (50% עד 400% עם שדרוג הפרש!).
                 </div>
@@ -4719,9 +4720,9 @@ const DIFFICULTY_SETTINGS = {
         id: 'beginner',
         name: 'מתחיל',
         badge: '🌱 מתחיל (חוזק ×0.5)',
-        color: '#38bdf8',
-        border: '#0ea5e9',
-        bg: 'rgba(14, 165, 233, 0.18)',
+        color: '#4ade80',
+        border: '#22c55e',
+        bg: 'rgba(34, 197, 94, 0.18)',
         multiplier: 0.5, // חצי חוזק למפלצות!
         spawnRateFactor: 1.0
     },
@@ -4729,9 +4730,9 @@ const DIFFICULTY_SETTINGS = {
         id: 'good',
         name: 'טוב',
         badge: '👍 טוב (חוזק ×0.75)',
-        color: '#34d399',
-        border: '#10b981',
-        bg: 'rgba(16, 185, 129, 0.18)',
+        color: '#60a5fa',
+        border: '#3b82f6',
+        bg: 'rgba(59, 130, 246, 0.18)',
         multiplier: 0.75, // 75% חוזק למפלצות!
         spawnRateFactor: 1.0
     },
@@ -4739,9 +4740,9 @@ const DIFFICULTY_SETTINGS = {
         id: 'advanced',
         name: 'מתקדם',
         badge: '⚔️ מתקדם (רגיל ×1)',
-        color: '#60a5fa',
-        border: '#3b82f6',
-        bg: 'rgba(59, 130, 246, 0.18)',
+        color: '#fde047',
+        border: '#eab308',
+        bg: 'rgba(234, 179, 8, 0.18)',
         multiplier: 1.0, // חוזק מפלצות רגיל
         spawnRateFactor: 1.0
     },
@@ -4749,9 +4750,9 @@ const DIFFICULTY_SETTINGS = {
         id: 'master',
         name: 'מאסטר',
         badge: '🏆 מאסטר (חוזק ×2!)',
-        color: '#fbbf24',
-        border: '#f59e0b',
-        bg: 'rgba(245, 158, 11, 0.18)',
+        color: '#fb923c',
+        border: '#f97316',
+        bg: 'rgba(249, 115, 22, 0.2)',
         multiplier: 2.0, // כפול 2 חוזק למפלצות!
         spawnRateFactor: 1.0
     },
@@ -4759,9 +4760,9 @@ const DIFFICULTY_SETTINGS = {
         id: 'ultimate_master',
         name: 'מאסטר אולטימטיבי',
         badge: '👑 מאסטר אולטימטיבי (חוזק ×4!)',
-        color: '#fb7185',
-        border: '#f43f5e',
-        bg: 'rgba(244, 63, 94, 0.22)',
+        color: '#f87171',
+        border: '#ef4444',
+        bg: 'rgba(239, 68, 68, 0.22)',
         multiplier: 4.0, // פי 4 חוזק למפלצות!
         spawnRateFactor: 1.0
     }
@@ -4794,11 +4795,11 @@ const DIFFICULTY_RANK_ORDER = {
 };
 
 const DIFFICULTY_SHORT_LABELS = {
-    beginner: { icon: '🌱', name: 'מתחיל', color: '#38bdf8' },
-    good: { icon: '👍', name: 'טוב', color: '#34d399' },
-    advanced: { icon: '⚔️', name: 'מתקדם', color: '#60a5fa' },
-    master: { icon: '🏆', name: 'מאסטר', color: '#fbbf24' },
-    ultimate_master: { icon: '👑', name: 'מאסטר אולטימטיבי', color: '#fb7185' }
+    beginner: { icon: '🌱', name: 'מתחיל', color: '#4ade80' },
+    good: { icon: '👍', name: 'טוב', color: '#60a5fa' },
+    advanced: { icon: '⚔️', name: 'מתקדם', color: '#fde047' },
+    master: { icon: '🏆', name: 'מאסטר', color: '#fb923c' },
+    ultimate_master: { icon: '👑', name: 'מאסטר אולטימטיבי', color: '#f87171' }
 };
 
 function getDifficultyRank(diffId) {
