@@ -2635,8 +2635,8 @@
                         <b>"צבא אל-מתים"</b> — מזמן <b>5 שלדים</b> זמניים ל-<b>20 שניות</b> שנלחמים במפלצות ועוזרים לך לחסל אותן!
                     </div>
                     <div class="wizard-ability-box">
-                        <b style="color: #e9d5ff;">👻 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
-                        <b>"שאיבת נשמה"</b> — גונב <b>40 חיים</b> מהמפלצת הקרובה ביותר ומרפא אותך ב-<b>+40 חיים</b>!
+                        <b style="color: #e9d5ff;">⬇️ יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
+                        <b>"הורדת דרגה"</b> — מוריד <b>דרגה אחת</b> לכל המפלצות שעל הלוח בבת אחת (מחליש את כולן למפלצת מהגל הקודם)!
                     </div>
                     <button class="btn-wizard-select btn-wizard-necromancer" id="btn-wizard-necromancer">החלף למכשף שלדים 💀 [מקש 2]</button>
                 </div>
@@ -2690,8 +2690,8 @@
                         <b>"סערת עטלפים"</b> — משחרר להקה של <b>15 עטלפים ל-10 שניות</b> שנושכים מפלצות — וכל נשיכה <b>מרפאת אותך</b>!
                     </div>
                     <div class="wizard-ability-box">
-                        <b style="color: #fecdd3;">⬇️ יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
-                        <b>"הורדת דרגה"</b> — מוריד <b>דרגה אחת</b> לכל המפלצות שעל הלוח בבת אחת (מחליש את כולן למפלצת מהגל הקודם)!
+                        <b style="color: #fecdd3;">👻 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
+                        <b>"שאיבת נשמה"</b> — גונב <b>40 חיים</b> מהמפלצת הקרובה ביותר ומרפא אותך ב-<b>+40 חיים</b>!
                     </div>
                     <button class="btn-wizard-select btn-wizard-vampire" id="btn-wizard-vampire">החלף למכשף ערפד 🧛 [מקש 2]</button>
                 </div>
@@ -17638,32 +17638,17 @@ function activateWeakAbility(forcedAlchemyEffect = null) {
         }
         addFloatingText(player.x, player.y - 28, `פצצת EMP! ירי המפלצות מושבת ל-4 שניות! ⚡`, "#22d3ee");
     } else if (wizardClass === 'necromancer') {
-        let target = null;
-        let minDist = Infinity;
+        // הורדת דרגה לכל המפלצות שעל הלוח!
+        sfx.playFrost();
+        alchemyEffects.push(new AlchemyEffect(player.x, player.y, Math.max(canvas.width, canvas.height) * 0.75, '#c084fc'));
+        let count = 0;
         for (let j = 0; j < monsters.length; j++) {
             const m = monsters[j];
             if (!m.alive) continue;
-            const d = Math.hypot(m.x - player.x, m.y - player.y);
-            if (d < minDist) { minDist = d; target = m; }
+            m.downgrade();
+            count++;
         }
-        if (target) {
-            sfx.playNature();
-            const siphonAmt = 40;
-            target.takeDamage(siphonAmt);
-            upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + siphonAmt);
-            if (player) player.hp = upgrades.hp;
-            updateHUD();
-            soulSiphonBeams.push({ x1: target.x, y1: target.y, x2: player.x, y2: player.y, life: 24 });
-            addFloatingText(target.x, target.y - 18, `-${siphonAmt} 👻`, "#c084fc");
-            addFloatingText(player.x, player.y - 28, `שאיבת נשמה! +${siphonAmt} חיים 💚👻`, "#4ade80");
-            for (let p = 0; p < 12; p++) {
-                particles.push(new Particle(target.x, target.y, '#c084fc', 3, 1.8, 16));
-                particles.push(new Particle(player.x, player.y, '#4ade80', 3, 1.8, 16));
-            }
-        } else {
-            addFloatingText(player.x, player.y - 25, "אין מפלצות לשאוב מהן נשמה!", "#cbd5e1");
-            return;
-        }
+        addFloatingText(player.x, player.y - 30, count > 0 ? `💀 כל המפלצות ירדו דרגה! (${count}) ⬇️` : "אין מפלצות להוריד דרגה!", "#c084fc");
     } else if (wizardClass === 'alchemy') {
         // בקבוק שיקוי אקראי:
         // האטה, הקפאה ופיצוץ עובדים אך ורק על מפלצות!
@@ -17752,17 +17737,33 @@ function activateWeakAbility(forcedAlchemyEffect = null) {
             particles.push(new Particle(player.x, player.y, '#f97316', 3.4, 2.0, 18));
         }
     } else if (wizardClass === 'vampire') {
-        // הורדת דרגה לכל המפלצות שעל הלוח!
-        sfx.playFrost();
-        alchemyEffects.push(new AlchemyEffect(player.x, player.y, Math.max(canvas.width, canvas.height) * 0.75, '#f43f5e'));
-        let count = 0;
+        // שאיבת נשמה: גונב 40 חיים מהמפלצת הקרובה ביותר ומרפא אותך ב-+40 חיים!
+        let target = null;
+        let minDist = Infinity;
         for (let j = 0; j < monsters.length; j++) {
             const m = monsters[j];
             if (!m.alive) continue;
-            m.downgrade();
-            count++;
+            const d = Math.hypot(m.x - player.x, m.y - player.y);
+            if (d < minDist) { minDist = d; target = m; }
         }
-        addFloatingText(player.x, player.y - 30, count > 0 ? `🧛 כל המפלצות ירדו דרגה! (${count}) ⬇️` : "אין מפלצות להוריד דרגה!", "#fb7185");
+        if (target) {
+            sfx.playNature();
+            const siphonAmt = 40;
+            target.takeDamage(siphonAmt);
+            upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + siphonAmt);
+            if (player) player.hp = upgrades.hp;
+            updateHUD();
+            soulSiphonBeams.push({ x1: target.x, y1: target.y, x2: player.x, y2: player.y, life: 24 });
+            addFloatingText(target.x, target.y - 18, `-${siphonAmt} 🧛`, "#fb7185");
+            addFloatingText(player.x, player.y - 28, `שאיבת נשמה! +${siphonAmt} חיים 💚🧛`, "#4ade80");
+            for (let p = 0; p < 12; p++) {
+                particles.push(new Particle(target.x, target.y, '#fb7185', 3, 1.8, 16));
+                particles.push(new Particle(player.x, player.y, '#4ade80', 3, 1.8, 16));
+            }
+        } else {
+            addFloatingText(player.x, player.y - 25, "אין מפלצות לשאוב מהן נשמה!", "#cbd5e1");
+            return;
+        }
     } else if (wizardClass === 'poison') {
         // רשת קורים רעילה ענקית ל-5 שניות שתופסת מפלצות במקום ומרעילה כל שנייה!
         sfx.playNature();
@@ -17885,8 +17886,8 @@ function updateAbilitiesHUD(force = false) {
     } else if (wizardClass === 'necromancer') {
         strongNameEl.innerText = `צבא אל-מתים ${strongKey}`;
         strongIconEl.innerText = '💀';
-        weakNameEl.innerText = `שאיבת נשמה ${weakKey}`;
-        weakIconEl.innerText = '👻';
+        weakNameEl.innerText = `הורדת דרגה ${weakKey}`;
+        weakIconEl.innerText = '⬇️';
     } else if (wizardClass === 'alchemy') {
         strongNameEl.innerText = `שיקוי ענקים ${strongKey}`;
         strongIconEl.innerText = '⚗️';
@@ -17900,8 +17901,8 @@ function updateAbilitiesHUD(force = false) {
     } else if (wizardClass === 'vampire') {
         strongNameEl.innerText = `סערת עטלפים ${strongKey}`;
         strongIconEl.innerText = '🦇';
-        weakNameEl.innerText = `הורדת דרגה ${weakKey}`;
-        weakIconEl.innerText = '⬇️';
+        weakNameEl.innerText = `שאיבת נשמה ${weakKey}`;
+        weakIconEl.innerText = '👻';
     } else if (wizardClass === 'poison') {
         strongNameEl.innerText = `נחשול עכבישים ${strongKey}`;
         strongIconEl.innerText = '🕷️';
