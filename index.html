@@ -1917,12 +1917,12 @@
             flex-wrap: wrap;
         }
         .mg-filter-btn {
-            padding: 5px 12px;
+            padding: 4px 10px;
             border-radius: 16px;
             border: 1px solid rgba(148, 163, 184, 0.35);
             background: rgba(30, 41, 59, 0.8);
             color: #cbd5e1;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: bold;
             cursor: pointer;
             transition: all 0.15s ease;
@@ -2368,6 +2368,334 @@
             border-top: 1px solid rgba(148, 163, 184, 0.2);
             padding-top: 12px;
         }
+
+        /* ==============================================================
+           UPGRADED 3D GLOSSY ARCADE BUTTON SYSTEM (Start, HUD & Guide)
+           ============================================================== */
+        @keyframes heroPlayGlow {
+            0%, 100% {
+                box-shadow:
+                    inset 0 1.5px 0 rgba(255, 255, 255, 0.48),
+                    inset 0 -3.5px 0 rgba(0, 0, 0, 0.3),
+                    0 0 22px rgba(34, 197, 94, 0.65),
+                    0 8px 20px rgba(0, 0, 0, 0.45);
+            }
+            50% {
+                box-shadow:
+                    inset 0 1.5px 0 rgba(255, 255, 255, 0.58),
+                    inset 0 -3.5px 0 rgba(0, 0, 0, 0.3),
+                    0 0 34px rgba(74, 222, 128, 0.9),
+                    0 10px 24px rgba(0, 0, 0, 0.5);
+            }
+        }
+        @keyframes ultCrownGlow {
+            0%, 100% {
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+                    inset 0 -2.5px 0 rgba(0, 0, 0, 0.32),
+                    0 0 16px rgba(244, 63, 94, 0.7);
+            }
+            50% {
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+                    inset 0 -2.5px 0 rgba(0, 0, 0, 0.32),
+                    0 0 26px rgba(251, 113, 133, 0.95);
+            }
+        }
+
+        /* Main .btn: 3D glossy bevel, specular highlight & shimmer sweep */
+        .btn {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.58);
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.4),
+                inset 0 -3px 0 rgba(0, 0, 0, 0.28),
+                0 6px 16px rgba(0, 0, 0, 0.38);
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.18s ease,
+                        filter 0.16s ease,
+                        border-color 0.18s ease;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 46%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.02) 100%);
+            pointer-events: none;
+            border-radius: inherit;
+        }
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -75%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.32) 50%, transparent 100%);
+            transform: skewX(-22deg);
+            transition: left 0.55s ease;
+            pointer-events: none;
+        }
+        .btn:hover {
+            transform: translateY(-2.5px) scale(1.035);
+            filter: brightness(1.1);
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.52),
+                inset 0 -3px 0 rgba(0, 0, 0, 0.26),
+                0 10px 24px rgba(0, 0, 0, 0.5);
+        }
+        .btn:hover::before {
+            left: 130%;
+        }
+        .btn:active {
+            transform: translateY(1px) scale(0.975);
+            filter: brightness(0.96);
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.35),
+                0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Bespoke Start Screen Hero Buttons */
+        #quick-play-btn {
+            border-radius: 18px !important;
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 52%, #15803d 100%) !important;
+            border: 2px solid #86efac !important;
+            animation: heroPlayGlow 2.4s ease-in-out infinite;
+        }
+        #open-perm-shop-btn {
+            border-radius: 16px !important;
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 55%, #c2410c 100%) !important;
+            border: 2px solid #fde047 !important;
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+                inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+                0 0 18px rgba(245, 158, 11, 0.5),
+                0 6px 16px rgba(0, 0, 0, 0.4) !important;
+        }
+        #open-test-modal-btn {
+            border-radius: 16px !important;
+            background: linear-gradient(135deg, #9333ea 0%, #c026d3 52%, #ec4899 100%) !important;
+            border: 2px solid #f0abfc !important;
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+                inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+                0 0 18px rgba(192, 38, 211, 0.5),
+                0 6px 16px rgba(0, 0, 0, 0.4) !important;
+        }
+        #open-monster-guide-btn {
+            border-radius: 16px !important;
+            background: linear-gradient(135deg, #0284c7 0%, #0891b2 55%, #06b6d4 100%) !important;
+            border: 2px solid #67e8f9 !important;
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+                inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+                0 0 18px rgba(6, 182, 212, 0.52),
+                0 6px 16px rgba(0, 0, 0, 0.4) !important;
+        }
+        #open-worlds-modal-btn {
+            border-radius: 22px !important;
+            background: linear-gradient(135deg, #6366f1 0%, #7c3aed 50%, #2563eb 100%) !important;
+            border: 2px solid #c4b5fd !important;
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+                inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+                0 0 18px rgba(124, 58, 237, 0.5),
+                0 6px 16px rgba(0, 0, 0, 0.4) !important;
+        }
+        #open-reset-confirm-btn {
+            border-radius: 20px !important;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 55%, #991b1b 100%) !important;
+            border: 1.5px solid #fca5a5 !important;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.36),
+                inset 0 -2.5px 0 rgba(0, 0, 0, 0.32),
+                0 0 14px rgba(239, 68, 68, 0.42),
+                0 4px 12px rgba(0, 0, 0, 0.38) !important;
+        }
+
+        /* Difficulty Pills (Start Screen, Test Modal & Monster Guide) */
+        .diff-pill {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(38, 52, 77, 0.96) 0%, rgba(18, 26, 44, 0.98) 100%);
+            border: 1.5px solid rgba(100, 116, 139, 0.55);
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 7px 14px;
+            border-radius: 22px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.16),
+                inset 0 -2.5px 0 rgba(0, 0, 0, 0.45),
+                0 3px 10px rgba(0, 0, 0, 0.32);
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.18s ease,
+                        border-color 0.18s ease,
+                        background 0.18s ease,
+                        color 0.15s ease;
+        }
+        .diff-pill:hover {
+            transform: translateY(-2px) scale(1.03);
+            color: #ffffff;
+            border-color: #94a3b8;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.28),
+                inset 0 -2.5px 0 rgba(0, 0, 0, 0.4),
+                0 6px 14px rgba(0, 0, 0, 0.42);
+        }
+        .diff-pill:active {
+            transform: translateY(1px) scale(0.97);
+        }
+        .diff-pill[data-diff="beginner"]:hover { border-color: #38bdf8; }
+        .diff-pill[data-diff="good"]:hover { border-color: #34d399; }
+        .diff-pill[data-diff="advanced"]:hover { border-color: #60a5fa; }
+        .diff-pill[data-diff="master"]:hover { border-color: #fbbf24; }
+        .diff-pill[data-diff="ultimate_master"]:hover { border-color: #fb7185; }
+
+        .diff-pill.active[data-diff="beginner"] {
+            background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 100%);
+            border-color: #7dd3fc;
+            color: #ffffff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2.5px 0 rgba(0, 0, 0, 0.3), 0 0 16px rgba(14, 165, 233, 0.65);
+        }
+        .diff-pill.active[data-diff="good"] {
+            background: linear-gradient(135deg, #047857 0%, #10b981 100%);
+            border-color: #6ee7b7;
+            color: #ffffff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2.5px 0 rgba(0, 0, 0, 0.3), 0 0 16px rgba(16, 185, 129, 0.65);
+        }
+        .diff-pill.active[data-diff="advanced"] {
+            background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+            border-color: #93c5fd;
+            color: #ffffff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2.5px 0 rgba(0, 0, 0, 0.3), 0 0 16px rgba(59, 130, 246, 0.68);
+        }
+        .diff-pill.active[data-diff="master"] {
+            background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
+            border-color: #fde047;
+            color: #ffffff;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2.5px 0 rgba(0, 0, 0, 0.3), 0 0 18px rgba(245, 158, 11, 0.72);
+        }
+        .diff-pill.active[data-diff="ultimate_master"] {
+            background: linear-gradient(135deg, #be123c 0%, #f43f5e 52%, #ec4899 100%);
+            border-color: #fda4af;
+            color: #ffffff;
+            animation: ultCrownGlow 2.2s ease-in-out infinite;
+        }
+
+        /* Monster Guide Filter Pills (Multi-Select Ready) */
+        .mg-filter-btn {
+            position: relative;
+            background: linear-gradient(180deg, rgba(38, 52, 77, 0.92) 0%, rgba(18, 26, 44, 0.96) 100%);
+            border: 1.5px solid rgba(148, 163, 184, 0.38);
+            border-radius: 18px;
+            padding: 5px 11px;
+            font-size: 12px;
+            font-weight: 800;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.16),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.42),
+                0 2px 6px rgba(0, 0, 0, 0.28);
+            transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.14s ease;
+        }
+        .mg-filter-btn:hover {
+            transform: translateY(-1.5px) scale(1.03);
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.28),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.38),
+                0 4px 12px rgba(56, 189, 248, 0.28);
+        }
+        .mg-filter-btn:active {
+            transform: translateY(1px) scale(0.97);
+        }
+        .mg-filter-btn.active {
+            background: linear-gradient(135deg, #0284c7 0%, #6366f1 55%, #9333ea 100%) !important;
+            border-color: #7dd3fc !important;
+            color: #ffffff !important;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.42),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.3),
+                0 0 14px rgba(56, 189, 248, 0.62) !important;
+        }
+
+        /* In-Game HUD Action Buttons */
+        .hud-action-btn {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            padding: 5px 12px;
+            font-size: 12.5px;
+            font-weight: 800;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.25),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.38),
+                0 3px 8px rgba(0, 0, 0, 0.34);
+            transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.15s ease;
+        }
+        .hud-action-btn:hover {
+            transform: translateY(-1.5px) scale(1.05);
+            filter: brightness(1.14);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.36),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.34),
+                0 5px 14px rgba(0, 0, 0, 0.45);
+        }
+        .hud-action-btn:active {
+            transform: translateY(1px) scale(0.96);
+        }
+        #hud-pause-btn {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.85), rgba(245, 158, 11, 0.65)) !important;
+            border: 1.5px solid #fcd34d !important;
+            color: #fffbeb !important;
+        }
+        #hud-guide-btn {
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.85), rgba(6, 182, 212, 0.72)) !important;
+            border: 1.5px solid #67e8f9 !important;
+            color: #ecfeff !important;
+        }
+        #hud-home-btn {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.9), rgba(37, 99, 235, 0.72)) !important;
+            border: 1.5px solid #60a5fa !important;
+            color: #eff6ff !important;
+        }
+        #in-game-wave-btn {
+            background: linear-gradient(135deg, rgba(109, 40, 217, 0.88), rgba(147, 51, 234, 0.72));
+            border: 1.5px solid #c4b5fd;
+            color: #f5f3ff;
+        }
+        #toggle-chat-btn {
+            background: linear-gradient(135deg, rgba(15, 118, 110, 0.88), rgba(20, 184, 166, 0.72));
+            border: 1.5px solid #5eead4;
+            color: #f0fdfa;
+        }
+        #toggle-chat-btn.active {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899) !important;
+            border-color: #f0abfc !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 14px rgba(236, 72, 153, 0.6);
+        }
+
+        /* Shop & Quick Chat Buttons Polish */
+        .ps-buy-btn, .btn-buy, .btn-equip, .quick-cmd-btn {
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -2.5px 0 rgba(0, 0, 0, 0.3), 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+        .ps-buy-btn:hover:not(:disabled), .btn-buy:hover, .btn-equip:hover, .quick-cmd-btn:hover {
+            transform: translateY(-1.5px) scale(1.03);
+            filter: brightness(1.08);
+        }
+        .ps-buy-btn:active:not(:disabled), .btn-buy:active, .btn-equip:active, .quick-cmd-btn:active {
+            transform: translateY(1px) scale(0.97);
+        }
     </style>
 </head>
 <body>
@@ -2380,14 +2708,18 @@
 
     <!-- Start Screen -->
     <div id="start-screen" class="overlay">
-        <h1>🏹 משחק הקשת נגד 50 המפלצות</h1>
+        <h1>🏹 משחק הקשת נגד 150 המפלצות</h1>
         <p>אתה קשת מיומן במבוך מסוכן. עליך להביס 150 סוגים של מפלצות בדרגות שונות (כולל מפלצות תלת-ממד זוהרות, טנקי-על עד מיליון חיים, יורות רב-קניות, מפלצות מהירות עד 20, ובוס גל 150 שיורה 35 יריות במכה)! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
         
         <div class="controls-info" style="font-size: 13.5px; padding: 10px 18px; margin: 4px 0 8px 0; max-width: 640px;">
             <strong>🎮 הוראות שליטה:</strong><br>
             • <b>W, A, S, D</b> או <b>חיצים</b> — תנועה במרחב.<br>
             • <b>עכבר שמאלי</b> או <b>👆 מסך מגע</b> / <b>Ctrl</b> — כיוון וירי בחצים בקשת 🏹<br>
-            • <b>🧙‍♂️ התפתחות למכשף (דרגה 12):</b> בחירת מכשף אש 🔥, קרח ❄️ או צמחים 🌿 | מקש <b>Z</b> (או <b>1</b>) — יכולת קסם חזקה | מקש <b>X</b> (או <b>2</b>) — יכולת קסם משנית (מופיעים גם כפתורי מגע!).<br>
+            • <b>🧙‍♂️ התפתחות למכשפים (15 מכשפים ב-5 רמות!):</b><br>
+              &nbsp;&nbsp;• דרגה 12: אש 🔥, קרח ❄️, צמחים 🌿 | דרגה 20: מים 💧, רוח 🌪️, אדמה 🪨<br>
+              &nbsp;&nbsp;• דרגה 30: לבה 🌋, ערפד 🧛, רעל ☠️ | דרגה 40: טכנולוגיה 🤖, שלדים 💀, שיקויים 🧪<br>
+              &nbsp;&nbsp;• דרגה 50 (אולטימטיבי): מהנדס 🧱, חול 🏜️, חייזרים 🛸<br>
+              &nbsp;&nbsp;• מקש <b>Z</b> (או <b>1</b>) — יכולת קסם חזקה | מקש <b>X</b> (או <b>2</b>) — יכולת קסם משנית (מופיעים גם כפתורי מגע!).<br>
             • <b>רווח (Space)</b> — הקפאת / המשך משחק (Pause) | <b>C</b> / <b>T</b> — צ'אט משחק.
         </div>
 
@@ -2431,7 +2763,7 @@
                     🧪 בדיקת משחק
                 </button>
                 <button id="open-monster-guide-btn" class="btn" style="padding: 13px 20px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #0284c7, #06b6d4); border: 1.5px solid #67e8f9; box-shadow: 0 0 18px rgba(6, 182, 212, 0.45); cursor: pointer;">
-                    📖 מדריך מפלצות (100)
+                    📖 מדריך מפלצות (150)
                 </button>
             </div>
             <!-- כפתור פתיחת משחק חדש / ניהול עולמות מתחת לבדיקת משחק -->
@@ -3108,7 +3440,7 @@
             <div class="mg-header">
                 <div>
                     <h2 class="mg-title">📖 מדריך המפלצות המלא (150 סוגי מפלצות)</h2>
-                    <div id="mg-subtitle" style="font-size: 12.5px; color: #94a3b8; margin-top: 2px;">בחר רמת קושי (50%–400% חוזק וכסף נצחי!) ולחץ על מפלצת לדו-קרב 1v1! בסיס: <b style="color:#fde047;">+1 💰 ל-#1 ... עד +150 💰 ל-#150</b> (עד <b style="color:#fb7185;">+600 💰</b> באולטימטיבי!).</div>
+                    <div id="mg-subtitle" style="font-size: 12.5px; color: #94a3b8; margin-top: 2px;">בחר רמת קושי (50%–400% חוזק וכסף נצחי!) ולחץ על מפלצת לדו-קרב 1v1! בסיס: <b style="color:#fde047;">+1 💰 ל-#1 ... עד +150 💰 ל-#150</b> (עד <b style="color:#fb7185;">+600 💰</b> במאסטר אולטימטיבי!).</div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span class="ps-balance-pill" style="font-size: 14px; padding: 5px 12px;">💰 כסף נצחי: <span id="mg-perm-coins-display">0</span></span>
@@ -3129,17 +3461,25 @@
                     <button class="diff-pill" data-diff="good" title="75% חוזק למפלצות (×0.75) • 75% כסף נצחי">👍 טוב (75%)</button>
                     <button class="diff-pill active" data-diff="advanced" title="חוזק מפלצות רגיל (×1) • 100% כסף נצחי">⚔️ מתקדם (100%)</button>
                     <button class="diff-pill" data-diff="master" title="חוזק מפלצות ×2 • 200% כסף נצחי!">🏆 מאסטר (×2 • 200% 💰)</button>
-                    <button class="diff-pill" data-diff="ultimate_master" title="חוזק מפלצות ×4 • 400% כסף נצחי!">👑 אולטימטיבי (×4 • 400% 💰)</button>
+                    <button class="diff-pill" data-diff="ultimate_master" title="חוזק מפלצות ×4 • 400% כסף נצחי!">👑 מאסטר אולטימטיבי (×4 • 400% 💰)</button>
                 </div>
                 <div class="mg-filters" id="mg-filters-bar">
                     <button class="mg-filter-btn active" data-mg-filter="all">🌐 הכל (150)</button>
                     <button class="mg-filter-btn" data-mg-filter="duel_beaten" id="mg-filter-duel-beaten" style="border-color: rgba(52, 211, 153, 0.6); color: #6ee7b7;">🏆 נוצחו בדו-קרב (0)</button>
                     <button class="mg-filter-btn" data-mg-filter="duel_unbeaten" id="mg-filter-duel-unbeaten" style="border-color: rgba(251, 146, 60, 0.65); color: #fdba74;">🔥 לא נוצחו (150)</button>
+                    <button class="mg-filter-btn" data-mg-filter="beaten_not_ult" id="mg-filter-beaten-not-ult" style="border-color: rgba(250, 204, 21, 0.7); color: #fde047;" title="מפלצות שכבר ניצחת בדו-קרב אבל עדיין לא במאסטר אולטימטיבי">⬆️ נוצחו לא במאסטר אולטימטיבי (0)</button>
+                    <button class="mg-filter-btn" data-mg-filter="beaten_beginner" id="mg-filter-beaten-beginner" style="border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc;">🌱 נוצחו במתחיל (0)</button>
+                    <button class="mg-filter-btn" data-mg-filter="beaten_good" id="mg-filter-beaten-good" style="border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7;">👍 נוצחו בטוב (0)</button>
+                    <button class="mg-filter-btn" data-mg-filter="beaten_advanced" id="mg-filter-beaten-advanced" style="border-color: rgba(96, 165, 250, 0.55); color: #93c5fd;">⚔️ נוצחו במתקדם (0)</button>
+                    <button class="mg-filter-btn" data-mg-filter="beaten_master" id="mg-filter-beaten-master" style="border-color: rgba(251, 191, 36, 0.6); color: #fcd34d;">🏆 נוצחו במאסטר (0)</button>
+                    <button class="mg-filter-btn" data-mg-filter="beaten_ultimate" id="mg-filter-beaten-ultimate" style="border-color: rgba(251, 113, 133, 0.65); color: #fda4af;">👑 נוצחו במאסטר אולטימטיבי (0)</button>
                     <button class="mg-filter-btn" data-mg-filter="boss">👑 בוסים</button>
                     <button class="mg-filter-btn" data-mg-filter="shooter">🎯 יורות</button>
+                    <button class="mg-filter-btn" data-mg-filter="melee">🗡️ לא יורות</button>
                     <button class="mg-filter-btn" data-mg-filter="fast">⚡ מהירות (4.5+)</button>
                     <button class="mg-filter-btn" data-mg-filter="tank">🛡️ טנקים</button>
                     <button class="mg-filter-btn" data-mg-filter="ghost">👻 רוחות / שקופות</button>
+                    <button class="mg-filter-btn" data-mg-filter="waves1_50">🌿 גלים 1–50</button>
                     <button class="mg-filter-btn" data-mg-filter="new51">✨ גלים 51–100 (3D)</button>
                     <button class="mg-filter-btn" data-mg-filter="new101" style="border-color: rgba(255, 42, 133, 0.7); color: #ff99cc;">🚀 גלים 101–150 (חדש!)</button>
                 </div>
@@ -3201,7 +3541,7 @@
                 <div>
                     💡 <b style="color:#fde047;">איך מרוויחים כסף נצחי?</b>
                     ניצחון גל <b>בפעם הראשונה</b> במשחק רגיל: <b style="color:#4ade80;">גל 1 = 10 💰, גל 2 = 20 💰, גל 3 = 30 💰... (×10!)</b> לפי רמת הקושי:
-                    <b style="color:#38bdf8;">מתחיל 50%</b> • <b style="color:#34d399;">טוב 75%</b> • <b style="color:#60a5fa;">מתקדם 100%</b> • <b style="color:#fbbf24;">מאסטר 200%</b> • <b style="color:#fb7185;">אולטימטיבי 400%</b>!
+                    <b style="color:#38bdf8;">מתחיל 50%</b> • <b style="color:#34d399;">טוב 75%</b> • <b style="color:#60a5fa;">מתקדם 100%</b> • <b style="color:#fbbf24;">מאסטר 200%</b> • <b style="color:#fb7185;">מאסטר אולטימטיבי 400%</b>!
                     (אם תנצח אחר כך את אותו גל ברמת קושי גבוהה יותר, תקבל את ההפרש לפרס הגבוה יותר! בבדיקת משחק לא מקבלים כסף).
                     ניצחון מפלצת <b>בפעם הראשונה</b> בדו-קרב ממדריך המפלצות: <b style="color:#38bdf8;">מפלצת #1 = 1 💰, #2 = 2 💰, #3 = 3 💰... (×1!)</b> — וגם כאן לפי רמת הקושי (50% עד 400% עם שדרוג הפרש!).
                 </div>
@@ -3284,7 +3624,7 @@
             <!-- שורה 2: גל, ניקוד, שיא, קושי, מונה מפלצות וכפתורי פעולה -->
             <div class="deck-row" id="deck-row-bottom">
                 <div class="deck-stat-item">
-                    <span>👾 גל: <span id="wave-display" style="color: #f59e0b; font-size: 15px; font-weight: bold;">1 / 50</span></span>
+                    <span>👾 גל: <span id="wave-display" style="color: #f59e0b; font-size: 15px; font-weight: bold;">1 / 150</span></span>
                 </div>
 
                 <div class="deck-stat-item">
@@ -3304,12 +3644,12 @@
                 </div>
 
                 <div class="deck-stat-item">
-                    <div id="monster-tracker" style="cursor: pointer;" title="לחץ לפתיחת מדריך המפלצות המלא!">סוגים: <span id="discovered-types">0</span>/100</div>
+                    <div id="monster-tracker" style="cursor: pointer;" title="לחץ לפתיחת מדריך המפלצות המלא!">סוגים: <span id="discovered-types">0</span>/150</div>
                 </div>
 
                 <div class="deck-buttons-wrap">
                     <button id="hud-pause-btn" class="hud-action-btn" title="הקפאת / המשך משחק (רווח / מגע)" style="background: rgba(245, 158, 11, 0.25); border: 1.5px solid #f59e0b; color: #fbbf24; cursor: pointer;">⏸️ הקפאה</button>
-                    <button id="hud-guide-btn" class="hud-action-btn" title="פתיחת מדריך המפלצות המלא (100 מפלצות)" style="background: rgba(6, 182, 212, 0.22); border: 1.5px solid #22d3ee; color: #67e8f9; cursor: pointer;">📖 מדריך</button>
+                    <button id="hud-guide-btn" class="hud-action-btn" title="פתיחת מדריך המפלצות המלא (150 מפלצות)" style="background: rgba(6, 182, 212, 0.22); border: 1.5px solid #22d3ee; color: #67e8f9; cursor: pointer;">📖 מדריך</button>
                     <button id="hud-home-btn" class="hud-action-btn" title="חזרה למסך הבית ולשינוי הגדרות" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #38bdf8; color: #38bdf8;">🏠 בית</button>
                     <button id="in-game-wave-btn" class="hud-action-btn">⏩ גל</button>
                     <button id="toggle-chat-btn" class="hud-action-btn">💬 צ'אט</button>
@@ -4458,7 +4798,7 @@ const DIFFICULTY_SHORT_LABELS = {
     good: { icon: '👍', name: 'טוב', color: '#34d399' },
     advanced: { icon: '⚔️', name: 'מתקדם', color: '#60a5fa' },
     master: { icon: '🏆', name: 'מאסטר', color: '#fbbf24' },
-    ultimate_master: { icon: '👑', name: 'אולטימטיבי', color: '#fb7185' }
+    ultimate_master: { icon: '👑', name: 'מאסטר אולטימטיבי', color: '#fb7185' }
 };
 
 function getDifficultyRank(diffId) {
@@ -21931,17 +22271,66 @@ function renderMonsterPreview(targetCanvas, species, animFrame = 42) {
     }
 }
 
+function getDuelMonsterBestDiff(id) {
+    if (!duelBeatenMonsterIds.has(id)) return null;
+    return duelMonsterBestDiff[id] || inferDifficultyFromCoins(duelMonsterBestCoins[id], id);
+}
+
 function renderDuelBeatenSummary() {
     const filterBtnEl = document.getElementById('mg-filter-duel-beaten');
     const unbeatenFilterBtnEl = document.getElementById('mg-filter-duel-unbeaten');
+    const beatenNotUltEl = document.getElementById('mg-filter-beaten-not-ult');
+    const beatenBeginnerEl = document.getElementById('mg-filter-beaten-beginner');
+    const beatenGoodEl = document.getElementById('mg-filter-beaten-good');
+    const beatenAdvancedEl = document.getElementById('mg-filter-beaten-advanced');
+    const beatenMasterEl = document.getElementById('mg-filter-beaten-master');
+    const beatenUltimateEl = document.getElementById('mg-filter-beaten-ultimate');
+
     const beatenCount = duelBeatenMonsterIds.size;
     const unbeatenCount = Math.max(0, MONSTER_SPECIES.length - beatenCount);
+    let notUltCount = 0;
+    let beginnerCount = 0;
+    let goodCount = 0;
+    let advancedCount = 0;
+    let masterCount = 0;
+    let ultimateCount = 0;
+
+    duelBeatenMonsterIds.forEach(id => {
+        const diff = getDuelMonsterBestDiff(id);
+        if (diff === 'ultimate_master') {
+            ultimateCount++;
+        } else {
+            notUltCount++;
+            if (diff === 'beginner') beginnerCount++;
+            else if (diff === 'good') goodCount++;
+            else if (diff === 'master') masterCount++;
+            else advancedCount++;
+        }
+    });
 
     if (filterBtnEl) {
         filterBtnEl.textContent = `🏆 נוצחו בדו-קרב (${beatenCount})`;
     }
     if (unbeatenFilterBtnEl) {
         unbeatenFilterBtnEl.textContent = `🔥 לא נוצחו (${unbeatenCount})`;
+    }
+    if (beatenNotUltEl) {
+        beatenNotUltEl.textContent = `⬆️ נוצחו לא במאסטר אולטימטיבי (${notUltCount})`;
+    }
+    if (beatenBeginnerEl) {
+        beatenBeginnerEl.textContent = `🌱 נוצחו במתחיל (${beginnerCount})`;
+    }
+    if (beatenGoodEl) {
+        beatenGoodEl.textContent = `👍 נוצחו בטוב (${goodCount})`;
+    }
+    if (beatenAdvancedEl) {
+        beatenAdvancedEl.textContent = `⚔️ נוצחו במתקדם (${advancedCount})`;
+    }
+    if (beatenMasterEl) {
+        beatenMasterEl.textContent = `🏆 נוצחו במאסטר (${masterCount})`;
+    }
+    if (beatenUltimateEl) {
+        beatenUltimateEl.textContent = `👑 נוצחו במאסטר אולטימטיבי (${ultimateCount})`;
     }
 }
 
@@ -21956,11 +22345,19 @@ function matchesMonsterGuideFilter(sp, filterKey) {
     if (!filterKey || filterKey === 'all') return true;
     if (filterKey === 'duel_beaten') return duelBeatenMonsterIds.has(sp.id);
     if (filterKey === 'duel_unbeaten') return !duelBeatenMonsterIds.has(sp.id);
+    if (filterKey === 'beaten_not_ult') return duelBeatenMonsterIds.has(sp.id) && getDuelMonsterBestDiff(sp.id) !== 'ultimate_master';
+    if (filterKey === 'beaten_beginner') return getDuelMonsterBestDiff(sp.id) === 'beginner';
+    if (filterKey === 'beaten_good') return getDuelMonsterBestDiff(sp.id) === 'good';
+    if (filterKey === 'beaten_advanced') return getDuelMonsterBestDiff(sp.id) === 'advanced';
+    if (filterKey === 'beaten_master') return getDuelMonsterBestDiff(sp.id) === 'master';
+    if (filterKey === 'beaten_ultimate') return getDuelMonsterBestDiff(sp.id) === 'ultimate_master';
     if (filterKey === 'boss') return sp.type === 'boss';
     if (filterKey === 'shooter') return (sp.shootCd > 0);
+    if (filterKey === 'melee') return !(sp.shootCd > 0);
     if (filterKey === 'fast') return (sp.speed >= 4.5 || sp.type === 'fast');
     if (filterKey === 'tank') return isMonsterTankSpecies(sp);
     if (filterKey === 'ghost') return isMonsterGhostSpecies(sp);
+    if (filterKey === 'waves1_50') return (sp.id >= 1 && sp.id <= 50);
     if (filterKey === 'new51') return (sp.id >= 51 && sp.id <= 100);
     if (filterKey === 'new101') return (sp.id >= 101);
     return true;
