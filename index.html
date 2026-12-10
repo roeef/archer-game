@@ -3466,7 +3466,7 @@
                     <button class="level-pill" data-level="120">דרגה 120 (➕ מכשף נוסף 🧙‍♂️✨)</button>
                     <button class="level-pill" data-level="150">דרגה 150 (צבא מפלצות האינסוף ♾️👹⚔️)</button>
                     <button class="level-pill" data-level="200">דרגה 200 (כל השדרוגים 1-95 👑🌌)</button>
-                    <button class="level-pill" data-level="300">דרגה 300 (מקס בדיקה 👑🔥)</button>
+                    <button class="level-pill" data-level="300">דרגה 300 (שליט החצים ×5 🏹👑)</button>
                 </div>
             </div>
 
@@ -16441,6 +16441,8 @@ function gainXP(amount) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "♾️👹⚔️ עלית לדרגה 150: נפתח 'צבא מפלצות האינסוף' (מזמן מפלצת אינסוף רמה 15 בכל קנייה)!", "#e879f9");
         } else if (upgrades.level === 200) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "👑🌌♾️ עלית לדרגה 200: נפתח 'כל השדרוגים (1–95)' בבת אחת!", "#fde047");
+        } else if (upgrades.level === 300) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🏹👑⚡ עלית לדרגה 300: נפתח 'שליט החצים ×5' — כל שדרוגי החצים ×5 בבת אחת!", "#38bdf8");
         }
 
     }
@@ -17488,6 +17490,67 @@ const UPGRADE_POOL = [
             addFloatingText(px, py - 42, `👑🌌♾️ הופעלו כל ${targets.length} השדרוגים (דרגות 1–95) בבת אחת! (פעם ${cnt})`, "#facc15");
             for (let i = 0; i < 36; i++) {
                 particles.push(new Particle(px, py, i % 2 === 0 ? '#facc15' : '#e879f9', 5.5, 3.8, 30));
+            }
+            sfx.playLevelUp();
+            updateHUD();
+        }
+    },
+    // 32. שליט החצים ×5 (נפתח בדרגה 300) — מפעיל ×5 פעמים כל שדרוג במשחק שקשור לחצים בלבד!
+    {
+        id: 'arrow_master_x5',
+        name: 'שליט החצים ×5 🏹👑⚡',
+        unlockLevel: 300,
+        isLegendary: true,
+        tierName: 'נפתח בדרגה 300',
+        badgeClass: 'badge-legendary',
+        isMaxed: () => false,
+        getDesc: () => {
+            const cnt = (upgrades.counts && upgrades.counts.arrow_master_x5) || 0;
+            return `שדרוג-על אגדי של דרגה 300! כאילו קנית <b>×5 פעמים</b> את <b>כל 12 השדרוגים שקשורים לחצים בלבד</b>:<br>אריזת חצים, קשת מהירה, חיצים חדים, חץ חודר, הרחבת חצים, הגדלת חץ, חצי כיווץ, אריזת חצים כפולה, מגה חץ, חץ חודר אינסופי, נזק מפלצתי פי 5 וחצים עוקבים!<br>נרכש: <b>${cnt} פעמים</b>.`;
+        },
+        icon: '🏹👑⚡',
+        apply: () => {
+            const arrowUpgradeIds = [
+                'ammo_pack',
+                'speed',
+                'damage',
+                'pierce',
+                'multishot',
+                'arrow_enlarge',
+                'shrink_arrows',
+                'double_ammo_pack',
+                'multishot_tier2',
+                'infinite_pierce',
+                'damage_x5',
+                'homing_arrows'
+            ];
+            const targets = arrowUpgradeIds
+                .map(id => UPGRADE_POOL.find(u => u.id === id))
+                .filter(Boolean);
+            const origPlayLevelUp = sfx.playLevelUp;
+            const origPlayExplosion = sfx.playExplosion;
+            const origFloatingLen = floatingTexts.length;
+            try {
+                sfx.playLevelUp = () => {};
+                sfx.playExplosion = () => {};
+                for (let i = 0; i < targets.length; i++) {
+                    for (let rep = 0; rep < 5; rep++) {
+                        targets[i].apply();
+                    }
+                }
+            } finally {
+                sfx.playLevelUp = origPlayLevelUp;
+                sfx.playExplosion = origPlayExplosion;
+            }
+            floatingTexts.length = origFloatingLen;
+            upgrades.counts = upgrades.counts || {};
+            upgrades.counts.arrow_master_x5 = (upgrades.counts.arrow_master_x5 || 0) + 1;
+            const cnt = upgrades.counts.arrow_master_x5;
+            const px = player ? player.x : canvas.width / 2;
+            const py = player ? player.y : canvas.height / 2;
+            addFloatingText(px, py - 42, `🏹👑⚡ שליט החצים ×5! כל ${targets.length} שדרוגי החצים הופעלו ×5 בבת אחת! (פעם ${cnt})`, "#38bdf8");
+            for (let i = 0; i < 36; i++) {
+                particles.push(new Particle(px, py, i % 2 === 0 ? '#38bdf8' : '#fde047', 5.5, 3.8, 30));
             }
             sfx.playLevelUp();
             updateHUD();
@@ -19200,7 +19263,7 @@ function populateLevelDropdown() {
         else if (lvl === 120) note = ' ➕🧙‍♂️ (מכשף נוסף חד-פעמי — בחירה מכל 15 המכשפים!)';
         else if (lvl === 150) note = ' ♾️👹⚔️ (צבא מפלצות האינסוף — רמה 15!)';
         else if (lvl === 200) note = ' 👑🌌♾️ (כל השדרוגים 1–95 בבת אחת!)';
-        else if (lvl === 300) note = ' 👑🔥 (מקסימום בדיקת משחק!)';
+        else if (lvl === 300) note = ' 🏹👑⚡ (שליט החצים ×5 — כל שדרוגי החצים ×5 בבת אחת!)';
         opt.innerText = `דרגה ${lvl}${note}`;
         levelSelectDropdown.appendChild(opt);
     }
