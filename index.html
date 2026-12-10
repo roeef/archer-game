@@ -3870,8 +3870,8 @@
                         <button id="fw-accept-btn" class="btn" style="flex: 1 1 140px; padding: 10px 16px; font-size: 15px; font-weight: 900; background: linear-gradient(135deg, #22c55e, #15803d); border: 2px solid #86efac; cursor: pointer;">
                             ✅ קח את הפרס!
                         </button>
-                        <button id="fw-decline-btn" class="btn" style="flex: 1 1 140px; padding: 10px 16px; font-size: 15px; font-weight: 900; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 2px solid #fca5a5; cursor: pointer;">
-                            ❌ וותר (אל תיקח)
+                        <button id="fw-decline-btn" class="btn" style="flex: 1 1 140px; padding: 10px 16px; font-size: 15px; font-weight: 900; background: linear-gradient(135deg, #f59e0b, #b45309); border: 2px solid #fde047; cursor: pointer;">
+                            💰 וותר (+500 💰 בחזרה)
                         </button>
                     </div>
                 </div>
@@ -23969,6 +23969,7 @@ window.addEventListener('keydown', (e) => {
    FORTUNE WHEEL CONTROLLER (🎰 גלגל המזל — 1,000 💰, 12 פרסים: 5 גרועים, 5 מיוחדים, 2 נדירים!)
 ============================================================= */
 var FORTUNE_WHEEL_COST = 1000;
+var FORTUNE_WHEEL_DECLINE_REFUND = 500;
 var FORTUNE_WHEEL_PRIZES = [
     { id: 'upg_damage',         type: 'upgrade',       upgradeId: 'damage',          icon: '🗡️', label: 'חיצים חדים ⭐',       fullName: 'חיצים חדים התחלתיים (מיוחד)',         color: '#ec4899', weight: 0.5,  rarity: 'rare' },
     { id: 'upg_movespeed',      type: 'upgrade',       upgradeId: 'movespeed',       icon: '👟', label: 'מגפי קלות',           fullName: 'מגפי קלות התחלתיות (גרוע)',           color: '#0284c7', weight: 1,    rarity: 'common' },
@@ -24156,11 +24157,11 @@ function presentFortuneWheelPrize(prizeIdx) {
     const bannerEl = document.getElementById('fw-result-banner');
     if (bannerEl) {
         if (prize.type === 'revive_potion') {
-            bannerEl.textContent = `🧪🎉 פרס נדיר!! יצא לך שיקוי החייאה (+30 ❤️ במוות) — קח את הפרס או וותר?`;
+            bannerEl.textContent = `🧪🎉 פרס נדיר!! יצא לך שיקוי החייאה (+30 ❤️ במוות) — קח את הפרס או וותר תמורת 500 💰?`;
         } else if (prize.type === 'coins' && prize.rare) {
-            bannerEl.textContent = `💎🎉 פרס נדיר!! יצא לך ${prize.amount.toLocaleString('he-IL')} 💰 — קח את הפרס או וותר?`;
+            bannerEl.textContent = `💎🎉 פרס נדיר!! יצא לך ${prize.amount.toLocaleString('he-IL')} 💰 — קח את הפרס או וותר תמורת 500 💰?`;
         } else {
-            bannerEl.textContent = `🎉 יצא לך ${prize.icon} ${prize.fullName}! רוצה לקחת או לוותר?`;
+            bannerEl.textContent = `🎉 יצא לך ${prize.icon} ${prize.fullName}! קח את הפרס או וותר תמורת 500 💰?`;
         }
         bannerEl.style.borderColor = '#facc15';
         bannerEl.style.color = '#fef08a';
@@ -24191,11 +24192,15 @@ function declineFortuneWheelPrize() {
     fortuneWheelPendingPrizeIdx = null;
     const choiceBar = document.getElementById('fw-choice-bar');
     if (choiceBar) choiceBar.classList.add('hidden');
+    const refund = (typeof FORTUNE_WHEEL_DECLINE_REFUND === 'number') ? FORTUNE_WHEEL_DECLINE_REFUND : 500;
+    permanentCoins = Math.max(0, Math.floor(permanentCoins || 0) + refund);
+    savePermanentShopData();
+    updatePermanentCoinsUI();
     const bannerEl = document.getElementById('fw-result-banner');
     if (bannerEl && prize) {
-        bannerEl.textContent = `🚫 ויתרת על ${prize.icon} ${prize.fullName} — הפרס לא נוסף.`;
+        bannerEl.textContent = `💰 ויתרת על ${prize.icon} ${prize.fullName} — קיבלת +${refund.toLocaleString('he-IL')} 💰 בחזרה!`;
         bannerEl.style.borderColor = '#f59e0b';
-        bannerEl.style.color = '#fdba74';
+        bannerEl.style.color = '#fde047';
     }
     updateFortuneWheelSpinButtonUI();
     return prize;
