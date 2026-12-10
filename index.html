@@ -4078,11 +4078,8 @@
                     <button id="kq-claim-btn" class="btn hidden" style="flex: 1 1 220px; padding: 12px 20px; font-size: 16px; font-weight: 900; background: linear-gradient(135deg, #22c55e, #15803d); border: 2px solid #86efac; box-shadow: 0 0 22px rgba(34, 197, 94, 0.55); cursor: pointer;">
                         🎁 אסוף פרס מהמלך וקבל משימה חדשה!
                     </button>
-                    <button id="kq-go-btn" class="btn" style="flex: 1 1 180px; padding: 11px 18px; font-size: 15px; font-weight: 800; background: linear-gradient(135deg, #0284c7, #2563eb); border: 1.5px solid #7dd3fc; cursor: pointer;">
+                    <button id="kq-go-btn" class="btn" style="flex: 1 1 220px; padding: 11px 18px; font-size: 15px; font-weight: 800; background: linear-gradient(135deg, #0284c7, #2563eb); border: 1.5px solid #7dd3fc; cursor: pointer;">
                         ▶️ צא למשימה!
-                    </button>
-                    <button id="kq-reroll-btn" class="btn" style="padding: 11px 16px; font-size: 13.5px; font-weight: 800; background: rgba(51, 65, 85, 0.9); border: 1.5px solid #94a3b8; cursor: pointer;">
-                        🔄 משימה אחרת
                     </button>
                 </div>
             </div>
@@ -10487,6 +10484,9 @@ class Monster {
             score += killScore;
             updateHighScore();
             scoreDisplay.innerText = score;
+            if (!isSingleMonsterDuel && typeof recordKingQuestProgress === 'function') {
+                recordKingQuestProgress('reach_score', { score });
+            }
         } else {
             scoreDisplay.innerText = '0 (בדיקה 🧪)';
         }
@@ -16836,6 +16836,9 @@ function gainXP(amount) {
             score += levelPoints;
             updateHighScore();
             scoreDisplay.innerText = score;
+            if (!isSingleMonsterDuel && typeof recordKingQuestProgress === 'function') {
+                recordKingQuestProgress('reach_score', { score });
+            }
             const px = player ? player.x : canvas.width / 2;
             const py = player ? player.y : canvas.height / 2;
             addFloatingText(px, py - 40, `+${levelPoints} נקודות (דרגה ${upgrades.level})! ⭐`, "#facc15");
@@ -20913,6 +20916,7 @@ const PERM_SHOP_CATALOG = [
         name: 'חיצים חדים התחלתיים',
         baseCost: 1200,
         stepCost: 0,
+        reqHighScore: 10000,
         getDesc: (lvl) => `מוסיף <b>+100 נזק חץ</b> בתחילת כל משחק לתמיד.<br>תוספת נוכחית: <b style="color:#f472b6;">+${(lvl * 100).toLocaleString('he-IL')} נזק</b> (התחלה ב-${(25 + lvl * 100).toLocaleString('he-IL')}).`
     },
     {
@@ -20921,6 +20925,7 @@ const PERM_SHOP_CATALOG = [
         name: 'חץ חודר התחלתי',
         baseCost: 1200,
         stepCost: 0,
+        reqHighLevel: 15,
         getDesc: (lvl) => `כל חץ חודר עוד <b>+1 מפלצת</b> כבר מתחילת המשחק.<br>חדירה נוכחית: <b style="color:#38bdf8;">${1 + lvl} מפלצות לחץ</b>.`
     },
     {
@@ -20929,6 +20934,7 @@ const PERM_SHOP_CATALOG = [
         name: 'חיים התחלתיים',
         baseCost: 1200,
         stepCost: 0,
+        reqHighScore: 25000,
         getDesc: (lvl) => `מוסיף <b>+50 חיים מקסימליים והתחלתיים</b> בכל משחק לתמיד.<br>תוספת נוכחית: <b style="color:#f87171;">+${lvl * 50} חיים</b>.`
     },
     {
@@ -20937,6 +20943,7 @@ const PERM_SHOP_CATALOG = [
         name: 'הרחבת חצים התחלתית',
         baseCost: 1500,
         stepCost: 0,
+        reqHighLevel: 25,
         getDesc: (lvl) => `יורה עוד <b>+1 חץ נוסף</b> בכל ירייה כבר מתחילת המשחק.<br>חצים בירייה: <b style="color:#a78bfa;">${1 + lvl} חצים</b>.`
     },
     {
@@ -20945,6 +20952,7 @@ const PERM_SHOP_CATALOG = [
         name: 'מזל התחלתי',
         baseCost: 1500,
         stepCost: 0,
+        reqHighScore: 50000,
         getDesc: (lvl) => `מוסיף <b>+1 רמת מזל</b> מתחילת כל משחק (עוד איזמרגדים מכל מפלצת!).<br>מזל התחלתי נוכחי: <b style="color:#34d399;">רמה ${lvl}</b>.`
     },
     {
@@ -20953,9 +20961,35 @@ const PERM_SHOP_CATALOG = [
         name: 'בוס מכני התחלתי',
         baseCost: 1500,
         stepCost: 0,
+        reqHighScore: 150000,
+        reqHighLevel: 35,
         getDesc: (lvl) => `מזמן <b>בוס מכני עוצמתי (500 חיים)</b> כבר בתחילת כל משחק! כל קנייה נוספת מוסיפה לו <b>+300 חיים ו-+25 נזק</b>.<br>רמת בוס התחלתית: <b style="color:#38bdf8;">${lvl > 0 ? 'רמה ' + lvl + ' (' + (500 + (lvl - 1) * 300) + ' חיים)' : 'אין עדיין'}</b>.`
     }
 ];
+
+function isPermShopItemUnlocked(item) {
+    if (!item) return false;
+    if (getPermUpgradeLevel(item.id) > 0) return true; // אם כבר נקנה/זכית בגלגל — תמיד נשאר פתוח!
+    const needScore = item.reqHighScore || 0;
+    const needLevel = item.reqHighLevel || 0;
+    const curBestScore = Math.max(highScore || 0, score || 0);
+    const curBestLevel = Math.max(highLevel || 0, (typeof upgrades !== 'undefined' && upgrades ? upgrades.level : 0) || 0);
+    return curBestScore >= needScore && curBestLevel >= needLevel;
+}
+
+function getPermShopLockReason(item) {
+    if (!item || isPermShopItemUnlocked(item)) return '';
+    const parts = [];
+    const curBestScore = Math.max(highScore || 0, score || 0);
+    const curBestLevel = Math.max(highLevel || 0, (typeof upgrades !== 'undefined' && upgrades ? upgrades.level : 0) || 0);
+    if ((item.reqHighScore || 0) > curBestScore) {
+        parts.push(`👑 ${item.reqHighScore.toLocaleString('he-IL')} נקודות (שיאך: ${curBestScore.toLocaleString('he-IL')})`);
+    }
+    if ((item.reqHighLevel || 0) > curBestLevel) {
+        parts.push(`⭐ דרגה ${item.reqHighLevel} (שיאך: ${curBestLevel})`);
+    }
+    return parts.join(' + ');
+}
 
 function getPermUpgradeLevel(id) {
     return Math.max(0, parseInt((permanentUpgrades && permanentUpgrades[id]) || 0, 10) || 0);
@@ -21151,6 +21185,7 @@ function applyPermanentShopUpgradesToRun(isDuelMode = false) {
 function buyPermanentUpgrade(itemId) {
     const item = PERM_SHOP_CATALOG.find(i => i.id === itemId);
     if (!item) return false;
+    if (!isPermShopItemUnlocked(item)) return false;
     const cost = getPermShopPrice(item);
     if (permanentCoins < cost) return false;
     permanentCoins -= cost;
@@ -24181,25 +24216,37 @@ function renderPermShopGrid() {
     for (const item of PERM_SHOP_CATALOG) {
         const lvl = getPermUpgradeLevel(item.id);
         const cost = getPermShopPrice(item);
-        const canAfford = permanentCoins >= cost;
+        const unlocked = isPermShopItemUnlocked(item);
+        const lockReason = unlocked ? '' : getPermShopLockReason(item);
+        const canAfford = unlocked && permanentCoins >= cost;
 
         const card = document.createElement('div');
         card.className = 'ps-card' + (lvl > 0 ? ' owned' : '');
+        if (!unlocked) card.style.opacity = '0.78';
+
+        const reqParts = [];
+        if (item.reqHighScore) reqParts.push(`👑 ${item.reqHighScore.toLocaleString('he-IL')} נקודות`);
+        if (item.reqHighLevel) reqParts.push(`⭐ דרגה ${item.reqHighLevel}`);
+        const reqHtml = reqParts.length > 0
+            ? `<div style="font-size:11.5px; margin-top:4px; font-weight:800; color:${unlocked ? '#4ade80' : '#fbbf24'};">${unlocked ? '🔓 פתוח (' + reqParts.join(' + ') + ')' : '🔒 דרישת פתיחה: ' + lockReason}</div>`
+            : '';
 
         card.innerHTML = `
             <div class="ps-card-top">
                 <div class="ps-card-name"><span>${item.icon}</span><span>${item.name}</span></div>
                 <span class="ps-lvl-badge ${lvl > 0 ? 'active' : ''}">רמה ${lvl}</span>
             </div>
-            <div class="ps-card-desc">${item.getDesc(lvl)}</div>
+            <div class="ps-card-desc">${item.getDesc(lvl)}${reqHtml}</div>
         `;
 
         const buyBtn = document.createElement('button');
         buyBtn.className = 'ps-buy-btn';
         buyBtn.disabled = !canAfford;
-        buyBtn.textContent = canAfford
-            ? `💰 קנה שדרוג קבוע (${cost.toLocaleString('he-IL')} מטבעות)`
-            : `🔒 נדרש ${cost.toLocaleString('he-IL')} 💰 (חסר ${(cost - permanentCoins).toLocaleString('he-IL')})`;
+        buyBtn.textContent = !unlocked
+            ? `🔒 נפתח ב-${lockReason}`
+            : (canAfford
+                ? `💰 קנה שדרוג קבוע (${cost.toLocaleString('he-IL')} מטבעות)`
+                : `🔒 נדרש ${cost.toLocaleString('he-IL')} 💰 (חסר ${(cost - permanentCoins).toLocaleString('he-IL')})`);
         buyBtn.addEventListener('click', () => {
             sfx.init();
             buyPermanentUpgrade(item.id);
@@ -24920,7 +24967,7 @@ function generateNextKingQuest(excludeType = null, questNum = 1, isReroll = fals
         });
     }
 
-    const allTypes = ['reach_wave', 'duel_monster', 'buy_perm_upgrade', 'kill_monsters', 'reach_level', 'spin_wheel'];
+    const allTypes = ['reach_wave', 'duel_monster', 'buy_perm_upgrade', 'kill_monsters', 'reach_level', 'reach_score', 'spin_wheel'];
     const pool = excludeType ? allTypes.filter(t => t !== excludeType) : allTypes;
     const chosenType = pool[Math.floor(Math.random() * pool.length)];
 
@@ -24984,7 +25031,9 @@ function generateNextKingQuest(excludeType = null, questNum = 1, isReroll = fals
     }
 
     if (chosenType === 'buy_perm_upgrade' && typeof PERM_SHOP_CATALOG !== 'undefined' && PERM_SHOP_CATALOG.length > 0) {
-        const item = PERM_SHOP_CATALOG[Math.floor(Math.random() * PERM_SHOP_CATALOG.length)];
+        const unlockedItems = PERM_SHOP_CATALOG.filter(i => typeof isPermShopItemUnlocked !== 'function' || isPermShopItemUnlocked(i));
+        const shopPool = unlockedItems.length > 0 ? unlockedItems : PERM_SHOP_CATALOG;
+        const item = shopPool[Math.floor(Math.random() * shopPool.length)];
         let shopDiff = 'easy';
         let reward = 250;
         if (item.baseCost >= 1500) { shopDiff = 'hard'; reward = 950; }
@@ -25039,6 +25088,25 @@ function generateNextKingQuest(excludeType = null, questNum = 1, isReroll = fals
             desc: `צבור איזמרגדים ועלה עד לדרגה ${lvlCfg.target} במשחק רגיל!`,
             target: lvlCfg.target,
             reward: lvlCfg.reward
+        });
+    }
+
+    if (chosenType === 'reach_score') {
+        const scoreCfg = {
+            easy:      { target: 20000,   reward: 250 },
+            medium:    { target: 100000,  reward: 600 },
+            hard:      { target: 500000,  reward: 1150 },
+            legendary: { target: 2000000, reward: 2100 }
+        }[diff];
+        return buildKingQuestObject({
+            number: questNum,
+            type: 'reach_score',
+            difficulty: diff,
+            icon: '🏆',
+            title: `להגיע ל-${scoreCfg.target.toLocaleString('he-IL')} נקודות במשחק רגיל`,
+            desc: `חסל מפלצות ועלה בדרגות במשחק רגיל עד שתצבור ${scoreCfg.target.toLocaleString('he-IL')} נקודות במשחק אחד!`,
+            target: scoreCfg.target,
+            reward: scoreCfg.reward
         });
     }
 
@@ -25121,6 +25189,16 @@ function recordKingQuestProgress(eventType, payload = {}) {
             q.progress = Math.min(q.target - 1, lvl);
             changed = true;
         }
+    } else if (eventType === 'reach_score') {
+        const sc = Math.max(0, Math.floor(payload.score || 0));
+        if (sc >= q.target) {
+            q.progress = q.target;
+            q.completed = true;
+            changed = true;
+        } else if (sc > (q.progress || 0)) {
+            q.progress = Math.min(q.target - 1, sc);
+            changed = true;
+        }
     } else if (eventType === 'duel_monster') {
         if (parseInt(payload.speciesId, 10) === parseInt(q.speciesId, 10)) {
             q.progress = q.target;
@@ -25178,16 +25256,8 @@ function claimKingQuestReward() {
 }
 
 function rerollKingQuest() {
-    if (!kingQuestState || !kingQuestState.currentQuest) {
-        loadKingQuestState();
-    }
-    const cur = kingQuestState.currentQuest;
-    if (!cur || cur.completed) return null;
-    kingQuestState.currentQuest = generateNextKingQuest(cur.type, cur.number || kingQuestState.nextNumber, true);
-    saveKingQuestState();
-    updateKingQuestStartBadge();
-    renderKingQuestsModal();
-    return kingQuestState.currentQuest;
+    // משימה חדשה נפתחת רק אחרי שמנצחים את המשימה הקיימת!
+    return null;
 }
 
 function renderKingQuestsModal() {
@@ -25225,8 +25295,8 @@ function renderKingQuestsModal() {
     const progTextEl = document.getElementById('kq-progress-text');
     if (progTextEl) {
         progTextEl.textContent = q.completed
-            ? `✅ המשימה הושלמה! (${q.target} / ${q.target})`
-            : `${q.progress || 0} / ${q.target}`;
+            ? `✅ המשימה הושלמה! (${(q.target || 0).toLocaleString('he-IL')} / ${(q.target || 0).toLocaleString('he-IL')})`
+            : `${(q.progress || 0).toLocaleString('he-IL')} / ${(q.target || 0).toLocaleString('he-IL')}`;
     }
 
     const rewardEl = document.getElementById('kq-reward-display');
@@ -25237,17 +25307,14 @@ function renderKingQuestsModal() {
 
     const claimBtn = document.getElementById('kq-claim-btn');
     const goBtn = document.getElementById('kq-go-btn');
-    const rerollBtn = document.getElementById('kq-reroll-btn');
-    if (claimBtn && goBtn && rerollBtn) {
+    if (claimBtn && goBtn) {
         if (q.completed) {
             claimBtn.classList.remove('hidden');
             claimBtn.textContent = `🎁 אסוף +${(q.reward || 0).toLocaleString('he-IL')} 💰 וקבל משימה חדשה!`;
             goBtn.classList.add('hidden');
-            rerollBtn.classList.add('hidden');
         } else {
             claimBtn.classList.add('hidden');
             goBtn.classList.remove('hidden');
-            rerollBtn.classList.remove('hidden');
             if (q.type === 'duel_monster') goBtn.textContent = '⚔️ צא לדו-קרב עכשיו!';
             else if (q.type === 'buy_perm_upgrade') goBtn.textContent = '🏪 פתח חנות קבועה';
             else if (q.type === 'spin_wheel') goBtn.textContent = '🎰 פתח גלגל המזל';
@@ -25306,10 +25373,6 @@ if (kqClaimBtn) {
 const kqGoBtn = document.getElementById('kq-go-btn');
 if (kqGoBtn) {
     bindReliableClick(kqGoBtn, () => { sfx.init(); handleKingQuestGoAction(); });
-}
-const kqRerollBtn = document.getElementById('kq-reroll-btn');
-if (kqRerollBtn) {
-    bindReliableClick(kqRerollBtn, () => { sfx.init(); rerollKingQuest(); });
 }
 if (kingQuestsModal) {
     kingQuestsModal.addEventListener('click', (e) => {
