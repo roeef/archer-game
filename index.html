@@ -4958,6 +4958,39 @@ function fixShellyWaveRecordOnce() {
 
 fixShellyWaveRecordOnce();
 
+function fixWheelAccidentalClaimsOnce() {
+    try {
+        const fixKey = 'archer_game_fix_wheel_refund_v1';
+        if (localStorage.getItem(fixKey)) return;
+        const mainHighScore = parseInt(localStorage.getItem('archer_game_high_score') || '0', 10) || 0;
+        if (mainHighScore < 500000) {
+            localStorage.setItem(fixKey, '1');
+            return;
+        }
+        const upRaw = localStorage.getItem('archer_game_perm_upgrades');
+        const up = upRaw ? JSON.parse(upRaw) : {};
+        let coins = Math.max(0, parseInt(localStorage.getItem('archer_game_perm_coins') || '0', 10) || 0);
+        let changed = false;
+        if ((parseInt(up.explosive_touch, 10) || 0) >= 1) {
+            up.explosive_touch = Math.max(0, (parseInt(up.explosive_touch, 10) || 0) - 1);
+            coins += 500;
+            changed = true;
+        }
+        if ((parseInt(up.multishot, 10) || 0) >= 1) {
+            up.multishot = Math.max(0, (parseInt(up.multishot, 10) || 0) - 1);
+            coins += 500;
+            changed = true;
+        }
+        if (changed) {
+            localStorage.setItem('archer_game_perm_upgrades', JSON.stringify(up));
+            localStorage.setItem('archer_game_perm_coins', String(coins));
+        }
+        localStorage.setItem(fixKey, '1');
+    } catch (e) {}
+}
+
+fixWheelAccidentalClaimsOnce();
+
 function loadActiveWorldRecords() {
     highScore = 0;
     highLevel = 0;
