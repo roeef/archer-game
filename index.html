@@ -3383,6 +3383,7 @@
         <p style="font-size: 15.5px; color: #facc15; font-weight: bold; margin-top: 4px;">👑 שיא נקודות: <span id="final-high-score">0</span> | <span style="color: #c084fc;">⭐ שיא דרגה: <span id="final-high-level">0</span></span> | <span style="color: #38bdf8;">🌊 שיא גל: <span id="final-high-wave">0</span></span></p>
         <p id="new-high-score-msg" style="display: none; font-size: 18px; color: #4ade80; font-weight: bold; margin-top: 4px;">🎉 שברת שיא נקודות חדש!</p>
         <div style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 14px;">
+            <button id="gameover-revive-btn" class="btn" style="display: none; padding: 12px 22px; font-size: 16px; font-weight: 900; background: linear-gradient(135deg, #ec4899, #be185d); color: #ffffff; border: 2px solid #f9a8d4; box-shadow: 0 0 18px rgba(236, 72, 153, 0.55); cursor: pointer;">🧪 השתמש בשיקוי החייאה (+30 ❤️)</button>
             <button id="gameover-duel-retry-btn" class="btn" style="display: none; padding: 12px 22px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; border: 1.5px solid #fde047; cursor: pointer;">⚔️ נסה שוב</button>
             <button id="gameover-guide-btn" class="btn" style="display: none; padding: 12px 20px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #0284c7, #06b6d4); color: #ffffff; border: 1.5px solid #67e8f9; cursor: pointer;">📖 חזרה למדריך מפלצות</button>
             <button id="gameover-perm-shop-btn" class="btn" style="padding: 12px 20px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff; border: 1.5px solid #fde047; cursor: pointer;">🏪 חנות שדרוגים קבועים</button>
@@ -3839,16 +3840,17 @@
         </div>
     </div>
 
-    <!-- גלגל המזל (1,000 💰 כסף נצחי לסיבוב — 11 פרסים: 5 רגילים, 5 נדירים + ג׳קפוט נדיר מאוד 3,000 💰!) -->
+    <!-- גלגל המזל (1,000 💰 כסף נצחי לסיבוב — 12 פרסים: 5 גרועים, 5 מיוחדים + 2 נדירים: 3,000 💰 ושיקוי החייאה!) -->
     <div id="fortune-wheel-modal" class="hidden">
         <div class="fw-panel">
             <div class="fw-header">
                 <div>
                     <h2 class="ps-title" style="margin:0;">🎰 גלגל המזל הנצחי!</h2>
-                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰 כסף נצחי</b> — 10 שדרוגים התחלתיים (5 מהם <b style="color:#fde047;">⭐ נדירים</b>) + <b style="color:#e879f9;">💎 3,000 💰 נדיר מאוד!</b></div>
+                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰 כסף נצחי</b> — <span style="color:#94a3b8;">5 גרועים</span>, <b style="color:#fde047;">5 ⭐ מיוחדים</b> + <b style="color:#e879f9;">2 ✨ נדירים (💎 3,000 💰 ו-🧪 שיקוי החייאה!)</b></div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span class="ps-balance-pill">💰 כסף נצחי: <span id="fw-coins-display">0</span></span>
+                    <span class="ps-balance-pill" style="border-color: #f472b6; color: #fbcfe8;">🧪 שיקויי החייאה: <span id="fw-revive-display">0</span></span>
                     <button id="close-fortune-wheel-btn" class="btn" style="padding: 7px 16px; font-size: 14px; font-weight: bold; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1.5px solid #f87171; cursor: pointer;">
                         ✖️ סגור
                     </button>
@@ -3874,7 +3876,7 @@
                     </div>
                 </div>
                 <div class="fw-legend-col">
-                    <div style="font-size: 14px; font-weight: 800; color: #fde047; text-align: center;">🎁 כל 11 הפרסים בגלגל המזל:</div>
+                    <div style="font-size: 14px; font-weight: 800; color: #fde047; text-align: center;">🎁 כל 12 הפרסים בגלגל המזל:</div>
                     <div id="fw-legend-list" class="fw-legend-grid"></div>
                 </div>
             </div>
@@ -19141,6 +19143,15 @@ function triggerGameOver() {
     const goPermShopBtn = document.getElementById('gameover-perm-shop-btn');
     const goRestartBtn = document.getElementById('restart-btn');
     const goHomeBtn = document.getElementById('game-over-home-btn');
+    const goReviveBtn = document.getElementById('gameover-revive-btn');
+    if (goReviveBtn) {
+        if ((typeof revivePotions === 'number') && revivePotions > 0) {
+            goReviveBtn.style.display = 'inline-block';
+            goReviveBtn.innerText = `🧪 השתמש בשיקוי החייאה (+30 ❤️ • נשארו ${revivePotions})`;
+        } else {
+            goReviveBtn.style.display = 'none';
+        }
+    }
     if (isSingleMonsterDuel && singleDuelSpecies) {
         if (goTitle) goTitle.innerText = '💀 הפסדת בדו-קרב 1 נגד 1!';
         if (goSub) goSub.innerText = `${singleDuelSpecies.name} (גל #${singleDuelSpecies.id}) ניצחה הפעם — נסה שוב!`;
@@ -19170,6 +19181,33 @@ function triggerGameOver() {
         newHighMsg.style.display = (!isTestMode && !isSingleMonsterDuel && score > 0 && score >= highScore) ? 'block' : 'none';
     }
     gameOverScreen.classList.remove('hidden');
+}
+
+function useRevivePotion() {
+    if (gameState !== 'gameover') return false;
+    if (typeof revivePotions !== 'number' || revivePotions <= 0) return false;
+    revivePotions = Math.max(0, Math.floor(revivePotions) - 1);
+    savePermanentShopData();
+    updatePermanentCoinsUI();
+    upgrades.hp = Math.min(Math.max(upgrades.maxHp || 100, 30), 30);
+    if (typeof player !== 'undefined' && player) {
+        player.invulnerableTimer = Math.max(player.invulnerableTimer || 0, 120);
+        if (typeof addFloatingText === 'function') {
+            addFloatingText(player.x, player.y - 32, '🧪 החייאה! +30 ❤️', '#f472b6');
+        }
+        if (typeof createParticles === 'function') {
+            createParticles(player.x, player.y, '#ec4899', 24);
+        }
+    }
+    if (typeof gameOverScreen !== 'undefined' && gameOverScreen) {
+        gameOverScreen.classList.add('hidden');
+    }
+    gameState = 'playing';
+    updateHUD();
+    if (typeof sfx !== 'undefined' && sfx && typeof sfx.playLevelUp === 'function') {
+        sfx.playLevelUp();
+    }
+    return true;
 }
 
 function triggerVictory() {
@@ -20548,6 +20586,7 @@ let duelBeatenMonsterIds = new Set();
 let duelMonsterBestCoins = {};
 let duelMonsterBestDiff = {};
 let permanentCoins = 0;
+let revivePotions = 0;
 let permanentUpgrades = {};
 let permanentUpgradeWear = {};
 let permShopApplyInDuel = true;
@@ -20683,6 +20722,7 @@ function sellPermanentUpgrade(itemId) {
 function savePermanentShopData() {
     try {
         localStorage.setItem(getWorldStorageKey('archer_game_perm_coins'), String(Math.max(0, Math.floor(permanentCoins || 0))));
+        localStorage.setItem(getWorldStorageKey('archer_game_revive_potions'), String(Math.max(0, Math.floor(revivePotions || 0))));
         localStorage.setItem(getWorldStorageKey('archer_game_perm_upgrades'), JSON.stringify(permanentUpgrades || {}));
         localStorage.setItem(getWorldStorageKey('archer_game_perm_wear'), JSON.stringify(permanentUpgradeWear || {}));
         localStorage.setItem(getWorldStorageKey('archer_game_perm_duel_toggle'), permShopApplyInDuel ? '1' : '0');
@@ -20691,6 +20731,7 @@ function savePermanentShopData() {
 
 function loadPermanentShopData() {
     permanentCoins = 0;
+    revivePotions = 0;
     permanentUpgrades = {};
     permanentUpgradeWear = {};
     permShopApplyInDuel = true;
@@ -20698,6 +20739,10 @@ function loadPermanentShopData() {
         const savedCoins = localStorage.getItem(getWorldStorageKey('archer_game_perm_coins'));
         if (savedCoins !== null) {
             permanentCoins = Math.max(0, parseInt(savedCoins, 10) || 0);
+        }
+        const savedRevives = localStorage.getItem(getWorldStorageKey('archer_game_revive_potions'));
+        if (savedRevives !== null) {
+            revivePotions = Math.max(0, parseInt(savedRevives, 10) || 0);
         }
         const savedUp = localStorage.getItem(getWorldStorageKey('archer_game_perm_upgrades'));
         if (savedUp) {
@@ -20732,6 +20777,8 @@ function updatePermanentCoinsUI() {
         const el = document.getElementById(elId);
         if (el) el.innerText = formatted;
     }
+    const fwReviveEl = document.getElementById('fw-revive-display');
+    if (fwReviveEl) fwReviveEl.innerText = String(Math.max(0, Math.floor(revivePotions || 0)));
     if (typeof updateFortuneWheelSpinButtonUI === 'function') {
         updateFortuneWheelSpinButtonUI();
     }
@@ -23919,21 +23966,22 @@ window.addEventListener('keydown', (e) => {
 });
 
 /* =============================================================
-   FORTUNE WHEEL CONTROLLER (🎰 גלגל המזל — 1,000 💰, 11 פרסים: 5 רגילים, 5 נדירים, 1 נדיר מאוד!)
+   FORTUNE WHEEL CONTROLLER (🎰 גלגל המזל — 1,000 💰, 12 פרסים: 5 גרועים, 5 מיוחדים, 2 נדירים!)
 ============================================================= */
 var FORTUNE_WHEEL_COST = 1000;
 var FORTUNE_WHEEL_PRIZES = [
-    { id: 'upg_damage',      type: 'upgrade', upgradeId: 'damage',          icon: '🗡️', label: 'חיצים חדים ⭐',     fullName: 'חיצים חדים התחלתיים (נדיר)',    color: '#ec4899', weight: 0.5,  rarity: 'rare' },
-    { id: 'upg_movespeed',   type: 'upgrade', upgradeId: 'movespeed',       icon: '👟', label: 'מגפי קלות',         fullName: 'מגפי קלות התחלתיות',            color: '#0284c7', weight: 1,    rarity: 'common' },
-    { id: 'upg_pierce',      type: 'upgrade', upgradeId: 'pierce',          icon: '🎯', label: 'חץ חודר ⭐',        fullName: 'חץ חודר התחלתי (נדיר)',         color: '#0ea5e9', weight: 0.5,  rarity: 'rare' },
-    { id: 'upg_explosive',   type: 'upgrade', upgradeId: 'explosive_touch', icon: '💣', label: 'פיצוץ מגע',         fullName: 'פיצוץ מגע התחלתי',              color: '#ea580c', weight: 1,    rarity: 'common' },
-    { id: 'coins_3000_rare', type: 'coins',   amount: 3000,                 icon: '💎', label: '3,000 💰 נדיר מאוד', fullName: '3,000 כסף נצחי (נדיר מאוד!)',  color: '#9333ea', weight: 0.24, rarity: 'very_rare', rare: true },
-    { id: 'upg_mech_boss',   type: 'upgrade', upgradeId: 'mechanical_boss', icon: '🤖', label: 'בוס מכני ⭐',       fullName: 'בוס מכני התחלתי (נדיר)',        color: '#4f46e5', weight: 0.5,  rarity: 'rare' },
-    { id: 'upg_helper',      type: 'upgrade', upgradeId: 'helper_monster',  icon: '👺', label: 'מפלצת לעזרה',       fullName: 'מפלצת לעזרה התחלתית',           color: '#dc2626', weight: 1,    rarity: 'common' },
-    { id: 'upg_multishot',   type: 'upgrade', upgradeId: 'multishot',       icon: '🏹', label: 'הרחבת חצים ⭐',     fullName: 'הרחבת חצים התחלתית (נדיר)',    color: '#7c3aed', weight: 0.5,  rarity: 'rare' },
-    { id: 'upg_speed',       type: 'upgrade', upgradeId: 'speed',           icon: '⚡', label: 'קשת מהירה',         fullName: 'קשת מהירה התחלתית',             color: '#d97706', weight: 1,    rarity: 'common' },
-    { id: 'upg_luck',        type: 'upgrade', upgradeId: 'luck',            icon: '🍀', label: 'מזל התחלתי ⭐',     fullName: 'מזל התחלתי (נדיר)',             color: '#10b981', weight: 0.5,  rarity: 'rare' },
-    { id: 'upg_ammo',        type: 'upgrade', upgradeId: 'ammo',            icon: '📦', label: 'מלאי חצים',         fullName: 'מלאי חצים התחלתי',              color: '#0891b2', weight: 1,    rarity: 'common' }
+    { id: 'upg_damage',         type: 'upgrade',       upgradeId: 'damage',          icon: '🗡️', label: 'חיצים חדים ⭐',       fullName: 'חיצים חדים התחלתיים (מיוחד)',         color: '#ec4899', weight: 0.5,  rarity: 'rare' },
+    { id: 'upg_movespeed',      type: 'upgrade',       upgradeId: 'movespeed',       icon: '👟', label: 'מגפי קלות',           fullName: 'מגפי קלות התחלתיות (גרוע)',           color: '#0284c7', weight: 1,    rarity: 'common' },
+    { id: 'upg_pierce',         type: 'upgrade',       upgradeId: 'pierce',          icon: '🎯', label: 'חץ חודר ⭐',          fullName: 'חץ חודר התחלתי (מיוחד)',              color: '#0ea5e9', weight: 0.5,  rarity: 'rare' },
+    { id: 'upg_explosive',      type: 'upgrade',       upgradeId: 'explosive_touch', icon: '💣', label: 'פיצוץ מגע',           fullName: 'פיצוץ מגע התחלתי (גרוע)',             color: '#ea580c', weight: 1,    rarity: 'common' },
+    { id: 'coins_3000_rare',    type: 'coins',         amount: 3000,                 icon: '💎', label: '3,000 💰 נדיר',       fullName: '3,000 כסף נצחי (נדיר!)',              color: '#9333ea', weight: 0.24, rarity: 'very_rare', rare: true },
+    { id: 'upg_mech_boss',      type: 'upgrade',       upgradeId: 'mechanical_boss', icon: '🤖', label: 'בוס מכני ⭐',         fullName: 'בוס מכני התחלתי (מיוחד)',             color: '#4f46e5', weight: 0.5,  rarity: 'rare' },
+    { id: 'upg_helper',         type: 'upgrade',       upgradeId: 'helper_monster',  icon: '👺', label: 'מפלצת לעזרה',         fullName: 'מפלצת לעזרה התחלתית (גרוע)',          color: '#dc2626', weight: 1,    rarity: 'common' },
+    { id: 'upg_multishot',      type: 'upgrade',       upgradeId: 'multishot',       icon: '🏹', label: 'הרחבת חצים ⭐',       fullName: 'הרחבת חצים התחלתית (מיוחד)',          color: '#7c3aed', weight: 0.5,  rarity: 'rare' },
+    { id: 'upg_speed',          type: 'upgrade',       upgradeId: 'speed',           icon: '⚡', label: 'קשת מהירה',           fullName: 'קשת מהירה התחלתית (גרוע)',            color: '#d97706', weight: 1,    rarity: 'common' },
+    { id: 'upg_luck',           type: 'upgrade',       upgradeId: 'luck',            icon: '🍀', label: 'מזל התחלתי ⭐',       fullName: 'מזל התחלתי (מיוחד)',                  color: '#10b981', weight: 0.5,  rarity: 'rare' },
+    { id: 'item_revive_potion', type: 'revive_potion', amount: 1,                    icon: '🧪', label: 'שיקוי החייאה נדיר',   fullName: 'שיקוי החייאה (+30 ❤️ במוות • נדיר!)', color: '#be185d', weight: 0.24, rarity: 'very_rare', rare: true },
+    { id: 'upg_ammo',           type: 'upgrade',       upgradeId: 'ammo',            icon: '📦', label: 'מלאי חצים',           fullName: 'מלאי חצים התחלתי (גרוע)',             color: '#0891b2', weight: 1,    rarity: 'common' }
 ];
 
 function pickWeightedFortunePrizeIndex() {
@@ -23976,12 +24024,14 @@ function renderFortuneWheelLegend(highlightIdx = -1) {
             const shopItem = PERM_SHOP_CATALOG.find(i => i.id === p.upgradeId);
             const worth = shopItem ? shopItem.baseCost : 0;
             if (p.rarity === 'rare') {
-                extraInfo = `<span style="font-size:11px;color:#fde047;font-weight:800;">⭐ נדיר • רמה ${curLvl} (${worth.toLocaleString('he-IL')} 💰)</span>`;
+                extraInfo = `<span style="font-size:11px;color:#fde047;font-weight:800;">⭐ מיוחד • רמה ${curLvl} (${worth.toLocaleString('he-IL')} 💰)</span>`;
             } else {
-                extraInfo = `<span style="font-size:11px;color:#94a3b8;">רמה ${curLvl} (${worth.toLocaleString('he-IL')} 💰)</span>`;
+                extraInfo = `<span style="font-size:11px;color:#94a3b8;">גרוע • רמה ${curLvl} (${worth.toLocaleString('he-IL')} 💰)</span>`;
             }
+        } else if (p.type === 'revive_potion') {
+            extraInfo = `<span style="font-size:11px;color:#f9a8d4;font-weight:900;">✨ נדיר • יש לך: ${Math.max(0, Math.floor(revivePotions || 0))}</span>`;
         } else {
-            extraInfo = `<span style="font-size:11px;color:#f0abfc;font-weight:900;">✨ נדיר מאוד (+${p.amount.toLocaleString('he-IL')} 💰)</span>`;
+            extraInfo = `<span style="font-size:11px;color:#f0abfc;font-weight:900;">✨ נדיר (+${p.amount.toLocaleString('he-IL')} 💰)</span>`;
         }
         row.innerHTML = `<span>${p.icon} ${p.fullName}</span>${extraInfo}`;
         listEl.appendChild(row);
@@ -24105,9 +24155,13 @@ function presentFortuneWheelPrize(prizeIdx) {
 
     const bannerEl = document.getElementById('fw-result-banner');
     if (bannerEl) {
-        bannerEl.textContent = prize.rare
-            ? `💎🎉 ג׳קפוט נדיר מאוד!! יצא לך ${prize.amount.toLocaleString('he-IL')} 💰 — קח את הפרס או וותר?`
-            : `🎉 יצא לך ${prize.icon} ${prize.fullName}! רוצה לקחת או לוותר?`;
+        if (prize.type === 'revive_potion') {
+            bannerEl.textContent = `🧪🎉 פרס נדיר!! יצא לך שיקוי החייאה (+30 ❤️ במוות) — קח את הפרס או וותר?`;
+        } else if (prize.type === 'coins' && prize.rare) {
+            bannerEl.textContent = `💎🎉 פרס נדיר!! יצא לך ${prize.amount.toLocaleString('he-IL')} 💰 — קח את הפרס או וותר?`;
+        } else {
+            bannerEl.textContent = `🎉 יצא לך ${prize.icon} ${prize.fullName}! רוצה לקחת או לוותר?`;
+        }
         bannerEl.style.borderColor = '#facc15';
         bannerEl.style.color = '#fef08a';
     }
@@ -24158,8 +24212,13 @@ function awardFortuneWheelPrize(prizeIdx) {
         savePermanentShopData();
         updatePermanentCoinsUI();
         resultMsg = prize.rare
-            ? `💎🎉 ג׳קפוט נדיר במיוחד!! זכית ב-${prize.amount.toLocaleString('he-IL')} 💰 כסף נצחי!`
+            ? `💎🎉 פרס נדיר!! זכית ב-${prize.amount.toLocaleString('he-IL')} 💰 כסף נצחי!`
             : `🎉 זכית ב-${prize.icon} ${prize.amount.toLocaleString('he-IL')} כסף נצחי!`;
+    } else if (prize.type === 'revive_potion') {
+        revivePotions = Math.max(0, Math.floor(revivePotions || 0) + (prize.amount || 1));
+        savePermanentShopData();
+        updatePermanentCoinsUI();
+        resultMsg = `🧪🎉 קיבלת שיקוי החייאה נדיר! (יש לך עכשיו ${revivePotions} שיקויים)`;
     } else if (prize.type === 'upgrade') {
         const nextLvl = getPermUpgradeLevel(prize.upgradeId) + 1;
         permanentUpgrades[prize.upgradeId] = nextLvl;
@@ -24302,6 +24361,10 @@ if (fwAcceptBtn) {
 const fwDeclineBtn = document.getElementById('fw-decline-btn');
 if (fwDeclineBtn) {
     bindReliableClick(fwDeclineBtn, () => { sfx.init(); declineFortuneWheelPrize(); });
+}
+const gameoverReviveBtn = document.getElementById('gameover-revive-btn');
+if (gameoverReviveBtn) {
+    bindReliableClick(gameoverReviveBtn, () => { sfx.init(); useRevivePotion(); });
 }
 if (fortuneWheelModal) {
     fortuneWheelModal.addEventListener('click', (e) => {
