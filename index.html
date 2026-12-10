@@ -6673,29 +6673,39 @@ class Arrow {
     update() {
         // חצים עוקבים (נפתח בדרגה 80):
         // רמה N = החץ עוקב עד N מפלצות (hitTargets.size < homingLevel), ואחרי המפלצת ה-N הוא מפסיק לעקוב וממשיך ישר!
+        // בלי חץ חודר (pierce=1), החץ נעלם כבר בפגיעה הראשונה גם אם homingLevel > 1.
+        const isActivelyHoming = (this.homingLevel > 0 && this.hitTargets.size < this.homingLevel);
         if (this.homingLevel > 0) {
             this.life++;
-            const canTrackNow = (this.hitTargets.size < this.homingLevel);
-            if (canTrackNow) {
-                let nearest = null;
-                let minDist = Infinity;
+            if (isActivelyHoming) {
+                let nearestOnScreen = null;
+                let minDistOnScreen = Infinity;
+                let nearestAny = null;
+                let minDistAny = Infinity;
                 for (let i = 0; i < monsters.length; i++) {
                     const m = monsters[i];
                     if (!m.alive || this.hitTargets.has(m)) continue;
                     const d = Math.hypot(m.x - this.x, m.y - this.y);
-                    if (d < minDist) {
-                        minDist = d;
-                        nearest = m;
+                    const onScreen = (m.x >= -10 && m.x <= canvas.width + 10 && m.y >= -10 && m.y <= canvas.height + 10);
+                    if (onScreen && d < minDistOnScreen) {
+                        minDistOnScreen = d;
+                        nearestOnScreen = m;
+                    }
+                    if (d < minDistAny) {
+                        minDistAny = d;
+                        nearestAny = m;
                     }
                 }
+                const nearest = nearestOnScreen || nearestAny;
                 if (nearest) {
                     const desiredAngle = Math.atan2(nearest.y - this.y, nearest.x - this.x);
                     const diff = Math.atan2(Math.sin(desiredAngle - this.angle), Math.cos(desiredAngle - this.angle));
-                    const turnRate = Math.min(0.45, 0.14 + (this.homingLevel - 1) * 0.08);
+                    const turnRate = Math.min(0.55, 0.28 + (this.homingLevel - 1) * 0.06);
                     this.angle += Math.max(-turnRate, Math.min(turnRate, diff));
                 }
             }
-            if (this.life > 300) {
+            const maxHomingLife = Math.max(300, 180 + this.homingLevel * 45);
+            if (this.life > maxHomingLife) {
                 this.alive = false;
             }
         }
@@ -6703,8 +6713,8 @@ class Arrow {
         this.x += Math.cos(this.angle) * this.speed;
         this.y += Math.sin(this.angle) * this.speed;
 
-        // Particle trail
-        if (this.homingLevel > 0 && Math.random() < 0.65) {
+        // Particle trail: זוהר סגול אך ורק כל עוד החץ באמת עוקב כרגע (נכבה מיד אחרי המפלצת ה-N!)
+        if (isActivelyHoming && Math.random() < 0.65) {
             particles.push(new Particle(this.x, this.y, '#e879f9', 2.6, 0.45, 14));
         } else if (this.infinitePierce && Math.random() < 0.6) {
             particles.push(new Particle(this.x, this.y, '#38bdf8', 2.8, 0.45, 14));
@@ -6721,7 +6731,8 @@ class Arrow {
     draw() {
         ctx.save();
         ctx.translate(this.x, this.y);
-        if (this.homingLevel > 0) {
+        const isActivelyHoming = (this.homingLevel > 0 && this.hitTargets.size < this.homingLevel);
+        if (isActivelyHoming) {
             ctx.shadowColor = '#e879f9';
             ctx.shadowBlur = 16;
         } else if (this.infinitePierce) {
