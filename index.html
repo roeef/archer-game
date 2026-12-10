@@ -6664,6 +6664,8 @@ class Arrow {
         this.infinitePierce = (typeof upgrades !== 'undefined' && upgrades.infinitePierce) || (pierce === Infinity);
         this.pierce = this.infinitePierce ? Infinity : pierce;
         this.homingLevel = (typeof upgrades !== 'undefined' && upgrades.homingArrows) || 0;
+        this.homingTrackFrames = 0;
+        this.lastHomingHitCount = 0;
         this.life = 0;
         this.hitTargets = new Set();
         this.alive = true;
@@ -6671,49 +6673,60 @@ class Arrow {
     }
 
     update() {
-        // חצים עוקבים (נפתח בדרגה 80):
-        // רמה N = החץ עוקב עד N מפלצות (hitTargets.size < homingLevel), ואחרי המפלצת ה-N הוא מפסיק לעקוב וממשיך ישר!
-        // בלי חץ חודר (pierce=1), החץ נעלם כבר בפגיעה הראשונה גם אם homingLevel > 1.
-        const isActivelyHoming = (this.homingLevel > 0 && this.hitTargets.size < this.homingLevel);
+        // חצים עוקבים (נפתח בדרגה 80 — מאוזן ולא שבור!):
+        // - עוקב רק אחרי מפלצת קרובה לכיוון הירייה (לא מסתובב 180° על כל המפה!).
+        // - רמה 1: עוקב רק אחרי המפלצת ה-1, ואחריה מפסיק לעקוב וממשיך ישר (או נעלם אם אין חץ חודר).
+        // - רמה N >= 2 + חץ חודר: ממשיך לעקוב רק למפלצת הבאה בטווח קרוב (עד 200px), עד N מפלצות ואז טס ישר!
+        if (this.hitTargets.size !== this.lastHomingHitCount) {
+            this.lastHomingHitCount = this.hitTargets.size;
+            this.homingTrackFrames = 0;
+        }
+        let isActivelyHoming = (this.homingLevel > 0 && this.hitTargets.size < this.homingLevel && this.homingTrackFrames < 45);
         if (this.homingLevel > 0) {
             this.life++;
             if (isActivelyHoming) {
-                let nearestOnScreen = null;
-                let minDistOnScreen = Infinity;
-                let nearestAny = null;
-                let minDistAny = Infinity;
+                const isFirstTarget = (this.hitTargets.size === 0);
+                const maxRange = isFirstTarget ? 260 : 200;
+                const maxCone = isFirstTarget ? 0.96 : 1.31; // ±55° למפלצת 1, ±75° להמשך למפלצת קרובה אחרי חדירה
+                let bestTarget = null;
+                let bestScore = Infinity;
                 for (let i = 0; i < monsters.length; i++) {
                     const m = monsters[i];
                     if (!m.alive || this.hitTargets.has(m)) continue;
+                    if (m.x < -10 || m.x > canvas.width + 10 || m.y < -10 || m.y > canvas.height + 10) continue;
                     const d = Math.hypot(m.x - this.x, m.y - this.y);
-                    const onScreen = (m.x >= -10 && m.x <= canvas.width + 10 && m.y >= -10 && m.y <= canvas.height + 10);
-                    if (onScreen && d < minDistOnScreen) {
-                        minDistOnScreen = d;
-                        nearestOnScreen = m;
-                    }
-                    if (d < minDistAny) {
-                        minDistAny = d;
-                        nearestAny = m;
+                    if (d > maxRange) continue;
+                    const desiredAngle = Math.atan2(m.y - this.y, m.x - this.x);
+                    const angleDiff = Math.abs(Math.atan2(Math.sin(desiredAngle - this.angle), Math.cos(desiredAngle - this.angle)));
+                    if (angleDiff > maxCone) continue;
+                    // העדפה למפלצת הכי קרובה לכיוון הירייה והכי קרובה פיזית
+                    const score = d * (1 + angleDiff * 0.8);
+                    if (score < bestScore) {
+                        bestScore = score;
+                        bestTarget = m;
                     }
                 }
-                const nearest = nearestOnScreen || nearestAny;
-                if (nearest) {
-                    const desiredAngle = Math.atan2(nearest.y - this.y, nearest.x - this.x);
+                if (bestTarget) {
+                    this.homingTrackFrames++;
+                    const desiredAngle = Math.atan2(bestTarget.y - this.y, bestTarget.x - this.x);
                     const diff = Math.atan2(Math.sin(desiredAngle - this.angle), Math.cos(desiredAngle - this.angle));
-                    const turnRate = Math.min(0.55, 0.28 + (this.homingLevel - 1) * 0.06);
+                    const turnRate = Math.min(0.24, 0.14 + (this.homingLevel - 1) * 0.025);
                     this.angle += Math.max(-turnRate, Math.min(turnRate, diff));
+                } else {
+                    isActivelyHoming = false;
                 }
             }
-            const maxHomingLife = Math.max(300, 180 + this.homingLevel * 45);
+            const maxHomingLife = Math.max(240, 150 + this.homingLevel * 30);
             if (this.life > maxHomingLife) {
                 this.alive = false;
             }
         }
+        this._wasActivelyHoming = isActivelyHoming;
 
         this.x += Math.cos(this.angle) * this.speed;
         this.y += Math.sin(this.angle) * this.speed;
 
-        // Particle trail: זוהר סגול אך ורק כל עוד החץ באמת עוקב כרגע (נכבה מיד אחרי המפלצת ה-N!)
+        // Particle trail: זוהר סגול אך ורק כשהחץ באמת נעול ועוקב כרגע!
         if (isActivelyHoming && Math.random() < 0.65) {
             particles.push(new Particle(this.x, this.y, '#e879f9', 2.6, 0.45, 14));
         } else if (this.infinitePierce && Math.random() < 0.6) {
@@ -6731,7 +6744,7 @@ class Arrow {
     draw() {
         ctx.save();
         ctx.translate(this.x, this.y);
-        const isActivelyHoming = (this.homingLevel > 0 && this.hitTargets.size < this.homingLevel);
+        const isActivelyHoming = (this.homingLevel > 0 && this.hitTargets.size < this.homingLevel && !!this._wasActivelyHoming);
         if (isActivelyHoming) {
             ctx.shadowColor = '#e879f9';
             ctx.shadowBlur = 16;
@@ -17197,7 +17210,7 @@ const UPGRADE_POOL = [
             const nextText = curHoming === 0
                 ? '<b>רמה 1:</b> כל חץ עוקב אחרי מפלצת 1 (ואחריה ממשיך ישר)!'
                 : `<b>רמה ${curHoming + 1}:</b> כל חץ ממשיך לעקוב עד <b>${curHoming + 1} מפלצות</b> (עם חץ חודר / אינסופי) ואז ממשיך ישר!`;
-            return `כל חץ שאתה יורה עוקב אחרי המפלצת הקרובה לפי מספר הרכישות:<br>רמה 1 = מפלצת 1, רמה 2 = עד 2 מפלצות, רמה 3 = עד 3 מפלצות וכן הלאה — ואחרי המפלצת האחרונה החץ <b>מפסיק לעקוב וממשיך ישר</b>!<br>מצב כרגע: <b>${statusText}</b>.<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: ${nextText}`;
+            return `כל חץ עוקב <b>רק אחרי המפלצת הקרובה שירת לכיוונה</b> (טווח קרוב, בלי סיבובי 180° על כל המפה!):<br>רמה 1 = מפלצת 1 ואז טס ישר • רמה 2+ = ממשיך למפלצת הבאה בטווח קרוב <b>רק אם יש לך גם חץ חודר</b> (בלי חץ חודר החץ נעלם בפגיעה ה-1!).<br>מצב כרגע: <b>${statusText}</b>.<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: ${nextText}`;
         },
         icon: '🎯🔍',
         apply: () => {
