@@ -2897,6 +2897,17 @@
             justify-content: center;
             box-sizing: border-box;
         }
+        #fw-choice-bar {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            width: 100%;
+            max-width: 360px;
+            flex-wrap: wrap;
+        }
+        #fw-choice-bar.hidden {
+            display: none !important;
+        }
         .fw-legend-col {
             flex: 1 1 260px;
             min-width: 240px;
@@ -3853,6 +3864,14 @@
                         🎰 סובב את הגלגל! (1,000 💰)
                     </button>
                     <div id="fw-result-banner">✨ לחץ על "סובב את הגלגל" כדי לנסות את המזל שלך!</div>
+                    <div id="fw-choice-bar" class="hidden">
+                        <button id="fw-accept-btn" class="btn" style="flex: 1 1 140px; padding: 10px 16px; font-size: 15px; font-weight: 900; background: linear-gradient(135deg, #22c55e, #15803d); border: 2px solid #86efac; cursor: pointer;">
+                            ✅ קח את הפרס!
+                        </button>
+                        <button id="fw-decline-btn" class="btn" style="flex: 1 1 140px; padding: 10px 16px; font-size: 15px; font-weight: 900; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 2px solid #fca5a5; cursor: pointer;">
+                            ❌ וותר (אל תיקח)
+                        </button>
+                    </div>
                 </div>
                 <div class="fw-legend-col">
                     <div style="font-size: 14px; font-weight: 800; color: #fde047; text-align: center;">🎁 כל 10 הפרסים בגלגל המזל:</div>
@@ -23933,6 +23952,7 @@ var fortuneWheelAngle = 0;
 var isFortuneWheelSpinning = false;
 var fortuneWheelRafId = null;
 var fortuneWheelLastWinnerIdx = -1;
+var fortuneWheelPendingPrizeIdx = null;
 
 function renderFortuneWheelLegend(highlightIdx = -1) {
     const listEl = document.getElementById('fw-legend-list');
@@ -24063,6 +24083,10 @@ function updateFortuneWheelSpinButtonUI() {
         spinBtn.disabled = true;
         spinBtn.textContent = '🌀 הגלגל מסתובב...';
         spinBtn.style.opacity = '0.7';
+    } else if (fortuneWheelPendingPrizeIdx !== null && fortuneWheelPendingPrizeIdx !== undefined) {
+        spinBtn.disabled = true;
+        spinBtn.textContent = '👇 בחר קודם: קח את הפרס או וותר';
+        spinBtn.style.opacity = '0.7';
     } else if (permanentCoins < cost) {
         spinBtn.disabled = true;
         spinBtn.textContent = `🔒 צריך 1,000 💰 (חסרים ${(cost - Math.floor(permanentCoins)).toLocaleString('he-IL')} 💰)`;
@@ -24072,6 +24096,56 @@ function updateFortuneWheelSpinButtonUI() {
         spinBtn.textContent = '🎰 סובב את הגלגל! (1,000 💰)';
         spinBtn.style.opacity = '1';
     }
+}
+
+function presentFortuneWheelPrize(prizeIdx) {
+    const prize = FORTUNE_WHEEL_PRIZES[prizeIdx];
+    if (!prize) return null;
+    fortuneWheelPendingPrizeIdx = prizeIdx;
+    fortuneWheelLastWinnerIdx = prizeIdx;
+
+    const bannerEl = document.getElementById('fw-result-banner');
+    if (bannerEl) {
+        bannerEl.textContent = prize.rare
+            ? `💎🎉 ג׳קפוט נדיר מאוד!! יצא לך ${prize.amount.toLocaleString('he-IL')} 💰 — קח את הפרס או וותר?`
+            : `🎉 יצא לך ${prize.icon} ${prize.fullName}! רוצה לקחת או לוותר?`;
+        bannerEl.style.borderColor = '#facc15';
+        bannerEl.style.color = '#fef08a';
+    }
+    const choiceBar = document.getElementById('fw-choice-bar');
+    if (choiceBar) choiceBar.classList.remove('hidden');
+    renderFortuneWheelLegend(prizeIdx);
+    updateFortuneWheelSpinButtonUI();
+    if (typeof sfx !== 'undefined' && sfx && typeof sfx.playLevelUp === 'function') {
+        sfx.playLevelUp();
+    }
+    return prize;
+}
+
+function acceptFortuneWheelPrize() {
+    if (fortuneWheelPendingPrizeIdx === null || fortuneWheelPendingPrizeIdx === undefined) return null;
+    const idx = fortuneWheelPendingPrizeIdx;
+    fortuneWheelPendingPrizeIdx = null;
+    const choiceBar = document.getElementById('fw-choice-bar');
+    if (choiceBar) choiceBar.classList.add('hidden');
+    return awardFortuneWheelPrize(idx);
+}
+
+function declineFortuneWheelPrize() {
+    if (fortuneWheelPendingPrizeIdx === null || fortuneWheelPendingPrizeIdx === undefined) return null;
+    const idx = fortuneWheelPendingPrizeIdx;
+    const prize = FORTUNE_WHEEL_PRIZES[idx];
+    fortuneWheelPendingPrizeIdx = null;
+    const choiceBar = document.getElementById('fw-choice-bar');
+    if (choiceBar) choiceBar.classList.add('hidden');
+    const bannerEl = document.getElementById('fw-result-banner');
+    if (bannerEl && prize) {
+        bannerEl.textContent = `🚫 ויתרת על ${prize.icon} ${prize.fullName} — הפרס לא נוסף.`;
+        bannerEl.style.borderColor = '#f59e0b';
+        bannerEl.style.color = '#fdba74';
+    }
+    updateFortuneWheelSpinButtonUI();
+    return prize;
 }
 
 function awardFortuneWheelPrize(prizeIdx) {
@@ -24112,6 +24186,7 @@ function awardFortuneWheelPrize(prizeIdx) {
 
 function spinFortuneWheel(forcedIndex = null, instant = false) {
     if (isFortuneWheelSpinning) return null;
+    if (fortuneWheelPendingPrizeIdx !== null && fortuneWheelPendingPrizeIdx !== undefined) return null;
     if (permanentCoins < FORTUNE_WHEEL_COST) {
         updateFortuneWheelSpinButtonUI();
         return null;
@@ -24142,12 +24217,14 @@ function spinFortuneWheel(forcedIndex = null, instant = false) {
     if (instant || typeof requestAnimationFrame !== 'function') {
         fortuneWheelAngle = finalAngle;
         drawFortuneWheel(fortuneWheelAngle, 0);
-        return awardFortuneWheelPrize(winIdx);
+        return presentFortuneWheelPrize(winIdx);
     }
 
     isFortuneWheelSpinning = true;
     updateFortuneWheelSpinButtonUI();
     renderFortuneWheelLegend(-1);
+    const choiceBar = document.getElementById('fw-choice-bar');
+    if (choiceBar) choiceBar.classList.add('hidden');
     const bannerEl = document.getElementById('fw-result-banner');
     if (bannerEl) {
         bannerEl.textContent = '🌀 הגלגל מסתובב... בהצלחה!';
@@ -24178,7 +24255,7 @@ function spinFortuneWheel(forcedIndex = null, instant = false) {
             fortuneWheelRafId = null;
             isFortuneWheelSpinning = false;
             drawFortuneWheel(fortuneWheelAngle, 0);
-            awardFortuneWheelPrize(winIdx);
+            presentFortuneWheelPrize(winIdx);
         }
     }
     fortuneWheelRafId = requestAnimationFrame(step);
@@ -24199,6 +24276,7 @@ function openFortuneWheel() {
 
 function closeFortuneWheel() {
     if (isFortuneWheelSpinning) return; // לא סוגרים באמצע סיבוב כדי לא לאבד את ההגרלה
+    if (fortuneWheelPendingPrizeIdx !== null && fortuneWheelPendingPrizeIdx !== undefined) return; // בוחרים קודם לקחת או לוותר!
     if (fortuneWheelModal) fortuneWheelModal.classList.add('hidden');
 }
 
@@ -24217,6 +24295,14 @@ if (closeFortuneWheelBtn) {
 const fwSpinBtn = document.getElementById('fw-spin-btn');
 if (fwSpinBtn) {
     bindReliableClick(fwSpinBtn, () => { sfx.init(); spinFortuneWheel(); });
+}
+const fwAcceptBtn = document.getElementById('fw-accept-btn');
+if (fwAcceptBtn) {
+    bindReliableClick(fwAcceptBtn, () => { sfx.init(); acceptFortuneWheelPrize(); });
+}
+const fwDeclineBtn = document.getElementById('fw-decline-btn');
+if (fwDeclineBtn) {
+    bindReliableClick(fwDeclineBtn, () => { sfx.init(); declineFortuneWheelPrize(); });
 }
 if (fortuneWheelModal) {
     fortuneWheelModal.addEventListener('click', (e) => {
