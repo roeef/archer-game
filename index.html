@@ -2794,6 +2794,153 @@
             border-color: #22c55e;
             background: rgba(20, 83, 45, 0.25);
         }
+
+        /* ==============================================================
+           FORTUNE WHEEL MODAL (🎰 גלגל המזל — 1,000 💰 לסיבוב!)
+           ============================================================== */
+        #fortune-wheel-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.9);
+            backdrop-filter: blur(8px);
+            z-index: 970;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            direction: rtl;
+        }
+        #fortune-wheel-modal.hidden {
+            display: none !important;
+        }
+        .fw-panel {
+            width: 96%;
+            max-width: 900px;
+            max-height: 94vh;
+            overflow-y: auto;
+            background: linear-gradient(160deg, #0f172a 0%, #2e1065 55%, #0f172a 100%);
+            border: 2px solid #facc15;
+            border-radius: 20px;
+            box-shadow: 0 0 42px rgba(250, 204, 21, 0.35), 0 0 80px rgba(168, 85, 247, 0.28);
+            display: flex;
+            flex-direction: column;
+            color: #f8fafc;
+        }
+        .fw-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 18px;
+            background: rgba(15, 23, 42, 0.85);
+            border-bottom: 1.5px solid rgba(250, 204, 21, 0.35);
+            flex-wrap: wrap;
+        }
+        .fw-body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 16px 18px;
+            flex-wrap: wrap;
+        }
+        .fw-wheel-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .fw-canvas-wrap {
+            position: relative;
+            width: 340px;
+            height: 340px;
+            max-width: 82vw;
+            max-height: 82vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #fortune-wheel-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.32));
+        }
+        .fw-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 28px solid #facc15;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 10px rgba(250, 204, 21, 0.9));
+            z-index: 4;
+            pointer-events: none;
+        }
+        #fw-result-banner {
+            min-height: 44px;
+            width: 100%;
+            max-width: 360px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1.5px solid rgba(250, 204, 21, 0.45);
+            border-radius: 12px;
+            padding: 8px 14px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 800;
+            color: #fde047;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+        .fw-legend-col {
+            flex: 1 1 260px;
+            min-width: 240px;
+            max-width: 380px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1.5px solid rgba(192, 132, 252, 0.35);
+            border-radius: 14px;
+            padding: 10px 12px;
+        }
+        .fw-legend-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 5px;
+            margin-top: 8px;
+        }
+        .fw-legend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: rgba(30, 41, 59, 0.78);
+            border-right: 4px solid #facc15;
+            font-size: 12.5px;
+            font-weight: bold;
+            color: #f1f5f9;
+        }
+        .fw-legend-item.fw-winner {
+            background: rgba(250, 204, 21, 0.24);
+            border-color: #fde047;
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+            color: #ffffff;
+        }
+        #open-fortune-wheel-btn {
+            border-radius: 16px !important;
+            background: linear-gradient(135deg, #eab308 0%, #f59e0b 45%, #ec4899 100%) !important;
+            border: 2px solid #fef08a !important;
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 255, 255, 0.48),
+                inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(234, 179, 8, 0.55),
+                0 6px 16px rgba(0, 0, 0, 0.4) !important;
+        }
     </style>
 </head>
 <body>
@@ -2856,6 +3003,9 @@
                 </button>
                 <button id="open-perm-shop-btn" class="btn" style="padding: 13px 22px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #f59e0b, #ea580c); border: 2px solid #fde047; box-shadow: 0 0 20px rgba(245, 158, 11, 0.55); cursor: pointer;">
                     🏪 חנות שדרוגים קבועים (💰 <span id="start-perm-coins-btn">0</span>)
+                </button>
+                <button id="open-fortune-wheel-btn" class="btn" style="padding: 13px 20px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #eab308, #ec4899); border: 2px solid #fef08a; cursor: pointer;">
+                    🎰 גלגל המזל (1,000 💰)
                 </button>
                 <button id="open-test-modal-btn" class="btn" style="padding: 13px 20px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); cursor: pointer;">
                     🧪 בדיקת משחק
@@ -3649,6 +3799,9 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span class="ps-balance-pill">💰 כסף נצחי: <span id="ps-coins-display">0</span></span>
+                    <button id="ps-open-fortune-wheel-btn" class="btn" style="padding: 8px 16px; font-size: 13.5px; font-weight: bold; background: linear-gradient(135deg, #eab308, #ec4899); border: 1.5px solid #fef08a; cursor: pointer;">
+                        🎰 גלגל המזל (1,000 💰)
+                    </button>
                     <button id="close-perm-shop-btn" class="btn" style="padding: 8px 18px; font-size: 14px; font-weight: bold; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1.5px solid #f87171; cursor: pointer;">
                         ✖️ סגור
                     </button>
@@ -3671,6 +3824,40 @@
             </div>
             <div class="ps-body">
                 <div id="ps-grid" class="ps-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- גלגל המזל (1,000 💰 כסף נצחי לסיבוב — 8 שדרוגים התחלתיים לתמיד!) -->
+    <div id="fortune-wheel-modal" class="hidden">
+        <div class="fw-panel">
+            <div class="fw-header">
+                <div>
+                    <h2 class="ps-title" style="margin:0;">🎰 גלגל המזל הנצחי!</h2>
+                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰 כסף נצחי</b> — זכייה מובטחת בשדרוג התחלתי לתמיד (כולל בוס מכני ומזל!)</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span class="ps-balance-pill">💰 כסף נצחי: <span id="fw-coins-display">0</span></span>
+                    <button id="close-fortune-wheel-btn" class="btn" style="padding: 7px 16px; font-size: 14px; font-weight: bold; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1.5px solid #f87171; cursor: pointer;">
+                        ✖️ סגור
+                    </button>
+                </div>
+            </div>
+            <div class="fw-body">
+                <div class="fw-wheel-col">
+                    <div class="fw-canvas-wrap">
+                        <div class="fw-pointer"></div>
+                        <canvas id="fortune-wheel-canvas" width="380" height="380"></canvas>
+                    </div>
+                    <button id="fw-spin-btn" class="btn" style="padding: 13px 32px; font-size: 18px; font-weight: 900; background: linear-gradient(135deg, #22c55e, #16a34a); border: 2px solid #86efac; cursor: pointer;">
+                        🎰 סובב את הגלגל! (1,000 💰)
+                    </button>
+                    <div id="fw-result-banner">✨ לחץ על "סובב את הגלגל" כדי לנסות את המזל שלך!</div>
+                </div>
+                <div class="fw-legend-col">
+                    <div style="font-size: 14px; font-weight: 800; color: #fde047; text-align: center;">🎁 כל 8 הפרסים בגלגל המזל:</div>
+                    <div id="fw-legend-list" class="fw-legend-grid"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -20521,10 +20708,13 @@ function addPermanentCoins(amount) {
 
 function updatePermanentCoinsUI() {
     const formatted = Math.max(0, Math.floor(permanentCoins || 0)).toLocaleString('he-IL');
-    const ids = ['start-perm-coins-top', 'start-perm-coins-btn', 'hud-perm-coins-display', 'mg-perm-coins-display', 'ps-coins-display'];
+    const ids = ['start-perm-coins-top', 'start-perm-coins-btn', 'hud-perm-coins-display', 'mg-perm-coins-display', 'ps-coins-display', 'fw-coins-display'];
     for (const elId of ids) {
         const el = document.getElementById(elId);
         if (el) el.innerText = formatted;
+    }
+    if (typeof updateFortuneWheelSpinButtonUI === 'function') {
+        updateFortuneWheelSpinButtonUI();
     }
     const toggleEl = document.getElementById('ps-apply-in-duel-toggle');
     if (toggleEl) toggleEl.checked = !!permShopApplyInDuel;
@@ -23703,7 +23893,308 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         closePermShop();
     }
+    if (e.key === 'Escape' && fortuneWheelModal && !fortuneWheelModal.classList.contains('hidden')) {
+        e.preventDefault();
+        closeFortuneWheel();
+    }
 });
+
+/* =============================================================
+   FORTUNE WHEEL CONTROLLER (🎰 גלגל המזל — 1,000 💰, 8 שדרוגים התחלתיים)
+============================================================= */
+var FORTUNE_WHEEL_COST = 1000;
+var FORTUNE_WHEEL_PRIZES = [
+    { id: 'upg_damage',      type: 'upgrade', upgradeId: 'damage',          icon: '🗡️', label: 'חיצים חדים',   fullName: 'חיצים חדים התחלתיים',  color: '#ec4899' },
+    { id: 'upg_movespeed',   type: 'upgrade', upgradeId: 'movespeed',       icon: '👟', label: 'מגפי קלות',    fullName: 'מגפי קלות התחלתיות',   color: '#0284c7' },
+    { id: 'upg_explosive',   type: 'upgrade', upgradeId: 'explosive_touch', icon: '💣', label: 'פיצוץ מגע',    fullName: 'פיצוץ מגע התחלתי',     color: '#ea580c' },
+    { id: 'upg_mech_boss',   type: 'upgrade', upgradeId: 'mechanical_boss', icon: '🤖', label: 'בוס מכני',     fullName: 'בוס מכני התחלתי',      color: '#6366f1' },
+    { id: 'upg_luck',        type: 'upgrade', upgradeId: 'luck',            icon: '🍀', label: 'מזל התחלתי',   fullName: 'מזל התחלתי',           color: '#10b981' },
+    { id: 'upg_helper',      type: 'upgrade', upgradeId: 'helper_monster',  icon: '👺', label: 'מפלצת לעזרה',  fullName: 'מפלצת לעזרה התחלתית',  color: '#dc2626' },
+    { id: 'upg_speed',       type: 'upgrade', upgradeId: 'speed',           icon: '⚡', label: 'קשת מהירה',    fullName: 'קשת מהירה התחלתית',    color: '#d97706' },
+    { id: 'upg_ammo',        type: 'upgrade', upgradeId: 'ammo',            icon: '📦', label: 'מלאי חצים',    fullName: 'מלאי חצים התחלתי',     color: '#0891b2' }
+];
+
+var fortuneWheelModal = document.getElementById('fortune-wheel-modal');
+var fortuneWheelCanvas = document.getElementById('fortune-wheel-canvas');
+var fortuneWheelAngle = 0;
+var isFortuneWheelSpinning = false;
+var fortuneWheelRafId = null;
+var fortuneWheelLastWinnerIdx = -1;
+
+function renderFortuneWheelLegend(highlightIdx = -1) {
+    const listEl = document.getElementById('fw-legend-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    FORTUNE_WHEEL_PRIZES.forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.className = `fw-legend-item${idx === highlightIdx ? ' fw-winner' : ''}`;
+        row.style.borderRightColor = p.color;
+        let extraInfo = '';
+        if (p.type === 'upgrade') {
+            const curLvl = getPermUpgradeLevel(p.upgradeId);
+            const shopItem = PERM_SHOP_CATALOG.find(i => i.id === p.upgradeId);
+            const worth = shopItem ? shopItem.baseCost : 0;
+            extraInfo = `<span style="font-size:11px;color:#94a3b8;">רמה ${curLvl} (שווי ${worth.toLocaleString('he-IL')} 💰)</span>`;
+        } else {
+            extraInfo = `<span style="font-size:11px;color:#fde047;">+${p.amount} 💰</span>`;
+        }
+        row.innerHTML = `<span>${p.icon} ${p.fullName}</span>${extraInfo}`;
+        listEl.appendChild(row);
+    });
+}
+
+function drawFortuneWheel(angle = fortuneWheelAngle, bulbPhase = 0) {
+    if (!fortuneWheelCanvas) return;
+    const wCtx = fortuneWheelCanvas.getContext('2d');
+    if (!wCtx) return;
+    const W = fortuneWheelCanvas.width;
+    const H = fortuneWheelCanvas.height;
+    const cx = W / 2;
+    const cy = H / 2;
+    const outerR = Math.min(cx, cy) - 10;
+    const wheelR = outerR - 12;
+    const N = FORTUNE_WHEEL_PRIZES.length;
+    const sliceAngle = (Math.PI * 2) / N;
+
+    wCtx.clearRect(0, 0, W, H);
+
+    // Outer golden casino bezel
+    wCtx.save();
+    wCtx.beginPath();
+    wCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
+    wCtx.fillStyle = '#1e1b4b';
+    wCtx.fill();
+    wCtx.lineWidth = 6;
+    wCtx.strokeStyle = '#facc15';
+    wCtx.stroke();
+    wCtx.restore();
+
+    // 8 colorful wheel slices
+    for (let i = 0; i < N; i++) {
+        const p = FORTUNE_WHEEL_PRIZES[i];
+        const a0 = angle + i * sliceAngle;
+        const a1 = a0 + sliceAngle;
+        const aMid = a0 + sliceAngle / 2;
+
+        wCtx.save();
+        wCtx.beginPath();
+        wCtx.moveTo(cx, cy);
+        wCtx.arc(cx, cy, wheelR, a0, a1);
+        wCtx.closePath();
+        wCtx.fillStyle = p.color;
+        wCtx.fill();
+        wCtx.lineWidth = 2;
+        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        wCtx.stroke();
+
+        // Radial label + icon inside slice
+        wCtx.translate(cx, cy);
+        wCtx.rotate(aMid);
+        wCtx.textAlign = 'right';
+        wCtx.textBaseline = 'middle';
+        wCtx.fillStyle = '#ffffff';
+        wCtx.shadowColor = 'rgba(0,0,0,0.85)';
+        wCtx.shadowBlur = 4;
+        wCtx.font = 'bold 13px "Segoe UI", Arial, sans-serif';
+        wCtx.fillText(`${p.label} ${p.icon}`, wheelR - 12, 0);
+        wCtx.restore();
+    }
+
+    // Twinkling golden LED bulbs around rim
+    const bulbCount = 22;
+    for (let b = 0; b < bulbCount; b++) {
+        const ba = (b / bulbCount) * Math.PI * 2;
+        const bx = cx + Math.cos(ba) * (outerR - 6);
+        const by = cy + Math.sin(ba) * (outerR - 6);
+        const lit = ((b + bulbPhase) % 2) === 0;
+        wCtx.beginPath();
+        wCtx.arc(bx, by, 3.6, 0, Math.PI * 2);
+        wCtx.fillStyle = lit ? '#fef08a' : '#78350f';
+        wCtx.fill();
+    }
+
+    // Center hub emblem
+    wCtx.save();
+    wCtx.beginPath();
+    wCtx.arc(cx, cy, 28, 0, Math.PI * 2);
+    wCtx.fillStyle = '#0f172a';
+    wCtx.fill();
+    wCtx.lineWidth = 4;
+    wCtx.strokeStyle = '#facc15';
+    wCtx.stroke();
+    wCtx.textAlign = 'center';
+    wCtx.textBaseline = 'middle';
+    wCtx.font = '22px "Segoe UI Emoji", Arial, sans-serif';
+    wCtx.fillText('🎰', cx, cy + 1);
+    wCtx.restore();
+}
+
+function updateFortuneWheelSpinButtonUI() {
+    const spinBtn = document.getElementById('fw-spin-btn');
+    if (!spinBtn) return;
+    const cost = (typeof FORTUNE_WHEEL_COST === 'number') ? FORTUNE_WHEEL_COST : 1000;
+    if (isFortuneWheelSpinning) {
+        spinBtn.disabled = true;
+        spinBtn.textContent = '🌀 הגלגל מסתובב...';
+        spinBtn.style.opacity = '0.7';
+    } else if (permanentCoins < cost) {
+        spinBtn.disabled = true;
+        spinBtn.textContent = `🔒 צריך 1,000 💰 (חסרים ${(cost - Math.floor(permanentCoins)).toLocaleString('he-IL')} 💰)`;
+        spinBtn.style.opacity = '0.6';
+    } else {
+        spinBtn.disabled = false;
+        spinBtn.textContent = '🎰 סובב את הגלגל! (1,000 💰)';
+        spinBtn.style.opacity = '1';
+    }
+}
+
+function awardFortuneWheelPrize(prizeIdx) {
+    const prize = FORTUNE_WHEEL_PRIZES[prizeIdx];
+    if (!prize) return null;
+    fortuneWheelLastWinnerIdx = prizeIdx;
+
+    let resultMsg = '';
+    if (prize.type === 'coins') {
+        permanentCoins = Math.max(0, Math.floor(permanentCoins) + prize.amount);
+        savePermanentShopData();
+        updatePermanentCoinsUI();
+        resultMsg = `🎉 זכית ב-${prize.icon} ${prize.amount} כסף נצחי!`;
+    } else if (prize.type === 'upgrade') {
+        const nextLvl = getPermUpgradeLevel(prize.upgradeId) + 1;
+        permanentUpgrades[prize.upgradeId] = nextLvl;
+        savePermanentShopData();
+        updatePermanentCoinsUI();
+        if (typeof renderPermShopGrid === 'function') renderPermShopGrid();
+        resultMsg = `🎉 זכית ב-${prize.icon} ${prize.fullName}! (עכשיו רמה ${nextLvl} לתמיד!)`;
+    }
+
+    const bannerEl = document.getElementById('fw-result-banner');
+    if (bannerEl) {
+        bannerEl.textContent = resultMsg;
+        bannerEl.style.borderColor = '#4ade80';
+        bannerEl.style.color = '#86efac';
+    }
+    renderFortuneWheelLegend(prizeIdx);
+    updateFortuneWheelSpinButtonUI();
+    if (typeof sfx !== 'undefined' && sfx && typeof sfx.playLevelUp === 'function') {
+        sfx.playLevelUp();
+    }
+    return prize;
+}
+
+function spinFortuneWheel(forcedIndex = null, instant = false) {
+    if (isFortuneWheelSpinning) return null;
+    if (permanentCoins < FORTUNE_WHEEL_COST) {
+        updateFortuneWheelSpinButtonUI();
+        return null;
+    }
+
+    // ניכוי מיידי של 1,000 💰 כסף נצחי
+    permanentCoins = Math.max(0, Math.floor(permanentCoins) - FORTUNE_WHEEL_COST);
+    savePermanentShopData();
+    updatePermanentCoinsUI();
+
+    const N = FORTUNE_WHEEL_PRIZES.length;
+    const sliceAngle = (Math.PI * 2) / N;
+    const TWO_PI = Math.PI * 2;
+    const winIdx = (typeof forcedIndex === 'number' && forcedIndex >= 0 && forcedIndex < N)
+        ? forcedIndex
+        : Math.floor(Math.random() * N);
+
+    // חישוב זווית סופית כך שמרכז הפלח המנצח ייעצר בדיוק מתחת לחץ העליון (-PI/2)
+    const targetMod = -Math.PI / 2 - (winIdx + 0.5) * sliceAngle;
+    const normStart = ((fortuneWheelAngle % TWO_PI) + TWO_PI) % TWO_PI;
+    const normTarget = ((targetMod % TWO_PI) + TWO_PI) % TWO_PI;
+    const deltaForward = ((normTarget - normStart) % TWO_PI + TWO_PI) % TWO_PI;
+    const extraTurns = (5 + Math.floor(Math.random() * 3)) * TWO_PI;
+    const jitter = instant ? 0 : (Math.random() - 0.5) * sliceAngle * 0.52;
+    const startAngle = fortuneWheelAngle;
+    const finalAngle = startAngle + extraTurns + deltaForward + jitter;
+
+    if (instant || typeof requestAnimationFrame !== 'function') {
+        fortuneWheelAngle = finalAngle;
+        drawFortuneWheel(fortuneWheelAngle, 0);
+        return awardFortuneWheelPrize(winIdx);
+    }
+
+    isFortuneWheelSpinning = true;
+    updateFortuneWheelSpinButtonUI();
+    renderFortuneWheelLegend(-1);
+    const bannerEl = document.getElementById('fw-result-banner');
+    if (bannerEl) {
+        bannerEl.textContent = '🌀 הגלגל מסתובב... בהצלחה!';
+        bannerEl.style.borderColor = 'rgba(250, 204, 21, 0.55)';
+        bannerEl.style.color = '#fde047';
+    }
+
+    const durationMs = 3600;
+    const startTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    let lastSliceTick = Math.floor(startAngle / sliceAngle);
+
+    function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        const ease = 1 - Math.pow(1 - t, 4);
+        fortuneWheelAngle = startAngle + (finalAngle - startAngle) * ease;
+        const curSliceTick = Math.floor(fortuneWheelAngle / sliceAngle);
+        if (curSliceTick !== lastSliceTick) {
+            lastSliceTick = curSliceTick;
+            if (typeof sfx !== 'undefined' && sfx && typeof sfx.playHit === 'function') {
+                sfx.playHit();
+            }
+        }
+        drawFortuneWheel(fortuneWheelAngle, Math.floor(elapsed / 120));
+        if (t < 1) {
+            fortuneWheelRafId = requestAnimationFrame(step);
+        } else {
+            fortuneWheelRafId = null;
+            isFortuneWheelSpinning = false;
+            drawFortuneWheel(fortuneWheelAngle, 0);
+            awardFortuneWheelPrize(winIdx);
+        }
+    }
+    fortuneWheelRafId = requestAnimationFrame(step);
+    return FORTUNE_WHEEL_PRIZES[winIdx];
+}
+
+function openFortuneWheel() {
+    if (!fortuneWheelModal) return;
+    if (permShopModal && !permShopModal.classList.contains('hidden')) {
+        permShopModal.classList.add('hidden');
+    }
+    updatePermanentCoinsUI();
+    renderFortuneWheelLegend(fortuneWheelLastWinnerIdx);
+    drawFortuneWheel(fortuneWheelAngle, 0);
+    updateFortuneWheelSpinButtonUI();
+    fortuneWheelModal.classList.remove('hidden');
+}
+
+function closeFortuneWheel() {
+    if (isFortuneWheelSpinning) return; // לא סוגרים באמצע סיבוב כדי לא לאבד את ההגרלה
+    if (fortuneWheelModal) fortuneWheelModal.classList.add('hidden');
+}
+
+const openFortuneWheelBtn = document.getElementById('open-fortune-wheel-btn');
+if (openFortuneWheelBtn) {
+    bindReliableClick(openFortuneWheelBtn, () => { sfx.init(); openFortuneWheel(); });
+}
+const psOpenFortuneWheelBtn = document.getElementById('ps-open-fortune-wheel-btn');
+if (psOpenFortuneWheelBtn) {
+    bindReliableClick(psOpenFortuneWheelBtn, () => { sfx.init(); openFortuneWheel(); });
+}
+const closeFortuneWheelBtn = document.getElementById('close-fortune-wheel-btn');
+if (closeFortuneWheelBtn) {
+    bindReliableClick(closeFortuneWheelBtn, () => closeFortuneWheel());
+}
+const fwSpinBtn = document.getElementById('fw-spin-btn');
+if (fwSpinBtn) {
+    bindReliableClick(fwSpinBtn, () => { sfx.init(); spinFortuneWheel(); });
+}
+if (fortuneWheelModal) {
+    fortuneWheelModal.addEventListener('click', (e) => {
+        if (e.target === fortuneWheelModal) closeFortuneWheel();
+    });
+}
 
 // אתחול רשימות השלבים בתיבות הבחירה והגדרות ברירת מחדל
 populateWaveDropdowns();
