@@ -3839,13 +3839,13 @@
         </div>
     </div>
 
-    <!-- גלגל המזל (1,000 💰 כסף נצחי לסיבוב — 10 פרסים: 5 רגילים, 4 נדירים + ג׳קפוט נדיר מאוד 3,000 💰!) -->
+    <!-- גלגל המזל (1,000 💰 כסף נצחי לסיבוב — 11 פרסים: 5 רגילים, 5 נדירים + ג׳קפוט נדיר מאוד 3,000 💰!) -->
     <div id="fortune-wheel-modal" class="hidden">
         <div class="fw-panel">
             <div class="fw-header">
                 <div>
                     <h2 class="ps-title" style="margin:0;">🎰 גלגל המזל הנצחי!</h2>
-                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰 כסף נצחי</b> — 9 שדרוגים התחלתיים (4 מהם <b style="color:#fde047;">⭐ נדירים</b>) + <b style="color:#e879f9;">💎 3,000 💰 נדיר מאוד!</b></div>
+                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰 כסף נצחי</b> — 10 שדרוגים התחלתיים (5 מהם <b style="color:#fde047;">⭐ נדירים</b>) + <b style="color:#e879f9;">💎 3,000 💰 נדיר מאוד!</b></div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span class="ps-balance-pill">💰 כסף נצחי: <span id="fw-coins-display">0</span></span>
@@ -3874,7 +3874,7 @@
                     </div>
                 </div>
                 <div class="fw-legend-col">
-                    <div style="font-size: 14px; font-weight: 800; color: #fde047; text-align: center;">🎁 כל 10 הפרסים בגלגל המזל:</div>
+                    <div style="font-size: 14px; font-weight: 800; color: #fde047; text-align: center;">🎁 כל 11 הפרסים בגלגל המזל:</div>
                     <div id="fw-legend-list" class="fw-legend-grid"></div>
                 </div>
             </div>
@@ -23919,7 +23919,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 /* =============================================================
-   FORTUNE WHEEL CONTROLLER (🎰 גלגל המזל — 1,000 💰, 10 פרסים: 5 רגילים, 4 נדירים, 1 נדיר מאוד!)
+   FORTUNE WHEEL CONTROLLER (🎰 גלגל המזל — 1,000 💰, 11 פרסים: 5 רגילים, 5 נדירים, 1 נדיר מאוד!)
 ============================================================= */
 var FORTUNE_WHEEL_COST = 1000;
 var FORTUNE_WHEEL_PRIZES = [
@@ -23927,11 +23927,12 @@ var FORTUNE_WHEEL_PRIZES = [
     { id: 'upg_movespeed',   type: 'upgrade', upgradeId: 'movespeed',       icon: '👟', label: 'מגפי קלות',         fullName: 'מגפי קלות התחלתיות',            color: '#0284c7', weight: 1,    rarity: 'common' },
     { id: 'upg_pierce',      type: 'upgrade', upgradeId: 'pierce',          icon: '🎯', label: 'חץ חודר ⭐',        fullName: 'חץ חודר התחלתי (נדיר)',         color: '#0ea5e9', weight: 0.5,  rarity: 'rare' },
     { id: 'upg_explosive',   type: 'upgrade', upgradeId: 'explosive_touch', icon: '💣', label: 'פיצוץ מגע',         fullName: 'פיצוץ מגע התחלתי',              color: '#ea580c', weight: 1,    rarity: 'common' },
-    { id: 'coins_3000_rare', type: 'coins',   amount: 3000,                 icon: '💎', label: '3,000 💰 נדיר מאוד', fullName: '3,000 כסף נצחי (נדיר מאוד!)',  color: '#9333ea', weight: 0.22, rarity: 'very_rare', rare: true },
+    { id: 'coins_3000_rare', type: 'coins',   amount: 3000,                 icon: '💎', label: '3,000 💰 נדיר מאוד', fullName: '3,000 כסף נצחי (נדיר מאוד!)',  color: '#9333ea', weight: 0.24, rarity: 'very_rare', rare: true },
     { id: 'upg_mech_boss',   type: 'upgrade', upgradeId: 'mechanical_boss', icon: '🤖', label: 'בוס מכני ⭐',       fullName: 'בוס מכני התחלתי (נדיר)',        color: '#4f46e5', weight: 0.5,  rarity: 'rare' },
     { id: 'upg_helper',      type: 'upgrade', upgradeId: 'helper_monster',  icon: '👺', label: 'מפלצת לעזרה',       fullName: 'מפלצת לעזרה התחלתית',           color: '#dc2626', weight: 1,    rarity: 'common' },
-    { id: 'upg_luck',        type: 'upgrade', upgradeId: 'luck',            icon: '🍀', label: 'מזל התחלתי ⭐',     fullName: 'מזל התחלתי (נדיר)',             color: '#10b981', weight: 0.5,  rarity: 'rare' },
+    { id: 'upg_multishot',   type: 'upgrade', upgradeId: 'multishot',       icon: '🏹', label: 'הרחבת חצים ⭐',     fullName: 'הרחבת חצים התחלתית (נדיר)',    color: '#7c3aed', weight: 0.5,  rarity: 'rare' },
     { id: 'upg_speed',       type: 'upgrade', upgradeId: 'speed',           icon: '⚡', label: 'קשת מהירה',         fullName: 'קשת מהירה התחלתית',             color: '#d97706', weight: 1,    rarity: 'common' },
+    { id: 'upg_luck',        type: 'upgrade', upgradeId: 'luck',            icon: '🍀', label: 'מזל התחלתי ⭐',     fullName: 'מזל התחלתי (נדיר)',             color: '#10b981', weight: 0.5,  rarity: 'rare' },
     { id: 'upg_ammo',        type: 'upgrade', upgradeId: 'ammo',            icon: '📦', label: 'מלאי חצים',         fullName: 'מלאי חצים התחלתי',              color: '#0891b2', weight: 1,    rarity: 'common' }
 ];
 
