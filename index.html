@@ -3101,12 +3101,12 @@
                     <div style="font-size: 38px; margin-bottom: 4px;">🌋</div>
                     <h3 style="color: #fb923c; font-size: 18px; margin-bottom: 4px;">מכשף לבה [1]</h3>
                     <div class="wizard-ability-box">
-                        <b style="color: #fdba74;">🌋 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
-                        <b>"התפרצות הר געש"</b> — יוצר הר געש ל-<b>11 שניות</b> שמתפרץ ומפזר <b>לבה ב-10 מקומות על הלוח</b> — כל מפלצת שנוגעת בלבה <b>מתה מיידית</b>!
+                        <b style="color: #fdba74;">🔥 יכולת חזקה [מקש W / PgUp / Z] (20 שניות):</b><br>
+                        <b>"עטיפת לבה"</b> — שביל/טבעת לבה שמקיפה אותך ו<b>זזה איתך למשך 7 שניות</b> — <b>חוסמת יריות ומפלצות</b> וכל מפלצת שנוגעת בה <b>מתה מיידית</b>!
                     </div>
                     <div class="wizard-ability-box">
-                        <b style="color: #fed7aa;">🔥 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
-                        <b>"עטיפת לבה"</b> — שביל/טבעת לבה שמקיפה אותך ו<b>זזה איתך למשך 7 שניות</b> — <b>חוסמת יריות ומפלצות</b> וכל מפלצת שנוגעת בה <b>מתה מיידית</b>!
+                        <b style="color: #fed7aa;">🌋 יכולת חלשה [מקש R / PgDn / X] (8 שניות):</b><br>
+                        <b>"התפרצות הר געש"</b> — יוצר הר געש ל-<b>11 שניות</b> שמתפרץ ומפזר <b>לבה ב-10 מקומות על הלוח</b> — כל מפלצת שנוגעת בלבה <b>מתה מיידית</b>!
                     </div>
                     <button class="btn-wizard-select btn-wizard-lava" id="btn-wizard-lava">החלף למכשף לבה 🌋 [מקש 1]</button>
                 </div>
@@ -17975,7 +17975,7 @@ const ALL_WIZARD_CLASSES_META = [
     { id: 'water',       icon: '💧', name: 'מכשף מים',      strong: 'צונאמי 🌊',       weak: '4 זרמי מים 💧',    color: '#0ea5e9' },
     { id: 'wind',        icon: '🌪️', name: 'מכשף רוח',      strong: 'טורנדו ענק 🌪️',   weak: 'זינוק רוח 💨',     color: '#2dd4bf' },
     { id: 'earth',       icon: '🪨', name: 'מכשף אדמה',     strong: 'רעידת אדמה 🌋',   weak: '3 חומות סלע 🪨',   color: '#f59e0b' },
-    { id: 'lava',        icon: '🌋', name: 'מכשף לבה',      strong: 'הר געש 🌋',       weak: 'עטיפת לבה 🔥',     color: '#f97316' },
+    { id: 'lava',        icon: '🌋', name: 'מכשף לבה',      strong: 'עטיפת לבה 🔥',     weak: 'הר געש 🌋',       color: '#f97316' },
     { id: 'vampire',     icon: '🧛', name: 'מכשף ערפד',     strong: '15 עטלפים 🦇',    weak: 'שאיבת נשמה 👻',    color: '#fb7185' },
     { id: 'poison',      icon: '☠️', name: 'מכשף רעל',      strong: '8 עכבישים 🕷️',    weak: 'רשת קורים 🕸️',     color: '#10b981' },
     { id: 'tech',        icon: '🤖', name: 'מכשף טכנולוגיה', strong: 'תותח לייזר 🤖',   weak: 'פצצת EMP ⚡',      color: '#22d3ee' },
@@ -18177,21 +18177,13 @@ function executeSingleStrongAbility(cls) {
             particles.push(new Particle(player.x, player.y, '#bef264', 3.5, 2.5, 22));
         }
     } else if (wizardClass === 'lava') {
-        sfx.playExplosion();
-        screenShake = 14;
-        const vx = Math.max(80, Math.min(canvas.width - 80, player.x + Math.cos(player.angle || 0) * 65));
-        const vy = Math.max(80, Math.min(canvas.height - 80, player.y + Math.sin(player.angle || 0) * 65));
-        const volcano = new LavaVolcano(vx, vy);
-        lavaVolcanoes.push(volcano);
-        // התפרצות לבה ל-10 מקומות על הלוח ל-11 שניות — כל מפלצת שנוגעת מתה!
-        for (let i = 0; i < 10; i++) {
-            const a = (i * Math.PI * 2) / 10 + (Math.random() - 0.5) * 0.35;
-            const dist = 85 + Math.random() * 200;
-            const px = Math.max(40, Math.min(canvas.width - 40, vx + Math.cos(a) * dist));
-            const py = Math.max(40, Math.min(canvas.height - 40, vy + Math.sin(a) * dist));
-            lavaPools.push(new LavaPool(px, py, vx, vy));
+        // יכולת חזקה: עטיפת לבה שזזה עם השחקן ל-7 שניות — חוסמת יריות וכל מפלצת שנוגעת בה מתה מיידית!
+        sfx.playFlame();
+        lavaWrapTimer = 420; // 7 שניות = 420 פריימים
+        addFloatingText(player.x, player.y - 35, "עטיפת לבה ל-7 שניות! 🔥🌋", "#f97316");
+        for (let p = 0; p < 18; p++) {
+            particles.push(new Particle(player.x, player.y, '#f97316', 3.4, 2.0, 18));
         }
-        addFloatingText(player.x, player.y - 35, "התפרצות הר געש! 10 מקומות לבה ל-11 שניות! 🌋🔥", "#f97316");
     } else if (wizardClass === 'vampire') {
         sfx.playNature();
         for (let i = 0; i < 15; i++) {
@@ -18442,13 +18434,21 @@ function executeSingleWeakAbility(cls, forcedAlchemyEffect = null) {
             }
         }
     } else if (wizardClass === 'lava') {
-        // עטיפת לבה שזזה עם השחקן ל-7 שניות — כל מפלצת שנוגעת בה מתה מיידית!
-        sfx.playFlame();
-        lavaWrapTimer = 420; // 7 שניות = 420 פריימים
-        addFloatingText(player.x, player.y - 30, "עטיפת לבה ל-7 שניות! 🔥🌋", "#f97316");
-        for (let p = 0; p < 18; p++) {
-            particles.push(new Particle(player.x, player.y, '#f97316', 3.4, 2.0, 18));
+        // יכולת חלשה: התפרצות הר געש ל-11 שניות + 10 מקומות לבה על הלוח — כל מפלצת שנוגעת מתה!
+        sfx.playExplosion();
+        screenShake = 14;
+        const vx = Math.max(80, Math.min(canvas.width - 80, player.x + Math.cos(player.angle || 0) * 65));
+        const vy = Math.max(80, Math.min(canvas.height - 80, player.y + Math.sin(player.angle || 0) * 65));
+        const volcano = new LavaVolcano(vx, vy);
+        lavaVolcanoes.push(volcano);
+        for (let i = 0; i < 10; i++) {
+            const a = (i * Math.PI * 2) / 10 + (Math.random() - 0.5) * 0.35;
+            const dist = 85 + Math.random() * 200;
+            const px = Math.max(40, Math.min(canvas.width - 40, vx + Math.cos(a) * dist));
+            const py = Math.max(40, Math.min(canvas.height - 40, vy + Math.sin(a) * dist));
+            lavaPools.push(new LavaPool(px, py, vx, vy));
         }
+        addFloatingText(player.x, player.y - 30, "התפרצות הר געש! 10 מקומות לבה ל-11 שניות! 🌋🔥", "#f97316");
     } else if (wizardClass === 'vampire') {
         // שאיבת נשמה: גונב 40 חיים מהמפלצת הקרובה ביותר ומרפא אותך ב-+40 חיים!
         let target = null;
@@ -18623,10 +18623,10 @@ function updateAbilitiesHUD(force = false) {
         weakNameEl.innerText = `שיקוי אקראי ${weakKey}`;
         weakIconEl.innerText = '🧪';
     } else if (wizardClass === 'lava') {
-        strongNameEl.innerText = `הר געש ${strongKey}`;
-        strongIconEl.innerText = '🌋';
-        weakNameEl.innerText = `עטיפת לבה ${weakKey}`;
-        weakIconEl.innerText = '🔥';
+        strongNameEl.innerText = `עטיפת לבה ${strongKey}`;
+        strongIconEl.innerText = '🔥';
+        weakNameEl.innerText = `הר געש ${weakKey}`;
+        weakIconEl.innerText = '🌋';
     } else if (wizardClass === 'vampire') {
         strongNameEl.innerText = `סערת עטלפים ${strongKey}`;
         strongIconEl.innerText = '🦇';
