@@ -2950,6 +2950,110 @@
             background: rgba(15, 23, 42, 0.55) !important;
             border-color: rgba(100, 116, 139, 0.4) !important;
         }
+        /* =========================================================
+           KING'S QUESTS MODAL (👑 משימות מהמלך)
+        ========================================================= */
+        #king-quests-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.88);
+            backdrop-filter: blur(8px);
+            z-index: 125;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #king-quests-modal.hidden {
+            display: none !important;
+        }
+        .kq-panel {
+            width: 100%;
+            max-width: 640px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: linear-gradient(155deg, #1e1b4b 0%, #312e81 48%, #0f172a 100%);
+            border: 2.5px solid #facc15;
+            border-radius: 22px;
+            box-shadow: 0 0 46px rgba(250, 204, 21, 0.35), 0 18px 40px rgba(0, 0, 0, 0.65);
+            padding: 18px 20px;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .kq-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 1.5px solid rgba(250, 204, 21, 0.3);
+            padding-bottom: 12px;
+        }
+        .kq-card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid rgba(250, 204, 21, 0.5);
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: inset 0 0 24px rgba(124, 58, 237, 0.22);
+        }
+        .kq-card.kq-completed {
+            border-color: #4ade80;
+            box-shadow: 0 0 26px rgba(74, 222, 128, 0.38), inset 0 0 24px rgba(34, 197, 94, 0.2);
+        }
+        .kq-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .kq-diff-badge {
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 900;
+            border: 1.5px solid rgba(255,255,255,0.35);
+        }
+        .kq-progress-wrap {
+            width: 100%;
+            height: 22px;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1.5px solid rgba(148, 163, 184, 0.45);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+        .kq-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #fde047);
+            transition: width 0.3s ease;
+        }
+        .kq-card.kq-completed .kq-progress-fill {
+            background: linear-gradient(90deg, #16a34a, #4ade80);
+        }
+        .kq-progress-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+        }
+        .kq-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
         .fw-legend-col {
             flex: 1 1 260px;
             min-width: 240px;
@@ -3059,6 +3163,9 @@
                 </button>
                 <button id="open-fortune-wheel-btn" class="btn" style="padding: 13px 20px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #eab308, #ec4899); border: 2px solid #fef08a; cursor: pointer;">
                     🎰 גלגל המזל (1,000 💰)
+                </button>
+                <button id="open-king-quests-btn" class="btn" style="padding: 13px 20px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #7c3aed, #d97706); border: 2px solid #fde047; box-shadow: 0 0 20px rgba(250, 204, 21, 0.5); cursor: pointer;">
+                    👑 משימות מהמלך <span id="king-quest-btn-badge" style="display: none; margin-right: 6px; background: #22c55e; color: #052e16; padding: 1px 7px; border-radius: 10px; font-size: 12px; font-weight: 900;">🎁 מוכן!</span>
                 </button>
                 <button id="open-test-modal-btn" class="btn" style="padding: 13px 20px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; box-shadow: 0 0 18px rgba(168, 85, 247, 0.45); cursor: pointer;">
                     🧪 בדיקת משחק
@@ -3927,6 +4034,60 @@
                     <div id="fw-legend-title" style="font-size: 14px; font-weight: 800; color: #fde047; text-align: center;">🎁 פרסים בגלגל המזל:</div>
                     <div id="fw-legend-list" class="fw-legend-grid"></div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- חלון משימות מהמלך (👑 משימות אינסופיות עם פרסי כסף נצחי לפי קושי!) -->
+    <div id="king-quests-modal" class="hidden">
+        <div class="kq-panel">
+            <div class="kq-header">
+                <div>
+                    <h2 class="ps-title" style="margin:0;">👑 משימות מהמלך!</h2>
+                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">השלם את המשימה של המלך, קבל <b style="color:#fde047;">💰 כסף נצחי</b> לפי רמת הקושי וקבל מיד משימה חדשה!</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <span class="ps-balance-pill">💰 כסף נצחי: <span id="kq-coins-display">0</span></span>
+                    <span class="ps-balance-pill" style="border-color: #4ade80; color: #bbf7d0;">🏆 הושלמו: <span id="kq-completed-count">0</span></span>
+                    <button id="close-king-quests-btn" class="btn" style="padding: 7px 16px; font-size: 14px; font-weight: bold; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1.5px solid #f87171; cursor: pointer;">
+                        ✖️ סגור
+                    </button>
+                </div>
+            </div>
+            <div id="kq-active-card" class="kq-card">
+                <div class="kq-top-row">
+                    <span id="kq-number-label" style="font-size: 13px; font-weight: 900; color: #fde047;">👑 משימה #1 מהמלך</span>
+                    <span id="kq-diff-badge" class="kq-diff-badge">🟢 קלה</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div id="kq-icon" style="font-size: 44px; line-height: 1; flex-shrink: 0;">🌊</div>
+                    <div style="flex: 1;">
+                        <div id="kq-title" style="font-size: 19px; font-weight: 900; color: #ffffff;">טוען משימה מהמלך...</div>
+                        <div id="kq-desc" style="font-size: 13.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.45;"></div>
+                    </div>
+                </div>
+                <div class="kq-progress-wrap">
+                    <div id="kq-progress-fill" class="kq-progress-fill" style="width: 0%;"></div>
+                    <div id="kq-progress-text" class="kq-progress-text">0 / 1</div>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 12px; padding: 8px 14px;">
+                    <span style="font-size: 13.5px; font-weight: 800; color: #fef08a;">🤴 המלך מבטיח לך על המשימה:</span>
+                    <span id="kq-reward-display" style="font-size: 16px; font-weight: 900; color: #fde047;">+250 💰 כסף נצחי</span>
+                </div>
+                <div class="kq-actions">
+                    <button id="kq-claim-btn" class="btn hidden" style="flex: 1 1 220px; padding: 12px 20px; font-size: 16px; font-weight: 900; background: linear-gradient(135deg, #22c55e, #15803d); border: 2px solid #86efac; box-shadow: 0 0 22px rgba(34, 197, 94, 0.55); cursor: pointer;">
+                        🎁 אסוף פרס מהמלך וקבל משימה חדשה!
+                    </button>
+                    <button id="kq-go-btn" class="btn" style="flex: 1 1 180px; padding: 11px 18px; font-size: 15px; font-weight: 800; background: linear-gradient(135deg, #0284c7, #2563eb); border: 1.5px solid #7dd3fc; cursor: pointer;">
+                        ▶️ צא למשימה!
+                    </button>
+                    <button id="kq-reroll-btn" class="btn" style="padding: 11px 16px; font-size: 13.5px; font-weight: 800; background: rgba(51, 65, 85, 0.9); border: 1.5px solid #94a3b8; cursor: pointer;">
+                        🔄 משימה אחרת
+                    </button>
+                </div>
+            </div>
+            <div style="font-size: 12px; color: #94a3b8; text-align: center; line-height: 1.5;">
+                🏅 תגמול לפי קושי: <b style="color:#4ade80;">🟢 קלה (200–350 💰)</b> • <b style="color:#38bdf8;">🔵 בינונית (450–750 💰)</b> • <b style="color:#fb923c;">🟠 קשה (900–1,400 💰)</b> • <b style="color:#f87171;">🔴 אגדית (1,600–2,500 💰)</b>
             </div>
         </div>
     </div>
@@ -10330,6 +10491,9 @@ class Monster {
             scoreDisplay.innerText = '0 (בדיקה 🧪)';
         }
         waveKillsCurrent++;
+        if (!isTestMode && !isSingleMonsterDuel && typeof recordKingQuestProgress === 'function') {
+            recordKingQuestProgress('kill_monsters', { amount: 1 });
+        }
 
         // אפקט פיצוץ חלקיקים במות המפלצת
         for (let i = 0; i < 14; i++) {
@@ -16656,6 +16820,9 @@ function gainXP(amount) {
     while (upgrades.xp >= upgrades.xpToNext) {
         upgrades.xp -= upgrades.xpToNext;
         upgrades.level++;
+        if (!isTestMode && !isSingleMonsterDuel && typeof recordKingQuestProgress === 'function') {
+            recordKingQuestProgress('reach_level', { level: upgrades.level });
+        }
         // נוסחת XP מאוזנת: קשה יותר בדרגות 0-35, אך מאפשרת להגיע לדרגה 100 במשחק רגיל!
         upgrades.xpToNext = getXpToNextForLevel(upgrades.level);
         levelsGained++;
@@ -19326,6 +19493,9 @@ function triggerVictory() {
         if (typeof markDuelMonsterAsBeaten === 'function') {
             duelCoinReward = markDuelMonsterAsBeaten(singleDuelSpecies.id) || 0;
         }
+        if (typeof recordKingQuestProgress === 'function') {
+            recordKingQuestProgress('duel_monster', { speciesId: singleDuelSpecies.id });
+        }
         const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
         const pctLabel = Math.round(getDifficultyWaveCoinMultiplier(gameDifficulty) * 100) + '%';
         const actualDuelHp = Math.max(1, Math.round(singleDuelSpecies.hp * monsterHpMultiplierSetting * getDifficultyStrengthMultiplier()));
@@ -20873,6 +21043,9 @@ function loadPermanentShopData() {
         }
     } catch (e) {}
     updatePermanentCoinsUI();
+    if (typeof loadKingQuestState === 'function') {
+        loadKingQuestState();
+    }
 }
 
 function addPermanentCoins(amount) {
@@ -20885,7 +21058,7 @@ function addPermanentCoins(amount) {
 
 function updatePermanentCoinsUI() {
     const formatted = Math.max(0, Math.floor(permanentCoins || 0)).toLocaleString('he-IL');
-    const ids = ['start-perm-coins-top', 'start-perm-coins-btn', 'hud-perm-coins-display', 'mg-perm-coins-display', 'ps-coins-display', 'fw-coins-display'];
+    const ids = ['start-perm-coins-top', 'start-perm-coins-btn', 'hud-perm-coins-display', 'mg-perm-coins-display', 'ps-coins-display', 'fw-coins-display', 'kq-coins-display'];
     for (const elId of ids) {
         const el = document.getElementById(elId);
         if (el) el.innerText = formatted;
@@ -20984,6 +21157,9 @@ function buyPermanentUpgrade(itemId) {
     permanentUpgrades[item.id] = getPermUpgradeLevel(item.id) + 1;
     savePermanentShopData();
     updatePermanentCoinsUI();
+    if (typeof recordKingQuestProgress === 'function') {
+        recordKingQuestProgress('buy_perm_upgrade', { itemId: item.id });
+    }
     if (typeof sfx !== 'undefined' && sfx && typeof sfx.playLevelUp === 'function') {
         sfx.playLevelUp();
     }
@@ -21171,6 +21347,9 @@ function initBeatenWaves() {
 
 function markWaveAsBeaten(waveNum) {
     if (isTestMode || isSingleMonsterDuel) return; // מצב בדיקה לא שומר שלבים ולא נותן כסף נצחי!
+    if (typeof recordKingQuestProgress === 'function') {
+        recordKingQuestProgress('reach_wave', { wave: waveNum + 1 });
+    }
     const isFirstTimeWave = !beatenWaves.has(waveNum);
     if (isFirstTimeWave) {
         beatenWaves.add(waveNum);
@@ -24080,6 +24259,10 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         closeFortuneWheel();
     }
+    if (e.key === 'Escape' && kingQuestsModal && !kingQuestsModal.classList.contains('hidden')) {
+        e.preventDefault();
+        closeKingQuestsModal();
+    }
 });
 
 /* =============================================================
@@ -24320,6 +24503,9 @@ function completeFortuneWheelSpinProgress() {
     fortuneWheelSpins = Math.max(0, Math.floor(fortuneWheelSpins || 0)) + 1;
     savePermanentShopData();
     updatePermanentCoinsUI();
+    if (typeof recordKingQuestProgress === 'function') {
+        recordKingQuestProgress('spin_wheel', { amount: 1 });
+    }
     const newlyUnlocked = FORTUNE_WHEEL_PRIZES.find(p => p.unlockSpins === fortuneWheelSpins) || null;
     drawFortuneWheel(fortuneWheelAngle, 0);
     renderFortuneWheelLegend(fortuneWheelLastWinnerId);
@@ -24660,6 +24846,477 @@ if (fortuneWheelModal) {
         if (e.target === fortuneWheelModal) closeFortuneWheel();
     });
 }
+
+/* =============================================================
+   KING'S QUESTS CONTROLLER (👑 משימות מהמלך — משימות אינסופיות!)
+============================================================= */
+var KING_QUEST_DIFFICULTIES = {
+    easy:      { id: 'easy',      label: '🟢 קלה',     bg: 'rgba(34, 197, 94, 0.22)',  color: '#86efac', border: '#4ade80' },
+    medium:    { id: 'medium',    label: '🔵 בינונית', bg: 'rgba(56, 189, 248, 0.22)', color: '#7dd3fc', border: '#38bdf8' },
+    hard:      { id: 'hard',      label: '🟠 קשה',     bg: 'rgba(249, 115, 22, 0.24)', color: '#fdba74', border: '#fb923c' },
+    legendary: { id: 'legendary', label: '🔴 אגדית',   bg: 'rgba(239, 68, 68, 0.28)',  color: '#fca5a5', border: '#ef4444' }
+};
+
+var kingQuestsModal = document.getElementById('king-quests-modal');
+var kingQuestState = { currentQuest: null, completedCount: 0, nextNumber: 1 };
+
+function buildKingQuestObject(spec) {
+    return {
+        id: spec.id || (`kq_${Date.now()}_${Math.floor(Math.random() * 10000)}`),
+        number: spec.number || 1,
+        type: spec.type,
+        difficulty: spec.difficulty || 'easy',
+        icon: spec.icon || '👑',
+        title: spec.title || 'משימה מהמלך',
+        desc: spec.desc || '',
+        target: Math.max(1, spec.target || 1),
+        progress: 0,
+        reward: Math.max(100, Math.round(spec.reward || 250)),
+        completed: false,
+        speciesId: spec.speciesId || null,
+        itemId: spec.itemId || null
+    };
+}
+
+function generateNextKingQuest(excludeType = null, questNum = 1, isReroll = false) {
+    // 3 משימות פתיחה קלאסיות ומגוונות (רק בזרימה רגילה, לא בהחלפת משימה)
+    if (!isReroll && questNum === 1) {
+        return buildKingQuestObject({
+            number: 1,
+            type: 'reach_wave',
+            difficulty: 'easy',
+            icon: '🌊',
+            title: 'להגיע לגל 10 במשחק רגיל',
+            desc: 'שחק משחק רגיל (לא בדיקת משחק) והגע עד לגל 10 כדי להרשים את המלך!',
+            target: 10,
+            reward: 250
+        });
+    }
+    if (!isReroll && questNum === 2) {
+        const sp15 = (typeof MONSTER_SPECIES !== 'undefined' && MONSTER_SPECIES[14]) ? MONSTER_SPECIES[14] : { id: 15, name: 'שד להבות (בוס ביניים)' };
+        return buildKingQuestObject({
+            number: 2,
+            type: 'duel_monster',
+            difficulty: 'medium',
+            icon: '🔥',
+            title: `לנצח את ${sp15.name} בדו-קרב`,
+            desc: `היכנס למדריך המפלצות ונצח את ${sp15.name} (גל #${sp15.id}) בדו-קרב 1 נגד 1!`,
+            target: 1,
+            reward: 450,
+            speciesId: sp15.id
+        });
+    }
+    if (!isReroll && questNum === 3) {
+        return buildKingQuestObject({
+            number: 3,
+            type: 'buy_perm_upgrade',
+            difficulty: 'easy',
+            icon: '👟',
+            title: 'לקנות מגפי קלות התחלתיות בחנות הקבועה',
+            desc: 'פתח את חנות השדרוגים הקבועים וקנה פעם אחת "מגפי קלות התחלתיות" בכסף נצחי!',
+            target: 1,
+            reward: 350,
+            itemId: 'movespeed'
+        });
+    }
+
+    const allTypes = ['reach_wave', 'duel_monster', 'buy_perm_upgrade', 'kill_monsters', 'reach_level', 'spin_wheel'];
+    const pool = excludeType ? allTypes.filter(t => t !== excludeType) : allTypes;
+    const chosenType = pool[Math.floor(Math.random() * pool.length)];
+
+    // בחירת קושי משימה (אגדית נפתחת ברגע שהשחקן הגיע לפחות לגל 25 או השלים 2+ משימות)
+    const allowLegendary = (typeof highWave === 'number' && highWave >= 25) || (kingQuestState && kingQuestState.completedCount >= 2);
+    const diffRoll = Math.random();
+    let diff = 'easy';
+    if (allowLegendary && diffRoll > 0.80) diff = 'legendary';
+    else if (diffRoll > 0.50) diff = 'hard';
+    else if (diffRoll > 0.22) diff = 'medium';
+
+    if (chosenType === 'reach_wave') {
+        const waveOptions = {
+            easy:      [8, 10, 12, 15],
+            medium:    [20, 25, 30, 35],
+            hard:      [45, 50, 60, 65],
+            legendary: [75, 85, 100, 115]
+        };
+        const list = waveOptions[diff];
+        const w = list[Math.floor(Math.random() * list.length)];
+        const reward = diff === 'easy' ? (200 + w * 10) : (diff === 'medium' ? (400 + w * 10) : (diff === 'hard' ? (750 + w * 10) : (1300 + w * 10)));
+        return buildKingQuestObject({
+            number: questNum,
+            type: 'reach_wave',
+            difficulty: diff,
+            icon: '🌊',
+            title: `להגיע לגל ${w} במשחק רגיל`,
+            desc: `התקדם במשחק רגיל (לא בדיקת משחק) והגע עד לגל ${w}!`,
+            target: w,
+            reward: Math.min(2500, Math.round(reward / 50) * 50)
+        });
+    }
+
+    if (chosenType === 'duel_monster' && typeof MONSTER_SPECIES !== 'undefined' && MONSTER_SPECIES.length > 0) {
+        const ranges = {
+            easy:      [5, 25],
+            medium:    [26, 60],
+            hard:      [61, 100],
+            legendary: [101, Math.min(150, MONSTER_SPECIES.length)]
+        };
+        const [minId, maxId] = ranges[diff];
+        const spId = minId + Math.floor(Math.random() * (maxId - minId + 1));
+        const sp = MONSTER_SPECIES[spId - 1] || MONSTER_SPECIES[14];
+        const rewardMap = {
+            easy:      200 + Math.round(sp.id * 5),
+            medium:    450 + Math.round((sp.id - 25) * 8),
+            hard:      900 + Math.round((sp.id - 60) * 12),
+            legendary: 1600 + Math.round((sp.id - 100) * 18)
+        };
+        return buildKingQuestObject({
+            number: questNum,
+            type: 'duel_monster',
+            difficulty: diff,
+            icon: '⚔️',
+            title: `לנצח את ${sp.name} בדו-קרב`,
+            desc: `הבס את ${sp.name} (גל #${sp.id}) בדו-קרב 1 נגד 1 ממדריך המפלצות!`,
+            target: 1,
+            reward: Math.min(2500, Math.round(rewardMap[diff] / 50) * 50),
+            speciesId: sp.id
+        });
+    }
+
+    if (chosenType === 'buy_perm_upgrade' && typeof PERM_SHOP_CATALOG !== 'undefined' && PERM_SHOP_CATALOG.length > 0) {
+        const item = PERM_SHOP_CATALOG[Math.floor(Math.random() * PERM_SHOP_CATALOG.length)];
+        let shopDiff = 'easy';
+        let reward = 250;
+        if (item.baseCost >= 1500) { shopDiff = 'hard'; reward = 950; }
+        else if (item.baseCost >= 1200) { shopDiff = 'medium'; reward = 700; }
+        else if (item.baseCost >= 800) { shopDiff = 'medium'; reward = 500; }
+        else { shopDiff = 'easy'; reward = Math.max(250, Math.round(item.baseCost * 0.6 / 50) * 50); }
+        return buildKingQuestObject({
+            number: questNum,
+            type: 'buy_perm_upgrade',
+            difficulty: shopDiff,
+            icon: item.icon || '🏪',
+            title: `לקנות "${item.name}" בחנות הקבועה`,
+            desc: `קנה שדרוג אחד של "${item.name}" בכסף נצחי (${item.baseCost.toLocaleString('he-IL')} 💰) וקבל החזר-פרס מהמלך!`,
+            target: 1,
+            reward,
+            itemId: item.id
+        });
+    }
+
+    if (chosenType === 'kill_monsters') {
+        const killCfg = {
+            easy:      { target: 30,  reward: 250 },
+            medium:    { target: 75,  reward: 550 },
+            hard:      { target: 150, reward: 1050 },
+            legendary: { target: 300, reward: 1900 }
+        }[diff];
+        return buildKingQuestObject({
+            number: questNum,
+            type: 'kill_monsters',
+            difficulty: diff,
+            icon: '💀',
+            title: `לחסל ${killCfg.target} מפלצות במשחק רגיל`,
+            desc: `חסל בסך הכל ${killCfg.target} מפלצות במשחק רגיל (מצטבר גם בין משחקים!).`,
+            target: killCfg.target,
+            reward: killCfg.reward
+        });
+    }
+
+    if (chosenType === 'reach_level') {
+        const lvlCfg = {
+            easy:      { target: 12, reward: 250 },
+            medium:    { target: 25, reward: 550 },
+            hard:      { target: 45, reward: 1100 },
+            legendary: { target: 70, reward: 2000 }
+        }[diff];
+        return buildKingQuestObject({
+            number: questNum,
+            type: 'reach_level',
+            difficulty: diff,
+            icon: '⭐',
+            title: `להגיע לדרגה ${lvlCfg.target} במשחק רגיל`,
+            desc: `צבור איזמרגדים ועלה עד לדרגה ${lvlCfg.target} במשחק רגיל!`,
+            target: lvlCfg.target,
+            reward: lvlCfg.reward
+        });
+    }
+
+    // spin_wheel
+    const spinsTarget = (diff === 'hard' || diff === 'legendary') ? 2 : 1;
+    return buildKingQuestObject({
+        number: questNum,
+        type: 'spin_wheel',
+        difficulty: spinsTarget === 2 ? 'hard' : 'medium',
+        icon: '🎰',
+        title: spinsTarget === 1 ? 'לסובב את גלגל המזל פעם אחת' : 'לסובב את גלגל המזל 2 פעמים',
+        desc: `פתח את גלגל המזל הנצחי וסובב אותו ${spinsTarget === 1 ? 'פעם אחת' : '2 פעמים'}!`,
+        target: spinsTarget,
+        reward: spinsTarget === 2 ? 1000 : 500
+    });
+}
+
+function saveKingQuestState() {
+    try {
+        localStorage.setItem(getWorldStorageKey('archer_game_king_quest_state'), JSON.stringify(kingQuestState));
+    } catch (e) {}
+}
+
+function updateKingQuestStartBadge() {
+    const badge = document.getElementById('king-quest-btn-badge');
+    if (!badge) return;
+    const ready = !!(kingQuestState && kingQuestState.currentQuest && kingQuestState.currentQuest.completed);
+    badge.style.display = ready ? 'inline-block' : 'none';
+}
+
+function loadKingQuestState() {
+    kingQuestState = { currentQuest: null, completedCount: 0, nextNumber: 1 };
+    try {
+        const raw = localStorage.getItem(getWorldStorageKey('archer_game_king_quest_state'));
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+                kingQuestState.completedCount = Math.max(0, parseInt(parsed.completedCount, 10) || 0);
+                kingQuestState.nextNumber = Math.max(1, parseInt(parsed.nextNumber, 10) || (kingQuestState.completedCount + 1));
+                if (parsed.currentQuest && typeof parsed.currentQuest === 'object' && parsed.currentQuest.type) {
+                    kingQuestState.currentQuest = parsed.currentQuest;
+                }
+            }
+        }
+    } catch (e) {}
+    if (!kingQuestState.currentQuest && typeof MONSTER_SPECIES !== 'undefined' && typeof PERM_SHOP_CATALOG !== 'undefined') {
+        kingQuestState.currentQuest = generateNextKingQuest(null, kingQuestState.nextNumber, false);
+        saveKingQuestState();
+    }
+    updateKingQuestStartBadge();
+}
+
+function recordKingQuestProgress(eventType, payload = {}) {
+    if (!kingQuestState || !kingQuestState.currentQuest) {
+        if (typeof loadKingQuestState === 'function') loadKingQuestState();
+    }
+    const q = kingQuestState && kingQuestState.currentQuest;
+    if (!q || q.completed || q.type !== eventType) return false;
+
+    const wasCompleted = q.completed;
+    let changed = false;
+
+    if (eventType === 'reach_wave') {
+        const w = Math.max(0, parseInt(payload.wave, 10) || 0);
+        if (w >= q.target) {
+            q.progress = q.target;
+            q.completed = true;
+            changed = true;
+        } else if (w > (q.progress || 0)) {
+            q.progress = Math.min(q.target - 1, w);
+            changed = true;
+        }
+    } else if (eventType === 'reach_level') {
+        const lvl = Math.max(0, parseInt(payload.level, 10) || 0);
+        if (lvl >= q.target) {
+            q.progress = q.target;
+            q.completed = true;
+            changed = true;
+        } else if (lvl > (q.progress || 0)) {
+            q.progress = Math.min(q.target - 1, lvl);
+            changed = true;
+        }
+    } else if (eventType === 'duel_monster') {
+        if (parseInt(payload.speciesId, 10) === parseInt(q.speciesId, 10)) {
+            q.progress = q.target;
+            q.completed = true;
+            changed = true;
+        }
+    } else if (eventType === 'buy_perm_upgrade') {
+        if (payload.itemId === q.itemId) {
+            q.progress = q.target;
+            q.completed = true;
+            changed = true;
+        }
+    } else if (eventType === 'kill_monsters' || eventType === 'spin_wheel') {
+        const add = Math.max(1, parseInt(payload.amount, 10) || 1);
+        q.progress = Math.min(q.target, (q.progress || 0) + add);
+        if (q.progress >= q.target) q.completed = true;
+        changed = true;
+    }
+
+    if (changed) {
+        saveKingQuestState();
+        updateKingQuestStartBadge();
+        if (kingQuestsModal && !kingQuestsModal.classList.contains('hidden')) {
+            renderKingQuestsModal();
+        }
+        if (!wasCompleted && q.completed) {
+            if (typeof addFloatingText === 'function' && typeof canvas !== 'undefined' && canvas) {
+                addFloatingText(canvas.width / 2, 90, `👑 משימת המלך הושלמה! אסוף +${q.reward} 💰 במשימות מהמלך!`, '#fde047');
+            }
+            if (typeof sfx !== 'undefined' && sfx && typeof sfx.playLevelUp === 'function') {
+                sfx.playLevelUp();
+            }
+        }
+    }
+    return q.completed;
+}
+
+function claimKingQuestReward() {
+    const q = kingQuestState && kingQuestState.currentQuest;
+    if (!q || !q.completed) return null;
+    const reward = Math.max(0, Math.floor(q.reward || 0));
+    const prevType = q.type;
+    addPermanentCoins(reward);
+    kingQuestState.completedCount = Math.max(0, Math.floor(kingQuestState.completedCount || 0)) + 1;
+    kingQuestState.nextNumber = Math.max(1, Math.floor(kingQuestState.nextNumber || 1)) + 1;
+    const exclude = kingQuestState.nextNumber <= 3 ? null : prevType;
+    kingQuestState.currentQuest = generateNextKingQuest(exclude, kingQuestState.nextNumber, false);
+    saveKingQuestState();
+    updateKingQuestStartBadge();
+    renderKingQuestsModal();
+    if (typeof sfx !== 'undefined' && sfx && typeof sfx.playLevelUp === 'function') {
+        sfx.playLevelUp();
+    }
+    return { claimedReward: reward, nextQuest: kingQuestState.currentQuest };
+}
+
+function rerollKingQuest() {
+    if (!kingQuestState || !kingQuestState.currentQuest) {
+        loadKingQuestState();
+    }
+    const cur = kingQuestState.currentQuest;
+    if (!cur || cur.completed) return null;
+    kingQuestState.currentQuest = generateNextKingQuest(cur.type, cur.number || kingQuestState.nextNumber, true);
+    saveKingQuestState();
+    updateKingQuestStartBadge();
+    renderKingQuestsModal();
+    return kingQuestState.currentQuest;
+}
+
+function renderKingQuestsModal() {
+    if (!kingQuestState || !kingQuestState.currentQuest) {
+        loadKingQuestState();
+    }
+    const q = kingQuestState.currentQuest;
+    if (!q) return;
+
+    const diffConf = KING_QUEST_DIFFICULTIES[q.difficulty] || KING_QUEST_DIFFICULTIES.easy;
+    const cardEl = document.getElementById('kq-active-card');
+    if (cardEl) {
+        cardEl.classList.toggle('kq-completed', !!q.completed);
+    }
+    const numEl = document.getElementById('kq-number-label');
+    if (numEl) numEl.textContent = `👑 משימה #${q.number || kingQuestState.nextNumber} מהמלך`;
+
+    const diffEl = document.getElementById('kq-diff-badge');
+    if (diffEl) {
+        diffEl.textContent = diffConf.label;
+        diffEl.style.background = diffConf.bg;
+        diffEl.style.color = diffConf.color;
+        diffEl.style.borderColor = diffConf.border;
+    }
+    const iconEl = document.getElementById('kq-icon');
+    if (iconEl) iconEl.textContent = q.icon || '👑';
+    const titleEl = document.getElementById('kq-title');
+    if (titleEl) titleEl.textContent = q.title;
+    const descEl = document.getElementById('kq-desc');
+    if (descEl) descEl.textContent = q.desc;
+
+    const pct = Math.min(100, Math.round(((q.progress || 0) / Math.max(1, q.target || 1)) * 100));
+    const fillEl = document.getElementById('kq-progress-fill');
+    if (fillEl) fillEl.style.width = `${pct}%`;
+    const progTextEl = document.getElementById('kq-progress-text');
+    if (progTextEl) {
+        progTextEl.textContent = q.completed
+            ? `✅ המשימה הושלמה! (${q.target} / ${q.target})`
+            : `${q.progress || 0} / ${q.target}`;
+    }
+
+    const rewardEl = document.getElementById('kq-reward-display');
+    if (rewardEl) rewardEl.textContent = `+${(q.reward || 0).toLocaleString('he-IL')} 💰 כסף נצחי`;
+
+    const doneCountEl = document.getElementById('kq-completed-count');
+    if (doneCountEl) doneCountEl.textContent = String(kingQuestState.completedCount || 0);
+
+    const claimBtn = document.getElementById('kq-claim-btn');
+    const goBtn = document.getElementById('kq-go-btn');
+    const rerollBtn = document.getElementById('kq-reroll-btn');
+    if (claimBtn && goBtn && rerollBtn) {
+        if (q.completed) {
+            claimBtn.classList.remove('hidden');
+            claimBtn.textContent = `🎁 אסוף +${(q.reward || 0).toLocaleString('he-IL')} 💰 וקבל משימה חדשה!`;
+            goBtn.classList.add('hidden');
+            rerollBtn.classList.add('hidden');
+        } else {
+            claimBtn.classList.add('hidden');
+            goBtn.classList.remove('hidden');
+            rerollBtn.classList.remove('hidden');
+            if (q.type === 'duel_monster') goBtn.textContent = '⚔️ צא לדו-קרב עכשיו!';
+            else if (q.type === 'buy_perm_upgrade') goBtn.textContent = '🏪 פתח חנות קבועה';
+            else if (q.type === 'spin_wheel') goBtn.textContent = '🎰 פתח גלגל המזל';
+            else goBtn.textContent = '▶️ צא למשחק רגיל!';
+        }
+    }
+    updatePermanentCoinsUI();
+    updateKingQuestStartBadge();
+}
+
+function openKingQuestsModal() {
+    if (!kingQuestsModal) return;
+    if (permShopModal && !permShopModal.classList.contains('hidden')) permShopModal.classList.add('hidden');
+    if (fortuneWheelModal && !fortuneWheelModal.classList.contains('hidden')) closeFortuneWheel();
+    renderKingQuestsModal();
+    kingQuestsModal.classList.remove('hidden');
+}
+
+function closeKingQuestsModal() {
+    if (kingQuestsModal) kingQuestsModal.classList.add('hidden');
+}
+
+function handleKingQuestGoAction() {
+    const q = kingQuestState && kingQuestState.currentQuest;
+    if (!q || q.completed) return;
+    closeKingQuestsModal();
+    if (q.type === 'duel_monster' && q.speciesId && typeof startSingleMonsterDuel === 'function') {
+        startSingleMonsterDuel(q.speciesId);
+        return;
+    } else if (q.type === 'buy_perm_upgrade' && typeof openPermShop === 'function') {
+        openPermShop();
+        return;
+    } else if (q.type === 'spin_wheel' && typeof openFortuneWheel === 'function') {
+        openFortuneWheel();
+        return;
+    }
+    if (typeof resetGame === 'function') {
+        isTestMode = false;
+        isSingleMonsterDuel = false;
+        resetGame(1);
+    }
+}
+
+const openKingQuestsBtn = document.getElementById('open-king-quests-btn');
+if (openKingQuestsBtn) {
+    bindReliableClick(openKingQuestsBtn, () => { sfx.init(); openKingQuestsModal(); });
+}
+const closeKingQuestsBtn = document.getElementById('close-king-quests-btn');
+if (closeKingQuestsBtn) {
+    bindReliableClick(closeKingQuestsBtn, () => closeKingQuestsModal());
+}
+const kqClaimBtn = document.getElementById('kq-claim-btn');
+if (kqClaimBtn) {
+    bindReliableClick(kqClaimBtn, () => { sfx.init(); claimKingQuestReward(); });
+}
+const kqGoBtn = document.getElementById('kq-go-btn');
+if (kqGoBtn) {
+    bindReliableClick(kqGoBtn, () => { sfx.init(); handleKingQuestGoAction(); });
+}
+const kqRerollBtn = document.getElementById('kq-reroll-btn');
+if (kqRerollBtn) {
+    bindReliableClick(kqRerollBtn, () => { sfx.init(); rerollKingQuest(); });
+}
+if (kingQuestsModal) {
+    kingQuestsModal.addEventListener('click', (e) => {
+        if (e.target === kingQuestsModal) closeKingQuestsModal();
+    });
+}
+loadKingQuestState();
 
 // אתחול רשימות השלבים בתיבות הבחירה והגדרות ברירת מחדל
 populateWaveDropdowns();
