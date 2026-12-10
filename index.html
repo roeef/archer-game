@@ -3828,13 +3828,13 @@
         </div>
     </div>
 
-    <!-- גלגל המזל (1,000 💰 כסף נצחי לסיבוב — 8 שדרוגים התחלתיים + ג׳קפוט נדיר 2,000 💰!) -->
+    <!-- גלגל המזל (1,000 💰 כסף נצחי לסיבוב — 8 שדרוגים התחלתיים + ג׳קפוט נדיר 3,000 💰!) -->
     <div id="fortune-wheel-modal" class="hidden">
         <div class="fw-panel">
             <div class="fw-header">
                 <div>
                     <h2 class="ps-title" style="margin:0;">🎰 גלגל המזל הנצחי!</h2>
-                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰 כסף נצחי</b> — 8 שדרוגים התחלתיים לתמיד + <b style="color:#e879f9;">💎 פרס נדיר במיוחד של 2,000 💰!</b></div>
+                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰 כסף נצחי</b> — 8 שדרוגים התחלתיים לתמיד + <b style="color:#e879f9;">💎 פרס נדיר במיוחד של 3,000 💰!</b></div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span class="ps-balance-pill">💰 כסף נצחי: <span id="fw-coins-display">0</span></span>
@@ -23900,14 +23900,14 @@ window.addEventListener('keydown', (e) => {
 });
 
 /* =============================================================
-   FORTUNE WHEEL CONTROLLER (🎰 גלגל המזל — 1,000 💰, 8 שדרוגים + 2,000 💰 נדיר!)
+   FORTUNE WHEEL CONTROLLER (🎰 גלגל המזל — 1,000 💰, 8 שדרוגים + 3,000 💰 נדיר!)
 ============================================================= */
 var FORTUNE_WHEEL_COST = 1000;
 var FORTUNE_WHEEL_PRIZES = [
     { id: 'upg_damage',      type: 'upgrade', upgradeId: 'damage',          icon: '🗡️', label: 'חיצים חדים',     fullName: 'חיצים חדים התחלתיים',         color: '#ec4899', weight: 1 },
     { id: 'upg_movespeed',   type: 'upgrade', upgradeId: 'movespeed',       icon: '👟', label: 'מגפי קלות',      fullName: 'מגפי קלות התחלתיות',          color: '#0284c7', weight: 1 },
     { id: 'upg_explosive',   type: 'upgrade', upgradeId: 'explosive_touch', icon: '💣', label: 'פיצוץ מגע',      fullName: 'פיצוץ מגע התחלתי',            color: '#ea580c', weight: 1 },
-    { id: 'coins_2000_rare', type: 'coins',   amount: 2000,                 icon: '💎', label: '2,000 💰 נדיר!', fullName: '2,000 כסף נצחי (נדיר מאוד!)', color: '#9333ea', weight: 0.25, rare: true },
+    { id: 'coins_3000_rare', type: 'coins',   amount: 3000,                 icon: '💎', label: '3,000 💰 נדיר!', fullName: '3,000 כסף נצחי (נדיר מאוד!)', color: '#9333ea', weight: 0.25, rare: true },
     { id: 'upg_mech_boss',   type: 'upgrade', upgradeId: 'mechanical_boss', icon: '🤖', label: 'בוס מכני',       fullName: 'בוס מכני התחלתי',             color: '#4f46e5', weight: 1 },
     { id: 'upg_luck',        type: 'upgrade', upgradeId: 'luck',            icon: '🍀', label: 'מזל התחלתי',     fullName: 'מזל התחלתי',                  color: '#10b981', weight: 1 },
     { id: 'upg_helper',      type: 'upgrade', upgradeId: 'helper_monster',  icon: '👺', label: 'מפלצת לעזרה',    fullName: 'מפלצת לעזרה התחלתית',         color: '#dc2626', weight: 1 },
