@@ -3828,13 +3828,13 @@
         </div>
     </div>
 
-    <!-- גלגל המזל (1,000 💰 כסף נצחי לסיבוב — 8 שדרוגים התחלתיים לתמיד!) -->
+    <!-- גלגל המזל (1,000 💰 כסף נצחי לסיבוב — 8 שדרוגים התחלתיים + ג׳קפוט נדיר 2,000 💰!) -->
     <div id="fortune-wheel-modal" class="hidden">
         <div class="fw-panel">
             <div class="fw-header">
                 <div>
                     <h2 class="ps-title" style="margin:0;">🎰 גלגל המזל הנצחי!</h2>
-                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰 כסף נצחי</b> — זכייה מובטחת בשדרוג התחלתי לתמיד (כולל בוס מכני ומזל!)</div>
+                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰 כסף נצחי</b> — 8 שדרוגים התחלתיים לתמיד + <b style="color:#e879f9;">💎 פרס נדיר במיוחד של 2,000 💰!</b></div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <span class="ps-balance-pill">💰 כסף נצחי: <span id="fw-coins-display">0</span></span>
@@ -3855,7 +3855,7 @@
                     <div id="fw-result-banner">✨ לחץ על "סובב את הגלגל" כדי לנסות את המזל שלך!</div>
                 </div>
                 <div class="fw-legend-col">
-                    <div style="font-size: 14px; font-weight: 800; color: #fde047; text-align: center;">🎁 כל 8 הפרסים בגלגל המזל:</div>
+                    <div style="font-size: 14px; font-weight: 800; color: #fde047; text-align: center;">🎁 כל 9 הפרסים בגלגל המזל:</div>
                     <div id="fw-legend-list" class="fw-legend-grid"></div>
                 </div>
             </div>
@@ -23900,19 +23900,31 @@ window.addEventListener('keydown', (e) => {
 });
 
 /* =============================================================
-   FORTUNE WHEEL CONTROLLER (🎰 גלגל המזל — 1,000 💰, 8 שדרוגים התחלתיים)
+   FORTUNE WHEEL CONTROLLER (🎰 גלגל המזל — 1,000 💰, 8 שדרוגים + 2,000 💰 נדיר!)
 ============================================================= */
 var FORTUNE_WHEEL_COST = 1000;
 var FORTUNE_WHEEL_PRIZES = [
-    { id: 'upg_damage',      type: 'upgrade', upgradeId: 'damage',          icon: '🗡️', label: 'חיצים חדים',   fullName: 'חיצים חדים התחלתיים',  color: '#ec4899' },
-    { id: 'upg_movespeed',   type: 'upgrade', upgradeId: 'movespeed',       icon: '👟', label: 'מגפי קלות',    fullName: 'מגפי קלות התחלתיות',   color: '#0284c7' },
-    { id: 'upg_explosive',   type: 'upgrade', upgradeId: 'explosive_touch', icon: '💣', label: 'פיצוץ מגע',    fullName: 'פיצוץ מגע התחלתי',     color: '#ea580c' },
-    { id: 'upg_mech_boss',   type: 'upgrade', upgradeId: 'mechanical_boss', icon: '🤖', label: 'בוס מכני',     fullName: 'בוס מכני התחלתי',      color: '#6366f1' },
-    { id: 'upg_luck',        type: 'upgrade', upgradeId: 'luck',            icon: '🍀', label: 'מזל התחלתי',   fullName: 'מזל התחלתי',           color: '#10b981' },
-    { id: 'upg_helper',      type: 'upgrade', upgradeId: 'helper_monster',  icon: '👺', label: 'מפלצת לעזרה',  fullName: 'מפלצת לעזרה התחלתית',  color: '#dc2626' },
-    { id: 'upg_speed',       type: 'upgrade', upgradeId: 'speed',           icon: '⚡', label: 'קשת מהירה',    fullName: 'קשת מהירה התחלתית',    color: '#d97706' },
-    { id: 'upg_ammo',        type: 'upgrade', upgradeId: 'ammo',            icon: '📦', label: 'מלאי חצים',    fullName: 'מלאי חצים התחלתי',     color: '#0891b2' }
+    { id: 'upg_damage',      type: 'upgrade', upgradeId: 'damage',          icon: '🗡️', label: 'חיצים חדים',     fullName: 'חיצים חדים התחלתיים',         color: '#ec4899', weight: 1 },
+    { id: 'upg_movespeed',   type: 'upgrade', upgradeId: 'movespeed',       icon: '👟', label: 'מגפי קלות',      fullName: 'מגפי קלות התחלתיות',          color: '#0284c7', weight: 1 },
+    { id: 'upg_explosive',   type: 'upgrade', upgradeId: 'explosive_touch', icon: '💣', label: 'פיצוץ מגע',      fullName: 'פיצוץ מגע התחלתי',            color: '#ea580c', weight: 1 },
+    { id: 'coins_2000_rare', type: 'coins',   amount: 2000,                 icon: '💎', label: '2,000 💰 נדיר!', fullName: '2,000 כסף נצחי (נדיר מאוד!)', color: '#9333ea', weight: 0.25, rare: true },
+    { id: 'upg_mech_boss',   type: 'upgrade', upgradeId: 'mechanical_boss', icon: '🤖', label: 'בוס מכני',       fullName: 'בוס מכני התחלתי',             color: '#4f46e5', weight: 1 },
+    { id: 'upg_luck',        type: 'upgrade', upgradeId: 'luck',            icon: '🍀', label: 'מזל התחלתי',     fullName: 'מזל התחלתי',                  color: '#10b981', weight: 1 },
+    { id: 'upg_helper',      type: 'upgrade', upgradeId: 'helper_monster',  icon: '👺', label: 'מפלצת לעזרה',    fullName: 'מפלצת לעזרה התחלתית',         color: '#dc2626', weight: 1 },
+    { id: 'upg_speed',       type: 'upgrade', upgradeId: 'speed',           icon: '⚡', label: 'קשת מהירה',      fullName: 'קשת מהירה התחלתית',           color: '#d97706', weight: 1 },
+    { id: 'upg_ammo',        type: 'upgrade', upgradeId: 'ammo',            icon: '📦', label: 'מלאי חצים',      fullName: 'מלאי חצים התחלתי',            color: '#0891b2', weight: 1 }
 ];
+
+function pickWeightedFortunePrizeIndex() {
+    const totalWeight = FORTUNE_WHEEL_PRIZES.reduce((sum, p) => sum + (typeof p.weight === 'number' ? p.weight : 1), 0);
+    let r = Math.random() * totalWeight;
+    for (let i = 0; i < FORTUNE_WHEEL_PRIZES.length; i++) {
+        const w = (typeof FORTUNE_WHEEL_PRIZES[i].weight === 'number') ? FORTUNE_WHEEL_PRIZES[i].weight : 1;
+        r -= w;
+        if (r <= 0) return i;
+    }
+    return FORTUNE_WHEEL_PRIZES.length - 1;
+}
 
 var fortuneWheelModal = document.getElementById('fortune-wheel-modal');
 var fortuneWheelCanvas = document.getElementById('fortune-wheel-canvas');
@@ -23925,10 +23937,15 @@ function renderFortuneWheelLegend(highlightIdx = -1) {
     const listEl = document.getElementById('fw-legend-list');
     if (!listEl) return;
     listEl.innerHTML = '';
+    const totalW = FORTUNE_WHEEL_PRIZES.reduce((s, item) => s + (typeof item.weight === 'number' ? item.weight : 1), 0);
     FORTUNE_WHEEL_PRIZES.forEach((p, idx) => {
         const row = document.createElement('div');
         row.className = `fw-legend-item${idx === highlightIdx ? ' fw-winner' : ''}`;
         row.style.borderRightColor = p.color;
+        if (p.rare) {
+            row.style.background = 'linear-gradient(135deg, rgba(147, 51, 234, 0.34), rgba(234, 179, 8, 0.22))';
+            row.style.borderColor = '#e879f9';
+        }
         let extraInfo = '';
         if (p.type === 'upgrade') {
             const curLvl = getPermUpgradeLevel(p.upgradeId);
@@ -23936,7 +23953,8 @@ function renderFortuneWheelLegend(highlightIdx = -1) {
             const worth = shopItem ? shopItem.baseCost : 0;
             extraInfo = `<span style="font-size:11px;color:#94a3b8;">רמה ${curLvl} (שווי ${worth.toLocaleString('he-IL')} 💰)</span>`;
         } else {
-            extraInfo = `<span style="font-size:11px;color:#fde047;">+${p.amount} 💰</span>`;
+            const pct = Math.round(((p.weight || 1) / totalW) * 1000) / 10;
+            extraInfo = `<span style="font-size:11px;color:#f0abfc;font-weight:900;">✨ סיכוי ~${pct}% (+${p.amount.toLocaleString('he-IL')} 💰)</span>`;
         }
         row.innerHTML = `<span>${p.icon} ${p.fullName}</span>${extraInfo}`;
         listEl.appendChild(row);
@@ -23983,8 +24001,8 @@ function drawFortuneWheel(angle = fortuneWheelAngle, bulbPhase = 0) {
         wCtx.closePath();
         wCtx.fillStyle = p.color;
         wCtx.fill();
-        wCtx.lineWidth = 2;
-        wCtx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        wCtx.lineWidth = p.rare ? 3.2 : 2;
+        wCtx.strokeStyle = p.rare ? '#fde047' : 'rgba(255, 255, 255, 0.72)';
         wCtx.stroke();
 
         // Radial label + icon inside slice
@@ -23992,11 +24010,11 @@ function drawFortuneWheel(angle = fortuneWheelAngle, bulbPhase = 0) {
         wCtx.rotate(aMid);
         wCtx.textAlign = 'right';
         wCtx.textBaseline = 'middle';
-        wCtx.fillStyle = '#ffffff';
+        wCtx.fillStyle = p.rare ? '#fef08a' : '#ffffff';
         wCtx.shadowColor = 'rgba(0,0,0,0.85)';
         wCtx.shadowBlur = 4;
-        wCtx.font = 'bold 13px "Segoe UI", Arial, sans-serif';
-        wCtx.fillText(`${p.label} ${p.icon}`, wheelR - 12, 0);
+        wCtx.font = 'bold 12.5px "Segoe UI", Arial, sans-serif';
+        wCtx.fillText(`${p.label} ${p.icon}`, wheelR - 11, 0);
         wCtx.restore();
     }
 
@@ -24058,7 +24076,9 @@ function awardFortuneWheelPrize(prizeIdx) {
         permanentCoins = Math.max(0, Math.floor(permanentCoins) + prize.amount);
         savePermanentShopData();
         updatePermanentCoinsUI();
-        resultMsg = `🎉 זכית ב-${prize.icon} ${prize.amount} כסף נצחי!`;
+        resultMsg = prize.rare
+            ? `💎🎉 ג׳קפוט נדיר במיוחד!! זכית ב-${prize.amount.toLocaleString('he-IL')} 💰 כסף נצחי!`
+            : `🎉 זכית ב-${prize.icon} ${prize.amount.toLocaleString('he-IL')} כסף נצחי!`;
     } else if (prize.type === 'upgrade') {
         const nextLvl = getPermUpgradeLevel(prize.upgradeId) + 1;
         permanentUpgrades[prize.upgradeId] = nextLvl;
@@ -24099,7 +24119,7 @@ function spinFortuneWheel(forcedIndex = null, instant = false) {
     const TWO_PI = Math.PI * 2;
     const winIdx = (typeof forcedIndex === 'number' && forcedIndex >= 0 && forcedIndex < N)
         ? forcedIndex
-        : Math.floor(Math.random() * N);
+        : pickWeightedFortunePrizeIndex();
 
     // חישוב זווית סופית כך שמרכז הפלח המנצח ייעצר בדיוק מתחת לחץ העליון (-PI/2)
     const targetMod = -Math.PI / 2 - (winIdx + 0.5) * sliceAngle;
