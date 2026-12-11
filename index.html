@@ -4016,6 +4016,9 @@
                     <button id="fw-spin-btn" class="btn" style="padding: 13px 32px; font-size: 18px; font-weight: 900; background: linear-gradient(135deg, #22c55e, #16a34a); border: 2px solid #86efac; cursor: pointer;">
                         🎰 סובב את הגלגל! (1,000 💰)
                     </button>
+                    <button id="fw-unlock-next-btn" class="btn" style="padding: 9px 20px; font-size: 14px; font-weight: 800; background: linear-gradient(135deg, #7c3aed, #db2777); border: 1.5px solid #f0abfc; cursor: pointer;">
+                        🔓 פתח את הפרס הבא בגלגל (1,500 💰)
+                    </button>
                     <div id="fw-result-banner">✨ לחץ על "סובב את הגלגל" כדי לנסות את המזל שלך!</div>
                     <div id="fw-choice-bar" class="hidden">
                         <button id="fw-accept-btn" class="btn" style="flex: 1 1 140px; padding: 10px 16px; font-size: 15px; font-weight: 900; background: linear-gradient(135deg, #22c55e, #15803d); border: 2px solid #86efac; cursor: pointer;">
@@ -24352,6 +24355,7 @@ window.addEventListener('keydown', (e) => {
 ============================================================= */
 var FORTUNE_WHEEL_COST = 1000;
 var FORTUNE_WHEEL_DECLINE_REFUND = 500;
+var FORTUNE_WHEEL_UNLOCK_NEXT_COST = 1500;
 var FORTUNE_WHEEL_PRIZES = [
     { id: 'upg_damage',              type: 'upgrade',       upgradeId: 'damage',          icon: '🗡️', label: 'חיצים חדים ⭐',        fullName: 'חיצים חדים התחלתיים (מיוחד)',          color: '#ec4899', weight: 0.5,  rarity: 'rare',      unlockSpins: 0 },
     { id: 'upg_movespeed',           type: 'upgrade',       upgradeId: 'movespeed',       icon: '👟', label: 'מגפי קלות',            fullName: 'מגפי קלות התחלתיות (גרוע)',            color: '#0284c7', weight: 1,    rarity: 'common',    unlockSpins: 0 },
@@ -24371,8 +24375,50 @@ var FORTUNE_WHEEL_PRIZES = [
 ];
 
 function getActiveFortuneWheelPrizes() {
+    if (typeof FORTUNE_WHEEL_PRIZES === 'undefined' || !Array.isArray(FORTUNE_WHEEL_PRIZES)) return [];
     const spins = Math.max(0, Math.floor((typeof fortuneWheelSpins === 'number' ? fortuneWheelSpins : 0)));
     return FORTUNE_WHEEL_PRIZES.filter(p => spins >= (p.unlockSpins || 0));
+}
+
+function getNextLockedFortuneWheelPrize() {
+    if (typeof FORTUNE_WHEEL_PRIZES === 'undefined' || !Array.isArray(FORTUNE_WHEEL_PRIZES)) return null;
+    const spins = Math.max(0, Math.floor((typeof fortuneWheelSpins === 'number' ? fortuneWheelSpins : 0)));
+    const locked = FORTUNE_WHEEL_PRIZES
+        .filter(p => spins < (p.unlockSpins || 0))
+        .sort((a, b) => (a.unlockSpins || 0) - (b.unlockSpins || 0));
+    return locked.length > 0 ? locked[0] : null;
+}
+
+function unlockNextFortuneWheelPrize() {
+    if (isFortuneWheelSpinning) return null;
+    if (fortuneWheelPendingPrize !== null && fortuneWheelPendingPrize !== undefined) return null;
+    if (fortuneWheelPickTwoRemaining > 0) return null;
+    const nextLocked = getNextLockedFortuneWheelPrize();
+    if (!nextLocked) return null;
+    const unlockCost = (typeof FORTUNE_WHEEL_UNLOCK_NEXT_COST === 'number') ? FORTUNE_WHEEL_UNLOCK_NEXT_COST : 1500;
+    if (permanentCoins < unlockCost) {
+        updateFortuneWheelSpinButtonUI();
+        return null;
+    }
+
+    permanentCoins = Math.max(0, Math.floor(permanentCoins) - unlockCost);
+    fortuneWheelSpins = Math.max(Math.floor(fortuneWheelSpins || 0), nextLocked.unlockSpins || 0);
+    savePermanentShopData();
+    updatePermanentCoinsUI();
+    drawFortuneWheel(fortuneWheelAngle, 0);
+    renderFortuneWheelLegend(nextLocked.id);
+    updateFortuneWheelSpinButtonUI();
+
+    const bannerEl = document.getElementById('fw-result-banner');
+    if (bannerEl) {
+        bannerEl.textContent = `🔓 פתחת מיד בגלגל: ${nextLocked.icon} ${nextLocked.fullName}! (ללא סיבוב • שולמו ${unlockCost.toLocaleString('he-IL')} 💰)`;
+        bannerEl.style.borderColor = '#e879f9';
+        bannerEl.style.color = '#f0abfc';
+    }
+    if (typeof sfx !== 'undefined' && sfx && typeof sfx.playLevelUp === 'function') {
+        sfx.playLevelUp();
+    }
+    return nextLocked;
 }
 
 function pickWeightedFortunePrizeIndex(prizesList) {
@@ -24579,6 +24625,31 @@ function updateFortuneWheelSpinButtonUI() {
         spinBtn.disabled = false;
         spinBtn.textContent = '🎰 סובב את הגלגל! (1,000 💰)';
         spinBtn.style.opacity = '1';
+    }
+
+    const unlockBtn = document.getElementById('fw-unlock-next-btn');
+    if (unlockBtn) {
+        const nextLocked = (typeof getNextLockedFortuneWheelPrize === 'function') ? getNextLockedFortuneWheelPrize() : null;
+        const unlockCost = (typeof FORTUNE_WHEEL_UNLOCK_NEXT_COST === 'number') ? FORTUNE_WHEEL_UNLOCK_NEXT_COST : 1500;
+        const busy = isFortuneWheelSpinning || fortuneWheelPickTwoRemaining > 0 || (fortuneWheelPendingPrize !== null && fortuneWheelPendingPrize !== undefined);
+        if (!nextLocked) {
+            unlockBtn.classList.add('hidden');
+        } else {
+            unlockBtn.classList.remove('hidden');
+            if (busy) {
+                unlockBtn.disabled = true;
+                unlockBtn.style.opacity = '0.6';
+                unlockBtn.textContent = `🔓 פתח מיד: ${nextLocked.icon} ${nextLocked.label} (1,500 💰)`;
+            } else if (permanentCoins < unlockCost) {
+                unlockBtn.disabled = true;
+                unlockBtn.style.opacity = '0.6';
+                unlockBtn.textContent = `🔒 פתח מיד: ${nextLocked.icon} ${nextLocked.label} (חסרים ${(unlockCost - Math.floor(permanentCoins)).toLocaleString('he-IL')} 💰)`;
+            } else {
+                unlockBtn.disabled = false;
+                unlockBtn.style.opacity = '1';
+                unlockBtn.textContent = `🔓 פתח מיד: ${nextLocked.icon} ${nextLocked.label} (1,500 💰)`;
+            }
+        }
     }
 }
 
@@ -24914,6 +24985,10 @@ if (closeFortuneWheelBtn) {
 const fwSpinBtn = document.getElementById('fw-spin-btn');
 if (fwSpinBtn) {
     bindReliableClick(fwSpinBtn, () => { sfx.init(); spinFortuneWheel(); });
+}
+const fwUnlockNextBtn = document.getElementById('fw-unlock-next-btn');
+if (fwUnlockNextBtn) {
+    bindReliableClick(fwUnlockNextBtn, () => { sfx.init(); unlockNextFortuneWheelPrize(); });
 }
 const fwAcceptBtn = document.getElementById('fw-accept-btn');
 if (fwAcceptBtn) {
