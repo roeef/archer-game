@@ -5214,6 +5214,22 @@ function fixWheelSpinsThreeOnce() {
 
 fixWheelSpinsThreeOnce();
 
+function fixWheelSpinsPlusThreeOnce() {
+    try {
+        const fixKey = 'archer_game_fix_wheel_spins_plus3_v2';
+        if (localStorage.getItem(fixKey)) return;
+        const mainHighScore = parseInt(localStorage.getItem('archer_game_high_score') || '0', 10) || 0;
+        if (mainHighScore >= 500000) {
+            const curSpins = parseInt(localStorage.getItem('archer_game_wheel_spins') || '0', 10) || 0;
+            const nextSpins = Math.max(7, curSpins + 3);
+            localStorage.setItem('archer_game_wheel_spins', String(nextSpins));
+        }
+        localStorage.setItem(fixKey, '1');
+    } catch (e) {}
+}
+
+fixWheelSpinsPlusThreeOnce();
+
 function loadActiveWorldRecords() {
     highScore = 0;
     highLevel = 0;
@@ -24413,12 +24429,14 @@ function renderFortuneWheelLegend(highlightId = null) {
         row.innerHTML = `<span>${p.icon} ${p.fullName}</span>${extraInfo}`;
         listEl.appendChild(row);
     });
+    const curSpins = Math.max(0, Math.floor((typeof fortuneWheelSpins === 'number' ? fortuneWheelSpins : 0)));
     locked.forEach((p) => {
         const row = document.createElement('div');
         row.className = 'fw-legend-item fw-locked';
-        const req = p.unlockSpins || 1;
-        const reqTxt = req === 1 ? 'סיבוב 1' : `${req} סיבובים`;
-        row.innerHTML = `<span>🔒 ${p.icon} ${p.fullName}</span><span style="font-size:11px;color:#94a3b8;">נפתח אחרי ${reqTxt}</span>`;
+        const req = p.unlockSpins || 3;
+        const rem = Math.max(1, req - curSpins);
+        const remTxt = rem === 1 ? 'עוד סיבוב 1!' : `עוד ${rem} סיבובים`;
+        row.innerHTML = `<span>🔒 ${p.icon} ${p.fullName}</span><span style="font-size:11px;color:#cbd5e1;font-weight:700;">${remTxt} (בסה״כ ${req})</span>`;
         listEl.appendChild(row);
     });
 }
