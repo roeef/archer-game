@@ -3054,6 +3054,61 @@
             flex-wrap: wrap;
             margin-top: 4px;
         }
+        /* =========================================================
+           LEVEL 30 WIZARD TICKET MODAL (🧙‍♂️ כרטיס מכשף דרגה 30)
+        ========================================================= */
+        #wizard30-ticket-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.88);
+            backdrop-filter: blur(8px);
+            z-index: 126;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #wizard30-ticket-modal.hidden {
+            display: none !important;
+        }
+        .w30-panel {
+            width: 100%;
+            max-width: 720px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: linear-gradient(155deg, #2e1065 0%, #450a0a 50%, #0f172a 100%);
+            border: 2.5px solid #facc15;
+            border-radius: 22px;
+            box-shadow: 0 0 46px rgba(250, 204, 21, 0.4), 0 18px 40px rgba(0,0,0,0.7);
+            padding: 18px 20px;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .w30-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 12px;
+        }
+        .w30-card {
+            background: rgba(15, 23, 42, 0.88);
+            border: 2px solid rgba(250, 204, 21, 0.5);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+        }
+        .w30-card:hover {
+            transform: translateY(-3px);
+            border-color: #fde047;
+            box-shadow: 0 0 22px rgba(250, 204, 21, 0.45);
+        }
         .fw-legend-col {
             flex: 1 1 260px;
             min-width: 240px;
@@ -3157,6 +3212,9 @@
             <div style="display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap;">
                 <button id="quick-play-btn" class="btn" style="padding: 14px 30px; font-size: 19px; font-weight: bold; background: linear-gradient(135deg, #22c55e, #16a34a); border: 2.5px solid #4ade80; box-shadow: 0 0 25px rgba(34, 197, 94, 0.65); letter-spacing: 0.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
                     ▶️ שחק עכשיו (התחל מגל 1)
+                </button>
+                <button id="start-with-wizard30-btn" class="btn" style="display: none; padding: 13px 20px; font-size: 16px; font-weight: 900; background: linear-gradient(135deg, #dc2626, #9333ea); border: 2px solid #fde047; box-shadow: 0 0 24px rgba(239, 68, 68, 0.6); cursor: pointer; align-items: center; gap: 6px;">
+                    🧙‍♂️ שחק עם מכשף דרגה 30! (<span id="start-wiz30-count">0</span>)
                 </button>
                 <button id="open-perm-shop-btn" class="btn" style="padding: 13px 22px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #f59e0b, #ea580c); border: 2px solid #fde047; box-shadow: 0 0 20px rgba(245, 158, 11, 0.55); cursor: pointer;">
                     🏪 חנות שדרוגים קבועים (💰 <span id="start-perm-coins-btn">0</span>)
@@ -3995,13 +4053,14 @@
             <div class="fw-header">
                 <div>
                     <h2 class="ps-title" style="margin:0;">🎰 גלגל המזל הנצחי!</h2>
-                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰</b> — כל <b style="color:#38bdf8;">3 סיבובים</b> נפתח פרס חדש! (3: 🎁 בחר 2 גרועים ⭐ • 6: 💎 3,000 💰 • 9: 🧪 החייאה +300 ❤️ • 12: 🌀 +4 סיבובים • 15: <b style="color:#facc15;">👑 5,000 💰 אגדי!</b>)</div>
+                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰</b> — כל <b style="color:#38bdf8;">3 סיבובים</b> נפתח פרס חדש! (3: 🎁 בחר 2 גרועים ⭐ • 6: 💎 3,000 💰 • 9: 🧪 החייאה +300 ❤️ • 12: 🌀 +4 סיבובים • 15: <b style="color:#facc15;">👑 5,000 💰</b> • 18: <b style="color:#fca5a5;">🧙‍♂️ מכשף 30 אגדי!</b>)</div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <span class="ps-balance-pill">💰 כסף נצחי: <span id="fw-coins-display">0</span></span>
                     <span class="ps-balance-pill" style="border-color: #c084fc; color: #e9d5ff;">🌀 סיבובים: <span id="fw-spins-display">0</span></span>
                     <span class="ps-balance-pill" style="border-color: #38bdf8; color: #bae6fd;">🎟️ סיבובים חינם: <span id="fw-free-spins-display">0</span></span>
                     <span class="ps-balance-pill" style="border-color: #f472b6; color: #fbcfe8;">🧪 שיקויי החייאה: <span id="fw-revive-display">0</span></span>
+                    <span class="ps-balance-pill" style="border-color: #fde047; color: #fef08a;">🧙‍♂️ כרטיסי מכשף 30: <span id="fw-wiz30-display">0</span></span>
                     <button id="close-fortune-wheel-btn" class="btn" style="padding: 7px 16px; font-size: 14px; font-weight: bold; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1.5px solid #f87171; cursor: pointer;">
                         ✖️ סגור
                     </button>
@@ -4088,6 +4147,40 @@
             </div>
             <div style="font-size: 12px; color: #94a3b8; text-align: center; line-height: 1.5;">
                 🏅 תגמול לפי קושי: <b style="color:#4ade80;">🟢 קלה (200–350 💰)</b> • <b style="color:#38bdf8;">🔵 בינונית (450–750 💰)</b> • <b style="color:#fb923c;">🟠 קשה (900–1,400 💰)</b> • <b style="color:#f87171;">🔴 אגדית (1,600–2,500 💰)</b>
+            </div>
+        </div>
+    </div>
+    <!-- חלון בחירת מכשף דרגה 30 בתחילת משחק (🧙‍♂️ כרטיס מכשף דרגה 30 אגדי!) -->
+    <div id="wizard30-ticket-modal" class="hidden">
+        <div class="w30-panel">
+            <div class="kq-header">
+                <div>
+                    <h2 class="ps-title" style="margin:0;">🧙‍♂️ כרטיס מכשף דרגה 30 (אגדי!)</h2>
+                    <div style="font-size: 13px; color: #fde68a; margin-top: 2px;">בחר איזה מכשף עוצמתי של <b>דרגה 30</b> תרצה לקבל כבר מ<b>גל 1</b>! (מוריד כרטיס 1 • נשארו: <b id="w30-modal-count">0</b>)</div>
+                </div>
+                <button id="close-wizard30-modal-btn" class="btn" style="padding: 7px 16px; font-size: 14px; font-weight: bold; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1.5px solid #f87171; cursor: pointer;">
+                    ✖️ סגור
+                </button>
+            </div>
+            <div class="w30-grid">
+                <div id="w30-pick-lava" class="w30-card" style="border-color: #f97316;">
+                    <div style="font-size: 46px;">🌋</div>
+                    <div style="font-size: 18px; font-weight: 900; color: #fdba74;">מכשף לבה</div>
+                    <div style="font-size: 12.5px; color: #cbd5e1; line-height: 1.45;"><b>חזקה (Z):</b> עטיפת לבה רותחת ל-7 שניות (מחסלת במגע!)<br><b>חלשה (X):</b> הר געש + 10 שלוליות לבה ל-11 שניות!</div>
+                    <button type="button" class="btn" style="margin-top:auto; width:100%; padding:8px; font-size:14px; font-weight:900; background:linear-gradient(135deg,#f97316,#dc2626); border:1.5px solid #fdba74;">🌋 התחל עם מכשף לבה</button>
+                </div>
+                <div id="w30-pick-vampire" class="w30-card" style="border-color: #fb7185;">
+                    <div style="font-size: 46px;">🧛</div>
+                    <div style="font-size: 18px; font-weight: 900; color: #fda4af;">מכשף ערפד</div>
+                    <div style="font-size: 12.5px; color: #cbd5e1; line-height: 1.45;"><b>חזקה (Z):</b> מזמן 15 עטלפים מוצצי דם ל-10 שניות!<br><b>חלשה (X):</b> יניקת נשמה שגונבת 40 חיים ומרפאת אותך!</div>
+                    <button type="button" class="btn" style="margin-top:auto; width:100%; padding:8px; font-size:14px; font-weight:900; background:linear-gradient(135deg,#e11d48,#881337); border:1.5px solid #fda4af;">🧛 התחל עם מכשף ערפד</button>
+                </div>
+                <div id="w30-pick-poison" class="w30-card" style="border-color: #34d399;">
+                    <div style="font-size: 46px;">☠️</div>
+                    <div style="font-size: 18px; font-weight: 900; color: #6ee7b7;">מכשף רעל</div>
+                    <div style="font-size: 12.5px; color: #cbd5e1; line-height: 1.45;"><b>חזקה (Z):</b> מזמן 8 עכבישי רעל מהירים ל-14 שניות!<br><b>חלשה (X):</b> רשת רעל משתקת ומרעילה ל-5 שניות!</div>
+                    <button type="button" class="btn" style="margin-top:auto; width:100%; padding:8px; font-size:14px; font-weight:900; background:linear-gradient(135deg,#10b981,#047857); border:1.5px solid #6ee7b7;">☠️ התחל עם מכשף רעל</button>
+                </div>
             </div>
         </div>
     </div>
@@ -20897,6 +20990,7 @@ let duelMonsterBestCoins = {};
 let duelMonsterBestDiff = {};
 let permanentCoins = 0;
 let revivePotions = 0;
+let wizard30Tickets = 0;
 let fortuneWheelSpins = 0;
 let freeWheelSpins = 0;
 let permanentUpgrades = {};
@@ -21066,6 +21160,7 @@ function savePermanentShopData() {
     try {
         localStorage.setItem(getWorldStorageKey('archer_game_perm_coins'), String(Math.max(0, Math.floor(permanentCoins || 0))));
         localStorage.setItem(getWorldStorageKey('archer_game_revive_potions'), String(Math.max(0, Math.floor(revivePotions || 0))));
+        localStorage.setItem(getWorldStorageKey('archer_game_wizard30_tickets'), String(Math.max(0, Math.floor(wizard30Tickets || 0))));
         localStorage.setItem(getWorldStorageKey('archer_game_wheel_spins'), String(Math.max(0, Math.floor(fortuneWheelSpins || 0))));
         localStorage.setItem(getWorldStorageKey('archer_game_free_wheel_spins'), String(Math.max(0, Math.floor(freeWheelSpins || 0))));
         localStorage.setItem(getWorldStorageKey('archer_game_perm_upgrades'), JSON.stringify(permanentUpgrades || {}));
@@ -21077,6 +21172,7 @@ function savePermanentShopData() {
 function loadPermanentShopData() {
     permanentCoins = 0;
     revivePotions = 0;
+    wizard30Tickets = 0;
     fortuneWheelSpins = 0;
     freeWheelSpins = 0;
     permanentUpgrades = {};
@@ -21090,6 +21186,10 @@ function loadPermanentShopData() {
         const savedRevives = localStorage.getItem(getWorldStorageKey('archer_game_revive_potions'));
         if (savedRevives !== null) {
             revivePotions = Math.max(0, parseInt(savedRevives, 10) || 0);
+        }
+        const savedWiz30 = localStorage.getItem(getWorldStorageKey('archer_game_wizard30_tickets'));
+        if (savedWiz30 !== null) {
+            wizard30Tickets = Math.max(0, parseInt(savedWiz30, 10) || 0);
         }
         const savedSpins = localStorage.getItem(getWorldStorageKey('archer_game_wheel_spins'));
         if (savedSpins !== null) {
@@ -21141,6 +21241,15 @@ function updatePermanentCoinsUI() {
     if (fwSpinsEl) fwSpinsEl.innerText = String(Math.max(0, Math.floor(fortuneWheelSpins || 0)));
     const fwFreeSpinsEl = document.getElementById('fw-free-spins-display');
     if (fwFreeSpinsEl) fwFreeSpinsEl.innerText = String(Math.max(0, Math.floor(freeWheelSpins || 0)));
+    const wiz30Count = Math.max(0, Math.floor((typeof wizard30Tickets === 'number' ? wizard30Tickets : 0)));
+    const fwWiz30El = document.getElementById('fw-wiz30-display');
+    if (fwWiz30El) fwWiz30El.innerText = String(wiz30Count);
+    const startWiz30CountEl = document.getElementById('start-wiz30-count');
+    if (startWiz30CountEl) startWiz30CountEl.innerText = String(wiz30Count);
+    const w30ModalCountEl = document.getElementById('w30-modal-count');
+    if (w30ModalCountEl) w30ModalCountEl.innerText = String(wiz30Count);
+    const startWiz30Btn = document.getElementById('start-with-wizard30-btn');
+    if (startWiz30Btn) startWiz30Btn.style.display = wiz30Count > 0 ? 'inline-flex' : 'none';
     if (typeof updateFortuneWheelSpinButtonUI === 'function') {
         updateFortuneWheelSpinButtonUI();
     }
@@ -24348,6 +24457,10 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         closeKingQuestsModal();
     }
+    if (e.key === 'Escape' && wizard30TicketModal && !wizard30TicketModal.classList.contains('hidden')) {
+        e.preventDefault();
+        closeWizard30TicketModal();
+    }
 });
 
 /* =============================================================
@@ -24370,8 +24483,9 @@ var FORTUNE_WHEEL_PRIZES = [
     { id: 'upg_speed',               type: 'upgrade',       upgradeId: 'speed',           icon: '⚡', label: 'קשת מהירה',            fullName: 'קשת מהירה התחלתית (גרוע)',             color: '#d97706', weight: 1,    rarity: 'common',    unlockSpins: 0 },
     { id: 'coins_5000_legendary',    type: 'coins',         amount: 5000,                 icon: '👑', label: '5,000 💰 אגדי!',       fullName: '5,000 כסף נצחי (אגדי!!)',              color: '#b45309', weight: 0.10, rarity: 'legendary', rare: true, legendary: true, unlockSpins: 15 },
     { id: 'upg_luck',                type: 'upgrade',       upgradeId: 'luck',            icon: '🍀', label: 'מזל התחלתי ⭐',        fullName: 'מזל התחלתי (מיוחד)',                   color: '#10b981', weight: 0.5,  rarity: 'rare',      unlockSpins: 0 },
-    { id: 'item_revive_potion',      type: 'revive_potion', amount: 1,                    icon: '🧪', label: 'שיקוי החייאה נדיר',    fullName: 'שיקוי החייאה (+300 ❤️ במוות • נדיר!)', color: '#be185d', weight: 0.24, rarity: 'very_rare', rare: true, unlockSpins: 9 },
-    { id: 'upg_ammo',                type: 'upgrade',       upgradeId: 'ammo',            icon: '📦', label: 'מלאי חצים',            fullName: 'מלאי חצים התחלתי (גרוע)',              color: '#0891b2', weight: 1,    rarity: 'common',    unlockSpins: 0 }
+    { id: 'item_revive_potion',      type: 'revive_potion',   amount: 1,                    icon: '🧪', label: 'שיקוי החייאה נדיר',    fullName: 'שיקוי החייאה (+300 ❤️ במוות • נדיר!)',         color: '#be185d', weight: 0.24, rarity: 'very_rare', rare: true, unlockSpins: 9 },
+    { id: 'item_wizard30_ticket',    type: 'wizard30_ticket', amount: 1,                    icon: '🧙‍♂️', label: 'מכשף 30 אגדי!',      fullName: 'כרטיס מכשף דרגה 30 (לבה/ערפד/רעל • אגדי!!)',   color: '#991b1b', weight: 0.10, rarity: 'legendary', rare: true, legendary: true, unlockSpins: 18 },
+    { id: 'upg_ammo',                type: 'upgrade',         upgradeId: 'ammo',            icon: '📦', label: 'מלאי חצים',            fullName: 'מלאי חצים התחלתי (גרוע)',                      color: '#0891b2', weight: 1,    rarity: 'common',    unlockSpins: 0 }
 ];
 
 function getActiveFortuneWheelPrizes() {
@@ -24482,6 +24596,8 @@ function renderFortuneWheelLegend(highlightId = null) {
             }
         } else if (p.type === 'revive_potion') {
             extraInfo = `<span style="font-size:11px;color:#f9a8d4;font-weight:900;">✨ נדיר • יש לך: ${Math.max(0, Math.floor(revivePotions || 0))}</span>`;
+        } else if (p.type === 'wizard30_ticket') {
+            extraInfo = `<span style="font-size:11px;color:#fef08a;font-weight:900;">👑 אגדי • יש לך: ${Math.max(0, Math.floor(wizard30Tickets || 0))}</span>`;
         } else if (p.type === 'pick_two') {
             extraInfo = `<span style="font-size:11px;color:#fde047;font-weight:800;">⭐ מיוחד • בחר 2 גרועים!</span>`;
         } else if (p.type === 'free_spins') {
@@ -24750,6 +24866,8 @@ function presentFortuneWheelPrize(prize) {
     if (bannerEl) {
         if (prize.type === 'revive_potion') {
             bannerEl.textContent = `🧪🎉 פרס נדיר!! יצא לך שיקוי החייאה (+300 ❤️ במוות) — קח את הפרס או וותר תמורת 500 💰?`;
+        } else if (prize.type === 'wizard30_ticket') {
+            bannerEl.textContent = `🧙‍♂️🔥 פרס אגדי!! יצא לך כרטיס מכשף דרגה 30 (לבה / ערפד / רעל מהתחלה!) — קח את הפרס או וותר תמורת 500 💰?`;
         } else if (prize.type === 'pick_two') {
             bannerEl.textContent = `🎁⭐ פרס מיוחד! יצא לך בחר 2 שדרוגים גרועים — קח את הפרס או וותר תמורת 500 💰?`;
         } else if (prize.type === 'free_spins') {
@@ -24840,6 +24958,10 @@ function awardFortuneWheelPrize(prize) {
         revivePotions = Math.max(0, Math.floor(revivePotions || 0) + (prize.amount || 1));
         savePermanentShopData();
         resultMsg = `🧪🎉 קיבלת שיקוי החייאה נדיר (+300 ❤️ במוות)! (יש לך עכשיו ${revivePotions} שיקויים)`;
+    } else if (prize.type === 'wizard30_ticket') {
+        wizard30Tickets = Math.max(0, Math.floor(wizard30Tickets || 0) + (prize.amount || 1));
+        savePermanentShopData();
+        resultMsg = `🧙‍♂️🔥 פרס אגדי!! קיבלת כרטיס מכשף דרגה 30! (יש לך עכשיו ${wizard30Tickets} כרטיסים — הפעל במסך הראשי!)`;
     } else if (prize.type === 'upgrade') {
         const nextLvl = getPermUpgradeLevel(prize.upgradeId) + 1;
         permanentUpgrades[prize.upgradeId] = nextLvl;
@@ -25452,6 +25574,62 @@ if (kingQuestsModal) {
     });
 }
 loadKingQuestState();
+
+/* =============================================================
+   LEVEL 30 WIZARD TICKET CONTROLLER (🧙‍♂️ כרטיס מכשף דרגה 30!)
+============================================================= */
+var wizard30TicketModal = document.getElementById('wizard30-ticket-modal');
+
+function openWizard30TicketModal() {
+    if (!wizard30TicketModal) return false;
+    if (typeof wizard30Tickets !== 'number' || wizard30Tickets <= 0) return false;
+    updatePermanentCoinsUI();
+    wizard30TicketModal.classList.remove('hidden');
+    return true;
+}
+
+function closeWizard30TicketModal() {
+    if (wizard30TicketModal) wizard30TicketModal.classList.add('hidden');
+}
+
+function useWizard30Ticket(wizardType) {
+    if (!['lava', 'vampire', 'poison'].includes(wizardType)) return false;
+    if (typeof wizard30Tickets !== 'number' || wizard30Tickets <= 0) return false;
+    wizard30Tickets = Math.max(0, Math.floor(wizard30Tickets) - 1);
+    savePermanentShopData();
+    updatePermanentCoinsUI();
+    closeWizard30TicketModal();
+    if (typeof startScreen !== 'undefined' && startScreen) startScreen.classList.add('hidden');
+    if (typeof gameOverScreen !== 'undefined' && gameOverScreen) gameOverScreen.classList.add('hidden');
+    if (typeof victoryScreen !== 'undefined' && victoryScreen) victoryScreen.classList.add('hidden');
+    isTestMode = false;
+    isSingleMonsterDuel = false;
+    resetGame(1);
+    selectWizardClass(wizardType, 4);
+    gameState = 'playing';
+    updateHUD();
+    return true;
+}
+
+const startWithWizard30Btn = document.getElementById('start-with-wizard30-btn');
+if (startWithWizard30Btn) {
+    bindReliableClick(startWithWizard30Btn, () => { sfx.init(); openWizard30TicketModal(); });
+}
+const closeWizard30ModalBtn = document.getElementById('close-wizard30-modal-btn');
+if (closeWizard30ModalBtn) {
+    bindReliableClick(closeWizard30ModalBtn, () => closeWizard30TicketModal());
+}
+const w30PickLava = document.getElementById('w30-pick-lava');
+if (w30PickLava) bindReliableClick(w30PickLava, () => { sfx.init(); useWizard30Ticket('lava'); });
+const w30PickVampire = document.getElementById('w30-pick-vampire');
+if (w30PickVampire) bindReliableClick(w30PickVampire, () => { sfx.init(); useWizard30Ticket('vampire'); });
+const w30PickPoison = document.getElementById('w30-pick-poison');
+if (w30PickPoison) bindReliableClick(w30PickPoison, () => { sfx.init(); useWizard30Ticket('poison'); });
+if (wizard30TicketModal) {
+    wizard30TicketModal.addEventListener('click', (e) => {
+        if (e.target === wizard30TicketModal) closeWizard30TicketModal();
+    });
+}
 
 // אתחול רשימות השלבים בתיבות הבחירה והגדרות ברירת מחדל
 populateWaveDropdowns();
