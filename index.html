@@ -19514,8 +19514,19 @@ function updateHUD(forceImmediate = false) {
     const testLvlup100BtnEl = document.getElementById('test-lvlup100-hud-btn');
     if (testLvlup100BtnEl) testLvlup100BtnEl.style.display = showTestControls ? 'inline-block' : 'none';
 
-    // הצגת ניקוד - אם במצב דו-קרב או בדיקה
-    scoreDisplay.innerText = isSingleMonsterDuel ? '⚔️ דו-קרב 1v1' : (isTestMode ? '0 (בדיקה 🧪)' : score);
+    // הצגת ניקוד - אם במצב דו-קרב מציגים כמה חיים נשארו למפלצת בזמן אמת!
+    if (isSingleMonsterDuel) {
+        const duelMon = (typeof monsters !== 'undefined' && monsters.length > 0) ? monsters[0] : null;
+        if (duelMon) {
+            const dCur = Math.max(0, Math.ceil(duelMon.hp || 0));
+            const dMax = Math.max(1, Math.ceil(duelMon.maxHp || 1));
+            scoreDisplay.innerText = `⚔️ חיים למפלצת: ${dCur.toLocaleString('he-IL')} / ${dMax.toLocaleString('he-IL')}`;
+        } else {
+            scoreDisplay.innerText = '⚔️ דו-קרב 1v1';
+        }
+    } else {
+        scoreDisplay.innerText = isTestMode ? '0 (בדיקה 🧪)' : score;
+    }
     if (highScoreDisplay) highScoreDisplay.innerText = highScore;
 
     // עדכון כמות מטבעות כסף ב-HUD העליון ובמודל החנות
@@ -22746,6 +22757,63 @@ if (weaponsModalOverlay) {
 /* -------------------------------------------------------------
    MAIN GAME LOOP
 ------------------------------------------------------------- */
+function drawDuelMonsterHpBar() {
+    if (!isSingleMonsterDuel || !monsters || monsters.length === 0) return;
+    const m = monsters[0];
+    if (!m || !m.alive) return;
+    const curHp = Math.max(0, Math.ceil(m.hp || 0));
+    const maxHp = Math.max(1, Math.ceil(m.maxHp || 1));
+    const pct = Math.max(0, Math.min(1, curHp / maxHp));
+    const barW = Math.min(460, Math.max(240, canvas.width - 40));
+    const barH = 30;
+    const bx = (canvas.width - barW) / 2;
+    const by = 12;
+
+    ctx.save();
+    // מסגרת כהה שקופה
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+    ctx.strokeStyle = 'rgba(248, 113, 113, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx, by, barW, barH, 12);
+    else ctx.rect(bx, by, barW, barH);
+    ctx.fill();
+    ctx.stroke();
+
+    // מילוי מד חיים חי
+    const fillW = Math.max(0, (barW - 6) * pct);
+    if (fillW > 0) {
+        const grad = ctx.createLinearGradient(bx + 3, by, bx + 3 + barW - 6, by);
+        if (pct > 0.5) {
+            grad.addColorStop(0, '#dc2626');
+            grad.addColorStop(1, '#f97316');
+        } else if (pct > 0.25) {
+            grad.addColorStop(0, '#ea580c');
+            grad.addColorStop(1, '#facc15');
+        } else {
+            grad.addColorStop(0, '#991b1b');
+            grad.addColorStop(1, '#ef4444');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(bx + 3, by + 3, fillW, barH - 6, 9);
+        else ctx.rect(bx + 3, by + 3, fillW, barH - 6);
+        ctx.fill();
+    }
+
+    // טקסט ברור: שם מפלצת וכמה חיים בדיוק נשארו
+    const monName = (m.species && m.species.name) ? m.species.name : 'מפלצת';
+    const hpLabel = `❤️ ${monName} • נשארו ${curHp.toLocaleString('he-IL')} / ${maxHp.toLocaleString('he-IL')} חיים`;
+    ctx.font = 'bold 13.5px Assistant, "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
+    ctx.shadowBlur = 4;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(hpLabel, canvas.width / 2, by + barH / 2 + 0.5);
+    ctx.restore();
+}
+
 function gameLoop() {
     requestAnimationFrame(gameLoop);
 
@@ -22769,6 +22837,7 @@ function gameLoop() {
             for (let j = 0; j < helperMonsters.length; j++) helperMonsters[j].draw();
             for (let j = 0; j < arrows.length; j++) arrows[j].draw();
             if (player) player.draw();
+            if (isSingleMonsterDuel) drawDuelMonsterHpBar();
 
             if (!isWeaponsOpen) {
                 ctx.save();
@@ -23510,6 +23579,11 @@ function gameLoop() {
         ctx.textBaseline = 'middle';
         ctx.fillText(txt, canvas.width / 2, by + 13);
         ctx.restore();
+    }
+
+    if (isSingleMonsterDuel) {
+        drawDuelMonsterHpBar();
+        if (monsters.length > 0) _hudDirty = true;
     }
 
     ctx.restore();
