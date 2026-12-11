@@ -5345,6 +5345,22 @@ function fixActiveWorldSpinsPlusThreeOnce() {
 
 fixActiveWorldSpinsPlusThreeOnce();
 
+function fixDeductTwoFreeSpinsOnce() {
+    try {
+        const wId = activeWorldId || 'world_main';
+        const fixKey = `archer_game_fix_deduct_2_free_spins_v1_${wId}`;
+        if (localStorage.getItem(fixKey)) return;
+        const kFree = (wId === 'world_main') ? 'archer_game_free_wheel_spins' : `archer_game_free_wheel_spins_${wId}`;
+        const curFree = Math.max(0, parseInt(localStorage.getItem(kFree) || '0', 10) || 0);
+        if (curFree > 0) {
+            localStorage.setItem(kFree, String(Math.max(0, curFree - 2)));
+        }
+        localStorage.setItem(fixKey, '1');
+    } catch (e) {}
+}
+
+fixDeductTwoFreeSpinsOnce();
+
 function loadActiveWorldRecords() {
     highScore = 0;
     highLevel = 0;
