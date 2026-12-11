@@ -3995,7 +3995,7 @@
             <div class="fw-header">
                 <div>
                     <h2 class="ps-title" style="margin:0;">🎰 גלגל המזל הנצחי!</h2>
-                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰</b> — כל <b style="color:#38bdf8;">3 סיבובים</b> נפתח פרס חדש! (3: 🎁 בחירת 2 • 6: 💎 3,000 💰 • 9: 🧪 החייאה +300 ❤️ • 12: 🌀 +4 סיבובים • 15: <b style="color:#facc15;">👑 5,000 💰 אגדי!</b>)</div>
+                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰</b> — כל <b style="color:#38bdf8;">3 סיבובים</b> נפתח פרס חדש! (3: 🎁 בחר 2 גרועים ⭐ • 6: 💎 3,000 💰 • 9: 🧪 החייאה +300 ❤️ • 12: 🌀 +4 סיבובים • 15: <b style="color:#facc15;">👑 5,000 💰 אגדי!</b>)</div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <span class="ps-balance-pill">💰 כסף נצחי: <span id="fw-coins-display">0</span></span>
@@ -4026,7 +4026,7 @@
                         </button>
                     </div>
                     <div id="fw-pick2-panel" class="hidden">
-                        <div id="fw-pick2-title" style="font-size: 13.5px; font-weight: 900; color: #f0abfc; text-align: center;">🎁 בחר 2 שדרוגים לא-נדירים (נבחרו 0 / 2):</div>
+                        <div id="fw-pick2-title" style="font-size: 13.5px; font-weight: 900; color: #fde047; text-align: center;">🎁 בחר 2 שדרוגים גרועים (נבחרו 0 / 2):</div>
                         <div id="fw-pick2-grid" class="fw-pick2-grid"></div>
                     </div>
                 </div>
@@ -24336,7 +24336,7 @@ var FORTUNE_WHEEL_DECLINE_REFUND = 500;
 var FORTUNE_WHEEL_PRIZES = [
     { id: 'upg_damage',              type: 'upgrade',       upgradeId: 'damage',          icon: '🗡️', label: 'חיצים חדים ⭐',        fullName: 'חיצים חדים התחלתיים (מיוחד)',          color: '#ec4899', weight: 0.5,  rarity: 'rare',      unlockSpins: 0 },
     { id: 'upg_movespeed',           type: 'upgrade',       upgradeId: 'movespeed',       icon: '👟', label: 'מגפי קלות',            fullName: 'מגפי קלות התחלתיות (גרוע)',            color: '#0284c7', weight: 1,    rarity: 'common',    unlockSpins: 0 },
-    { id: 'item_pick_two_non_rare',  type: 'pick_two',      amount: 2,                    icon: '🎁', label: 'בחר 2 שדרוגים נדיר',   fullName: 'בחירת 2 שדרוגים לא-נדירים (נדיר!)',    color: '#d946ef', weight: 0.24, rarity: 'very_rare', rare: true, unlockSpins: 3 },
+    { id: 'item_pick_two_non_rare',  type: 'pick_two',      amount: 2,                    icon: '🎁', label: 'בחר 2 גרועים ⭐',      fullName: 'בחר 2 שדרוגים גרועים (מיוחד)',         color: '#d946ef', weight: 0.5,  rarity: 'rare',      unlockSpins: 3 },
     { id: 'upg_pierce',              type: 'upgrade',       upgradeId: 'pierce',          icon: '🎯', label: 'חץ חודר ⭐',           fullName: 'חץ חודר התחלתי (מיוחד)',               color: '#0ea5e9', weight: 0.5,  rarity: 'rare',      unlockSpins: 0 },
     { id: 'upg_explosive',           type: 'upgrade',       upgradeId: 'explosive_touch', icon: '💣', label: 'פיצוץ מגע',            fullName: 'פיצוץ מגע התחלתי (גרוע)',              color: '#ea580c', weight: 1,    rarity: 'common',    unlockSpins: 0 },
     { id: 'coins_3000_rare',         type: 'coins',         amount: 3000,                 icon: '💎', label: '3,000 💰 נדיר',        fullName: '3,000 כסף נצחי (נדיר!)',               color: '#9333ea', weight: 0.24, rarity: 'very_rare', rare: true, unlockSpins: 6 },
@@ -24418,7 +24418,7 @@ function renderFortuneWheelLegend(highlightId = null) {
         } else if (p.type === 'revive_potion') {
             extraInfo = `<span style="font-size:11px;color:#f9a8d4;font-weight:900;">✨ נדיר • יש לך: ${Math.max(0, Math.floor(revivePotions || 0))}</span>`;
         } else if (p.type === 'pick_two') {
-            extraInfo = `<span style="font-size:11px;color:#f0abfc;font-weight:900;">✨ נדיר • בחר 2 שדרוגים!</span>`;
+            extraInfo = `<span style="font-size:11px;color:#fde047;font-weight:800;">⭐ מיוחד • בחר 2 גרועים!</span>`;
         } else if (p.type === 'free_spins') {
             extraInfo = `<span style="font-size:11px;color:#7dd3fc;font-weight:900;">✨ נדיר • +${p.amount} גלגולים חינם!</span>`;
         } else if (p.rarity === 'legendary' || p.legendary) {
@@ -24589,17 +24589,16 @@ function renderFortuneWheelPickTwoPanel() {
     }
     const chosenCount = 2 - fortuneWheelPickTwoRemaining;
     if (titleEl) {
-        titleEl.textContent = `🎁 בחר 2 שדרוגים לא-נדירים (נבחרו ${chosenCount} / 2):`;
+        titleEl.textContent = `🎁 בחר 2 שדרוגים גרועים (נבחרו ${chosenCount} / 2):`;
     }
     gridEl.innerHTML = '';
-    const nonRareUpgrades = FORTUNE_WHEEL_PRIZES.filter(p => p.type === 'upgrade' && p.rarity !== 'very_rare');
-    nonRareUpgrades.forEach((p) => {
+    const badUpgrades = FORTUNE_WHEEL_PRIZES.filter(p => p.type === 'upgrade' && p.rarity === 'common');
+    badUpgrades.forEach((p) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'fw-pick2-btn';
         const curLvl = getPermUpgradeLevel(p.upgradeId);
-        const tag = p.rarity === 'rare' ? '⭐ מיוחד' : 'גרוע';
-        btn.innerHTML = `${p.icon} ${p.label.replace(' ⭐', '')}<br><span style="font-size:10.5px;color:${p.rarity === 'rare' ? '#fde047' : '#94a3b8'};">${tag} • רמה ${curLvl}</span>`;
+        btn.innerHTML = `${p.icon} ${p.label}<br><span style="font-size:10.5px;color:#94a3b8;">גרוע • רמה ${curLvl}</span>`;
         btn.addEventListener('click', () => {
             if (typeof sfx !== 'undefined' && sfx && typeof sfx.init === 'function') sfx.init();
             chooseFortuneWheelPickTwo(p.upgradeId);
@@ -24611,7 +24610,7 @@ function renderFortuneWheelPickTwoPanel() {
 
 function chooseFortuneWheelPickTwo(upgradeId) {
     if (fortuneWheelPickTwoRemaining <= 0) return false;
-    const prize = FORTUNE_WHEEL_PRIZES.find(p => p.type === 'upgrade' && p.rarity !== 'very_rare' && p.upgradeId === upgradeId);
+    const prize = FORTUNE_WHEEL_PRIZES.find(p => p.type === 'upgrade' && p.rarity === 'common' && p.upgradeId === upgradeId);
     if (!prize) return false;
     const nextLvl = getPermUpgradeLevel(upgradeId) + 1;
     permanentUpgrades[upgradeId] = nextLvl;
@@ -24640,7 +24639,8 @@ function chooseFortuneWheelPickTwo(upgradeId) {
     const panel = document.getElementById('fw-pick2-panel');
     if (panel) panel.classList.add('hidden');
     const unlocked = completeFortuneWheelSpinProgress();
-    const unlockSuffix = unlocked ? ` | 🔓 נפתח ${unlocked.rarity === 'legendary' ? 'פרס אגדי חדש' : 'פרס נדיר חדש'} לגלגל: ${unlocked.icon} ${unlocked.fullName}!` : '';
+    const unlockTierTxt = unlocked ? (unlocked.rarity === 'legendary' ? 'פרס אגדי חדש' : (unlocked.rarity === 'rare' ? 'פרס מיוחד חדש' : 'פרס נדיר חדש')) : '';
+    const unlockSuffix = unlocked ? ` | 🔓 נפתח ${unlockTierTxt} לגלגל: ${unlocked.icon} ${unlocked.fullName}!` : '';
     const bannerEl = document.getElementById('fw-result-banner');
     if (bannerEl) {
         bannerEl.textContent = `🎁🎉 קיבלת את 2 השדרוגים שבחרת: ${chosenSummary}!${unlockSuffix}`;
@@ -24661,7 +24661,7 @@ function presentFortuneWheelPrize(prize) {
         if (prize.type === 'revive_potion') {
             bannerEl.textContent = `🧪🎉 פרס נדיר!! יצא לך שיקוי החייאה (+300 ❤️ במוות) — קח את הפרס או וותר תמורת 500 💰?`;
         } else if (prize.type === 'pick_two') {
-            bannerEl.textContent = `🎁🎉 פרס נדיר!! יצא לך בחירת 2 שדרוגים לא-נדירים — קח את הפרס או וותר תמורת 500 💰?`;
+            bannerEl.textContent = `🎁⭐ פרס מיוחד! יצא לך בחר 2 שדרוגים גרועים — קח את הפרס או וותר תמורת 500 💰?`;
         } else if (prize.type === 'free_spins') {
             bannerEl.textContent = `🌀🎉 פרס נדיר!! יצא לך +${prize.amount} גלגולים חינם! קח את הפרס או וותר תמורת 500 💰?`;
         } else if (prize.type === 'coins' && (prize.rarity === 'legendary' || prize.legendary)) {
@@ -24697,9 +24697,9 @@ function acceptFortuneWheelPrize() {
         updateFortuneWheelSpinButtonUI();
         const bannerEl = document.getElementById('fw-result-banner');
         if (bannerEl) {
-            bannerEl.textContent = '🎁 בחר 2 שדרוגים לא-נדירים מהרשימה למטה!';
-            bannerEl.style.borderColor = '#e879f9';
-            bannerEl.style.color = '#f0abfc';
+            bannerEl.textContent = '🎁 בחר 2 שדרוגים גרועים מהרשימה למטה!';
+            bannerEl.style.borderColor = '#fde047';
+            bannerEl.style.color = '#fef08a';
         }
         return prize;
     }
@@ -24716,7 +24716,8 @@ function declineFortuneWheelPrize() {
     permanentCoins = Math.max(0, Math.floor(permanentCoins || 0) + refund);
     savePermanentShopData();
     const unlocked = completeFortuneWheelSpinProgress();
-    const unlockSuffix = unlocked ? ` | 🔓 נפתח ${unlocked.rarity === 'legendary' ? 'פרס אגדי חדש' : 'פרס נדיר חדש'} לגלגל: ${unlocked.icon} ${unlocked.fullName}!` : '';
+    const unlockTierTxt = unlocked ? (unlocked.rarity === 'legendary' ? 'פרס אגדי חדש' : (unlocked.rarity === 'rare' ? 'פרס מיוחד חדש' : 'פרס נדיר חדש')) : '';
+    const unlockSuffix = unlocked ? ` | 🔓 נפתח ${unlockTierTxt} לגלגל: ${unlocked.icon} ${unlocked.fullName}!` : '';
     const bannerEl = document.getElementById('fw-result-banner');
     if (bannerEl && prize) {
         bannerEl.textContent = `💰 ויתרת על ${prize.icon} ${prize.fullName} — קיבלת +${refund.toLocaleString('he-IL')} 💰 בחזרה!${unlockSuffix}`;
@@ -24758,7 +24759,8 @@ function awardFortuneWheelPrize(prize) {
     }
 
     const unlocked = completeFortuneWheelSpinProgress();
-    const unlockSuffix = unlocked ? ` | 🔓 נפתח ${unlocked.rarity === 'legendary' ? 'פרס אגדי חדש' : 'פרס נדיר חדש'} לגלגל: ${unlocked.icon} ${unlocked.fullName}!` : '';
+    const unlockTierTxt = unlocked ? (unlocked.rarity === 'legendary' ? 'פרס אגדי חדש' : (unlocked.rarity === 'rare' ? 'פרס מיוחד חדש' : 'פרס נדיר חדש')) : '';
+    const unlockSuffix = unlocked ? ` | 🔓 נפתח ${unlockTierTxt} לגלגל: ${unlocked.icon} ${unlocked.fullName}!` : '';
 
     const bannerEl = document.getElementById('fw-result-banner');
     if (bannerEl) {
