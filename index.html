@@ -4053,7 +4053,7 @@
             <div class="fw-header">
                 <div>
                     <h2 class="ps-title" style="margin:0;">🎰 גלגל המזל הנצחי!</h2>
-                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰</b> — כל <b style="color:#38bdf8;">3 סיבובים</b> נפתח פרס חדש! (3: 🎁 בחר 2 גרועים ⭐ • 6: 💎 3,000 💰 • 9: 🧪 החייאה +300 ❤️ • 12: 🌀 +4 סיבובים • 15: <b style="color:#facc15;">👑 5,000 💰</b> • 18: <b style="color:#fca5a5;">🧙‍♂️ מכשף 30 אגדי!</b>)</div>
+                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">עלות סיבוב: <b style="color:#fde047;">1,000 💰</b> — כל <b style="color:#38bdf8;">3 סיבובים</b> נפתח פרס חדש! (3: 🎁 בחר 2 גרועים ⭐ • 6: 💎 3,000 💰 • 9: 🧪 החייאה +300 ❤️ • 12: 🌀 +3 סיבובים • 15: <b style="color:#facc15;">👑 5,000 💰</b> • 18: <b style="color:#fca5a5;">🧙‍♂️ מכשף 30 אגדי!</b>)</div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <span class="ps-balance-pill">💰 כסף נצחי: <span id="fw-coins-display">0</span></span>
@@ -24552,7 +24552,7 @@ var FORTUNE_WHEEL_PRIZES = [
     { id: 'coins_3000_rare',         type: 'coins',         amount: 3000,                 icon: '💎', label: '3,000 💰 נדיר',        fullName: '3,000 כסף נצחי (נדיר!)',               color: '#9333ea', weight: 0.24, rarity: 'very_rare', rare: true, unlockSpins: 6 },
     { id: 'upg_mech_boss',           type: 'upgrade',       upgradeId: 'mechanical_boss', icon: '🤖', label: 'בוס מכני ⭐',          fullName: 'בוס מכני התחלתי (מיוחד)',              color: '#4f46e5', weight: 0.5,  rarity: 'rare',      unlockSpins: 0 },
     { id: 'upg_helper',              type: 'upgrade',       upgradeId: 'helper_monster',  icon: '👺', label: 'מפלצת לעזרה',          fullName: 'מפלצת לעזרה התחלתית (גרוע)',           color: '#dc2626', weight: 1,    rarity: 'common',    unlockSpins: 0 },
-    { id: 'item_free_spins_4',       type: 'free_spins',    amount: 4,                    icon: '🌀', label: '+4 גלגולים נדיר',      fullName: 'עוד 4 גלגולים חינם! (נדיר!)',          color: '#0284c7', weight: 0.24, rarity: 'very_rare', rare: true, unlockSpins: 12 },
+    { id: 'item_free_spins_4',       type: 'free_spins',      amount: 3,                    icon: '🌀', label: '+3 גלגולים נדיר',      fullName: 'עוד 3 גלגולים חינם! (נדיר!)',                  color: '#0284c7', weight: 0.24, rarity: 'very_rare', rare: true, unlockSpins: 12 },
     { id: 'upg_multishot',           type: 'upgrade',       upgradeId: 'multishot',       icon: '🏹', label: 'הרחבת חצים ⭐',        fullName: 'הרחבת חצים התחלתית (מיוחד)',           color: '#7c3aed', weight: 0.5,  rarity: 'rare',      unlockSpins: 0 },
     { id: 'upg_speed',               type: 'upgrade',       upgradeId: 'speed',           icon: '⚡', label: 'קשת מהירה',            fullName: 'קשת מהירה התחלתית (גרוע)',             color: '#d97706', weight: 1,    rarity: 'common',    unlockSpins: 0 },
     { id: 'coins_5000_legendary',    type: 'coins',         amount: 5000,                 icon: '👑', label: '5,000 💰 אגדי!',       fullName: '5,000 כסף נצחי (אגדי!!)',              color: '#b45309', weight: 0.10, rarity: 'legendary', rare: true, legendary: true, unlockSpins: 15 },
@@ -25025,9 +25025,9 @@ function awardFortuneWheelPrize(prize) {
             resultMsg = `🎉 זכית ב-${prize.icon} ${prize.amount.toLocaleString('he-IL')} כסף נצחי!`;
         }
     } else if (prize.type === 'free_spins') {
-        freeWheelSpins = Math.max(0, Math.floor(freeWheelSpins || 0) + (prize.amount || 4));
+        freeWheelSpins = Math.max(0, Math.floor(freeWheelSpins || 0) + (prize.amount || 3));
         savePermanentShopData();
-        resultMsg = `🌀🎉 קיבלת +${prize.amount || 4} גלגולים חינם! (יש לך עכשיו ${freeWheelSpins} סיבובים חינם!)`;
+        resultMsg = `🌀🎉 קיבלת +${prize.amount || 3} גלגולים חינם! (יש לך עכשיו ${freeWheelSpins} סיבובים חינם!)`;
     } else if (prize.type === 'revive_potion') {
         revivePotions = Math.max(0, Math.floor(revivePotions || 0) + (prize.amount || 1));
         savePermanentShopData();
