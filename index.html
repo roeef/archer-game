@@ -18066,15 +18066,19 @@ function startWave(waveNum) {
         addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "👻 זהירות: קירות רדופים הופיעו! (רוחות רפאים חוצות דרכם בחופשיות!)", "#c084fc");
     }
 
-    // כמות האויבים בכל גל קבועה (בגלי בוס מיוחדים בצד הרע 99/100 יש משמר + הבוס!)
-    const baseKills = 6 + waveNum * 2;
+    // כמות האויבים בכל גל (בצד הרע השומרים חזקים יותר ולכן יש כחצי כמות בכל גל, וגלים 96–100 הם בוס אחד אגדי!)
+    const baseKills = isEvilMode()
+        ? (waveNum >= 96 ? 1 : Math.max(3, Math.round(3 + waveNum * 0.9)))
+        : (6 + waveNum * 2);
     const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
-    waveKillsNeeded = (isEvilMode() && (waveNum === 99 || waveNum === 100)) ? 1 : Math.max(2, baseKills);
+    waveKillsNeeded = Math.max(1, baseKills);
     const enemyWord = isEvilMode() ? 'שומרים' : 'מפלצות';
     waveDisplay.innerText = `${currentWave} / ${activeMaxWaves} [${biome.icon} ${biome.name}] (${diffConf.name} ×${diffConf.multiplier} חוזק | ${waveKillsNeeded} ${enemyWord})`;
 
     // אויב ראשון יוצא מיד (תוך 15 פריימים = רבע שנייה) כדי שלעולם לא יהיה מסך שחור וריק!
-    const baseSpawnRate = Math.max(35, 110 - currentWave * 2);
+    const baseSpawnRate = isEvilMode()
+        ? Math.max(48, Math.round(130 - currentWave * 1.5))
+        : Math.max(35, 110 - currentWave * 2);
     const spawnRate = Math.max(20, baseSpawnRate);
     waveSpawnTimer = Math.max(0, spawnRate - 15);
 
@@ -18218,8 +18222,10 @@ function handleWaveSpawning() {
     const activeMaxWaves = getActiveMaxWaves();
     waveSpawnTimer++;
 
-    // קצב יציאת האויבים קבוע לפי הגל (רמת הקושי משנה את החוזק, לא את הכמות)
-    const baseSpawnRate = Math.max(35, 110 - currentWave * 2);
+    // קצב יציאת האויבים קבוע לפי הגל (בצד הרע מעט רגוע יותר כי השומרים חזקים יותר)
+    const baseSpawnRate = isEvilMode()
+        ? Math.max(48, Math.round(130 - currentWave * 1.5))
+        : Math.max(35, 110 - currentWave * 2);
     const spawnRate = Math.max(20, baseSpawnRate);
 
     if (waveSpawnTimer >= spawnRate && waveSpawnCount < waveKillsNeeded) {
@@ -18227,9 +18233,9 @@ function handleWaveSpawning() {
         waveSpawnCount++;
 
         // Determine species to spawn:
-        // Mostly current wave species, with occasional previous species (except Queen/King solo wave bosses)
+        // Mostly current wave species, with occasional previous species (except Evil finale solo bosses 96-100)
         let speciesIndex = currentWave - 1;
-        if (!(isEvilMode() && (currentWave === 99 || currentWave === 100)) && Math.random() < 0.25 && currentWave > 1) {
+        if (!(isEvilMode() && currentWave >= 96) && Math.random() < 0.25 && currentWave > 1) {
             speciesIndex = Math.floor(Math.random() * currentWave);
         }
         const spToSpawn = activeSpeciesList[speciesIndex] || activeSpeciesList[0];
