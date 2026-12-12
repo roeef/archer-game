@@ -2627,6 +2627,11 @@
             color: #ffffff;
             animation: ultCrownGlow 2.2s ease-in-out infinite;
         }
+        .diff-pill.active[data-custom-btn-style="1"] {
+            outline: 2.5px solid #ffffff;
+            outline-offset: 2px;
+            transform: scale(1.04);
+        }
 
         /* Monster Guide Filter Pills (Compact & Multi-Select Ready) */
         .mg-filter-btn {
@@ -3497,11 +3502,11 @@
                 ⚙️ בחר רמת קושי למשחק:
             </div>
             <div class="difficulty-container">
-                <button class="diff-pill" data-diff="beginner" title="חצי חוזק למפלצות (חיים ונזק ×0.5) • כסף נצחי בגלים: 50%">🌱 מתחיל (50% חוזק • 50% 💰)</button>
-                <button class="diff-pill" data-diff="good" title="מפלצות ב-75% חוזק (חיים ונזק ×0.75) • כסף נצחי בגלים: 75%">👍 טוב (75% חוזק • 75% 💰)</button>
-                <button class="diff-pill active" data-diff="advanced" title="חוזק מפלצות רגיל (×1) • כסף נצחי בגלים: 100%">⚔️ מתקדם (רגיל • 100% 💰)</button>
-                <button class="diff-pill" data-diff="master" title="מפלצות חזקות פי 2 (חיים ונזק ×2) • כסף נצחי בגלים: 200%!">🏆 מאסטר (חוזק ×2 • 200% 💰)</button>
-                <button class="diff-pill" data-diff="ultimate_master" title="מפלצות חזקות פי 4 (חיים ונזק ×4) • כסף נצחי בגלים: 400%!">👑 מאסטר אולטימטיבי (חוזק ×4 • 400% 💰!)</button>
+                <button id="start-diff-beginner" class="diff-pill" data-diff="beginner" title="חצי חוזק למפלצות (חיים ונזק ×0.5) • כסף נצחי בגלים: 50%">🌱 מתחיל (50% חוזק • 50% 💰)</button>
+                <button id="start-diff-good" class="diff-pill" data-diff="good" title="מפלצות ב-75% חוזק (חיים ונזק ×0.75) • כסף נצחי בגלים: 75%">👍 טוב (75% חוזק • 75% 💰)</button>
+                <button id="start-diff-advanced" class="diff-pill active" data-diff="advanced" title="חוזק מפלצות רגיל (×1) • כסף נצחי בגלים: 100%">⚔️ מתקדם (רגיל • 100% 💰)</button>
+                <button id="start-diff-master" class="diff-pill" data-diff="master" title="מפלצות חזקות פי 2 (חיים ונזק ×2) • כסף נצחי בגלים: 200%!">🏆 מאסטר (חוזק ×2 • 200% 💰)</button>
+                <button id="start-diff-ultimate_master" class="diff-pill" data-diff="ultimate_master" title="מפלצות חזקות פי 4 (חיים ונזק ×4) • כסף נצחי בגלים: 400%!">👑 מאסטר אולטימטיבי (חוזק ×4 • 400% 💰!)</button>
             </div>
             <div style="margin-top: 10px; font-size: 15.5px; font-weight: bold; color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.4); display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
                 <span>👑 שיא נקודות: <span id="start-high-score">0</span></span>
@@ -4505,13 +4510,13 @@
             </div>
         </div>
     </div>
-    <!-- חלון עיצוב וצבעי כפתורים (🎨 40 צבעים מוכנים + ריבוע צבע חופשי עם עיגול נגרר + איפוס לצורה רגילה!) -->
+    <!-- חלון עיצוב וצבעי כפתורים (🎨 55 צבעים מוכנים כולל צבעי רמות הקושי + שינוי כפתורי רמות הקושי וכפתור העיצוב עצמו + ריבוע צבע חופשי!) -->
     <div id="btn-colors-modal" class="hidden">
         <div class="bc-panel">
             <div class="kq-header">
                 <div>
                     <h2 class="ps-title" style="margin:0;">🎨 עיצוב וצבעי הכפתורים שלך!</h2>
-                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;"><b>איך משתמשים?</b> 1️⃣ בחר כפתור למעלה (או "כל הכפתורים ביחד") ← 2️⃣ לחץ על אחד מ-<b>40 העיצובים המוכנים</b> או גרור את <b>העיגול בריבוע הצבע</b> ← הצבע משתנה מיד!</div>
+                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;"><b>איך משתמשים?</b> 1️⃣ בחר כפתור למעלה (כולל כפתורי רמות הקושי וכפתור העיצוב עצמו!) ← 2️⃣ לחץ על אחד מ-<b>55 העיצובים המוכנים</b> או גרור את <b>העיגול בריבוע הצבע</b> ← הצבע משתנה מיד!</div>
                 </div>
                 <button id="close-btn-colors-btn" class="btn" style="padding: 7px 15px; font-size: 14px; font-weight: bold; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1.5px solid #f87171; cursor: pointer;">✖️ סגור</button>
             </div>
@@ -4525,15 +4530,15 @@
             <div class="bc-target-preview-bar">
                 <div style="text-align: right;">
                     <div style="font-size: 11.5px; color: #94a3b8; font-weight: 700;">כך נראה הכפתור שבחרת עכשיו:</div>
-                    <div id="bc-status-msg" style="font-size: 12.5px; font-weight: 800; color: #4ade80; margin-top: 2px;">בחר עיצוב מ-40 העיצובים למטה כדי לשנות צבע מיד!</div>
+                    <div id="bc-status-msg" style="font-size: 12.5px; font-weight: 800; color: #4ade80; margin-top: 2px;">בחר עיצוב מ-55 העיצובים למטה כדי לשנות צבע מיד!</div>
                 </div>
                 <div id="bc-target-live-preview">▶️ שחק עכשיו</div>
             </div>
 
             <div class="bc-body">
-                <!-- 40 עיצובים מוכנים לכל כפתור -->
+                <!-- 55 עיצובים מוכנים לכל כפתור -->
                 <div class="bc-presets-col">
-                    <div style="font-size: 13px; font-weight: 900; color: #fde047; text-align: center;">✨ 40 עיצובים יפים מוכנים (לחץ כדי להחיל מיד!):</div>
+                    <div style="font-size: 13px; font-weight: 900; color: #fde047; text-align: center;">✨ 55 עיצובים יפים מוכנים (לחץ כדי להחיל מיד!):</div>
                     <div id="bc-presets-grid" class="bc-presets-grid"></div>
                 </div>
 
@@ -28174,15 +28179,21 @@ try {
 ============================================================= */
 var btnColorsModal = document.getElementById('btn-colors-modal');
 var BUTTON_COLOR_TARGETS = [
-    { id: 'quick-play-btn',         label: '▶️ שחק עכשיו' },
-    { id: 'open-perm-shop-btn',     label: '🏪 חנות קבועה' },
-    { id: 'open-fortune-wheel-btn', label: '🎰 גלגל המזל' },
-    { id: 'open-king-quests-btn',   label: '👑/👹 משימות' },
-    { id: 'open-test-modal-btn',    label: '🧪 בדיקת משחק' },
-    { id: 'open-monster-guide-btn', label: '📖/🛡️ מדריך' },
-    { id: 'open-worlds-modal-btn',  label: '🌍 עולמות' },
-    { id: 'open-reset-confirm-btn', label: '🔄 איפוס משחק' },
-    { id: '__all__',                label: '🌟 כל הכפתורים ביחד' }
+    { id: 'quick-play-btn',              label: '▶️ שחק עכשיו' },
+    { id: 'open-perm-shop-btn',          label: '🏪 חנות קבועה' },
+    { id: 'open-fortune-wheel-btn',      label: '🎰 גלגל המזל' },
+    { id: 'open-king-quests-btn',        label: '👑/👹 משימות' },
+    { id: 'open-test-modal-btn',         label: '🧪 בדיקת משחק' },
+    { id: 'open-monster-guide-btn',      label: '📖/🛡️ מדריך' },
+    { id: 'open-worlds-modal-btn',       label: '🌍 עולמות' },
+    { id: 'open-reset-confirm-btn',      label: '🔄 איפוס משחק' },
+    { id: 'open-btn-colors-btn',         label: '🎨 עיצוב כפתורים' },
+    { id: 'start-diff-beginner',         label: '🌱 רמה: מתחיל' },
+    { id: 'start-diff-good',             label: '👍 רמה: טוב' },
+    { id: 'start-diff-advanced',         label: '⚔️ רמה: מתקדם' },
+    { id: 'start-diff-master',           label: '🏆 רמה: מאסטר' },
+    { id: 'start-diff-ultimate_master',  label: '👑 רמה: מאסטר אולטימטיבי' },
+    { id: '__all__',                     label: '🌟 כל הכפתורים ביחד' }
 ];
 
 var BUTTON_COLOR_PRESETS = [
@@ -28225,7 +28236,24 @@ var BUTTON_COLOR_PRESETS = [
     { id: 'thunder',   name: '🌩️ ברק סערה',       c1: '#facc15', c2: '#1e1b4b', border: '#fef08a', glow: 'rgba(250, 204, 21, 0.62)', gradient: 'linear-gradient(135deg, #facc15, #4f46e5, #1e1b4b)' },
     { id: 'venom',     name: '🕷️ ארס סגול-ירוק',  c1: '#84cc16', c2: '#3b0764', border: '#bef264', glow: 'rgba(132, 204, 22, 0.62)', gradient: 'linear-gradient(135deg, #84cc16, #7c3aed, #3b0764)' },
     { id: 'coral',     name: '🪸 אלמוגים טרופיים', c1: '#fb7185', c2: '#06b6d4', border: '#fecdd3', glow: 'rgba(251, 113, 133, 0.6)', gradient: 'linear-gradient(135deg, #fb7185, #f97316, #06b6d4)' },
-    { id: 'emperor',   name: '👑 קיסר הקוסמוס',   c1: '#6d28d9', c2: '#eab308', border: '#fef08a', glow: 'rgba(234, 179, 8, 0.65)', gradient: 'linear-gradient(135deg, #0f172a, #6d28d9, #eab308)' }
+    { id: 'emperor',   name: '👑 קיסר הקוסמוס',   c1: '#6d28d9', c2: '#eab308', border: '#fef08a', glow: 'rgba(234, 179, 8, 0.65)', gradient: 'linear-gradient(135deg, #0f172a, #6d28d9, #eab308)' },
+    // 5 צבעי רמות הקושי המדויקים!
+    { id: 'diff_beginner', name: '🌱 צבע מתחיל (ירוק)',          c1: '#22c55e', c2: '#15803d', border: '#86efac', glow: 'rgba(34, 197, 94, 0.72)', gradient: 'linear-gradient(135deg, #15803d 0%, #22c55e 100%)' },
+    { id: 'diff_good',     name: '👍 צבע טוב (כחול)',            c1: '#3b82f6', c2: '#1d4ed8', border: '#93c5fd', glow: 'rgba(59, 130, 246, 0.72)', gradient: 'linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%)' },
+    { id: 'diff_advanced', name: '⚔️ צבע מתקדם (זהב-צהוב)',      c1: '#facc15', c2: '#eab308', border: '#fef08a', glow: 'rgba(250, 204, 21, 0.78)', gradient: 'linear-gradient(135deg, #eab308 0%, #facc15 100%)' },
+    { id: 'diff_master',   name: '🏆 צבע מאסטר (כתום)',          c1: '#f97316', c2: '#c2410c', border: '#fdba74', glow: 'rgba(249, 115, 22, 0.75)', gradient: 'linear-gradient(135deg, #c2410c 0%, #f97316 100%)' },
+    { id: 'diff_ultimate', name: '👑 צבע מאסטר אולטימטיבי (אדום)', c1: '#ef4444', c2: '#991b1b', border: '#fca5a5', glow: 'rgba(239, 68, 68, 0.78)', gradient: 'linear-gradient(135deg, #991b1b 0%, #dc2626 52%, #ef4444 100%)' },
+    // 10 עיצובים חדשים נוספים!
+    { id: 'cherry_fire',  name: '🍒 דובדבן אש',        c1: '#be123c', c2: '#fb923c', border: '#fecdd3', glow: 'rgba(244, 63, 94, 0.62)', gradient: 'linear-gradient(135deg, #be123c, #f43f5e, #fb923c)' },
+    { id: 'blackhole',    name: '🕳️ חור שחור',         c1: '#020617', c2: '#7c3aed', border: '#a78bfa', glow: 'rgba(124, 58, 237, 0.65)', gradient: 'linear-gradient(135deg, #020617, #312e81, #7c3aed)' },
+    { id: 'butterfly',    name: '🦋 כנפי פרפר',        c1: '#38bdf8', c2: '#f472b6', border: '#f5d0fe', glow: 'rgba(192, 132, 252, 0.62)', gradient: 'linear-gradient(135deg, #38bdf8, #c084fc, #f472b6)' },
+    { id: 'greenlava',    name: '🟢 לבה ירוקה',        c1: '#bef264', c2: '#14532d', border: '#d9f99d', glow: 'rgba(34, 197, 94, 0.65)', gradient: 'linear-gradient(135deg, #bef264, #22c55e, #14532d)' },
+    { id: 'disco',        name: '🪩 דיסקו כסוף',       c1: '#e2e8f0', c2: '#06b6d4', border: '#ffffff', glow: 'rgba(168, 85, 247, 0.62)', gradient: 'linear-gradient(135deg, #e2e8f0, #a855f7, #06b6d4)' },
+    { id: 'choco_gold',   name: '🍫 שוקולד זהב',       c1: '#78350f', c2: '#facc15', border: '#fde68a', glow: 'rgba(217, 119, 6, 0.6)', gradient: 'linear-gradient(135deg, #78350f, #b45309, #facc15)' },
+    { id: 'hibiscus',     name: '🌺 היביסקוס טרופי',   c1: '#ec4899', c2: '#facc15', border: '#fbcfe8', glow: 'rgba(236, 72, 153, 0.62)', gradient: 'linear-gradient(135deg, #ec4899, #f43f5e, #facc15)' },
+    { id: 'knight_steel', name: '🛡️ פלדת אבירים',      c1: '#64748b', c2: '#0ea5e9', border: '#bae6fd', glow: 'rgba(14, 165, 233, 0.58)', gradient: 'linear-gradient(135deg, #64748b, #334155, #0ea5e9)' },
+    { id: 'fireworks',    name: '🎆 זיקוקים קוסמיים',  c1: '#facc15', c2: '#06b6d4', border: '#fef08a', glow: 'rgba(236, 72, 153, 0.65)', gradient: 'linear-gradient(135deg, #facc15, #ec4899, #6366f1, #06b6d4)' },
+    { id: 'silver_moon',  name: '🌙 ירח כסוף-סגול',    c1: '#e0e7ff', c2: '#312e81', border: '#c7d2fe', glow: 'rgba(129, 140, 248, 0.62)', gradient: 'linear-gradient(135deg, #e0e7ff, #818cf8, #312e81)' }
 ];
 
 var customButtonStyles = {};
@@ -28287,11 +28315,13 @@ function applySingleButtonCustomStyle(btnId, styleSpec) {
     if (!el || !el.style) return;
     if (!styleSpec) {
         const orig = bcOriginalButtonCss[btnId] || {};
+        if (typeof el.removeAttribute === 'function') el.removeAttribute('data-custom-btn-style');
         if (typeof el.style.removeProperty === 'function') {
             el.style.removeProperty('background');
             el.style.removeProperty('background-image');
             el.style.removeProperty('border-color');
             el.style.removeProperty('box-shadow');
+            el.style.removeProperty('color');
             el.style.removeProperty('animation');
         }
         el.style.background = orig.background || '';
@@ -28303,11 +28333,13 @@ function applySingleButtonCustomStyle(btnId, styleSpec) {
     const border = styleSpec.border || styleSpec.c1 || '#fde047';
     const glow = styleSpec.glow || 'rgba(250, 204, 21, 0.5)';
     const shadow = `inset 0 1.5px 0 rgba(255,255,255,0.42), inset 0 -3px 0 rgba(0,0,0,0.3), 0 0 20px ${glow}, 0 6px 16px rgba(0,0,0,0.4)`;
+    if (typeof el.setAttribute === 'function') el.setAttribute('data-custom-btn-style', '1');
     if (typeof el.style.setProperty === 'function') {
         el.style.setProperty('background', bg, 'important');
         el.style.setProperty('background-image', bg, 'important');
         el.style.setProperty('border-color', border, 'important');
         el.style.setProperty('box-shadow', shadow, 'important');
+        el.style.setProperty('color', '#ffffff', 'important');
         el.style.setProperty('animation', 'none', 'important');
     } else {
         el.style.background = bg;
@@ -28496,7 +28528,7 @@ function renderButtonColorsModal(statusMessage = null) {
             }
             btn.addEventListener('click', () => {
                 bcSelectedTargetId = t.id;
-                renderButtonColorsModal(`נבחר "${t.label}" — לחץ על עיצוב מ-20 העיצובים למטה!`);
+                renderButtonColorsModal(`נבחר "${t.label}" — לחץ על עיצוב מ-${BUTTON_COLOR_PRESETS.length} העיצובים למטה!`);
             });
             targetsEl.appendChild(btn);
         });
