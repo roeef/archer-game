@@ -4424,22 +4424,22 @@
                     </button>
                 </div>
             </div>
-            <!-- בחירת מפלצת שנותנת משימה (מופיע בצד הרע בלבד — 3 מפלצות שונות!) -->
+            <!-- בחירת מפלצת שנותנת משימה (מופיע בצד הרע בלבד — 3 מפלצות שונות לגמרי!) -->
             <div id="kq-evil-monster-tabs" class="kq-monster-tabs hidden">
                 <button type="button" class="kq-monster-tab active" id="kq-tab-flame_demon" data-evil-giver="flame_demon">
                     <span style="font-size: 20px;">🔥</span>
                     <span class="kq-tab-name">שד להבות</span>
-                    <span class="kq-tab-sub">קרבות וכיבוש גלים</span>
+                    <span class="kq-tab-sub">גלים וקרבות • 💰 כסף נצחי</span>
                 </button>
                 <button type="button" class="kq-monster-tab" id="kq-tab-lich" data-evil-giver="lich">
                     <span style="font-size: 20px;">💀</span>
                     <span class="kq-tab-name">ליץ' האלמוות</span>
-                    <span class="kq-tab-sub">דרגות, ניקוד ומכשפים</span>
+                    <span class="kq-tab-sub">דו-קרבות ודרגות • 🧪 החייאה ומכשף 30</span>
                 </button>
                 <button type="button" class="kq-monster-tab" id="kq-tab-goblin" data-evil-giver="goblin">
                     <span style="font-size: 20px;">👺</span>
                     <span class="kq-tab-name">גובלין האוצר</span>
-                    <span class="kq-tab-sub">שדרוגים, מזל והמלכים</span>
+                    <span class="kq-tab-sub">חנות, גלגל וניקוד • 🎟️ גלגולים ושדרוגים</span>
                 </button>
             </div>
             <div id="kq-active-card" class="kq-card">
@@ -27146,11 +27146,42 @@ function buildKingQuestObject(spec) {
         desc: spec.desc || '',
         target: Math.max(1, spec.target || 1),
         progress: 0,
-        reward: Math.max(100, Math.round(spec.reward || 250)),
+        reward: Math.max(0, Math.round(spec.reward !== undefined ? spec.reward : 250)),
+        rewardType: spec.rewardType || 'coins',
+        rewardAmount: Math.max(1, Math.round(spec.rewardAmount || 1)),
+        rewardItemId: spec.rewardItemId || null,
         completed: false,
         speciesId: spec.speciesId || null,
         itemId: spec.itemId || null
     };
+}
+
+function formatQuestRewardText(q) {
+    if (!q) return '+250 💰 כסף נצחי';
+    const rType = q.rewardType || 'coins';
+    const rAmt = Math.max(1, Math.floor(q.rewardAmount || 1));
+    const coins = Math.max(0, Math.floor(q.reward || 0));
+    const coinBonus = coins > 0 ? ` + ${coins.toLocaleString('he-IL')} 💰` : '';
+    if (rType === 'revive_potion') {
+        const label = rAmt === 1 ? '🧪 שיקוי החייאה (+300 ❤️)' : `🧪 ${rAmt} שיקויי החייאה (+300 ❤️)`;
+        return label + coinBonus;
+    }
+    if (rType === 'wizard30_ticket') {
+        const label = rAmt === 1 ? '🧙‍♂️ כרטיס מכשף דרגה 30!' : `🧙‍♂️ ${rAmt} כרטיסי מכשף דרגה 30!`;
+        return label + coinBonus;
+    }
+    if (rType === 'free_spins') {
+        const label = rAmt === 1 ? '🎟️ סיבוב חינם בגלגל המזל!' : `🎟️ ${rAmt} סיבובים חינם בגלגל המזל!`;
+        return label + coinBonus;
+    }
+    if (rType === 'perm_upgrade') {
+        const shopItem = (typeof PERM_SHOP_CATALOG !== 'undefined' && Array.isArray(PERM_SHOP_CATALOG))
+            ? PERM_SHOP_CATALOG.find(i => i.id === q.rewardItemId)
+            : null;
+        const itemLabel = shopItem ? `${shopItem.icon || '🎁'} ${shopItem.name}` : '🎁 שדרוג קבוע';
+        return `🎁 +${rAmt} חינם: ${itemLabel}${coinBonus}`;
+    }
+    return `+${coins.toLocaleString('he-IL')} 💰 כסף נצחי`;
 }
 
 var KING_QUEST_SEQUENCE = [
@@ -27184,43 +27215,33 @@ var KING_QUEST_SEQUENCE = [
     { type: 'reach_score',      difficulty: 'legendary', target: 3000000, reward: 2500 }
 ];
 
-// 👹 סדר קבוע ומסודר של משימות מהמפלצות (בצד הרע!) — שונות לגמרי ממשימות המלך!
-const EVIL_QUEST_SEQUENCE = [
-    // 1-4: 🟢 קלות
-    { type: 'duel_monster',     difficulty: 'easy',      speciesId: 1,     reward: 300 },
-    { type: 'kill_monsters',    difficulty: 'easy',      target: 25,       reward: 350 },
-    { type: 'reach_wave',       difficulty: 'easy',      target: 5,        reward: 400 },
-    { type: 'duel_monster',     difficulty: 'easy',      speciesId: 5,     reward: 420 },
-    // 5-10: 🔵 בינוניות
-    { type: 'reach_wave',       difficulty: 'medium',    target: 15,       reward: 550 },
-    { type: 'duel_monster',     difficulty: 'medium',    speciesId: 16,    reward: 600 },
-    { type: 'reach_score',      difficulty: 'medium',    target: 120000,   reward: 650 },
-    { type: 'kill_monsters',    difficulty: 'medium',    target: 80,       reward: 700 },
-    { type: 'buy_perm_upgrade', difficulty: 'medium',    itemId: 'ammo',   reward: 750 },
-    { type: 'duel_monster',     difficulty: 'medium',    speciesId: 36,    reward: 850 },
-    // 11-15: 🟠 קשות
-    { type: 'reach_wave',       difficulty: 'hard',      target: 36,       reward: 1050 },
-    { type: 'reach_level',      difficulty: 'hard',      target: 30,       reward: 1150 },
-    { type: 'spin_wheel',       difficulty: 'hard',      target: 1,        reward: 1200 },
-    { type: 'reach_wave',       difficulty: 'hard',      target: 60,       reward: 1450 },
-    { type: 'reach_score',      difficulty: 'hard',      target: 600000,   reward: 1600 },
-    // 16-20: 🔴 אגדיות (שלושת המכשפים, המלכה והמלך!)
-    { type: 'duel_monster',     difficulty: 'legendary', speciesId: 96,    reward: 2000 },
-    { type: 'duel_monster',     difficulty: 'legendary', speciesId: 97,    reward: 2200 },
-    { type: 'duel_monster',     difficulty: 'legendary', speciesId: 98,    reward: 2400 },
-    { type: 'duel_monster',     difficulty: 'legendary', speciesId: 99,    reward: 2800 },
-    { type: 'duel_monster',     difficulty: 'legendary', speciesId: 100,   reward: 3500 }
+// 👹 סדר קבוע ומסודר של משימות מהמפלצות (בצד הרע!) — 3 מפלצות שונות לגמרי במשימות ובפרסים!
+// חשוב: var (ולא const!) כדי שלא יהיה ReferenceError (TDZ) כש-initBeatenWaves() רץ בתחילת הטעינה!
+var EVIL_QUEST_SEQUENCE = [
+    // 🔥 שד להבות — גלים וקרבות בלבד -> פרסי 💰 כסף נצחי גדולים!
+    { type: 'reach_wave',    difficulty: 'easy',      target: 5,   rewardType: 'coins', reward: 400 },
+    { type: 'kill_monsters', difficulty: 'easy',      target: 25,  rewardType: 'coins', reward: 450 },
+    { type: 'reach_wave',    difficulty: 'easy',      target: 12,  rewardType: 'coins', reward: 550 },
+    { type: 'kill_monsters', difficulty: 'medium',    target: 60,  rewardType: 'coins', reward: 700 },
+    { type: 'reach_wave',    difficulty: 'medium',    target: 22,  rewardType: 'coins', reward: 850 },
+    { type: 'kill_monsters', difficulty: 'medium',    target: 110, rewardType: 'coins', reward: 1000 },
+    { type: 'reach_wave',    difficulty: 'hard',      target: 36,  rewardType: 'coins', reward: 1300 },
+    { type: 'kill_monsters', difficulty: 'hard',      target: 175, rewardType: 'coins', reward: 1550 },
+    { type: 'reach_wave',    difficulty: 'hard',      target: 55,  rewardType: 'coins', reward: 1900 },
+    { type: 'reach_wave',    difficulty: 'legendary', target: 75,  rewardType: 'coins', reward: 2600 },
+    { type: 'kill_monsters', difficulty: 'legendary', target: 300, rewardType: 'coins', reward: 3100 },
+    { type: 'reach_wave',    difficulty: 'legendary', target: 100, rewardType: 'coins', reward: 4000 }
 ];
 
-// 👹 3 מפלצות שנותנות משימות בצד הרע — השחקן בוחר למעלה לאיזו מפלצת לעשות משימה!
-const EVIL_QUEST_GIVERS = {
+// 👹 3 מפלצות שנותנות משימות בצד הרע — כל מפלצת מציעה סוגי משימות שונים לגמרי ופרסים שונים לגמרי!
+var EVIL_QUEST_GIVERS = {
     flame_demon: {
         id: 'flame_demon',
         icon: '🔥',
         name: 'שד להבות',
         fromLabel: 'משד להבות',
         promiseLabel: '🔥 שד להבות מבטיח לך על המשימה:',
-        subtitle: 'קרבות וכיבוש גלים',
+        subtitle: 'גלים וקרבות • 💰 כסף נצחי',
         sequence: EVIL_QUEST_SEQUENCE
     },
     lich: {
@@ -27229,20 +27250,20 @@ const EVIL_QUEST_GIVERS = {
         name: "ליץ' האלמוות",
         fromLabel: "מליץ' האלמוות",
         promiseLabel: "💀 ליץ' האלמוות מבטיח לך על המשימה:",
-        subtitle: 'דרגות, ניקוד ומכשפים',
+        subtitle: 'דו-קרבות ודרגות • 🧪 החייאה ומכשף 30',
         sequence: [
-            { type: 'reach_level',      difficulty: 'easy',      target: 10,       reward: 320 },
-            { type: 'reach_score',      difficulty: 'easy',      target: 45000,    reward: 360 },
-            { type: 'duel_monster',     difficulty: 'easy',      speciesId: 15,    reward: 420 },
-            { type: 'reach_level',      difficulty: 'medium',    target: 22,       reward: 560 },
-            { type: 'reach_wave',       difficulty: 'medium',    target: 25,       reward: 640 },
-            { type: 'duel_monster',     difficulty: 'medium',    speciesId: 35,    reward: 740 },
-            { type: 'reach_score',      difficulty: 'hard',      target: 350000,   reward: 1000 },
-            { type: 'duel_monster',     difficulty: 'hard',      speciesId: 50,    reward: 1150 },
-            { type: 'reach_level',      difficulty: 'hard',      target: 45,       reward: 1300 },
-            { type: 'duel_monster',     difficulty: 'legendary', speciesId: 97,    reward: 2200 },
-            { type: 'duel_monster',     difficulty: 'legendary', speciesId: 98,    reward: 2500 },
-            { type: 'reach_score',      difficulty: 'legendary', target: 1500000,  reward: 2800 }
+            { type: 'duel_monster', difficulty: 'easy',      speciesId: 1,   rewardType: 'revive_potion',   rewardAmount: 1, reward: 150 },
+            { type: 'reach_level',  difficulty: 'easy',      target: 12,     rewardType: 'revive_potion',   rewardAmount: 1, reward: 200 },
+            { type: 'duel_monster', difficulty: 'easy',      speciesId: 5,   rewardType: 'revive_potion',   rewardAmount: 1, reward: 250 },
+            { type: 'duel_monster', difficulty: 'medium',    speciesId: 16,  rewardType: 'revive_potion',   rewardAmount: 2, reward: 300 },
+            { type: 'reach_level',  difficulty: 'medium',    target: 25,     rewardType: 'revive_potion',   rewardAmount: 2, reward: 350 },
+            { type: 'duel_monster', difficulty: 'medium',    speciesId: 36,  rewardType: 'wizard30_ticket', rewardAmount: 1, reward: 400 },
+            { type: 'reach_level',  difficulty: 'hard',      target: 45,     rewardType: 'revive_potion',   rewardAmount: 2, reward: 500 },
+            { type: 'duel_monster', difficulty: 'legendary', speciesId: 96,  rewardType: 'wizard30_ticket', rewardAmount: 1, reward: 800 },
+            { type: 'duel_monster', difficulty: 'legendary', speciesId: 97,  rewardType: 'revive_potion',   rewardAmount: 3, reward: 900 },
+            { type: 'duel_monster', difficulty: 'legendary', speciesId: 98,  rewardType: 'wizard30_ticket', rewardAmount: 1, reward: 1000 },
+            { type: 'duel_monster', difficulty: 'legendary', speciesId: 99,  rewardType: 'revive_potion',   rewardAmount: 4, reward: 1200 },
+            { type: 'duel_monster', difficulty: 'legendary', speciesId: 100, rewardType: 'wizard30_ticket', rewardAmount: 2, reward: 1500 }
         ]
     },
     goblin: {
@@ -27251,25 +27272,25 @@ const EVIL_QUEST_GIVERS = {
         name: 'גובלין האוצר',
         fromLabel: 'מגובלין האוצר',
         promiseLabel: '👺 גובלין האוצר מבטיח לך על המשימה:',
-        subtitle: 'שדרוגים, מזל והמלכים',
+        subtitle: 'חנות, גלגל וניקוד • 🎟️ גלגולים ושדרוגים',
         sequence: [
-            { type: 'buy_perm_upgrade', difficulty: 'easy',      itemId: 'ammo',      reward: 340 },
-            { type: 'duel_monster',     difficulty: 'easy',      speciesId: 4,        reward: 380 },
-            { type: 'kill_monsters',    difficulty: 'easy',      target: 35,          reward: 400 },
-            { type: 'spin_wheel',       difficulty: 'medium',    target: 1,           reward: 650 },
-            { type: 'buy_perm_upgrade', difficulty: 'medium',    itemId: 'movespeed', reward: 700 },
-            { type: 'duel_monster',     difficulty: 'medium',    speciesId: 25,       reward: 780 },
-            { type: 'buy_perm_upgrade', difficulty: 'hard',      itemId: 'damage',    reward: 1100 },
-            { type: 'spin_wheel',       difficulty: 'hard',      target: 2,           reward: 1300 },
-            { type: 'duel_monster',     difficulty: 'hard',      speciesId: 65,       reward: 1450 },
-            { type: 'duel_monster',     difficulty: 'legendary', speciesId: 99,       reward: 2900 },
-            { type: 'duel_monster',     difficulty: 'legendary', speciesId: 100,      reward: 3600 }
+            { type: 'reach_score',      difficulty: 'easy',      target: 35000,   rewardType: 'free_spins',   rewardAmount: 1, reward: 100 },
+            { type: 'buy_perm_upgrade', difficulty: 'easy',      itemId: 'ammo',  rewardType: 'perm_upgrade', rewardItemId: 'speed',           rewardAmount: 1, reward: 100 },
+            { type: 'spin_wheel',       difficulty: 'medium',    target: 1,       rewardType: 'free_spins',   rewardAmount: 2, reward: 150 },
+            { type: 'reach_score',      difficulty: 'medium',    target: 150000,  rewardType: 'perm_upgrade', rewardItemId: 'luck',            rewardAmount: 1, reward: 200 },
+            { type: 'buy_perm_upgrade', difficulty: 'medium',    itemId: 'movespeed', rewardType: 'free_spins', rewardAmount: 2, reward: 200 },
+            { type: 'spin_wheel',       difficulty: 'hard',      target: 2,       rewardType: 'perm_upgrade', rewardItemId: 'damage',          rewardAmount: 1, reward: 250 },
+            { type: 'reach_score',      difficulty: 'hard',      target: 500000,  rewardType: 'free_spins',   rewardAmount: 3, reward: 300 },
+            { type: 'buy_perm_upgrade', difficulty: 'hard',      itemId: 'damage', rewardType: 'perm_upgrade', rewardItemId: 'pierce',         rewardAmount: 1, reward: 350 },
+            { type: 'spin_wheel',       difficulty: 'legendary', target: 3,       rewardType: 'free_spins',   rewardAmount: 4, reward: 400 },
+            { type: 'reach_score',      difficulty: 'legendary', target: 1500000, rewardType: 'perm_upgrade', rewardItemId: 'mechanical_boss', rewardAmount: 1, reward: 500 }
         ]
     }
 };
-const EVIL_QUEST_GIVER_IDS = ['flame_demon', 'lich', 'goblin'];
+var EVIL_QUEST_GIVER_IDS = ['flame_demon', 'lich', 'goblin'];
 
 function getActiveEvilQuestGiver() {
+    if (!EVIL_QUEST_GIVERS) return null;
     const gid = (kingQuestState && kingQuestState.selectedGiver && EVIL_QUEST_GIVERS[kingQuestState.selectedGiver])
         ? kingQuestState.selectedGiver
         : 'flame_demon';
@@ -27282,8 +27303,14 @@ function materializeKingQuest(entry, questNum) {
     const guideName = evil ? 'מדריך השומרים של המלך' : 'מדריך המפלצות';
     const giverRewardNote = evil ? 'וקבל פרס מהמפלצות!' : 'וקבל פרס מהמלך!';
     const enemyPlural = evil ? 'שומרי מלך' : 'מפלצות';
+    const rewardFields = {
+        reward: entry.reward,
+        rewardType: entry.rewardType || 'coins',
+        rewardAmount: entry.rewardAmount || 1,
+        rewardItemId: entry.rewardItemId || null
+    };
     if (entry.type === 'reach_wave') {
-        return buildKingQuestObject({
+        return buildKingQuestObject(Object.assign({
             number: questNum,
             type: 'reach_wave',
             difficulty: entry.difficulty,
@@ -27292,9 +27319,8 @@ function materializeKingQuest(entry, questNum) {
             desc: evil
                 ? `התקדם בצד הרע (לא בדיקת משחק) והגע עד לגל ${entry.target} של שומרי המלך!`
                 : `התקדם במשחק רגיל (לא בדיקת משחק) והגע עד לגל ${entry.target}!`,
-            target: entry.target,
-            reward: entry.reward
-        });
+            target: entry.target
+        }, rewardFields));
     }
     if (entry.type === 'duel_monster') {
         const sp = (typeof activeSpeciesPool !== 'undefined' && activeSpeciesPool[entry.speciesId - 1])
@@ -27303,7 +27329,7 @@ function materializeKingQuest(entry, questNum) {
         const duelIcon = evil
             ? (entry.speciesId === 100 ? '👑' : (entry.speciesId === 99 ? '👸' : (entry.speciesId === 96 ? '✨' : (entry.speciesId === 97 ? '🌀' : (entry.speciesId === 98 ? '🔀' : '⚔️')))))
             : (entry.speciesId === 15 ? '🔥' : '⚔️');
-        return buildKingQuestObject({
+        return buildKingQuestObject(Object.assign({
             number: questNum,
             type: 'duel_monster',
             difficulty: entry.difficulty,
@@ -27311,14 +27337,13 @@ function materializeKingQuest(entry, questNum) {
             title: `לנצח את ${sp.name} בדו-קרב`,
             desc: `הבס את ${sp.name} (גל #${sp.id}) בדו-קרב 1 נגד 1 מ${guideName}!`,
             target: 1,
-            reward: entry.reward,
             speciesId: sp.id
-        });
+        }, rewardFields));
     }
     if (entry.type === 'buy_perm_upgrade') {
         const item = (typeof PERM_SHOP_CATALOG !== 'undefined' && PERM_SHOP_CATALOG.find(i => i.id === entry.itemId))
             || { id: entry.itemId, icon: '🏪', name: 'שדרוג קבוע', baseCost: 800 };
-        return buildKingQuestObject({
+        return buildKingQuestObject(Object.assign({
             number: questNum,
             type: 'buy_perm_upgrade',
             difficulty: entry.difficulty,
@@ -27326,81 +27351,95 @@ function materializeKingQuest(entry, questNum) {
             title: `לקנות "${item.name}" בחנות הקבועה`,
             desc: `קנה שדרוג אחד של "${item.name}" בכסף נצחי (${item.baseCost.toLocaleString('he-IL')} 💰) ${giverRewardNote}`,
             target: 1,
-            reward: entry.reward,
             itemId: item.id
-        });
+        }, rewardFields));
     }
     if (entry.type === 'kill_monsters') {
-        return buildKingQuestObject({
+        return buildKingQuestObject(Object.assign({
             number: questNum,
             type: 'kill_monsters',
             difficulty: entry.difficulty,
             icon: evil ? '😈' : '💀',
             title: `לחסל ${entry.target.toLocaleString('he-IL')} ${enemyPlural} במשחק רגיל`,
             desc: `חסל בסך הכל ${entry.target.toLocaleString('he-IL')} ${enemyPlural} במשחק רגיל (מצטבר גם בין משחקים!).`,
-            target: entry.target,
-            reward: entry.reward
-        });
+            target: entry.target
+        }, rewardFields));
     }
     if (entry.type === 'reach_level') {
-        return buildKingQuestObject({
+        return buildKingQuestObject(Object.assign({
             number: questNum,
             type: 'reach_level',
             difficulty: entry.difficulty,
             icon: '⭐',
             title: `להגיע לדרגה ${entry.target} במשחק רגיל`,
             desc: `צבור איזמרגדים ועלה עד לדרגה ${entry.target} במשחק רגיל!`,
-            target: entry.target,
-            reward: entry.reward
-        });
+            target: entry.target
+        }, rewardFields));
     }
     if (entry.type === 'reach_score') {
-        return buildKingQuestObject({
+        return buildKingQuestObject(Object.assign({
             number: questNum,
             type: 'reach_score',
             difficulty: entry.difficulty,
             icon: '🏆',
             title: `להגיע ל-${entry.target.toLocaleString('he-IL')} נקודות במשחק רגיל`,
             desc: `חסל ${enemyPlural} ועלה בדרגות במשחק רגיל עד שתצבור ${entry.target.toLocaleString('he-IL')} נקודות במשחק אחד!`,
-            target: entry.target,
-            reward: entry.reward
-        });
+            target: entry.target
+        }, rewardFields));
     }
     // spin_wheel
     const spinsTarget = Math.max(1, entry.target || 1);
-    return buildKingQuestObject({
+    return buildKingQuestObject(Object.assign({
         number: questNum,
         type: 'spin_wheel',
         difficulty: entry.difficulty,
         icon: '🎰',
         title: spinsTarget === 1 ? 'לסובב את גלגל המזל פעם אחת' : `לסובב את גלגל המזל ${spinsTarget} פעמים`,
         desc: `פתח את גלגל המזל הנצחי וסובב אותו ${spinsTarget === 1 ? 'פעם אחת' : spinsTarget + ' פעמים'}!`,
-        target: spinsTarget,
-        reward: entry.reward
-    });
+        target: spinsTarget
+    }, rewardFields));
 }
 
 function generateNextKingQuest(excludeType = null, questNum = 1, giverId = null) {
     const n = Math.max(1, parseInt(questNum, 10) || 1);
     const evil = (typeof isEvilMode === 'function' && isEvilMode());
-    const giverConf = (evil && giverId && EVIL_QUEST_GIVERS[giverId])
+    const giverConf = (evil && EVIL_QUEST_GIVERS && giverId && EVIL_QUEST_GIVERS[giverId])
         ? EVIL_QUEST_GIVERS[giverId]
         : (evil ? getActiveEvilQuestGiver() : null);
     const seq = evil ? (giverConf ? giverConf.sequence : EVIL_QUEST_SEQUENCE) : KING_QUEST_SEQUENCE;
+    if (!Array.isArray(seq) || seq.length === 0) return null;
     if (n <= seq.length) {
         return materializeKingQuest(seq[n - 1], n);
     }
     const extraIdx = n - seq.length - 1;
+    if (evil && giverConf) {
+        const tierStep = Math.floor(extraIdx / 2);
+        if (giverConf.id === 'flame_demon') {
+            const endlessFlame = [
+                { type: 'reach_wave',    difficulty: 'legendary', target: Math.min(100, 80 + tierStep * 10), rewardType: 'coins', reward: 2800 + tierStep * 300 },
+                { type: 'kill_monsters', difficulty: 'legendary', target: 320 + tierStep * 70, rewardType: 'coins', reward: 3200 + tierStep * 300 }
+            ];
+            return materializeKingQuest(endlessFlame[extraIdx % endlessFlame.length], n);
+        }
+        if (giverConf.id === 'lich') {
+            const endlessLich = [
+                { type: 'duel_monster', difficulty: 'legendary', speciesId: [96, 97, 98, 99, 100][tierStep % 5], rewardType: 'wizard30_ticket', rewardAmount: 1, reward: 900 },
+                { type: 'reach_level',  difficulty: 'legendary', target: Math.min(150, 60 + tierStep * 12), rewardType: 'revive_potion', rewardAmount: 3, reward: 700 }
+            ];
+            return materializeKingQuest(endlessLich[extraIdx % endlessLich.length], n);
+        }
+        if (giverConf.id === 'goblin') {
+            const freeUpgPool = ['damage', 'pierce', 'luck', 'multishot', 'mechanical_boss'];
+            const endlessGoblin = [
+                { type: 'spin_wheel',  difficulty: 'legendary', target: 3, rewardType: 'free_spins', rewardAmount: 4, reward: 350 },
+                { type: 'reach_score', difficulty: 'legendary', target: 2000000 + tierStep * 1000000, rewardType: 'perm_upgrade', rewardItemId: freeUpgPool[tierStep % freeUpgPool.length], rewardAmount: 1, reward: 450 }
+            ];
+            return materializeKingQuest(endlessGoblin[extraIdx % endlessGoblin.length], n);
+        }
+    }
     const cyclePos = extraIdx % 6;
     const tierStep = Math.floor(extraIdx / 6);
-    const endlessCycle = evil ? [
-        { type: 'reach_wave',    difficulty: 'legendary', target: Math.min(100, 75 + tierStep * 10), reward: 2400 },
-        { type: 'duel_monster',  difficulty: 'legendary', speciesId: [96, 97, 98, 99, 100][tierStep % 5], reward: 2800 },
-        { type: 'reach_score',   difficulty: 'legendary', target: 2500000 + tierStep * 1000000, reward: 2600 },
-        { type: 'kill_monsters', difficulty: 'legendary', target: 220 + tierStep * 50, reward: 2200 },
-        { type: 'reach_level',   difficulty: 'legendary', target: Math.min(150, 65 + tierStep * 10), reward: 2300 },
-        { type: 'spin_wheel',    difficulty: 'hard',      target: 2, reward: 1400 }
-    ] : [
+    const endlessCycle = [
         { type: 'reach_wave',    difficulty: 'legendary', target: Math.min(150, 85 + tierStep * 15), reward: 2200 },
         { type: 'duel_monster',  difficulty: 'legendary', speciesId: Math.min(150, 110 + tierStep * 10), reward: 2300 },
         { type: 'reach_score',   difficulty: 'legendary', target: 4000000 + tierStep * 1500000, reward: 2500 },
@@ -27412,7 +27451,7 @@ function generateNextKingQuest(excludeType = null, questNum = 1, giverId = null)
 }
 
 function syncActiveEvilGiverToTopLevel() {
-    if (!isEvilMode() || !kingQuestState || !kingQuestState.givers) return;
+    if (!isEvilMode() || !kingQuestState || !kingQuestState.givers || !EVIL_QUEST_GIVERS) return;
     const gid = EVIL_QUEST_GIVERS[kingQuestState.selectedGiver] ? kingQuestState.selectedGiver : 'flame_demon';
     kingQuestState.selectedGiver = gid;
     const slot = kingQuestState.givers[gid];
@@ -27424,7 +27463,7 @@ function syncActiveEvilGiverToTopLevel() {
 }
 
 function selectEvilQuestGiver(giverId) {
-    if (!isEvilMode() || !EVIL_QUEST_GIVERS[giverId]) return null;
+    if (!isEvilMode() || !EVIL_QUEST_GIVERS || !EVIL_QUEST_GIVERS[giverId]) return null;
     if (!kingQuestState || !kingQuestState.givers) loadKingQuestState();
     kingQuestState.selectedGiver = giverId;
     syncActiveEvilGiverToTopLevel();
@@ -27451,7 +27490,7 @@ function updateKingQuestStartBadge() {
     const badge = document.getElementById('king-quest-btn-badge');
     if (!badge) return;
     let ready = !!(kingQuestState && kingQuestState.currentQuest && kingQuestState.currentQuest.completed);
-    if (!ready && isEvilMode() && kingQuestState && kingQuestState.givers) {
+    if (!ready && isEvilMode() && kingQuestState && kingQuestState.givers && Array.isArray(EVIL_QUEST_GIVER_IDS)) {
         ready = EVIL_QUEST_GIVER_IDS.some(id => kingQuestState.givers[id] && kingQuestState.givers[id].currentQuest && kingQuestState.givers[id].currentQuest.completed);
     }
     badge.style.display = ready ? 'inline-block' : 'none';
@@ -27472,18 +27511,18 @@ function loadKingQuestState() {
                 }
                 if (evil && parsed.givers && typeof parsed.givers === 'object') {
                     kingQuestState.givers = parsed.givers;
-                    kingQuestState.selectedGiver = EVIL_QUEST_GIVERS[parsed.selectedGiver] ? parsed.selectedGiver : 'flame_demon';
+                    kingQuestState.selectedGiver = (EVIL_QUEST_GIVERS && EVIL_QUEST_GIVERS[parsed.selectedGiver]) ? parsed.selectedGiver : 'flame_demon';
                 }
             }
         }
     } catch (e) {}
-    if (typeof KING_QUEST_SEQUENCE !== 'undefined' && Array.isArray(KING_QUEST_SEQUENCE) && typeof EVIL_QUEST_SEQUENCE !== 'undefined' && Array.isArray(EVIL_QUEST_SEQUENCE) && typeof MONSTER_SPECIES !== 'undefined' && typeof PERM_SHOP_CATALOG !== 'undefined') {
+    if (Array.isArray(KING_QUEST_SEQUENCE) && Array.isArray(EVIL_QUEST_SEQUENCE) && EVIL_QUEST_GIVERS && Array.isArray(EVIL_QUEST_GIVER_IDS) && typeof MONSTER_SPECIES !== 'undefined' && typeof PERM_SHOP_CATALOG !== 'undefined') {
         const orderedMigKey = getAlignedWorldStorageKey('archer_game_king_quest_ordered_v1');
+        const evilDistinctMigKey = getAlignedWorldStorageKey('archer_game_evil_givers_v2');
         let migratedNow = false;
         if (evil) {
             if (!kingQuestState.givers || typeof kingQuestState.givers !== 'object') {
                 kingQuestState.givers = {};
-                // תאימות לאחור: שומר התקדמות קיימת בצד הרע תחת שד להבות
                 if (kingQuestState.currentQuest) {
                     kingQuestState.givers.flame_demon = {
                         currentQuest: kingQuestState.currentQuest,
@@ -27497,10 +27536,14 @@ function loadKingQuestState() {
                 kingQuestState.selectedGiver = 'flame_demon';
                 migratedNow = true;
             }
+            let needsEvilV2Refresh = false;
+            try {
+                if (!localStorage.getItem(evilDistinctMigKey)) needsEvilV2Refresh = true;
+            } catch (e) {}
             EVIL_QUEST_GIVER_IDS.forEach(gid => {
-                if (!kingQuestState.givers[gid] || !kingQuestState.givers[gid].currentQuest) {
+                if (needsEvilV2Refresh || !kingQuestState.givers[gid] || !kingQuestState.givers[gid].currentQuest) {
                     const prevDone = (kingQuestState.givers[gid] && kingQuestState.givers[gid].completedCount) || 0;
-                    const prevNext = (kingQuestState.givers[gid] && kingQuestState.givers[gid].nextNumber) || (prevDone + 1);
+                    const prevNext = Math.max(1, (kingQuestState.givers[gid] && kingQuestState.givers[gid].nextNumber) || (prevDone + 1));
                     kingQuestState.givers[gid] = {
                         completedCount: prevDone,
                         nextNumber: prevNext,
@@ -27510,7 +27553,10 @@ function loadKingQuestState() {
                 }
             });
             syncActiveEvilGiverToTopLevel();
-            try { localStorage.setItem(orderedMigKey, '1'); } catch (e) {}
+            try {
+                localStorage.setItem(orderedMigKey, '1');
+                localStorage.setItem(evilDistinctMigKey, '1');
+            } catch (e) {}
         } else {
             try {
                 if (!localStorage.getItem(orderedMigKey)) {
@@ -27597,9 +27643,10 @@ function recordKingQuestProgress(eventType, payload = {}) {
         }
         if (!wasCompleted && q.completed) {
             if (typeof addFloatingText === 'function' && typeof canvas !== 'undefined' && canvas) {
+                const rewardText = formatQuestRewardText(q);
                 const doneMsg = isEvilMode()
-                    ? `👹 משימת המפלצות הושלמה! אסוף +${q.reward} 💰 במשימות מהמפלצות!`
-                    : `👑 משימת המלך הושלמה! אסוף +${q.reward} 💰 במשימות מהמלך!`;
+                    ? `👹 משימת המפלצות הושלמה! אסוף ${rewardText} במשימות מהמפלצות!`
+                    : `👑 משימת המלך הושלמה! אסוף ${rewardText} במשימות מהמלך!`;
                 addFloatingText(canvas.width / 2, 90, doneMsg, '#fde047');
             }
             if (typeof sfx !== 'undefined' && sfx && typeof sfx.playLevelUp === 'function') {
@@ -27614,19 +27661,44 @@ function claimKingQuestReward() {
     const q = kingQuestState && kingQuestState.currentQuest;
     if (!q || !q.completed) return null;
     const reward = Math.max(0, Math.floor(q.reward || 0));
-    const prevType = q.type;
-    addPermanentCoins(reward);
+    const rType = q.rewardType || 'coins';
+    const rAmt = Math.max(1, Math.floor(q.rewardAmount || 1));
+    const rItemId = q.rewardItemId || null;
+
+    if (reward > 0) addPermanentCoins(reward);
+    if (rType === 'revive_potion') {
+        revivePotions = Math.max(0, Math.floor(revivePotions || 0)) + rAmt;
+        savePermanentShopData();
+    } else if (rType === 'wizard30_ticket') {
+        wizard30Tickets = Math.max(0, Math.floor(wizard30Tickets || 0)) + rAmt;
+        savePermanentShopData();
+    } else if (rType === 'free_spins') {
+        freeWheelSpins = Math.max(0, Math.floor(freeWheelSpins || 0)) + rAmt;
+        savePermanentShopData();
+    } else if (rType === 'perm_upgrade' && rItemId) {
+        permanentUpgrades[rItemId] = getPermUpgradeLevel(rItemId) + rAmt;
+        savePermanentShopData();
+        if (typeof renderPermShopGrid === 'function') renderPermShopGrid();
+    }
+
     kingQuestState.completedCount = Math.max(0, Math.floor(kingQuestState.completedCount || 0)) + 1;
     kingQuestState.nextNumber = Math.max(1, Math.floor(kingQuestState.nextNumber || 1)) + 1;
     const activeGiverId = isEvilMode() ? (kingQuestState.selectedGiver || 'flame_demon') : null;
     kingQuestState.currentQuest = generateNextKingQuest(null, kingQuestState.nextNumber, activeGiverId);
     saveKingQuestState();
+    updatePermanentCoinsUI();
     updateKingQuestStartBadge();
     renderKingQuestsModal();
     if (typeof sfx !== 'undefined' && sfx && typeof sfx.playLevelUp === 'function') {
         sfx.playLevelUp();
     }
-    return { claimedReward: reward, nextQuest: kingQuestState.currentQuest };
+    return {
+        claimedReward: reward,
+        rewardType: rType,
+        rewardAmount: rAmt,
+        rewardItemId: rItemId,
+        nextQuest: kingQuestState.currentQuest
+    };
 }
 
 function rerollKingQuest() {
@@ -27707,8 +27779,9 @@ function renderKingQuestsModal() {
             : `${(q.progress || 0).toLocaleString('he-IL')} / ${(q.target || 0).toLocaleString('he-IL')}`;
     }
 
+    const rewardLabelText = formatQuestRewardText(q);
     const rewardEl = document.getElementById('kq-reward-display');
-    if (rewardEl) rewardEl.textContent = `+${(q.reward || 0).toLocaleString('he-IL')} 💰 כסף נצחי`;
+    if (rewardEl) rewardEl.textContent = rewardLabelText;
 
     const doneCountEl = document.getElementById('kq-completed-count');
     if (doneCountEl) doneCountEl.textContent = String(kingQuestState.completedCount || 0);
@@ -27718,7 +27791,7 @@ function renderKingQuestsModal() {
     if (claimBtn && goBtn) {
         if (q.completed) {
             claimBtn.classList.remove('hidden');
-            claimBtn.textContent = `🎁 אסוף +${(q.reward || 0).toLocaleString('he-IL')} 💰 וקבל משימה חדשה!`;
+            claimBtn.textContent = `🎁 אסוף ${rewardLabelText} וקבל משימה חדשה!`;
             goBtn.classList.add('hidden');
         } else {
             claimBtn.classList.add('hidden');
@@ -27914,7 +27987,7 @@ function applyAlignmentUI() {
     const kqSub = document.getElementById('kq-modal-subtitle');
     if (kqSub) {
         kqSub.innerHTML = evil
-            ? 'השלם את המשימה של צבא המפלצות, קבל <b style="color:#fde047;">💰 כסף נצחי</b> לפי רמת הקושי וקבל מיד משימה חדשה!'
+            ? 'בחר אחת מ-3 המפלצות למעלה — לכל מפלצת <b style="color:#fde047;">משימות שונות לגמרי ופרסים שונים לגמרי</b> (💰 כסף נצחי / 🧪 החייאה ומכשף 30 / 🎟️ גלגולים חינם ושדרוגים)!'
             : 'השלם את המשימה של המלך, קבל <b style="color:#fde047;">💰 כסף נצחי</b> לפי רמת הקושי וקבל מיד משימה חדשה!';
     }
     const kqPromise = document.getElementById('kq-promise-label');
