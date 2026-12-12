@@ -3241,6 +3241,49 @@
             border: 2px solid #f87171;
             box-shadow: 0 0 24px rgba(239, 68, 68, 0.38);
         }
+        /* ===== 3 Quest-Giving Monsters Picker (Evil Mode) ===== */
+        .kq-monster-tabs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+        .kq-monster-tabs.hidden {
+            display: none !important;
+        }
+        .kq-monster-tab {
+            flex: 1 1 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 8px 10px;
+            border-radius: 14px;
+            border: 2px solid rgba(148, 163, 184, 0.4);
+            background: rgba(15, 23, 42, 0.85);
+            color: #cbd5e1;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .kq-monster-tab:hover {
+            transform: translateY(-2px);
+            border-color: #fde047;
+        }
+        .kq-monster-tab.active {
+            background: linear-gradient(135deg, rgba(126, 34, 206, 0.72), rgba(220, 38, 38, 0.65));
+            border-color: #fde047;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
+        }
+        .kq-monster-tab .kq-tab-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: #fde68a;
+            opacity: 0.9;
+        }
     </style>
 </head>
 <body>
@@ -4234,6 +4277,24 @@
                         ✖️ סגור
                     </button>
                 </div>
+            </div>
+            <!-- בחירת מפלצת שנותנת משימה (מופיע בצד הרע בלבד — 3 מפלצות שונות!) -->
+            <div id="kq-evil-monster-tabs" class="kq-monster-tabs hidden">
+                <button type="button" class="kq-monster-tab active" id="kq-tab-flame_demon" data-evil-giver="flame_demon">
+                    <span style="font-size: 20px;">🔥</span>
+                    <span class="kq-tab-name">שד להבות</span>
+                    <span class="kq-tab-sub">קרבות וכיבוש גלים</span>
+                </button>
+                <button type="button" class="kq-monster-tab" id="kq-tab-lich" data-evil-giver="lich">
+                    <span style="font-size: 20px;">💀</span>
+                    <span class="kq-tab-name">ליץ' האלמוות</span>
+                    <span class="kq-tab-sub">דרגות, ניקוד ומכשפים</span>
+                </button>
+                <button type="button" class="kq-monster-tab" id="kq-tab-goblin" data-evil-giver="goblin">
+                    <span style="font-size: 20px;">👺</span>
+                    <span class="kq-tab-name">גובלין האוצר</span>
+                    <span class="kq-tab-sub">שדרוגים, מזל והמלכים</span>
+                </button>
             </div>
             <div id="kq-active-card" class="kq-card">
                 <div class="kq-top-row">
@@ -26841,6 +26902,70 @@ const EVIL_QUEST_SEQUENCE = [
     { type: 'duel_monster',     difficulty: 'legendary', speciesId: 100,   reward: 3500 }
 ];
 
+// 👹 3 מפלצות שנותנות משימות בצד הרע — השחקן בוחר למעלה לאיזו מפלצת לעשות משימה!
+const EVIL_QUEST_GIVERS = {
+    flame_demon: {
+        id: 'flame_demon',
+        icon: '🔥',
+        name: 'שד להבות',
+        fromLabel: 'משד להבות',
+        promiseLabel: '🔥 שד להבות מבטיח לך על המשימה:',
+        subtitle: 'קרבות וכיבוש גלים',
+        sequence: EVIL_QUEST_SEQUENCE
+    },
+    lich: {
+        id: 'lich',
+        icon: '💀',
+        name: "ליץ' האלמוות",
+        fromLabel: "מליץ' האלמוות",
+        promiseLabel: "💀 ליץ' האלמוות מבטיח לך על המשימה:",
+        subtitle: 'דרגות, ניקוד ומכשפים',
+        sequence: [
+            { type: 'reach_level',      difficulty: 'easy',      target: 10,       reward: 320 },
+            { type: 'reach_score',      difficulty: 'easy',      target: 45000,    reward: 360 },
+            { type: 'duel_monster',     difficulty: 'easy',      speciesId: 15,    reward: 420 },
+            { type: 'reach_level',      difficulty: 'medium',    target: 22,       reward: 560 },
+            { type: 'reach_wave',       difficulty: 'medium',    target: 25,       reward: 640 },
+            { type: 'duel_monster',     difficulty: 'medium',    speciesId: 35,    reward: 740 },
+            { type: 'reach_score',      difficulty: 'hard',      target: 350000,   reward: 1000 },
+            { type: 'duel_monster',     difficulty: 'hard',      speciesId: 50,    reward: 1150 },
+            { type: 'reach_level',      difficulty: 'hard',      target: 45,       reward: 1300 },
+            { type: 'duel_monster',     difficulty: 'legendary', speciesId: 97,    reward: 2200 },
+            { type: 'duel_monster',     difficulty: 'legendary', speciesId: 98,    reward: 2500 },
+            { type: 'reach_score',      difficulty: 'legendary', target: 1500000,  reward: 2800 }
+        ]
+    },
+    goblin: {
+        id: 'goblin',
+        icon: '👺',
+        name: 'גובלין האוצר',
+        fromLabel: 'מגובלין האוצר',
+        promiseLabel: '👺 גובלין האוצר מבטיח לך על המשימה:',
+        subtitle: 'שדרוגים, מזל והמלכים',
+        sequence: [
+            { type: 'buy_perm_upgrade', difficulty: 'easy',      itemId: 'ammo',      reward: 340 },
+            { type: 'duel_monster',     difficulty: 'easy',      speciesId: 4,        reward: 380 },
+            { type: 'kill_monsters',    difficulty: 'easy',      target: 35,          reward: 400 },
+            { type: 'spin_wheel',       difficulty: 'medium',    target: 1,           reward: 650 },
+            { type: 'buy_perm_upgrade', difficulty: 'medium',    itemId: 'movespeed', reward: 700 },
+            { type: 'duel_monster',     difficulty: 'medium',    speciesId: 25,       reward: 780 },
+            { type: 'buy_perm_upgrade', difficulty: 'hard',      itemId: 'damage',    reward: 1100 },
+            { type: 'spin_wheel',       difficulty: 'hard',      target: 2,           reward: 1300 },
+            { type: 'duel_monster',     difficulty: 'hard',      speciesId: 65,       reward: 1450 },
+            { type: 'duel_monster',     difficulty: 'legendary', speciesId: 99,       reward: 2900 },
+            { type: 'duel_monster',     difficulty: 'legendary', speciesId: 100,      reward: 3600 }
+        ]
+    }
+};
+const EVIL_QUEST_GIVER_IDS = ['flame_demon', 'lich', 'goblin'];
+
+function getActiveEvilQuestGiver() {
+    const gid = (kingQuestState && kingQuestState.selectedGiver && EVIL_QUEST_GIVERS[kingQuestState.selectedGiver])
+        ? kingQuestState.selectedGiver
+        : 'flame_demon';
+    return EVIL_QUEST_GIVERS[gid];
+}
+
 function materializeKingQuest(entry, questNum) {
     const evil = (typeof isEvilMode === 'function' && isEvilMode());
     const activeSpeciesPool = evil ? KING_GUARD_SPECIES : MONSTER_SPECIES;
@@ -26945,10 +27070,13 @@ function materializeKingQuest(entry, questNum) {
     });
 }
 
-function generateNextKingQuest(excludeType = null, questNum = 1) {
+function generateNextKingQuest(excludeType = null, questNum = 1, giverId = null) {
     const n = Math.max(1, parseInt(questNum, 10) || 1);
     const evil = (typeof isEvilMode === 'function' && isEvilMode());
-    const seq = evil ? EVIL_QUEST_SEQUENCE : KING_QUEST_SEQUENCE;
+    const giverConf = (evil && giverId && EVIL_QUEST_GIVERS[giverId])
+        ? EVIL_QUEST_GIVERS[giverId]
+        : (evil ? getActiveEvilQuestGiver() : null);
+    const seq = evil ? (giverConf ? giverConf.sequence : EVIL_QUEST_SEQUENCE) : KING_QUEST_SEQUENCE;
     if (n <= seq.length) {
         return materializeKingQuest(seq[n - 1], n);
     }
@@ -26973,8 +27101,38 @@ function generateNextKingQuest(excludeType = null, questNum = 1) {
     return materializeKingQuest(endlessCycle[cyclePos], n);
 }
 
+function syncActiveEvilGiverToTopLevel() {
+    if (!isEvilMode() || !kingQuestState || !kingQuestState.givers) return;
+    const gid = EVIL_QUEST_GIVERS[kingQuestState.selectedGiver] ? kingQuestState.selectedGiver : 'flame_demon';
+    kingQuestState.selectedGiver = gid;
+    const slot = kingQuestState.givers[gid];
+    if (slot) {
+        kingQuestState.currentQuest = slot.currentQuest;
+        kingQuestState.completedCount = slot.completedCount;
+        kingQuestState.nextNumber = slot.nextNumber;
+    }
+}
+
+function selectEvilQuestGiver(giverId) {
+    if (!isEvilMode() || !EVIL_QUEST_GIVERS[giverId]) return null;
+    if (!kingQuestState || !kingQuestState.givers) loadKingQuestState();
+    kingQuestState.selectedGiver = giverId;
+    syncActiveEvilGiverToTopLevel();
+    saveKingQuestState();
+    renderKingQuestsModal();
+    return kingQuestState.currentQuest;
+}
+
 function saveKingQuestState() {
     try {
+        if (isEvilMode() && kingQuestState && kingQuestState.givers && kingQuestState.selectedGiver) {
+            const slot = kingQuestState.givers[kingQuestState.selectedGiver];
+            if (slot) {
+                slot.currentQuest = kingQuestState.currentQuest;
+                slot.completedCount = kingQuestState.completedCount;
+                slot.nextNumber = kingQuestState.nextNumber;
+            }
+        }
         localStorage.setItem(getAlignedWorldStorageKey('archer_game_king_quest_state'), JSON.stringify(kingQuestState));
     } catch (e) {}
 }
@@ -26982,12 +27140,16 @@ function saveKingQuestState() {
 function updateKingQuestStartBadge() {
     const badge = document.getElementById('king-quest-btn-badge');
     if (!badge) return;
-    const ready = !!(kingQuestState && kingQuestState.currentQuest && kingQuestState.currentQuest.completed);
+    let ready = !!(kingQuestState && kingQuestState.currentQuest && kingQuestState.currentQuest.completed);
+    if (!ready && isEvilMode() && kingQuestState && kingQuestState.givers) {
+        ready = EVIL_QUEST_GIVER_IDS.some(id => kingQuestState.givers[id] && kingQuestState.givers[id].currentQuest && kingQuestState.givers[id].currentQuest.completed);
+    }
     badge.style.display = ready ? 'inline-block' : 'none';
 }
 
 function loadKingQuestState() {
     kingQuestState = { currentQuest: null, completedCount: 0, nextNumber: 1 };
+    const evil = (typeof isEvilMode === 'function' && isEvilMode());
     try {
         const raw = localStorage.getItem(getAlignedWorldStorageKey('archer_game_king_quest_state'));
         if (raw) {
@@ -26998,23 +27160,60 @@ function loadKingQuestState() {
                 if (parsed.currentQuest && typeof parsed.currentQuest === 'object' && parsed.currentQuest.type) {
                     kingQuestState.currentQuest = parsed.currentQuest;
                 }
+                if (evil && parsed.givers && typeof parsed.givers === 'object') {
+                    kingQuestState.givers = parsed.givers;
+                    kingQuestState.selectedGiver = EVIL_QUEST_GIVERS[parsed.selectedGiver] ? parsed.selectedGiver : 'flame_demon';
+                }
             }
         }
     } catch (e) {}
     if (typeof KING_QUEST_SEQUENCE !== 'undefined' && Array.isArray(KING_QUEST_SEQUENCE) && typeof EVIL_QUEST_SEQUENCE !== 'undefined' && Array.isArray(EVIL_QUEST_SEQUENCE) && typeof MONSTER_SPECIES !== 'undefined' && typeof PERM_SHOP_CATALOG !== 'undefined') {
         const orderedMigKey = getAlignedWorldStorageKey('archer_game_king_quest_ordered_v1');
         let migratedNow = false;
-        try {
-            if (!localStorage.getItem(orderedMigKey)) {
-                kingQuestState.nextNumber = kingQuestState.completedCount + 1;
-                kingQuestState.currentQuest = generateNextKingQuest(null, kingQuestState.nextNumber);
-                localStorage.setItem(orderedMigKey, '1');
+        if (evil) {
+            if (!kingQuestState.givers || typeof kingQuestState.givers !== 'object') {
+                kingQuestState.givers = {};
+                // תאימות לאחור: שומר התקדמות קיימת בצד הרע תחת שד להבות
+                if (kingQuestState.currentQuest) {
+                    kingQuestState.givers.flame_demon = {
+                        currentQuest: kingQuestState.currentQuest,
+                        completedCount: kingQuestState.completedCount || 0,
+                        nextNumber: kingQuestState.nextNumber || 1
+                    };
+                }
                 migratedNow = true;
             }
-        } catch (e) {}
-        if (!kingQuestState.currentQuest) {
-            kingQuestState.currentQuest = generateNextKingQuest(null, kingQuestState.nextNumber);
-            migratedNow = true;
+            if (!EVIL_QUEST_GIVERS[kingQuestState.selectedGiver]) {
+                kingQuestState.selectedGiver = 'flame_demon';
+                migratedNow = true;
+            }
+            EVIL_QUEST_GIVER_IDS.forEach(gid => {
+                if (!kingQuestState.givers[gid] || !kingQuestState.givers[gid].currentQuest) {
+                    const prevDone = (kingQuestState.givers[gid] && kingQuestState.givers[gid].completedCount) || 0;
+                    const prevNext = (kingQuestState.givers[gid] && kingQuestState.givers[gid].nextNumber) || (prevDone + 1);
+                    kingQuestState.givers[gid] = {
+                        completedCount: prevDone,
+                        nextNumber: prevNext,
+                        currentQuest: generateNextKingQuest(null, prevNext, gid)
+                    };
+                    migratedNow = true;
+                }
+            });
+            syncActiveEvilGiverToTopLevel();
+            try { localStorage.setItem(orderedMigKey, '1'); } catch (e) {}
+        } else {
+            try {
+                if (!localStorage.getItem(orderedMigKey)) {
+                    kingQuestState.nextNumber = kingQuestState.completedCount + 1;
+                    kingQuestState.currentQuest = generateNextKingQuest(null, kingQuestState.nextNumber);
+                    localStorage.setItem(orderedMigKey, '1');
+                    migratedNow = true;
+                }
+            } catch (e) {}
+            if (!kingQuestState.currentQuest) {
+                kingQuestState.currentQuest = generateNextKingQuest(null, kingQuestState.nextNumber);
+                migratedNow = true;
+            }
         }
         if (migratedNow) saveKingQuestState();
     }
@@ -27109,7 +27308,8 @@ function claimKingQuestReward() {
     addPermanentCoins(reward);
     kingQuestState.completedCount = Math.max(0, Math.floor(kingQuestState.completedCount || 0)) + 1;
     kingQuestState.nextNumber = Math.max(1, Math.floor(kingQuestState.nextNumber || 1)) + 1;
-    kingQuestState.currentQuest = generateNextKingQuest(null, kingQuestState.nextNumber);
+    const activeGiverId = isEvilMode() ? (kingQuestState.selectedGiver || 'flame_demon') : null;
+    kingQuestState.currentQuest = generateNextKingQuest(null, kingQuestState.nextNumber, activeGiverId);
     saveKingQuestState();
     updateKingQuestStartBadge();
     renderKingQuestsModal();
@@ -27131,16 +27331,46 @@ function renderKingQuestsModal() {
     const q = kingQuestState.currentQuest;
     if (!q) return;
 
+    const evil = isEvilMode();
+    const evilTabsEl = document.getElementById('kq-evil-monster-tabs');
+    if (evilTabsEl) {
+        if (evil) evilTabsEl.classList.remove('hidden');
+        else evilTabsEl.classList.add('hidden');
+        if (evil) {
+            const activeGid = (kingQuestState && kingQuestState.selectedGiver) ? kingQuestState.selectedGiver : 'flame_demon';
+            EVIL_QUEST_GIVER_IDS.forEach(gid => {
+                const tabBtn = document.getElementById(`kq-tab-${gid}`);
+                if (!tabBtn) return;
+                if (gid === activeGid) tabBtn.classList.add('active');
+                else tabBtn.classList.remove('active');
+                const slot = kingQuestState && kingQuestState.givers ? kingQuestState.givers[gid] : null;
+                const giverConf = EVIL_QUEST_GIVERS[gid];
+                const nameSpan = tabBtn.querySelector('.kq-tab-name');
+                if (nameSpan && giverConf) {
+                    const readyMark = (slot && slot.currentQuest && slot.currentQuest.completed) ? ' 🎁' : '';
+                    nameSpan.textContent = `${giverConf.name}${readyMark}`;
+                }
+            });
+        }
+    }
+
     const diffConf = KING_QUEST_DIFFICULTIES[q.difficulty] || KING_QUEST_DIFFICULTIES.easy;
     const cardEl = document.getElementById('kq-active-card');
     if (cardEl) {
         cardEl.classList.toggle('kq-completed', !!q.completed);
     }
+    const activeEvilGiver = evil ? getActiveEvilQuestGiver() : null;
     const numEl = document.getElementById('kq-number-label');
     if (numEl) {
-        numEl.textContent = isEvilMode()
-            ? `👹 משימה #${q.number || kingQuestState.nextNumber} מהמפלצות`
+        numEl.textContent = evil && activeEvilGiver
+            ? `${activeEvilGiver.icon} משימה #${q.number || kingQuestState.nextNumber} ${activeEvilGiver.fromLabel}`
             : `👑 משימה #${q.number || kingQuestState.nextNumber} מהמלך`;
+    }
+    const promiseEl = document.getElementById('kq-promise-label');
+    if (promiseEl) {
+        promiseEl.textContent = evil && activeEvilGiver
+            ? activeEvilGiver.promiseLabel
+            : '🤴 המלך מבטיח לך על המשימה:';
     }
 
     const diffEl = document.getElementById('kq-diff-badge');
@@ -27242,6 +27472,12 @@ const kqGoBtn = document.getElementById('kq-go-btn');
 if (kqGoBtn) {
     bindReliableClick(kqGoBtn, () => { sfx.init(); handleKingQuestGoAction(); });
 }
+EVIL_QUEST_GIVER_IDS.forEach(gid => {
+    const tabBtn = document.getElementById(`kq-tab-${gid}`);
+    if (tabBtn) {
+        bindReliableClick(tabBtn, () => { sfx.init(); selectEvilQuestGiver(gid); });
+    }
+});
 if (kingQuestsModal) {
     kingQuestsModal.addEventListener('click', (e) => {
         if (e.target === kingQuestsModal) closeKingQuestsModal();
