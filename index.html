@@ -7932,22 +7932,23 @@ class EvilMonsterAlly extends HelperMonster {
     constructor(waveNum = 1, forcedSpecies = null) {
         super();
         this.isEvilAlly = true;
-        const maxPool = Math.min(MONSTER_SPECIES.length, Math.max(25, Math.round(waveNum * 1.5) + 20));
-        const minPool = Math.max(0, maxPool - 30);
-        const pickIdx = minPool + Math.floor(Math.random() * Math.max(1, maxPool - minPool));
+        // אף פעם לא מזמן מפלצת חזקה יותר מהגל הנוכחי (id <= waveNum)!
+        const cappedWave = Math.max(1, Math.min(MONSTER_SPECIES.length, Math.floor(waveNum || 1)));
+        const minIdx = Math.max(0, cappedWave - 10);
+        const pickIdx = minIdx + Math.floor(Math.random() * Math.max(1, cappedWave - minIdx));
         const sp = forcedSpecies || MONSTER_SPECIES[pickIdx] || MONSTER_SPECIES[0];
         this.allySpecies = sp;
         this.canShoot = !!(sp.shootCd && sp.shootCd > 0);
         this.multiShot = this.canShoot ? Math.min(3, Math.max(1, sp.multiShot || 1)) : 0;
         this.radius = Math.min(28, Math.max(13, sp.radius || 16));
         this.color = sp.color || '#4ade80';
-        this.speed = Math.min(5.6, Math.max(2.0, (sp.speed || 2.2) * 1.05));
-        const scaleMult = 1 + waveNum * 0.16;
-        this.maxHp = Math.round(140 * scaleMult);
+        this.speed = Math.min(5.6, Math.max(1.8, (sp.speed || 2.0) * 1.0));
+        this.maxHp = Math.max(30, Math.round((sp.hp || 40) * 1.1));
         this.hp = this.maxHp;
-        this.damage = Math.max(30, Math.round(34 * scaleMult));
-        this.shootCd = this.canShoot ? Math.max(30, Math.min(85, Math.round((sp.shootCd || 70) * 0.65))) : 0;
-        this.shootTimer = 10;
+        const baseAtk = this.canShoot ? (sp.bulletDmg || 10) : (sp.touchDmg || 10);
+        this.damage = Math.max(6, Math.round(baseAtk * 1.1));
+        this.shootCd = this.canShoot ? Math.max(36, Math.min(110, Math.round((sp.shootCd || 90) * 0.85))) : 0;
+        this.shootTimer = 15;
         this.touchCd = 0;
         // Spawn near player on a random side
         const ang = Math.random() * Math.PI * 2;
@@ -8096,23 +8097,23 @@ class GoodGuardAlly extends HelperMonster {
     constructor(waveNum = 1, forcedSpecies = null) {
         super();
         this.isGoodGuardAlly = true;
-        // בוחר מתוך שומרי המלך (1–95, בלי 5 הבוסים הסופיים #96–#100) בהתאם להתקדמות בגלים
-        const maxPool = Math.min(95, Math.max(16, Math.round(waveNum * 0.9) + 12));
-        const minPool = Math.max(0, maxPool - 22);
-        const pickIdx = minPool + Math.floor(Math.random() * Math.max(1, maxPool - minPool));
-        const sp = forcedSpecies || KING_GUARD_SPECIES[pickIdx] || KING_GUARD_SPECIES[4];
+        // אף פעם לא מזמן שומר חזק יותר מהגל הנוכחי (id <= Math.min(95, waveNum))!
+        const cappedWave = Math.max(1, Math.min(95, Math.floor(waveNum || 1)));
+        const minIdx = Math.max(0, cappedWave - 10);
+        const pickIdx = minIdx + Math.floor(Math.random() * Math.max(1, cappedWave - minIdx));
+        const sp = forcedSpecies || KING_GUARD_SPECIES[pickIdx] || KING_GUARD_SPECIES[0];
         this.allySpecies = sp;
         this.canShoot = !!(sp.shootCd && sp.shootCd > 0);
         this.multiShot = this.canShoot ? Math.min(3, Math.max(1, sp.multiShot || 1)) : 0;
-        this.radius = Math.min(26, Math.max(14, sp.radius || 18));
+        this.radius = Math.min(26, Math.max(14, sp.radius || 16));
         this.color = sp.color || '#38bdf8';
-        this.speed = Math.min(5.6, Math.max(2.0, (sp.speed || 2.8) * 0.95));
-        const scaleMult = 1 + waveNum * 0.16;
-        this.maxHp = Math.round(150 * scaleMult);
+        this.speed = Math.min(5.6, Math.max(1.8, (sp.speed || 2.4) * 0.95));
+        this.maxHp = Math.max(35, Math.round((sp.hp || 50) * 1.0));
         this.hp = this.maxHp;
-        this.damage = Math.max(30, Math.round(34 * scaleMult));
-        this.shootCd = this.canShoot ? Math.max(32, Math.min(85, Math.round((sp.shootCd || 70) * 0.65))) : 0;
-        this.shootTimer = 10;
+        const baseAtk = this.canShoot ? (sp.bulletDmg || 11) : (sp.touchDmg || 12);
+        this.damage = Math.max(7, Math.round(baseAtk * 1.05));
+        this.shootCd = this.canShoot ? Math.max(36, Math.min(110, Math.round((sp.shootCd || 90) * 0.85))) : 0;
+        this.shootTimer = 15;
         this.touchCd = 0;
         const ang = Math.random() * Math.PI * 2;
         this.x = Math.max(36, Math.min(canvas.width - 36, (player ? player.x : canvas.width / 2) + Math.cos(ang) * 75));
@@ -18171,12 +18172,6 @@ function startWave(waveNum) {
     currentWave = waveNum;
     waveKillsCurrent = 0;
     waveSpawnCount = 0;
-    if (isEvilMode() && !isSingleMonsterDuel && evilAllySpawnTimer < 700) {
-        evilAllySpawnTimer = 840; // מפלצת עוזרת ראשונה מגיעה רגוע יותר
-    }
-    if (!isEvilMode() && !isSingleMonsterDuel && goodGuardAllySpawnTimer < 700) {
-        goodGuardAllySpawnTimer = 840; // שומר מלך עוזר ראשון מגיע רגוע בצד הטוב!
-    }
     updateHighScore();
 
     const activeSpeciesList = getActiveSpeciesList();
