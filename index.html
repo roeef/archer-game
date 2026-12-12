@@ -5359,7 +5359,7 @@ const KING_GUARD_SPECIES = (function buildKingGuardSpecies() {
         { id: 1,  name: "איכר כפרי (זורק קלשון)", type: "shooter", guardRole: "peasant", projectileStyle: "pitchfork", color: "#d97706", radius: 16, speed: 1.5, hp: 52, touchDmg: 8, bulletDmg: 11, bulletSpeed: 3.6, shootCd: 125 },
         { id: 2,  name: "שומר חרב צעיר", type: "chaser", guardRole: "knight", color: "#94a3b8", radius: 17, speed: 3.2, hp: 64, touchDmg: 12, shootCd: 0 },
         { id: 3,  name: "כלב שמירה מלכותי", type: "chaser", guardRole: "hound", color: "#92400e", radius: 14, speed: 3.5, hp: 68, touchDmg: 14, shootCd: 0 },
-        { id: 4,  name: "נושא לפידים של המלך", type: "shooter", guardRole: "torchbearer", color: "#f97316", radius: 17, speed: 1.8, hp: 92, touchDmg: 10, bulletDmg: 14, bulletSpeed: 4.1, shootCd: 110 },
+        { id: 4,  name: "נושא לפידים של המלך", type: "shooter", guardRole: "torchbearer", projectileStyle: "fire_arrow", color: "#f97316", radius: 17, speed: 1.8, hp: 92, touchDmg: 10, bulletDmg: 14, bulletSpeed: 4.1, shootCd: 110 },
         { id: 5,  name: "אביר מהיר עם חרב", type: "chaser", guardRole: "knight", color: "#cbd5e1", radius: 18, speed: 3.8, hp: 118, touchDmg: 18, shootCd: 0 },
         { id: 6,  name: "מטיל פגיונות מהחומה", type: "shooter", guardRole: "guard_shooter", color: "#ca8a04", radius: 17, speed: 1.9, hp: 110, touchDmg: 10, bulletDmg: 14, bulletSpeed: 4.2, shootCd: 108, multiShot: 2 },
         { id: 7,  name: "שומר שער הכפר", type: "tank", guardRole: "shield", color: "#64748b", radius: 24, speed: 1.4, hp: 230, touchDmg: 20, shootCd: 0 },
@@ -11726,6 +11726,21 @@ class Monster {
                     ctx.moveTo(r * 0.3, -r * 0.85 + bob * 0.35);
                     ctx.lineTo(r * 0.8, -r * 1.35 + bob * 0.35);
                     ctx.stroke();
+                } else if (role === 'hound') {
+                    // אוזני כלב שמירה מחודדות (ללא קסדת אביר!)
+                    ctx.fillStyle = '#78350f';
+                    ctx.beginPath();
+                    ctx.moveTo(-r * 0.72, -r * 0.35 + bob * 0.35);
+                    ctx.lineTo(-r * 0.95, -r * 1.15 + bob * 0.35);
+                    ctx.lineTo(-r * 0.25, -r * 0.65 + bob * 0.35);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.72, -r * 0.35 + bob * 0.35);
+                    ctx.lineTo(r * 0.95, -r * 1.15 + bob * 0.35);
+                    ctx.lineTo(r * 0.25, -r * 0.65 + bob * 0.35);
+                    ctx.closePath();
+                    ctx.fill();
                 } else {
                     // קסדת אביר/שומר מברזל עם נוצה אדומה
                     ctx.fillStyle = '#94a3b8';
@@ -11738,10 +11753,22 @@ class Monster {
                     ctx.fill();
                 }
 
-                // נשק מוחזק ביד (קלשון, חרב, חרב ארוכה, קשת, מגן, מטה קסם/שרביט)
+                // נשק מוחזק ביד — תואם תמיד לסוג התקיפה (יורים עם חץ וקשת / תותח / קלשון, אף פעם לא חרב ליורים!)
+                const isRangedGuard = (this.shootCd > 0 || (this.species && this.species.shootCd > 0));
                 ctx.save();
                 ctx.rotate(aimAng);
-                if (role === 'peasant' || this.species.projectileStyle === 'pitchfork') {
+                if (role === 'hound') {
+                    // ניבים חדים של כלב שמירה (ללא חרב!)
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.78, -r * 0.28);
+                    ctx.lineTo(r * 1.18, -r * 0.16);
+                    ctx.lineTo(r * 0.78, -r * 0.04);
+                    ctx.moveTo(r * 0.78, r * 0.04);
+                    ctx.lineTo(r * 1.18, r * 0.16);
+                    ctx.lineTo(r * 0.78, r * 0.28);
+                    ctx.fill();
+                } else if (role === 'peasant' || this.species.projectileStyle === 'pitchfork') {
                     // קלשון עץ עם 3 שיניים חדות
                     ctx.strokeStyle = '#92400e';
                     ctx.lineWidth = 3;
@@ -11761,34 +11788,46 @@ class Monster {
                     ctx.moveTo(r * 1.25, -r * 0.05);
                     ctx.lineTo(r * 1.25, r * 0.55);
                     ctx.stroke();
-                } else if (role === 'archer') {
-                    // קשת עץ וחץ מתוח כמו השחקן!
-                    ctx.strokeStyle = '#a16207';
+                } else if (role === 'torchbearer') {
+                    // חץ וקשת עם חץ לפיד בוער לנושא לפידים של המלך (דרגה 4)!
+                    ctx.strokeStyle = '#92400e';
                     ctx.lineWidth = 3;
                     ctx.beginPath();
-                    ctx.arc(r * 0.72, 0, r * 0.72, -Math.PI / 3, Math.PI / 3);
+                    ctx.arc(r * 0.72, 0, r * 0.76, -Math.PI / 3, Math.PI / 3);
                     ctx.stroke();
-                    ctx.strokeStyle = '#fde047';
-                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 1.2;
                     ctx.beginPath();
-                    ctx.moveTo(r * 0.45, 0);
+                    ctx.moveTo(r * 0.72 + r * 0.76 * Math.cos(-Math.PI / 3), r * 0.76 * Math.sin(-Math.PI / 3));
+                    ctx.lineTo(r * 0.35, 0);
+                    ctx.lineTo(r * 0.72 + r * 0.76 * Math.cos(Math.PI / 3), r * 0.76 * Math.sin(Math.PI / 3));
+                    ctx.stroke();
+                    ctx.strokeStyle = '#a16207';
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.35, 0);
                     ctx.lineTo(r * 1.55, 0);
                     ctx.stroke();
-                } else if (role === 'longsword') {
-                    // חרב ארוכה ענקית ומבריקה!
-                    ctx.fillStyle = '#e2e8f0';
-                    ctx.fillRect(r * 0.65, -r * 0.12, r * 1.55, r * 0.24);
-                    ctx.fillStyle = '#facc15';
-                    ctx.fillRect(r * 0.55, -r * 0.38, r * 0.16, r * 0.76);
-                } else if (role === 'shield') {
-                    // מגן טנק גדול בחזית
-                    ctx.fillStyle = '#cbd5e1';
-                    ctx.strokeStyle = '#facc15';
-                    ctx.lineWidth = 2.5;
+                    // להבת לפיד בוערת בקצה החץ!
+                    ctx.fillStyle = '#f97316';
                     ctx.beginPath();
-                    ctx.roundRect ? ctx.roundRect(r * 0.75, -r * 0.75, r * 0.42, r * 1.5, 4) : ctx.rect(r * 0.75, -r * 0.75, r * 0.42, r * 1.5);
+                    ctx.arc(r * 1.62, 0, r * 0.28 + Math.sin(t * 0.35) * 1.5, 0, Math.PI * 2);
                     ctx.fill();
-                    ctx.stroke();
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(r * 1.65, 0, r * 0.14, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (role === 'siege') {
+                    // תותח מצור כבד מברזל עם קנה וגיצים (ללא חרב!)
+                    ctx.fillStyle = '#334155';
+                    ctx.fillRect(r * 0.35, -r * 0.34, r * 1.25, r * 0.68);
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(r * 0.35, -r * 0.34, r * 1.25, r * 0.68);
+                    ctx.fillStyle = '#f97316';
+                    ctx.beginPath();
+                    ctx.arc(r * 1.62, 0, r * 0.22, 0, Math.PI * 2);
+                    ctx.fill();
                 } else if (role === 'royal_wizard' || role === 'king' || role === 'queen') {
                     // מטה קסם / שרביט מלכותי זוהר
                     ctx.strokeStyle = '#facc15';
@@ -11801,8 +11840,58 @@ class Monster {
                     ctx.beginPath();
                     ctx.arc(r * 1.5, -r * 0.28, r * 0.26, 0, Math.PI * 2);
                     ctx.fill();
+                } else if (role === 'shield') {
+                    // מגן טנק גדול בחזית (+ קשת קטנה מאחוריו אם הוא גם יורה!)
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.strokeStyle = '#facc15';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.roundRect ? ctx.roundRect(r * 0.75, -r * 0.75, r * 0.42, r * 1.5, 4) : ctx.rect(r * 0.75, -r * 0.75, r * 0.42, r * 1.5);
+                    ctx.fill();
+                    ctx.stroke();
+                    if (isRangedGuard) {
+                        ctx.strokeStyle = '#fde047';
+                        ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        ctx.moveTo(r * 0.9, 0);
+                        ctx.lineTo(r * 1.65, 0);
+                        ctx.stroke();
+                    }
+                } else if (role === 'archer' || role === 'guard_shooter' || isRangedGuard) {
+                    // חץ וקשת אמיתיים לכל שומר יורה!
+                    ctx.strokeStyle = '#a16207';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(r * 0.72, 0, r * 0.74, -Math.PI / 3, Math.PI / 3);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.72 + r * 0.74 * Math.cos(-Math.PI / 3), r * 0.74 * Math.sin(-Math.PI / 3));
+                    ctx.lineTo(r * 0.42, 0);
+                    ctx.lineTo(r * 0.72 + r * 0.74 * Math.cos(Math.PI / 3), r * 0.74 * Math.sin(Math.PI / 3));
+                    ctx.stroke();
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.42, 0);
+                    ctx.lineTo(r * 1.58, 0);
+                    ctx.stroke();
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.beginPath();
+                    ctx.moveTo(r * 1.72, 0);
+                    ctx.lineTo(r * 1.42, -r * 0.18);
+                    ctx.lineTo(r * 1.42, r * 0.18);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (role === 'longsword') {
+                    // חרב ארוכה ענקית ומבריקה ללוחמי חרב ארוכה!
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(r * 0.65, -r * 0.12, r * 1.55, r * 0.24);
+                    ctx.fillStyle = '#facc15';
+                    ctx.fillRect(r * 0.55, -r * 0.38, r * 0.16, r * 0.76);
                 } else {
-                    // חרב אביר קלאסית
+                    // חרב אביר קלאסית (אך ורק לאבירי מגע שלא יורים!)
                     ctx.fillStyle = '#f1f5f9';
                     ctx.fillRect(r * 0.65, -r * 0.11, r * 1.15, r * 0.22);
                     ctx.fillStyle = '#f59e0b';
@@ -15329,24 +15418,35 @@ class MonsterBullet {
             ctx.restore();
             return;
         }
-        if (this.style === 'arrow') {
+        if (this.style === 'arrow' || this.style === 'fire_arrow') {
             ctx.save();
             ctx.translate(this.x, this.y);
             ctx.rotate(this.angle);
-            ctx.strokeStyle = '#fde047';
+            ctx.strokeStyle = this.style === 'fire_arrow' ? '#a16207' : '#fde047';
             ctx.lineWidth = 2.5;
             ctx.beginPath();
             ctx.moveTo(-12, 0);
             ctx.lineTo(10, 0);
             ctx.stroke();
-            ctx.fillStyle = '#e2e8f0';
-            ctx.beginPath();
-            ctx.moveTo(14, 0);
-            ctx.lineTo(7, -4);
-            ctx.lineTo(7, 4);
-            ctx.closePath();
-            ctx.fill();
-            ctx.strokeStyle = '#22c55e';
+            if (this.style === 'fire_arrow') {
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath();
+                ctx.arc(11, 0, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(12, 0, 2.8, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.moveTo(14, 0);
+                ctx.lineTo(7, -4);
+                ctx.lineTo(7, 4);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.strokeStyle = this.style === 'fire_arrow' ? '#ef4444' : '#22c55e';
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.moveTo(-12, 0);
