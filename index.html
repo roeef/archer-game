@@ -5322,6 +5322,7 @@ try {
     if (_savedAlign === 'evil' || _savedAlign === 'good') gameAlignment = _savedAlign;
 } catch (e) {}
 var evilAllySpawnTimer = 0;
+var goodGuardAllySpawnTimer = 0;
 var royalPortals = [];
 var royalZones = [];
 
@@ -8071,43 +8072,15 @@ class EvilMonsterAlly extends HelperMonster {
     }
 }
 
-// ☄️ מטאורים ירוקים עוזרים בצד הרע (נופלים מהשמיים ומתפוצצים רק על שומרי המלך!)
-function spawnEvilGreenMeteors(count = 3) {
-    if (!isEvilMode() || isSingleMonsterDuel) return 0;
-    const dmg = Math.max(120, Math.round(130 * (1 + (currentWave || 1) * 0.28)));
-    const aliveGuards = monsters.filter(m => m && m.alive && m.x > 20 && m.x < canvas.width - 20 && m.y > 20 && m.y < canvas.height - 20);
-    let spawned = 0;
-    for (let i = 0; i < count; i++) {
-        let tx, ty;
-        if (aliveGuards.length > 0) {
-            const pick = aliveGuards[i % aliveGuards.length];
-            tx = Math.max(45, Math.min(canvas.width - 45, pick.x + (Math.random() - 0.5) * 36));
-            ty = Math.max(45, Math.min(canvas.height - 45, pick.y + (Math.random() - 0.5) * 36));
-        } else {
-            tx = 70 + Math.random() * Math.max(100, canvas.width - 140);
-            ty = 70 + Math.random() * Math.max(100, canvas.height - 140);
-        }
-        royalZones.push({
-            kind: 'ally_green_meteor',
-            x: tx,
-            y: ty,
-            radius: 68,
-            timer: 38 + i * 10,
-            maxTimer: 38 + i * 10,
-            damage: dmg
-        });
-        spawned++;
-    }
-    if (spawned > 0) {
-        addFloatingText(canvas.width / 2, 115, `☄️ ${spawned} מטאורים ירוקים באים לעזור לך!`, '#4ade80');
-    }
-    return spawned;
+// ☄️ (הושבת לפי בקשת השחקן — לא נופלים מטאורים ירוקים במשחק!)
+function spawnEvilGreenMeteors(count = 0) {
+    return 0;
 }
 
 function spawnEvilModeAlliedMonster() {
     if (!isEvilMode() || isSingleMonsterDuel) return null;
     const aliveAllies = helperMonsters.filter(h => h && h.alive && h.isEvilAlly).length;
-    if (aliveAllies >= 4) return null;
+    if (aliveAllies >= 2) return null; // פחות מפלצות עוזרות (עד 2 בו-זמנית)
     const ally = new EvilMonsterAlly(currentWave || 1);
     helperMonsters.push(ally);
     for (let i = 0; i < 12; i++) {
@@ -8116,6 +8089,161 @@ function spawnEvilModeAlliedMonster() {
     }
     addFloatingText(ally.x, ally.y - 26, `🐾 ${ally.allySpecies.name} הצטרפה לעזור לך!`, '#c084fc');
     return ally;
+}
+
+// 🛡️ שומר של המלך שבא לעזור לך מדי פעם כשאתה משחק בצד הטוב!
+class GoodGuardAlly extends HelperMonster {
+    constructor(waveNum = 1, forcedSpecies = null) {
+        super();
+        this.isGoodGuardAlly = true;
+        // בוחר מתוך שומרי המלך (1–95, בלי 5 הבוסים הסופיים #96–#100) בהתאם להתקדמות בגלים
+        const maxPool = Math.min(95, Math.max(16, Math.round(waveNum * 0.9) + 12));
+        const minPool = Math.max(0, maxPool - 22);
+        const pickIdx = minPool + Math.floor(Math.random() * Math.max(1, maxPool - minPool));
+        const sp = forcedSpecies || KING_GUARD_SPECIES[pickIdx] || KING_GUARD_SPECIES[4];
+        this.allySpecies = sp;
+        this.canShoot = !!(sp.shootCd && sp.shootCd > 0);
+        this.multiShot = this.canShoot ? Math.min(3, Math.max(1, sp.multiShot || 1)) : 0;
+        this.radius = Math.min(26, Math.max(14, sp.radius || 18));
+        this.color = sp.color || '#38bdf8';
+        this.speed = Math.min(5.6, Math.max(2.0, (sp.speed || 2.8) * 0.95));
+        const scaleMult = 1 + waveNum * 0.16;
+        this.maxHp = Math.round(150 * scaleMult);
+        this.hp = this.maxHp;
+        this.damage = Math.max(30, Math.round(34 * scaleMult));
+        this.shootCd = this.canShoot ? Math.max(32, Math.min(85, Math.round((sp.shootCd || 70) * 0.65))) : 0;
+        this.shootTimer = 10;
+        this.touchCd = 0;
+        const ang = Math.random() * Math.PI * 2;
+        this.x = Math.max(36, Math.min(canvas.width - 36, (player ? player.x : canvas.width / 2) + Math.cos(ang) * 75));
+        this.y = Math.max(36, Math.min(canvas.height - 36, (player ? player.y : canvas.height / 2) + Math.sin(ang) * 75));
+        this._previewMonster = new Monster(sp, true);
+        this._previewMonster.x = 0;
+        this._previewMonster.y = 0;
+        this._previewMonster.hp = this._previewMonster.maxHp;
+    }
+
+    update() {
+        if (!this.alive) return;
+        if (this.touchCd > 0) this.touchCd--;
+
+        let nearestEnemy = null;
+        let minDist = Infinity;
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            if (m.x < 15 || m.x > canvas.width - 15 || m.y < 15 || m.y > canvas.height - 15) continue;
+            const dist = Math.hypot(m.x - this.x, m.y - this.y);
+            if (dist < minDist) {
+                minDist = dist;
+                nearestEnemy = m;
+            }
+        }
+        this.targetEnemy = nearestEnemy;
+
+        if (nearestEnemy) {
+            const dx = nearestEnemy.x - this.x;
+            const dy = nearestEnemy.y - this.y;
+            const enemyDist = Math.max(1, Math.hypot(dx, dy));
+
+            if (this.canShoot) {
+                if (enemyDist > 150) {
+                    this.x += (dx / enemyDist) * this.speed;
+                    this.y += (dy / enemyDist) * this.speed;
+                } else if (enemyDist < 85) {
+                    this.x -= (dx / enemyDist) * (this.speed * 0.75);
+                    this.y -= (dy / enemyDist) * (this.speed * 0.75);
+                }
+                this.shootTimer++;
+                if (this.shootTimer >= this.shootCd) {
+                    this.shootTimer = 0;
+                    const baseAngle = Math.atan2(nearestEnemy.y - this.y, nearestEnemy.x - this.x);
+                    const shots = this.multiShot || 1;
+                    for (let s = 0; s < shots; s++) {
+                        const off = (s - (shots - 1) / 2) * 0.18;
+                        helperBullets.push(new HelperBullet(this.x, this.y, baseAngle + off, 8.5, this.damage));
+                    }
+                    sfx.playShoot();
+                }
+            } else {
+                // שומרי מגע (אבירים, לוחמי חרב ארוכה, כלבי שמירה): אף פעם לא יורים — מסתערים למגע!
+                this.x += (dx / enemyDist) * this.speed;
+                this.y += (dy / enemyDist) * this.speed;
+            }
+
+            if (this.touchCd === 0 && enemyDist < this.radius + nearestEnemy.radius + 8) {
+                nearestEnemy.takeDamage(Math.round(this.damage * (this.canShoot ? 0.9 : 1.3)));
+                this.touchCd = 18;
+            }
+        } else if (player) {
+            const dx = player.x - this.x;
+            const dy = player.y - this.y;
+            const pDist = Math.max(1, Math.hypot(dx, dy));
+            if (pDist > 105) {
+                this.x += (dx / pDist) * this.speed;
+                this.y += (dy / pDist) * this.speed;
+            }
+        }
+
+        this.x = Math.max(28, Math.min(canvas.width - 28, this.x));
+        this.y = Math.max(28, Math.min(canvas.height - 28, this.y));
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        const r = this.radius;
+
+        // הילת שומר בן-ברית כחולה-זהובה מלכותית!
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 9, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (this._previewMonster) {
+            this._previewMonster.x = 0;
+            this._previewMonster.y = 0;
+            this._previewMonster.hp = this._previewMonster.maxHp;
+            const drawScale = Math.min(1.05, Math.max(0.65, r / Math.max(12, this._previewMonster.radius || r)));
+            ctx.save();
+            ctx.scale(drawScale, drawScale);
+            this._previewMonster.draw();
+            ctx.restore();
+        }
+
+        const barW = Math.max(28, r * 2);
+        const hpPct = Math.max(0, this.hp / Math.max(1, this.maxHp));
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.fillRect(-barW / 2, -r - 15, barW, 4);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(-barW / 2, -r - 15, barW * hpPct, 4);
+
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = 'bold 9.5px Tahoma';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🛡️ ${this.allySpecies ? this.allySpecies.name : 'שומר המלך'}`, 0, -r - 19);
+        ctx.restore();
+    }
+}
+
+function spawnGoodModeAlliedGuard() {
+    if (isEvilMode() || isSingleMonsterDuel) return null;
+    const aliveGuards = helperMonsters.filter(h => h && h.alive && h.isGoodGuardAlly).length;
+    if (aliveGuards >= 2) return null; // עד 2 שומרי מלך עוזרים בו-זמנית!
+    const guard = new GoodGuardAlly(currentWave || 1);
+    helperMonsters.push(guard);
+    for (let i = 0; i < 12; i++) {
+        particles.push(new Particle(guard.x, guard.y, '#38bdf8', 3.5, 2.2, 20));
+        particles.push(new Particle(guard.x, guard.y, '#facc15', 2.8, 1.8, 18));
+    }
+    addFloatingText(guard.x, guard.y - 26, `🛡️ ${guard.allySpecies.name} בא לעזור לך!`, '#38bdf8');
+    return guard;
 }
 
 // בוס מכני לעזרה (נפתח בדרגה 25) - בגודל חרפושית קוצים (רדיוס 24), רודף ותוקף מפלצות במגע הדדי
@@ -18043,8 +18171,11 @@ function startWave(waveNum) {
     currentWave = waveNum;
     waveKillsCurrent = 0;
     waveSpawnCount = 0;
-    if (isEvilMode() && !isSingleMonsterDuel && evilAllySpawnTimer < 480) {
-        evilAllySpawnTimer = 540; // מפלצת בת-ברית ראשונה מצטרפת מהר!
+    if (isEvilMode() && !isSingleMonsterDuel && evilAllySpawnTimer < 700) {
+        evilAllySpawnTimer = 840; // מפלצת עוזרת ראשונה מגיעה רגוע יותר
+    }
+    if (!isEvilMode() && !isSingleMonsterDuel && goodGuardAllySpawnTimer < 700) {
+        goodGuardAllySpawnTimer = 840; // שומר מלך עוזר ראשון מגיע רגוע בצד הטוב!
     }
     updateHighScore();
 
@@ -18196,15 +18327,20 @@ function updateAndDrawRoyalEffects() {
         }
     }
 
-    // 3) 🐾 מפלצות בנות-ברית + ☄️ מטאורים ירוקים שמגיעים מדי פעם לעזור לשחקן בצד הרע!
-    if (isEvilMode() && !isSingleMonsterDuel && gameState === 'playing' && !isPaused) {
-        evilAllySpawnTimer++;
-        if (evilAllySpawnTimer >= 720) {
-            evilAllySpawnTimer = 0;
-            if (Math.random() < 0.35) {
-                spawnEvilGreenMeteors(3);
+    // 3) 🐾 מפלצות עוזרות בצד הרע (פחות מפלצות, בלי מטאורים ירוקים!) + 🛡️ שומרי מלך עוזרים מדי פעם בצד הטוב!
+    if (!isSingleMonsterDuel && gameState === 'playing' && !isPaused) {
+        if (isEvilMode()) {
+            evilAllySpawnTimer++;
+            if (evilAllySpawnTimer >= 1500) {
+                evilAllySpawnTimer = 0;
+                spawnEvilModeAlliedMonster();
             }
-            spawnEvilModeAlliedMonster();
+        } else {
+            goodGuardAllySpawnTimer++;
+            if (goodGuardAllySpawnTimer >= 1500) {
+                goodGuardAllySpawnTimer = 0;
+                spawnGoodModeAlliedGuard();
+            }
         }
     }
 }
@@ -21000,6 +21136,7 @@ function resetGame(waveToStart = 1) {
     royalPortals = [];
     royalZones = [];
     evilAllySpawnTimer = 0;
+    goodGuardAllySpawnTimer = 0;
     _permRunShotsFired = 0;
     _permRunArrowsUsed = 0;
     _permRunMoveFrames = 0;
