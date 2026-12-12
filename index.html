@@ -4505,13 +4505,13 @@
             </div>
         </div>
     </div>
-    <!-- חלון עיצוב וצבעי כפתורים (🎨 20 צבעים מוכנים + ריבוע צבע חופשי עם עיגול נגרר + איפוס לצורה רגילה!) -->
+    <!-- חלון עיצוב וצבעי כפתורים (🎨 40 צבעים מוכנים + ריבוע צבע חופשי עם עיגול נגרר + איפוס לצורה רגילה!) -->
     <div id="btn-colors-modal" class="hidden">
         <div class="bc-panel">
             <div class="kq-header">
                 <div>
                     <h2 class="ps-title" style="margin:0;">🎨 עיצוב וצבעי הכפתורים שלך!</h2>
-                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;"><b>איך משתמשים?</b> 1️⃣ בחר כפתור למעלה (או "כל הכפתורים ביחד") ← 2️⃣ לחץ על אחד מ-<b>20 העיצובים המוכנים</b> או גרור את <b>העיגול בריבוע הצבע</b> ← הצבע משתנה מיד!</div>
+                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;"><b>איך משתמשים?</b> 1️⃣ בחר כפתור למעלה (או "כל הכפתורים ביחד") ← 2️⃣ לחץ על אחד מ-<b>40 העיצובים המוכנים</b> או גרור את <b>העיגול בריבוע הצבע</b> ← הצבע משתנה מיד!</div>
                 </div>
                 <button id="close-btn-colors-btn" class="btn" style="padding: 7px 15px; font-size: 14px; font-weight: bold; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1.5px solid #f87171; cursor: pointer;">✖️ סגור</button>
             </div>
@@ -4525,15 +4525,15 @@
             <div class="bc-target-preview-bar">
                 <div style="text-align: right;">
                     <div style="font-size: 11.5px; color: #94a3b8; font-weight: 700;">כך נראה הכפתור שבחרת עכשיו:</div>
-                    <div id="bc-status-msg" style="font-size: 12.5px; font-weight: 800; color: #4ade80; margin-top: 2px;">בחר עיצוב מ-20 העיצובים למטה כדי לשנות צבע מיד!</div>
+                    <div id="bc-status-msg" style="font-size: 12.5px; font-weight: 800; color: #4ade80; margin-top: 2px;">בחר עיצוב מ-40 העיצובים למטה כדי לשנות צבע מיד!</div>
                 </div>
                 <div id="bc-target-live-preview">▶️ שחק עכשיו</div>
             </div>
 
             <div class="bc-body">
-                <!-- 20 עיצובים מוכנים לכל כפתור -->
+                <!-- 40 עיצובים מוכנים לכל כפתור -->
                 <div class="bc-presets-col">
-                    <div style="font-size: 13px; font-weight: 900; color: #fde047; text-align: center;">✨ 20 עיצובים יפים מוכנים (לחץ כדי להחיל מיד!):</div>
+                    <div style="font-size: 13px; font-weight: 900; color: #fde047; text-align: center;">✨ 40 עיצובים יפים מוכנים (לחץ כדי להחיל מיד!):</div>
                     <div id="bc-presets-grid" class="bc-presets-grid"></div>
                 </div>
 
@@ -28205,7 +28205,27 @@ var BUTTON_COLOR_PRESETS = [
     { id: 'goldlava',  name: '🌋 מגמה מוזהבת',    c1: '#facc15', c2: '#dc2626', border: '#fef08a', glow: 'rgba(249, 115, 22, 0.65)', gradient: 'linear-gradient(135deg, #fde047, #f97316, #b91c1c)' },
     { id: 'diamond',   name: '💎 יהלום כסוף',     c1: '#7dd3fc', c2: '#0284c7', border: '#ffffff', glow: 'rgba(125, 211, 252, 0.65)', gradient: 'linear-gradient(135deg, #e2e8f0, #38bdf8, #0369a1)' },
     { id: 'shadow',    name: '🔮 סגול אפל',       c1: '#7c3aed', c2: '#1e1b4b', border: '#c4b5fd', glow: 'rgba(124, 58, 237, 0.6)' },
-    { id: 'mint',      name: '🍬 מנטה וטורקיז',   c1: '#34d399', c2: '#0891b2', border: '#a7f3d0', glow: 'rgba(52, 211, 153, 0.6)' }
+    { id: 'mint',      name: '🍬 מנטה וטורקיז',   c1: '#34d399', c2: '#0891b2', border: '#a7f3d0', glow: 'rgba(52, 211, 153, 0.6)' },
+    { id: 'phoenix',   name: '🦅 אש הפניקס',      c1: '#fbbf24', c2: '#e11d48', border: '#fde68a', glow: 'rgba(249, 115, 22, 0.65)', gradient: 'linear-gradient(135deg, #fbbf24, #f97316, #e11d48)' },
+    { id: 'nebula',    name: '🌠 ערפילית כוכבים', c1: '#7c3aed', c2: '#ec4899', border: '#f0abfc', glow: 'rgba(192, 38, 211, 0.62)', gradient: 'linear-gradient(135deg, #312e81, #7c3aed, #ec4899)' },
+    { id: 'jungle',    name: '🌴 ג\'ונגל טרופי',  c1: '#16a34a', c2: '#065f46', border: '#6ee7b7', glow: 'rgba(16, 185, 129, 0.58)', gradient: 'linear-gradient(135deg, #22c55e, #0d9488, #065f46)' },
+    { id: 'cotton',    name: '🍭 סוכרייה ורודה',  c1: '#f472b6', c2: '#38bdf8', border: '#fce7f3', glow: 'rgba(244, 114, 182, 0.6)', gradient: 'linear-gradient(135deg, #f472b6, #a78bfa, #38bdf8)' },
+    { id: 'obsidian',  name: '🖤 אובסידיאן ניאון', c1: '#1e293b', c2: '#020617', border: '#22d3ee', glow: 'rgba(34, 211, 238, 0.6)' },
+    { id: 'solar',     name: '☀️ שמש זהובה',      c1: '#fde047', c2: '#ea580c', border: '#fef9c3', glow: 'rgba(250, 204, 21, 0.65)', gradient: 'linear-gradient(135deg, #fde047, #f59e0b, #ea580c)' },
+    { id: 'sapphire',  name: '💙 ספיר עמוק',      c1: '#2563eb', c2: '#1e3a8a', border: '#93c5fd', glow: 'rgba(59, 130, 246, 0.6)' },
+    { id: 'amethyst',  name: '💜 אמטיסט קריסטל',  c1: '#c084fc', c2: '#4c1d95', border: '#f3e8ff', glow: 'rgba(192, 132, 252, 0.62)', gradient: 'linear-gradient(135deg, #c084fc, #7e22ce, #4c1d95)' },
+    { id: 'inferno',   name: '😈 גיהנום שחור-אדום', c1: '#dc2626', c2: '#450a0a', border: '#fb923c', glow: 'rgba(220, 38, 38, 0.65)' },
+    { id: 'glacier',   name: '🧊 קרחון כסוף',     c1: '#93c5fd', c2: '#1d4ed8', border: '#ffffff', glow: 'rgba(147, 197, 253, 0.62)', gradient: 'linear-gradient(135deg, #bae6fd, #3b82f6, #1d4ed8)' },
+    { id: 'limepulse', name: '⚡ ליים חשמלי',     c1: '#a3e635', c2: '#047857', border: '#ecfccb', glow: 'rgba(163, 230, 53, 0.65)', gradient: 'linear-gradient(135deg, #a3e635, #10b981, #047857)' },
+    { id: 'rosegold',  name: '🌹 זהב ורוד',       c1: '#fda4af', c2: '#b45309', border: '#ffe4e6', glow: 'rgba(251, 113, 133, 0.6)', gradient: 'linear-gradient(135deg, #fda4af, #e11d48, #b45309)' },
+    { id: 'matrix',    name: '💚 מטריקס סייבר',   c1: '#059669', c2: '#022c22', border: '#4ade80', glow: 'rgba(74, 222, 128, 0.62)', gradient: 'linear-gradient(135deg, #065f46, #059669, #022c22)' },
+    { id: 'abyss',     name: '🐙 מעמקי הים',      c1: '#0e7490', c2: '#0f172a', border: '#38bdf8', glow: 'rgba(14, 116, 144, 0.62)', gradient: 'linear-gradient(135deg, #0e7490, #1e3a8a, #0f172a)' },
+    { id: 'peach',     name: '🍑 אפרסק קיצי',     c1: '#fb923c', c2: '#f43f5e', border: '#ffedd5', glow: 'rgba(251, 146, 60, 0.6)' },
+    { id: 'platinum',  name: '🪙 פלטינה יוקרתית', c1: '#94a3b8', c2: '#1e293b', border: '#f8fafc', glow: 'rgba(226, 232, 240, 0.55)', gradient: 'linear-gradient(135deg, #cbd5e1, #64748b, #1e293b)' },
+    { id: 'thunder',   name: '🌩️ ברק סערה',       c1: '#facc15', c2: '#1e1b4b', border: '#fef08a', glow: 'rgba(250, 204, 21, 0.62)', gradient: 'linear-gradient(135deg, #facc15, #4f46e5, #1e1b4b)' },
+    { id: 'venom',     name: '🕷️ ארס סגול-ירוק',  c1: '#84cc16', c2: '#3b0764', border: '#bef264', glow: 'rgba(132, 204, 22, 0.62)', gradient: 'linear-gradient(135deg, #84cc16, #7c3aed, #3b0764)' },
+    { id: 'coral',     name: '🪸 אלמוגים טרופיים', c1: '#fb7185', c2: '#06b6d4', border: '#fecdd3', glow: 'rgba(251, 113, 133, 0.6)', gradient: 'linear-gradient(135deg, #fb7185, #f97316, #06b6d4)' },
+    { id: 'emperor',   name: '👑 קיסר הקוסמוס',   c1: '#6d28d9', c2: '#eab308', border: '#fef08a', glow: 'rgba(234, 179, 8, 0.65)', gradient: 'linear-gradient(135deg, #0f172a, #6d28d9, #eab308)' }
 ];
 
 var customButtonStyles = {};
