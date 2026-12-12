@@ -3355,6 +3355,9 @@
             grid-template-columns: repeat(2, 1fr);
             gap: 7px;
             margin-top: 8px;
+            max-height: 295px;
+            overflow-y: auto;
+            padding: 3px 4px;
         }
         .bc-preset-btn {
             padding: 8px 10px;
@@ -3362,11 +3365,37 @@
             font-size: 12.5px;
             font-weight: 900;
             color: #ffffff;
-            text-shadow: 0 1px 3px rgba(0,0,0,0.75);
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
             cursor: pointer;
-            transition: transform 0.12s ease, box-shadow 0.15s ease;
+            transition: transform 0.12s ease, box-shadow 0.15s ease, outline 0.15s ease;
         }
         .bc-preset-btn:hover { transform: scale(1.03); }
+        .bc-preset-btn.active {
+            outline: 3px solid #fde047;
+            outline-offset: 1px;
+            transform: scale(1.03);
+        }
+        .bc-target-preview-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            border-radius: 14px;
+            padding: 10px 14px;
+        }
+        #bc-target-live-preview {
+            padding: 10px 24px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 900;
+            color: #ffffff;
+            border: 2px solid #86efac;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+            transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
         .bc-picker-col {
             flex: 1 1 280px;
             background: rgba(15, 23, 42, 0.65);
@@ -4476,13 +4505,13 @@
             </div>
         </div>
     </div>
-    <!-- חלון עיצוב וצבעי כפתורים (🎨 10 צבעים מוכנים + ריבוע צבע חופשי עם עיגול נגרר + איפוס לצורה רגילה!) -->
+    <!-- חלון עיצוב וצבעי כפתורים (🎨 20 צבעים מוכנים + ריבוע צבע חופשי עם עיגול נגרר + איפוס לצורה רגילה!) -->
     <div id="btn-colors-modal" class="hidden">
         <div class="bc-panel">
             <div class="kq-header">
                 <div>
                     <h2 class="ps-title" style="margin:0;">🎨 עיצוב וצבעי הכפתורים שלך!</h2>
-                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;">בחר כפתור למעלה, בחר מ-<b>10 עיצובים יפים מוכנים</b> או גרור את <b>העיגול על ריבוע הצבע</b> כדי ליצור צבע מותאם משלך!</div>
+                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;"><b>איך משתמשים?</b> 1️⃣ בחר כפתור למעלה (או "כל הכפתורים ביחד") ← 2️⃣ לחץ על אחד מ-<b>20 העיצובים המוכנים</b> או גרור את <b>העיגול בריבוע הצבע</b> ← הצבע משתנה מיד!</div>
                 </div>
                 <button id="close-btn-colors-btn" class="btn" style="padding: 7px 15px; font-size: 14px; font-weight: bold; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1.5px solid #f87171; cursor: pointer;">✖️ סגור</button>
             </div>
@@ -4492,10 +4521,19 @@
                 <div id="bc-targets-row" class="bc-targets-row"></div>
             </div>
 
+            <!-- תצוגה חיה מיידית של הכפתור שאתה צובע עכשיו! -->
+            <div class="bc-target-preview-bar">
+                <div style="text-align: right;">
+                    <div style="font-size: 11.5px; color: #94a3b8; font-weight: 700;">כך נראה הכפתור שבחרת עכשיו:</div>
+                    <div id="bc-status-msg" style="font-size: 12.5px; font-weight: 800; color: #4ade80; margin-top: 2px;">בחר עיצוב מ-20 העיצובים למטה כדי לשנות צבע מיד!</div>
+                </div>
+                <div id="bc-target-live-preview">▶️ שחק עכשיו</div>
+            </div>
+
             <div class="bc-body">
-                <!-- 10 עיצובים מוכנים לכל כפתור -->
+                <!-- 20 עיצובים מוכנים לכל כפתור -->
                 <div class="bc-presets-col">
-                    <div style="font-size: 13px; font-weight: 900; color: #fde047; text-align: center;">✨ 10 עיצובים יפים מוכנים:</div>
+                    <div style="font-size: 13px; font-weight: 900; color: #fde047; text-align: center;">✨ 20 עיצובים יפים מוכנים (לחץ כדי להחיל מיד!):</div>
                     <div id="bc-presets-grid" class="bc-presets-grid"></div>
                 </div>
 
@@ -28157,7 +28195,17 @@ var BUTTON_COLOR_PRESETS = [
     { id: 'arctic',    name: '❄️ קרח ארקטי',      c1: '#38bdf8', c2: '#0369a1', border: '#e0f2fe', glow: 'rgba(56, 189, 248, 0.55)' },
     { id: 'rainbow',   name: '🌈 קשת קוסמית',     c1: '#f43f5e', c2: '#3b82f6', border: '#fde047', glow: 'rgba(250, 204, 21, 0.6)', gradient: 'linear-gradient(135deg, #f43f5e, #f59e0b, #10b981, #3b82f6)' },
     { id: 'midnight',  name: '🦇 חצות וזהב',      c1: '#334155', c2: '#0f172a', border: '#facc15', glow: 'rgba(250, 204, 21, 0.5)' },
-    { id: 'dragon',    name: '🐉 דרקון טורקיז',   c1: '#10b981', c2: '#4f46e5', border: '#5eead4', glow: 'rgba(16, 185, 129, 0.6)' }
+    { id: 'dragon',    name: '🐉 דרקון טורקיז',   c1: '#10b981', c2: '#4f46e5', border: '#5eead4', glow: 'rgba(16, 185, 129, 0.6)' },
+    { id: 'sunset',    name: '🌅 שקיעה לוהטת',    c1: '#fb7185', c2: '#f59e0b', border: '#fed7aa', glow: 'rgba(251, 113, 133, 0.6)', gradient: 'linear-gradient(135deg, #f43f5e, #fb923c, #facc15)' },
+    { id: 'toxic',     name: '🧪 רעל ניאון',      c1: '#84cc16', c2: '#15803d', border: '#d9f99d', glow: 'rgba(132, 204, 22, 0.62)' },
+    { id: 'cyber',     name: '⚡ סייבר חשמלי',    c1: '#06b6d4', c2: '#a855f7', border: '#67e8f9', glow: 'rgba(168, 85, 247, 0.62)', gradient: 'linear-gradient(135deg, #06b6d4, #6366f1, #c026d3)' },
+    { id: 'crimson',   name: '🩸 אודם מלכותי',    c1: '#ef4444', c2: '#7f1d1d', border: '#fca5a5', glow: 'rgba(239, 68, 68, 0.62)' },
+    { id: 'cherry',    name: '🌸 פריחת הדובדבן',  c1: '#f472b6', c2: '#db2777', border: '#fce7f3', glow: 'rgba(244, 114, 182, 0.6)' },
+    { id: 'aurora',    name: '✨ זוהר צפוני',     c1: '#2dd4bf', c2: '#6366f1', border: '#99f6e4', glow: 'rgba(45, 212, 191, 0.6)', gradient: 'linear-gradient(135deg, #2dd4bf, #38bdf8, #818cf8)' },
+    { id: 'goldlava',  name: '🌋 מגמה מוזהבת',    c1: '#facc15', c2: '#dc2626', border: '#fef08a', glow: 'rgba(249, 115, 22, 0.65)', gradient: 'linear-gradient(135deg, #fde047, #f97316, #b91c1c)' },
+    { id: 'diamond',   name: '💎 יהלום כסוף',     c1: '#7dd3fc', c2: '#0284c7', border: '#ffffff', glow: 'rgba(125, 211, 252, 0.65)', gradient: 'linear-gradient(135deg, #e2e8f0, #38bdf8, #0369a1)' },
+    { id: 'shadow',    name: '🔮 סגול אפל',       c1: '#7c3aed', c2: '#1e1b4b', border: '#c4b5fd', glow: 'rgba(124, 58, 237, 0.6)' },
+    { id: 'mint',      name: '🍬 מנטה וטורקיז',   c1: '#34d399', c2: '#0891b2', border: '#a7f3d0', glow: 'rgba(52, 211, 153, 0.6)' }
 ];
 
 var customButtonStyles = {};
@@ -28221,8 +28269,10 @@ function applySingleButtonCustomStyle(btnId, styleSpec) {
         const orig = bcOriginalButtonCss[btnId] || {};
         if (typeof el.style.removeProperty === 'function') {
             el.style.removeProperty('background');
+            el.style.removeProperty('background-image');
             el.style.removeProperty('border-color');
             el.style.removeProperty('box-shadow');
+            el.style.removeProperty('animation');
         }
         el.style.background = orig.background || '';
         el.style.borderColor = orig.borderColor || '';
@@ -28235,12 +28285,40 @@ function applySingleButtonCustomStyle(btnId, styleSpec) {
     const shadow = `inset 0 1.5px 0 rgba(255,255,255,0.42), inset 0 -3px 0 rgba(0,0,0,0.3), 0 0 20px ${glow}, 0 6px 16px rgba(0,0,0,0.4)`;
     if (typeof el.style.setProperty === 'function') {
         el.style.setProperty('background', bg, 'important');
+        el.style.setProperty('background-image', bg, 'important');
         el.style.setProperty('border-color', border, 'important');
         el.style.setProperty('box-shadow', shadow, 'important');
+        el.style.setProperty('animation', 'none', 'important');
     } else {
         el.style.background = bg;
         el.style.borderColor = border;
         el.style.boxShadow = shadow;
+    }
+}
+
+function updateButtonColorsTargetPreview(statusMessage = null) {
+    const targetObj = BUTTON_COLOR_TARGETS.find(t => t.id === bcSelectedTargetId) || BUTTON_COLOR_TARGETS[0];
+    const previewEl = document.getElementById('bc-target-live-preview');
+    const statusEl = document.getElementById('bc-status-msg');
+    if (previewEl) {
+        previewEl.textContent = targetObj ? targetObj.label : '▶️ שחק עכשיו';
+        const sampleId = (bcSelectedTargetId === '__all__') ? 'quick-play-btn' : bcSelectedTargetId;
+        const spec = customButtonStyles[sampleId] || null;
+        if (spec) {
+            const bg = spec.gradient || `linear-gradient(135deg, ${spec.c1}, ${spec.c2})`;
+            const border = spec.border || spec.c1 || '#fde047';
+            const glow = spec.glow || 'rgba(250, 204, 21, 0.55)';
+            previewEl.style.background = bg;
+            previewEl.style.borderColor = border;
+            previewEl.style.boxShadow = `0 0 18px ${glow}`;
+        } else {
+            previewEl.style.background = 'linear-gradient(135deg, #22c55e, #15803d)';
+            previewEl.style.borderColor = '#86efac';
+            previewEl.style.boxShadow = '0 0 14px rgba(34, 197, 94, 0.45)';
+        }
+    }
+    if (statusEl && statusMessage) {
+        statusEl.textContent = statusMessage;
     }
 }
 
@@ -28381,7 +28459,9 @@ function updatePickerFromHueCoord(normX, autoShiftStop2 = true) {
     drawButtonColorPickerCanvases();
 }
 
-function renderButtonColorsModal() {
+function renderButtonColorsModal(statusMessage = null) {
+    const sampleId = (bcSelectedTargetId === '__all__') ? 'quick-play-btn' : bcSelectedTargetId;
+    const activeStyle = customButtonStyles[sampleId] || null;
     const targetsEl = document.getElementById('bc-targets-row');
     if (targetsEl) {
         targetsEl.innerHTML = '';
@@ -28389,10 +28469,14 @@ function renderButtonColorsModal() {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'bc-target-btn' + (bcSelectedTargetId === t.id ? ' active' : '');
-            btn.textContent = t.label;
+            const hasCustom = (t.id !== '__all__' && !!customButtonStyles[t.id]);
+            btn.textContent = hasCustom ? `${t.label} 🎨` : t.label;
+            if (hasCustom && bcSelectedTargetId !== t.id) {
+                btn.style.borderColor = customButtonStyles[t.id].border || customButtonStyles[t.id].c1 || '#fde047';
+            }
             btn.addEventListener('click', () => {
                 bcSelectedTargetId = t.id;
-                renderButtonColorsModal();
+                renderButtonColorsModal(`נבחר "${t.label}" — לחץ על עיצוב מ-20 העיצובים למטה!`);
             });
             targetsEl.appendChild(btn);
         });
@@ -28401,21 +28485,29 @@ function renderButtonColorsModal() {
     if (presetsEl) {
         presetsEl.innerHTML = '';
         BUTTON_COLOR_PRESETS.forEach(p => {
+            const isSelectedPreset = !!(activeStyle && activeStyle.id === p.id);
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'bc-preset-btn';
-            btn.textContent = p.name;
+            btn.className = 'bc-preset-btn' + (isSelectedPreset ? ' active' : '');
+            btn.textContent = isSelectedPreset ? `✓ ${p.name}` : p.name;
             btn.style.background = p.gradient || `linear-gradient(135deg, ${p.c1}, ${p.c2})`;
             btn.style.border = `2px solid ${p.border}`;
             btn.style.boxShadow = `0 0 12px ${p.glow}`;
             btn.addEventListener('click', () => {
-                if (typeof sfx !== 'undefined' && sfx && typeof sfx.init === 'function') sfx.init();
+                if (typeof sfx !== 'undefined' && sfx) {
+                    if (typeof sfx.init === 'function') sfx.init();
+                    if (typeof sfx.playHit === 'function') sfx.playHit();
+                }
                 setCustomStyleForTarget(bcSelectedTargetId, p);
+                const targetObj = BUTTON_COLOR_TARGETS.find(t => t.id === bcSelectedTargetId);
+                const tName = targetObj ? targetObj.label : 'הכפתור';
+                renderButtonColorsModal(`✅ הוחל "${p.name}" על ${tName}! סגור את החלון כדי לראות במסך הבית.`);
             });
             presetsEl.appendChild(btn);
         });
     }
     drawButtonColorPickerCanvases();
+    updateButtonColorsTargetPreview(statusMessage);
 }
 
 function openButtonColorsModal() {
@@ -28452,21 +28544,28 @@ function initButtonColorStudio() {
     if (applyCustomBtn) {
         bindReliableClick(applyCustomBtn, () => {
             sfx.init();
+            if (typeof sfx.playHit === 'function') sfx.playHit();
             setCustomStyleForTarget(bcSelectedTargetId, getCurrentCustomPickerStyle());
+            const targetObj = BUTTON_COLOR_TARGETS.find(t => t.id === bcSelectedTargetId);
+            renderButtonColorsModal(`✅ הצבע האישי שלך הוחל על ${targetObj ? targetObj.label : 'הכפתור'}!`);
         });
     }
     const resetOneBtn = document.getElementById('bc-reset-one-btn');
     if (resetOneBtn) {
         bindReliableClick(resetOneBtn, () => {
             sfx.init();
+            if (typeof sfx.playHit === 'function') sfx.playHit();
             resetButtonColorStyle(bcSelectedTargetId);
+            renderButtonColorsModal('↩️ הכפתור הוחזר לצבע הרגיל שלו!');
         });
     }
     const resetAllBtn = document.getElementById('bc-reset-all-btn');
     if (resetAllBtn) {
         bindReliableClick(resetAllBtn, () => {
             sfx.init();
+            if (typeof sfx.playHit === 'function') sfx.playHit();
             resetButtonColorStyle('__all__');
+            renderButtonColorsModal('🔄 כל הכפתורים הוחזרו לצבע הרגיל!');
         });
     }
 
@@ -28480,6 +28579,7 @@ function initButtonColorStudio() {
             const ny = (clientY - rect.top) / Math.max(1, rect.height);
             updatePickerFromSVCoords(nx, ny, bcActiveStop === 1);
             setCustomStyleForTarget(bcSelectedTargetId, getCurrentCustomPickerStyle());
+            updateButtonColorsTargetPreview('🎨 הצבע האישי שלך מתעדכן בזמן אמת!');
         };
         svBox.addEventListener('pointerdown', (e) => { draggingSV = true; handleSV(e.clientX, e.clientY); });
         window.addEventListener('pointermove', (e) => { if (draggingSV) handleSV(e.clientX, e.clientY); });
@@ -28493,6 +28593,7 @@ function initButtonColorStudio() {
             const nx = (clientX - rect.left) / Math.max(1, rect.width);
             updatePickerFromHueCoord(nx, bcActiveStop === 1);
             setCustomStyleForTarget(bcSelectedTargetId, getCurrentCustomPickerStyle());
+            updateButtonColorsTargetPreview('🎨 גוון הצבע האישי מתעדכן בזמן אמת!');
         };
         hueBox.addEventListener('pointerdown', (e) => { draggingHue = true; handleHue(e.clientX); });
         window.addEventListener('pointermove', (e) => { if (draggingHue) handleHue(e.clientX); });
