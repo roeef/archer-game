@@ -3380,6 +3380,66 @@
             outline-offset: 1px;
             transform: scale(1.03);
         }
+        .bc-preset-wrap {
+            position: relative;
+            display: flex;
+            align-items: stretch;
+            gap: 4px;
+        }
+        .bc-preset-wrap .bc-preset-btn {
+            flex: 1;
+            min-width: 0;
+        }
+        .bc-fav-heart-btn {
+            flex: 0 0 32px;
+            border-radius: 10px;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            background: rgba(15, 23, 42, 0.85);
+            color: #f8fafc;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+        .bc-fav-heart-btn:hover { transform: scale(1.08); border-color: #fde047; }
+        .bc-fav-heart-btn.saved {
+            background: linear-gradient(135deg, #ec4899, #f59e0b);
+            border-color: #fef08a;
+            box-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
+        }
+        .bc-folder-tabs {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .bc-folder-tab-btn {
+            padding: 6px 12px;
+            border-radius: 12px;
+            border: 1.5px solid #475569;
+            background: rgba(15, 23, 42, 0.9);
+            color: #cbd5e1;
+            font-size: 12.5px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .bc-folder-tab-btn:hover { transform: translateY(-1px); border-color: #fde047; }
+        .bc-folder-tab-btn.active {
+            background: linear-gradient(135deg, #f59e0b, #ec4899);
+            border-color: #fef08a;
+            color: #ffffff;
+            box-shadow: 0 0 14px rgba(236, 72, 153, 0.45);
+        }
+        #bc-fav-folder-btn:not(.active) {
+            border-color: rgba(250, 204, 21, 0.65);
+            color: #fde68a;
+            background: rgba(120, 53, 15, 0.35);
+        }
         .bc-target-preview-bar {
             display: flex;
             align-items: center;
@@ -4536,9 +4596,18 @@
             </div>
 
             <div class="bc-body">
-                <!-- 55 עיצובים מוכנים לכל כפתור -->
+                <!-- 55 עיצובים מוכנים + תיקיית צבעים שאהבתי! -->
                 <div class="bc-presets-col">
-                    <div style="font-size: 13px; font-weight: 900; color: #fde047; text-align: center;">✨ 55 עיצובים יפים מוכנים (לחץ כדי להחיל מיד!):</div>
+                    <div class="bc-folder-tabs">
+                        <button type="button" id="bc-tab-all-btn" class="bc-folder-tab-btn active">✨ כל 55 הצבעים</button>
+                        <button type="button" id="bc-fav-folder-btn" class="bc-folder-tab-btn">📁 תיקיית צבעים שאהבתי (<span id="bc-fav-count">0</span>)</button>
+                    </div>
+                    <div id="bc-fav-toolbar" class="hidden" style="display: none; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
+                        <button type="button" id="bc-fav-manage-btn" class="btn" style="padding: 5px 12px; font-size: 12px; font-weight: 900; background: linear-gradient(135deg, #0ea5e9, #7c3aed); border: 1.5px solid #93c5fd; cursor: pointer;">
+                            ➕ בחר צבעים יפים להכניס לתיקייה
+                        </button>
+                    </div>
+                    <div id="bc-presets-header" style="font-size: 12.5px; font-weight: 900; color: #fde047; text-align: center;">✨ 55 עיצובים יפים מוכנים (לחץ לצבוע • ❤️ להכניס לתיקייה!):</div>
                     <div id="bc-presets-grid" class="bc-presets-grid"></div>
                 </div>
 
@@ -4563,6 +4632,9 @@
                     </div>
                     <button type="button" id="bc-apply-custom-btn" class="btn" style="width: 100%; padding: 9px 14px; font-size: 14px; font-weight: 900; background: linear-gradient(135deg, #22c55e, #0284c7); border: 1.5px solid #86efac; cursor: pointer;">
                         ✨ החל את הצבע שיצרתי על הכפתור!
+                    </button>
+                    <button type="button" id="bc-save-custom-to-fav-btn" class="btn" style="width: 100%; padding: 7px 12px; font-size: 12.5px; font-weight: 900; background: linear-gradient(135deg, #f59e0b, #ec4899); border: 1.5px solid #fef08a; cursor: pointer;">
+                        ⭐ שמור את הצבע שיצרתי לתיקיית הצבעים שאהבתי
                     </button>
                 </div>
             </div>
@@ -28257,6 +28329,9 @@ var BUTTON_COLOR_PRESETS = [
 ];
 
 var customButtonStyles = {};
+var favoriteButtonColors = []; // 📁 תיקיית צבעים שאהבתי (נשמרת ב-localStorage!)
+var bcActiveView = 'all';      // 'all' | 'favorites'
+var bcFavManageMode = false;   // true = בחירת צבעים להכניס/להוציא מהתיקייה
 var bcSelectedTargetId = 'quick-play-btn';
 var bcActiveStop = 1; // 1 = צבע התחלה, 2 = צבע סוף
 var bcStop1Hsv = { h: 200, s: 0.82, v: 0.96 };
@@ -28294,6 +28369,76 @@ function loadCustomButtonStyles() {
             if (parsed && typeof parsed === 'object') customButtonStyles = parsed;
         }
     } catch (e) {}
+}
+
+function saveFavoriteButtonColors() {
+    try {
+        localStorage.setItem('archer_game_favorite_button_colors', JSON.stringify(Array.isArray(favoriteButtonColors) ? favoriteButtonColors : []));
+    } catch (e) {}
+}
+
+function loadFavoriteButtonColors() {
+    favoriteButtonColors = [];
+    try {
+        const raw = localStorage.getItem('archer_game_favorite_button_colors');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+                favoriteButtonColors = parsed.filter(item => item && typeof item === 'object' && item.id);
+            }
+        }
+    } catch (e) {}
+}
+
+function isFavoriteButtonColor(colorId) {
+    return Array.isArray(favoriteButtonColors) && favoriteButtonColors.some(f => f && f.id === colorId);
+}
+
+function togglePresetFavoriteColor(presetId) {
+    const preset = BUTTON_COLOR_PRESETS.find(p => p.id === presetId);
+    if (!preset) return false;
+    const idx = favoriteButtonColors.findIndex(f => f && f.id === presetId);
+    if (idx !== -1) {
+        favoriteButtonColors.splice(idx, 1);
+        saveFavoriteButtonColors();
+        return false; // הוסר מהתיקייה
+    }
+    favoriteButtonColors.push(Object.assign({ kind: 'preset' }, preset));
+    saveFavoriteButtonColors();
+    return true; // נוסף לתיקייה
+}
+
+function addCustomPickerColorToFavorites() {
+    const picked = getCurrentCustomPickerStyle();
+    const customNum = favoriteButtonColors.filter(f => f && f.kind === 'custom').length + 1;
+    const entry = Object.assign({
+        id: `custom_${Date.now()}_${customNum}`,
+        kind: 'custom',
+        name: `🎨 הצבע שלי #${customNum} (${picked.c1})`
+    }, picked);
+    favoriteButtonColors.push(entry);
+    saveFavoriteButtonColors();
+    return entry;
+}
+
+function removeFavoriteButtonColor(colorId) {
+    const idx = favoriteButtonColors.findIndex(f => f && f.id === colorId);
+    if (idx === -1) return false;
+    favoriteButtonColors.splice(idx, 1);
+    saveFavoriteButtonColors();
+    return true;
+}
+
+function openFavoriteColorsFolder(manageMode = false) {
+    bcActiveView = 'favorites';
+    bcFavManageMode = !!manageMode;
+    renderButtonColorsModal(
+        bcFavManageMode
+            ? '📁 לחץ על צבעים יפים למטה כדי להכניס אותם לתיקיית הצבעים שאהבת!'
+            : (favoriteButtonColors.length > 0
+                ? '📁 תיקיית הצבעים שאהבת! לחץ על כל צבע כדי לצבוע את הכפתור מיד!'
+                : '📁 התיקייה שלך ריקה כרגע — לחץ "➕ בחר צבעים יפים להכניס לתיקייה"!')
+    );
 }
 
 function captureOriginalButtonCssOnce() {
@@ -28533,30 +28678,168 @@ function renderButtonColorsModal(statusMessage = null) {
             targetsEl.appendChild(btn);
         });
     }
+    const favCountEl = document.getElementById('bc-fav-count');
+    if (favCountEl) favCountEl.textContent = String(favoriteButtonColors.length);
+
+    const tabAllBtn = document.getElementById('bc-tab-all-btn');
+    const tabFavBtn = document.getElementById('bc-fav-folder-btn');
+    const favToolbar = document.getElementById('bc-fav-toolbar');
+    const favManageBtn = document.getElementById('bc-fav-manage-btn');
+    const presetsHeader = document.getElementById('bc-presets-header');
+    if (tabAllBtn) {
+        if (bcActiveView === 'all') tabAllBtn.classList.add('active');
+        else tabAllBtn.classList.remove('active');
+    }
+    if (tabFavBtn) {
+        if (bcActiveView === 'favorites') tabFavBtn.classList.add('active');
+        else tabFavBtn.classList.remove('active');
+    }
+    if (favToolbar) {
+        if (bcActiveView === 'favorites') {
+            favToolbar.classList.remove('hidden');
+            favToolbar.style.display = 'flex';
+        } else {
+            favToolbar.classList.add('hidden');
+            favToolbar.style.display = 'none';
+        }
+    }
+    if (favManageBtn) {
+        favManageBtn.textContent = bcFavManageMode
+            ? `✅ סיימתי לבחור — צפה בתיקייה (${favoriteButtonColors.length})`
+            : '➕ בחר צבעים יפים להכניס לתיקייה';
+    }
+    if (presetsHeader) {
+        if (bcActiveView === 'favorites' && bcFavManageMode) {
+            presetsHeader.textContent = '💖 לחץ על צבעים למטה כדי להכניס (❤️) או להוציא מתיקיית הצבעים שאהבת:';
+        } else if (bcActiveView === 'favorites') {
+            presetsHeader.textContent = `📁 הצבעים שבתיקייה שאהבת (${favoriteButtonColors.length}) — לחיצה אחת לצביעה מהירה!`;
+        } else {
+            presetsHeader.textContent = `✨ ${BUTTON_COLOR_PRESETS.length} עיצובים יפים מוכנים (לחץ לצבוע • ❤️ להכניס לתיקייה!):`;
+        }
+    }
+
     const presetsEl = document.getElementById('bc-presets-grid');
     if (presetsEl) {
         presetsEl.innerHTML = '';
-        BUTTON_COLOR_PRESETS.forEach(p => {
-            const isSelectedPreset = !!(activeStyle && activeStyle.id === p.id);
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'bc-preset-btn' + (isSelectedPreset ? ' active' : '');
-            btn.textContent = isSelectedPreset ? `✓ ${p.name}` : p.name;
-            btn.style.background = p.gradient || `linear-gradient(135deg, ${p.c1}, ${p.c2})`;
-            btn.style.border = `2px solid ${p.border}`;
-            btn.style.boxShadow = `0 0 12px ${p.glow}`;
-            btn.addEventListener('click', () => {
-                if (typeof sfx !== 'undefined' && sfx) {
-                    if (typeof sfx.init === 'function') sfx.init();
-                    if (typeof sfx.playHit === 'function') sfx.playHit();
-                }
-                setCustomStyleForTarget(bcSelectedTargetId, p);
-                const targetObj = BUTTON_COLOR_TARGETS.find(t => t.id === bcSelectedTargetId);
-                const tName = targetObj ? targetObj.label : 'הכפתור';
-                renderButtonColorsModal(`✅ הוחל "${p.name}" על ${tName}! סגור את החלון כדי לראות במסך הבית.`);
+        if (bcActiveView === 'favorites' && !bcFavManageMode) {
+            // תצוגת הצבעים השמורים בתיקייה שאהבתי!
+            if (favoriteButtonColors.length === 0) {
+                const emptyBox = document.createElement('div');
+                emptyBox.style.cssText = 'grid-column: 1 / -1; text-align: center; padding: 18px 12px; background: rgba(30, 41, 59, 0.7); border: 1.5px dashed #facc15; border-radius: 12px; color: #fde68a; font-size: 13px; font-weight: 800;';
+                emptyBox.textContent = '📁 עדיין אין צבעים בתיקייה שאהבת! לחץ על "➕ בחר צבעים יפים להכניס לתיקייה" למעלה או שמור צבע שיצרת!';
+                presetsEl.appendChild(emptyBox);
+            } else {
+                favoriteButtonColors.forEach(p => {
+                    const isSelectedPreset = !!(activeStyle && activeStyle.id === p.id);
+                    const wrap = document.createElement('div');
+                    wrap.className = 'bc-preset-wrap';
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'bc-preset-btn' + (isSelectedPreset ? ' active' : '');
+                    btn.textContent = isSelectedPreset ? `✓ ${p.name}` : p.name;
+                    btn.style.background = p.gradient || `linear-gradient(135deg, ${p.c1}, ${p.c2})`;
+                    btn.style.border = `2px solid ${p.border}`;
+                    btn.style.boxShadow = `0 0 12px ${p.glow}`;
+                    btn.addEventListener('click', () => {
+                        if (typeof sfx !== 'undefined' && sfx) {
+                            if (typeof sfx.init === 'function') sfx.init();
+                            if (typeof sfx.playHit === 'function') sfx.playHit();
+                        }
+                        setCustomStyleForTarget(bcSelectedTargetId, p);
+                        const targetObj = BUTTON_COLOR_TARGETS.find(t => t.id === bcSelectedTargetId);
+                        const tName = targetObj ? targetObj.label : 'הכפתור';
+                        renderButtonColorsModal(`⚡ הוחל במהירות "${p.name}" מהתיקייה שלך על ${tName}!`);
+                    });
+
+                    const rmBtn = document.createElement('button');
+                    rmBtn.type = 'button';
+                    rmBtn.className = 'bc-fav-heart-btn';
+                    rmBtn.title = 'הסר מתיקיית הצבעים שאהבתי';
+                    rmBtn.textContent = '✖️';
+                    rmBtn.addEventListener('click', (e) => {
+                        if (e && e.stopPropagation) e.stopPropagation();
+                        removeFavoriteButtonColor(p.id);
+                        renderButtonColorsModal(`🗑️ הוסר "${p.name}" מתיקיית הצבעים שאהבת.`);
+                    });
+
+                    wrap.appendChild(btn);
+                    wrap.appendChild(rmBtn);
+                    presetsEl.appendChild(wrap);
+                });
+            }
+        } else if (bcActiveView === 'favorites' && bcFavManageMode) {
+            // מצב בחירת צבעים יפים להכניס לתיקייה!
+            BUTTON_COLOR_PRESETS.forEach(p => {
+                const isFav = isFavoriteButtonColor(p.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'bc-preset-btn' + (isFav ? ' active' : '');
+                btn.textContent = isFav ? `❤️ ${p.name}` : `➕ ${p.name}`;
+                btn.style.background = p.gradient || `linear-gradient(135deg, ${p.c1}, ${p.c2})`;
+                btn.style.border = `2px solid ${isFav ? '#fde047' : p.border}`;
+                btn.style.boxShadow = `0 0 12px ${p.glow}`;
+                btn.addEventListener('click', () => {
+                    if (typeof sfx !== 'undefined' && sfx) {
+                        if (typeof sfx.init === 'function') sfx.init();
+                        if (typeof sfx.playHit === 'function') sfx.playHit();
+                    }
+                    const added = togglePresetFavoriteColor(p.id);
+                    renderButtonColorsModal(
+                        added
+                            ? `❤️ הכנסת את "${p.name}" לתיקיית הצבעים שאהבת! (בתיקייה: ${favoriteButtonColors.length})`
+                            : `הוסר "${p.name}" מתיקיית הצבעים שאהבת.`
+                    );
+                });
+                presetsEl.appendChild(btn);
             });
-            presetsEl.appendChild(btn);
-        });
+        } else {
+            // מצב כל 55 הצבעים המוכנים (עם כפתור ❤️ מהיר להכנסה לתיקייה!)
+            BUTTON_COLOR_PRESETS.forEach(p => {
+                const isSelectedPreset = !!(activeStyle && activeStyle.id === p.id);
+                const isFav = isFavoriteButtonColor(p.id);
+                const wrap = document.createElement('div');
+                wrap.className = 'bc-preset-wrap';
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'bc-preset-btn' + (isSelectedPreset ? ' active' : '');
+                btn.textContent = isSelectedPreset ? `✓ ${p.name}` : p.name;
+                btn.style.background = p.gradient || `linear-gradient(135deg, ${p.c1}, ${p.c2})`;
+                btn.style.border = `2px solid ${p.border}`;
+                btn.style.boxShadow = `0 0 12px ${p.glow}`;
+                btn.addEventListener('click', () => {
+                    if (typeof sfx !== 'undefined' && sfx) {
+                        if (typeof sfx.init === 'function') sfx.init();
+                        if (typeof sfx.playHit === 'function') sfx.playHit();
+                    }
+                    setCustomStyleForTarget(bcSelectedTargetId, p);
+                    const targetObj = BUTTON_COLOR_TARGETS.find(t => t.id === bcSelectedTargetId);
+                    const tName = targetObj ? targetObj.label : 'הכפתור';
+                    renderButtonColorsModal(`✅ הוחל "${p.name}" על ${tName}! סגור את החלון כדי לראות במסך הבית.`);
+                });
+
+                const heartBtn = document.createElement('button');
+                heartBtn.type = 'button';
+                heartBtn.className = 'bc-fav-heart-btn' + (isFav ? ' saved' : '');
+                heartBtn.title = isFav ? 'נמצא בתיקיית הצבעים שאהבתי (לחץ להסיר)' : 'הכנס לתיקיית הצבעים שאהבתי';
+                heartBtn.textContent = isFav ? '❤️' : '🤍';
+                heartBtn.addEventListener('click', (e) => {
+                    if (e && e.stopPropagation) e.stopPropagation();
+                    if (typeof sfx !== 'undefined' && sfx && typeof sfx.init === 'function') sfx.init();
+                    const added = togglePresetFavoriteColor(p.id);
+                    renderButtonColorsModal(
+                        added
+                            ? `❤️ "${p.name}" נכנס לתיקיית הצבעים שאהבת!`
+                            : `"${p.name}" הוסר מתיקיית הצבעים שאהבת.`
+                    );
+                });
+
+                wrap.appendChild(btn);
+                wrap.appendChild(heartBtn);
+                presetsEl.appendChild(wrap);
+            });
+        }
     }
     drawButtonColorPickerCanvases();
     updateButtonColorsTargetPreview(statusMessage);
@@ -28575,6 +28858,7 @@ function closeButtonColorsModal() {
 function initButtonColorStudio() {
     captureOriginalButtonCssOnce();
     loadCustomButtonStyles();
+    loadFavoriteButtonColors();
     applyAllCustomButtonStyles();
 
     const openBtn = document.getElementById('open-btn-colors-btn');
@@ -28584,6 +28868,40 @@ function initButtonColorStudio() {
     if (btnColorsModal) {
         btnColorsModal.addEventListener('click', (e) => {
             if (e.target === btnColorsModal) closeButtonColorsModal();
+        });
+    }
+
+    const tabAllBtn = document.getElementById('bc-tab-all-btn');
+    if (tabAllBtn) {
+        bindReliableClick(tabAllBtn, () => {
+            bcActiveView = 'all';
+            bcFavManageMode = false;
+            renderButtonColorsModal(`✨ מציג את כל ${BUTTON_COLOR_PRESETS.length} העיצובים המוכנים!`);
+        });
+    }
+    const favFolderBtn = document.getElementById('bc-fav-folder-btn');
+    if (favFolderBtn) {
+        bindReliableClick(favFolderBtn, () => {
+            sfx.init();
+            openFavoriteColorsFolder(favoriteButtonColors.length === 0);
+        });
+    }
+    const favManageBtn = document.getElementById('bc-fav-manage-btn');
+    if (favManageBtn) {
+        bindReliableClick(favManageBtn, () => {
+            sfx.init();
+            openFavoriteColorsFolder(!bcFavManageMode);
+        });
+    }
+    const saveCustomToFavBtn = document.getElementById('bc-save-custom-to-fav-btn');
+    if (saveCustomToFavBtn) {
+        bindReliableClick(saveCustomToFavBtn, () => {
+            sfx.init();
+            if (typeof sfx.playHit === 'function') sfx.playHit();
+            const entry = addCustomPickerColorToFavorites();
+            bcActiveView = 'favorites';
+            bcFavManageMode = false;
+            renderButtonColorsModal(`⭐ הצבע האישי "${entry.name}" נשמר לתיקיית הצבעים שאהבת!`);
         });
     }
 
