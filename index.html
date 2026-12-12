@@ -3153,6 +3153,94 @@
                 0 0 20px rgba(234, 179, 8, 0.55),
                 0 6px 16px rgba(0, 0, 0, 0.4) !important;
         }
+        /* ===== Alignment (Good vs Evil) Switcher & Modal ===== */
+        #alignment-switcher-bar {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 6px 0 8px 0;
+        }
+        .align-pill {
+            padding: 8px 18px;
+            font-size: 14px;
+            font-weight: 900;
+            border-radius: 18px;
+            border: 2px solid #475569;
+            background: rgba(15, 23, 42, 0.85);
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .align-pill:hover {
+            transform: translateY(-1px) scale(1.02);
+        }
+        .align-pill.active-good {
+            background: linear-gradient(135deg, #0284c7, #22c55e);
+            border-color: #86efac;
+            color: #ffffff;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.55);
+        }
+        .align-pill.active-evil {
+            background: linear-gradient(135deg, #dc2626, #7e22ce);
+            border-color: #fca5a5;
+            color: #ffffff;
+            box-shadow: 0 0 22px rgba(220, 38, 38, 0.65);
+        }
+        #alignment-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.92);
+            z-index: 9990;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #alignment-modal.hidden {
+            display: none !important;
+        }
+        .align-panel {
+            width: 100%;
+            max-width: 780px;
+            background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%);
+            border: 2.5px solid #fde047;
+            border-radius: 22px;
+            padding: 22px 24px;
+            box-shadow: 0 0 42px rgba(250, 204, 21, 0.35);
+            text-align: center;
+            color: #f8fafc;
+        }
+        .align-cards-row {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+        .align-card {
+            flex: 1 1 280px;
+            max-width: 340px;
+            border-radius: 18px;
+            padding: 18px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.2s ease;
+        }
+        .align-card:hover {
+            transform: translateY(-3px) scale(1.02);
+        }
+        .align-card.good-card {
+            background: linear-gradient(165deg, rgba(14, 116, 144, 0.4), rgba(21, 128, 61, 0.32));
+            border: 2px solid #4ade80;
+            box-shadow: 0 0 22px rgba(34, 197, 94, 0.3);
+        }
+        .align-card.evil-card {
+            background: linear-gradient(165deg, rgba(153, 27, 27, 0.48), rgba(88, 28, 135, 0.42));
+            border: 2px solid #f87171;
+            box-shadow: 0 0 24px rgba(239, 68, 68, 0.38);
+        }
     </style>
 </head>
 <body>
@@ -3166,7 +3254,13 @@
     <!-- Start Screen -->
     <div id="start-screen" class="overlay">
         <h1>🏹 משחק הקשת נגד 150 המפלצות</h1>
-        <p>אתה קשת מיומן במבוך מסוכן. עליך להביס 150 סוגים של מפלצות בדרגות שונות (כולל מפלצות תלת-ממד זוהרות, טנקי-על עד מיליון חיים, יורות רב-קניות, מפלצות מהירות עד 20, ובוס גל 150 שיורה 35 יריות במכה)! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
+        <p id="start-screen-subtitle">אתה קשת מיומן במבוך מסוכן. עליך להביס 150 סוגים של מפלצות בדרגות שונות (כולל מפלצות תלת-ממד זוהרות, טנקי-על עד מיליון חיים, יורות רב-קניות, מפלצות מהירות עד 20, ובוס גל 150 שיורה 35 יריות במכה)! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
+
+        <!-- בחירת צד: טוב (150 מפלצות) או רע (100 שומרי המלך + 10 מכשפים + המלכה והמלך!) -->
+        <div id="alignment-switcher-bar">
+            <button id="align-btn-good" class="align-pill active-good" data-align="good" title="הילחם ב-150 גלים של מפלצות למען המלך!">🛡️ צד הטוב (150 מפלצות)</button>
+            <button id="align-btn-evil" class="align-pill" data-align="evil" title="הצטרף למפלצות ותקוף 100 גלים של שומרי המלך, 10 מכשפים, המלכה והמלך (100,000 💰)!">😈 צד הרע (100 שומרי המלך • 👑 100,000 💰!)</button>
+        </div>
         
         <div class="controls-info" style="font-size: 13.5px; padding: 10px 18px; margin: 4px 0 8px 0; max-width: 640px;">
             <strong>🎮 הוראות שליטה:</strong><br>
@@ -3242,7 +3336,7 @@
                 </div>
             </div>
             <div id="start-screen-beaten-badge" style="font-size: 13.5px; font-weight: bold; color: #4ade80; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(74, 222, 128, 0.35); padding: 5px 16px; border-radius: 20px; box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);">
-                🏆 שלבים שניצחת: <span id="start-screen-beaten-count">0</span> / 150
+                🏆 שלבים שניצחת: <span id="start-screen-beaten-count">0</span> / <span id="start-screen-beaten-max">150</span>
             </div>
         </div>
     </div>
@@ -3919,12 +4013,38 @@
         </div>
     </div>
 
+    <!-- חלון בחירת צד בתחילת המשחק (🛡️ צד הטוב או 😈 צד הרע!) -->
+    <div id="alignment-modal" class="hidden">
+        <div class="align-panel">
+            <h2 style="margin: 0; font-size: 27px; color: #fde047; text-shadow: 0 0 14px rgba(250, 204, 21, 0.5);">⚔️ בחר את הצד שלך במשחק!</h2>
+            <p style="margin: 6px 0 0 0; font-size: 14px; color: #cbd5e1;">האם תגן על הממלכה נגד המפלצות — או שתצטרף אל המפלצות ותכבוש את טירת המלך? (אפשר תמיד להחליף צד במסך הראשי!)</p>
+            <div class="align-cards-row">
+                <div class="align-card good-card" id="align-modal-good-card">
+                    <div style="font-size: 46px; margin-bottom: 6px;">🛡️🏹</div>
+                    <h3 style="margin: 0 0 6px 0; font-size: 21px; color: #4ade80;">צד הטוב — מגן הממלכה</h3>
+                    <p style="font-size: 13px; color: #e2e8f0; line-height: 1.5; margin: 0 0 12px 0;">
+                        הילחם ב-<b>150 גלים של מפלצות</b>, השלם <b>👑 משימות מהמלך</b> וחקור את <b>📖 מדריך המפלצות</b>!
+                    </p>
+                    <button id="align-choose-good-btn" class="btn" style="width: 100%; padding: 11px 16px; font-size: 16px; font-weight: 900; background: linear-gradient(135deg, #22c55e, #0284c7); border: 2px solid #86efac; cursor: pointer;">🛡️ שחק בצד הטוב!</button>
+                </div>
+                <div class="align-card evil-card" id="align-modal-evil-card">
+                    <div style="font-size: 46px; margin-bottom: 6px;">😈👑</div>
+                    <h3 style="margin: 0 0 6px 0; font-size: 21px; color: #f87171;">צד הרע — מרד המפלצות!</h3>
+                    <p style="font-size: 13px; color: #e2e8f0; line-height: 1.5; margin: 0 0 12px 0;">
+                        הילחם ב-<b>100 גלים של שומרי המלך</b> (איכרים עם קלשונות, אבירים, לוחמי חרב ארוכה, קשתי המלך, <b>3 המכשפים בסוף</b>: <b>✨ מכשף ההזדמנויות</b>, <b>🌀 הפורטלים</b> ו<b>🔀 הכאוס</b> עם המון חיים והמון יריות, <b>👸 המלכה</b> ו<b>👑 המלך</b> שנותן <b style="color:#fde047;">100,000 💰</b>!) — <b>🐾 מפלצות עוזרות לך בקרב</b> + <b>👹 משימות מהמפלצות</b> + <b>🛡️ מדריך השומרים של המלך</b>!
+                    </p>
+                    <button id="align-choose-evil-btn" class="btn" style="width: 100%; padding: 11px 16px; font-size: 16px; font-weight: 900; background: linear-gradient(135deg, #dc2626, #7e22ce); border: 2px solid #fca5a5; cursor: pointer;">😈 שחק בצד הרע!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- מדריך מפלצות אינטראקטיבי (100 מפלצות עם תצוגה חיה וכל הנתונים) -->
     <div id="monster-guide-modal" class="hidden">
         <div class="mg-panel">
             <div class="mg-header">
                 <div>
-                    <h2 class="mg-title">📖 מדריך המפלצות המלא (150 סוגי מפלצות)</h2>
+                    <h2 class="mg-title" id="mg-title-text">📖 מדריך המפלצות המלא (150 סוגי מפלצות)</h2>
                     <div id="mg-subtitle" style="font-size: 11px; color: #94a3b8; margin-top: 1px;">בחר רמת קושי (50%–400% חוזק וכסף נצחי!) ולחץ על מפלצת לדו-קרב 1v1! בסיס: <b style="color:#fde047;">+1 💰 עד +150 💰</b> (עד <b style="color:#f87171;">+600 💰</b> במאסטר אולטימטיבי!).</div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -4105,8 +4225,8 @@
         <div class="kq-panel">
             <div class="kq-header">
                 <div>
-                    <h2 class="ps-title" style="margin:0;">👑 משימות מהמלך!</h2>
-                    <div style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">השלם את המשימה של המלך, קבל <b style="color:#fde047;">💰 כסף נצחי</b> לפי רמת הקושי וקבל מיד משימה חדשה!</div>
+                    <h2 class="ps-title" id="kq-modal-title" style="margin:0;">👑 משימות מהמלך!</h2>
+                    <div id="kq-modal-subtitle" style="font-size: 12.5px; color: #cbd5e1; margin-top: 2px;">השלם את המשימה של המלך, קבל <b style="color:#fde047;">💰 כסף נצחי</b> לפי רמת הקושי וקבל מיד משימה חדשה!</div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <span class="ps-balance-pill">💰 כסף נצחי: <span id="kq-coins-display">0</span></span>
@@ -4133,7 +4253,7 @@
                     <div id="kq-progress-text" class="kq-progress-text">0 / 1</div>
                 </div>
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 12px; padding: 8px 14px;">
-                    <span style="font-size: 13.5px; font-weight: 800; color: #fef08a;">🤴 המלך מבטיח לך על המשימה:</span>
+                    <span id="kq-promise-label" style="font-size: 13.5px; font-weight: 800; color: #fef08a;">🤴 המלך מבטיח לך על המשימה:</span>
                     <span id="kq-reward-display" style="font-size: 16px; font-weight: 900; color: #fde047;">+250 💰 כסף נצחי</span>
                 </div>
                 <div class="kq-actions">
@@ -5196,6 +5316,186 @@ let plasmaOrbs = [];           // מכשף חייזרים (חלשה): 2 כדור
 
 let currentWave = 1;
 const MAX_WAVES = 150;
+var EVIL_MAX_WAVES = 100;
+var gameAlignment = 'good';
+try {
+    const _savedAlign = localStorage.getItem('archer_game_alignment');
+    if (_savedAlign === 'evil' || _savedAlign === 'good') gameAlignment = _savedAlign;
+} catch (e) {}
+var evilAllySpawnTimer = 0;
+var royalPortals = [];
+var royalZones = [];
+
+function isEvilMode() {
+    return gameAlignment === 'evil';
+}
+function getActiveSpeciesList() {
+    return (isEvilMode() && typeof KING_GUARD_SPECIES !== 'undefined' && Array.isArray(KING_GUARD_SPECIES))
+        ? KING_GUARD_SPECIES
+        : MONSTER_SPECIES;
+}
+function getActiveMaxWaves() {
+    return isEvilMode() ? EVIL_MAX_WAVES : MAX_WAVES;
+}
+function getAlignmentStorageSuffix() {
+    return isEvilMode() ? '_evil' : '';
+}
+function getAlignedWorldStorageKey(key) {
+    return getWorldStorageKey(key + getAlignmentStorageSuffix());
+}
+
+/* -------------------------------------------------------------
+   100 KING'S GUARD SPECIES FOR EVIL MODE (😈 צד הרע — 100 גלים!)
+   Slightly stronger than equivalent Monster waves, escalating each wave:
+   - Wave 1: Peasants throwing pitchforks (איכרים זורקי קלשונות)
+   - Early: Fast Sword Knights (אבירים עם חרב) & Very Fast Longsword Warriors (לוחמים עם חרב ארוכה)
+   - Advanced (Wave 36+): King's Archers shooting arrows like the player without upgrades/wizards
+   - 10 Royal Wizard Bosses (#15, #25, #35, #50, #65, #75, #85, #92 Opportunity, #95 Portals, #98 Chaos)
+   - Wave 99: The Royal Queen (👸 המלכה המלכותית)
+   - Wave 100: The Supreme King (👑 המלך העליון — 100,000 💰!)
+------------------------------------------------------------- */
+const KING_GUARD_SPECIES = (function buildKingGuardSpecies() {
+    const templates = [
+        // 1-14: Peasants, Villagers, Fast Sword Knights
+        { id: 1,  name: "איכר כפרי (זורק קלשון)", type: "shooter", guardRole: "peasant", projectileStyle: "pitchfork", color: "#d97706", radius: 16, speed: 1.5, hp: 52, touchDmg: 8, bulletDmg: 11, bulletSpeed: 3.6, shootCd: 125 },
+        { id: 2,  name: "איכר זועם (קלשון ברזל)", type: "shooter", guardRole: "peasant", projectileStyle: "pitchfork", color: "#b45309", radius: 16, speed: 1.7, hp: 62, touchDmg: 10, bulletDmg: 13, bulletSpeed: 3.9, shootCd: 115 },
+        { id: 3,  name: "כלב שמירה מלכותי", type: "chaser", guardRole: "hound", color: "#92400e", radius: 14, speed: 3.2, hp: 66, touchDmg: 14, shootCd: 0 },
+        { id: 4,  name: "נושא לפידים של המלך", type: "shooter", guardRole: "torchbearer", color: "#f97316", radius: 17, speed: 1.8, hp: 92, touchDmg: 10, bulletDmg: 14, bulletSpeed: 4.1, shootCd: 110 },
+        { id: 5,  name: "אביר צעיר עם חרב", type: "chaser", guardRole: "knight", color: "#94a3b8", radius: 18, speed: 3.5, hp: 118, touchDmg: 18, shootCd: 0 },
+        { id: 6,  name: "איכר קוצר (2 קלשונות)", type: "shooter", guardRole: "peasant", projectileStyle: "pitchfork", color: "#ca8a04", radius: 17, speed: 1.8, hp: 105, touchDmg: 10, bulletDmg: 14, bulletSpeed: 4.1, shootCd: 108, multiShot: 2 },
+        { id: 7,  name: "שומר שער הכפר", type: "tank", guardRole: "shield", color: "#64748b", radius: 24, speed: 1.4, hp: 230, touchDmg: 20, shootCd: 0 },
+        { id: 8,  name: "אביר מהיר עם חרב", type: "chaser", guardRole: "knight", color: "#cbd5e1", radius: 18, speed: 4.1, hp: 135, touchDmg: 22, shootCd: 0 },
+        { id: 9,  name: "סייר חרב מלכותי", type: "chaser", guardRole: "knight", color: "#38bdf8", radius: 17, speed: 4.4, hp: 145, touchDmg: 24, shootCd: 0 },
+        { id: 10, name: "נושא מגן ברזל", type: "tank", guardRole: "shield", color: "#475569", radius: 26, speed: 1.4, hp: 340, touchDmg: 24, bulletDmg: 15, bulletSpeed: 3.2, shootCd: 145 },
+        { id: 11, name: "אביר משמר מלכותי", type: "chaser", guardRole: "knight", color: "#60a5fa", radius: 19, speed: 4.3, hp: 210, touchDmg: 26, shootCd: 0 },
+        { id: 12, name: "מטיל חניתות של המשמר", type: "shooter", guardRole: "guard_shooter", projectileStyle: "pitchfork", color: "#3b82f6", radius: 18, speed: 1.9, hp: 170, touchDmg: 12, bulletDmg: 19, bulletSpeed: 4.6, shootCd: 96, multiShot: 2 },
+        { id: 13, name: "פרש קל עם חרב", type: "chaser", guardRole: "cavalry", color: "#a16207", radius: 20, speed: 4.9, hp: 225, touchDmg: 28, shootCd: 0 },
+        { id: 14, name: "סרן האבירים", type: "chaser", guardRole: "knight", color: "#2563eb", radius: 21, speed: 4.6, hp: 310, touchDmg: 30, shootCd: 0 },
+
+        // 15: Royal Guard Commander (No wizards until the 3 finale wizards #96-#98!)
+        { id: 15, name: "⚔️ מפקד האבירים המלכותי", type: "boss", guardRole: "knight", color: "#facc15", radius: 29, speed: 4.5, hp: 720, touchDmg: 34, shootCd: 0 },
+
+        // 16-24: Very Fast Longsword Warriors & Fortress Guards
+        { id: 16, name: "לוחם מהיר עם חרב ארוכה", type: "chaser", guardRole: "longsword", color: "#ef4444", radius: 19, speed: 5.2, hp: 250, touchDmg: 36, shootCd: 0 },
+        { id: 17, name: "חיל חניתות מלכותי", type: "tank", guardRole: "shield", color: "#64748b", radius: 26, speed: 1.6, hp: 520, touchDmg: 32, bulletDmg: 22, bulletSpeed: 3.8, shootCd: 125 },
+        { id: 18, name: "לוחם חרב ארוכה מסתער", type: "chaser", guardRole: "longsword", color: "#dc2626", radius: 20, speed: 5.6, hp: 290, touchDmg: 42, shootCd: 0 },
+        { id: 19, name: "אביר רכוב על סוס קרב", type: "chaser", guardRole: "cavalry", color: "#b45309", radius: 22, speed: 5.4, hp: 360, touchDmg: 38, shootCd: 0 },
+        { id: 20, name: "מפציץ המצודה", type: "shooter", guardRole: "siege", color: "#ea580c", radius: 23, speed: 1.5, hp: 460, touchDmg: 20, bulletDmg: 28, bulletSpeed: 4.3, shootCd: 95, multiShot: 3 },
+        { id: 21, name: "סייף חרב ארוכה עילית", type: "chaser", guardRole: "longsword", color: "#f43f5e", radius: 19, speed: 6.0, hp: 340, touchDmg: 48, shootCd: 0 },
+        { id: 22, name: "מגן המגדל המשוריין", type: "tank", guardRole: "shield", color: "#475569", radius: 29, speed: 1.5, hp: 780, touchDmg: 38, bulletDmg: 24, bulletSpeed: 3.9, shootCd: 115 },
+        { id: 23, name: "אביר כסף מהיר", type: "chaser", guardRole: "knight", color: "#e2e8f0", radius: 20, speed: 5.5, hp: 410, touchDmg: 44, shootCd: 0 },
+        { id: 24, name: "מפקד החרבות הארוכות", type: "chaser", guardRole: "longsword", color: "#be123c", radius: 21, speed: 6.3, hp: 460, touchDmg: 54, shootCd: 0 },
+
+        // 25: Longsword Warlord Boss
+        { id: 25, name: "🗡️ מצביא החרבות הארוכות", type: "boss", guardRole: "longsword", color: "#dc2626", radius: 31, speed: 6.4, hp: 1350, touchDmg: 58, shootCd: 0 },
+
+        // 26-34: Heavy Citadel Guards (Still NO King's Archers yet — reserved for Wave 36+!)
+        { id: 26, name: "נושא גרזן מלכותי", type: "chaser", guardRole: "longsword", color: "#b91c1c", radius: 22, speed: 5.4, hp: 540, touchDmg: 56, shootCd: 0 },
+        { id: 27, name: "תותחן חומת העיר", type: "shooter", guardRole: "siege", color: "#475569", radius: 24, speed: 1.5, hp: 620, touchDmg: 22, bulletDmg: 36, bulletSpeed: 4.8, shootCd: 88, multiShot: 3 },
+        { id: 28, name: "דו-קרביסט חרב ארוכה", type: "chaser", guardRole: "longsword", color: "#e11d48", radius: 20, speed: 6.6, hp: 560, touchDmg: 60, shootCd: 0 },
+        { id: 29, name: "פרש שריון כבד", type: "chaser", guardRole: "cavalry", color: "#ca8a04", radius: 24, speed: 5.8, hp: 740, touchDmg: 55, shootCd: 0 },
+        { id: 30, name: "קפטן חומת הטירה", type: "tank", guardRole: "shield", color: "#334155", radius: 31, speed: 1.6, hp: 1280, touchDmg: 50, bulletDmg: 34, bulletSpeed: 4.4, shootCd: 96, multiShot: 3 },
+        { id: 31, name: "אביר פלדה מסתער", type: "chaser", guardRole: "knight", color: "#94a3b8", radius: 21, speed: 6.1, hp: 690, touchDmg: 58, shootCd: 0 },
+        { id: 32, name: "אלוף להב ארוך", type: "chaser", guardRole: "longsword", color: "#fb7185", radius: 20, speed: 6.9, hp: 680, touchDmg: 64, shootCd: 0 },
+        { id: 33, name: "איל ברזל מלכותי", type: "tank", guardRole: "shield", color: "#78350f", radius: 32, speed: 2.2, hp: 1560, touchDmg: 66, shootCd: 0 },
+        { id: 34, name: "פלאדין המשמר הפנימי", type: "chaser", guardRole: "knight", color: "#fde047", radius: 23, speed: 5.9, hp: 920, touchDmg: 62, shootCd: 0 },
+
+        // 35: Citadel Shield Warden Boss
+        { id: 35, name: "🛡️ שומר המבצר העליון", type: "boss", guardRole: "shield", color: "#38bdf8", radius: 33, speed: 2.3, hp: 2400, touchDmg: 68, bulletDmg: 38, bulletSpeed: 5.0, shootCd: 82, multiShot: 4 },
+
+        // 36-89: Advanced Waves — King's Archers enter here + Elite Guards + 4 more Royal Wizards!
+        { id: 36, name: "🏹 קשת המלך (יורה חצים כמוך!)", type: "shooter", guardRole: "archer", projectileStyle: "arrow", color: "#22c55e", radius: 18, speed: 2.8, hp: 780, touchDmg: 16, bulletDmg: 24, bulletSpeed: 7.4, shootCd: 54, multiShot: 1 },
+        { id: 37, name: "אביר ברזל שחור", type: "chaser", guardRole: "knight", color: "#1e293b", radius: 22, speed: 6.3, hp: 1050, touchDmg: 66, shootCd: 0 },
+        { id: 38, name: "קטפולטת אש מלכותית", type: "shooter", guardRole: "siege", color: "#f97316", radius: 27, speed: 1.5, hp: 1380, touchDmg: 28, bulletDmg: 48, bulletSpeed: 5.0, shootCd: 84, multiShot: 4 },
+        { id: 39, name: "לוחם חרב ארוכה ארגמני", type: "chaser", guardRole: "longsword", color: "#be123c", radius: 21, speed: 7.3, hp: 1040, touchDmg: 72, shootCd: 0 },
+        { id: 40, name: "גולם אבן של הארמון", type: "tank", guardRole: "shield", color: "#64748b", radius: 34, speed: 1.6, hp: 2800, touchDmg: 70, bulletDmg: 42, bulletSpeed: 4.5, shootCd: 95, multiShot: 4 },
+        { id: 41, name: "פרש חניתות מלכותי", type: "chaser", guardRole: "cavalry", color: "#eab308", radius: 23, speed: 6.8, hp: 1260, touchDmg: 74, shootCd: 0 },
+        { id: 42, name: "🏹 קשת משמר החומות", type: "shooter", guardRole: "archer", projectileStyle: "arrow", color: "#16a34a", radius: 18, speed: 3.0, hp: 1080, touchDmg: 18, bulletDmg: 28, bulletSpeed: 7.8, shootCd: 50, multiShot: 1 },
+        { id: 43, name: "נושא מגן זהב", type: "tank", guardRole: "shield", color: "#f59e0b", radius: 33, speed: 1.8, hp: 3200, touchDmg: 72, bulletDmg: 45, bulletSpeed: 4.7, shootCd: 92, multiShot: 4 },
+        { id: 44, name: "מתנקש החצר (חרב ארוכה)", type: "chaser", guardRole: "longsword", color: "#9f1239", radius: 19, speed: 7.8, hp: 1320, touchDmg: 78, shootCd: 0 },
+        { id: 45, name: "מפקד המשמר הצפוני", type: "boss", guardRole: "knight", color: "#3b82f6", radius: 32, speed: 4.2, hp: 3600, touchDmg: 82, bulletDmg: 50, bulletSpeed: 5.5, shootCd: 70, multiShot: 5 },
+        { id: 46, name: "מפציץ אבק שריפה", type: "shooter", guardRole: "siege", color: "#dc2626", radius: 25, speed: 1.8, hp: 1750, touchDmg: 30, bulletDmg: 56, bulletSpeed: 5.4, shootCd: 76, multiShot: 5 },
+        { id: 47, name: "אביר סערה מלכותי", type: "chaser", guardRole: "knight", color: "#0ea5e9", radius: 22, speed: 7.4, hp: 1720, touchDmg: 80, shootCd: 0 },
+        { id: 48, name: "🏹 קשת צלף מלכותי", type: "shooter", guardRole: "archer", projectileStyle: "arrow", color: "#10b981", radius: 19, speed: 3.2, hp: 1580, touchDmg: 20, bulletDmg: 36, bulletSpeed: 8.4, shootCd: 46, multiShot: 1 },
+        { id: 49, name: "שומר גשר הפלדה", type: "tank", guardRole: "shield", color: "#475569", radius: 35, speed: 1.7, hp: 4600, touchDmg: 84, bulletDmg: 52, bulletSpeed: 4.8, shootCd: 88, multiShot: 5 },
+
+        // 50: Royal Knight General Boss
+        { id: 50, name: "⚔️ גנרל האבירים של הממלכה", type: "boss", guardRole: "knight", color: "#f8fafc", radius: 34, speed: 6.8, hp: 5800, touchDmg: 90, shootCd: 0 },
+
+        { id: 51, name: "לוחם חרב ארוכה פלדה", type: "chaser", guardRole: "longsword", color: "#e11d48", radius: 21, speed: 8.2, hp: 2150, touchDmg: 88, shootCd: 0 },
+        { id: 52, name: "פרש דהרה מלכותי", type: "chaser", guardRole: "cavalry", color: "#d97706", radius: 24, speed: 7.8, hp: 2400, touchDmg: 86, shootCd: 0 },
+        { id: 53, name: "תותח מצור מלכותי", type: "shooter", guardRole: "siege", color: "#57534e", radius: 28, speed: 1.6, hp: 3100, touchDmg: 38, bulletDmg: 66, bulletSpeed: 5.6, shootCd: 72, multiShot: 6 },
+        { id: 54, name: "אביר טמפלר זהוב", type: "chaser", guardRole: "knight", color: "#facc15", radius: 23, speed: 7.4, hp: 2900, touchDmg: 92, shootCd: 0 },
+        { id: 55, name: "קולוסוס משמר הטירה", type: "tank", guardRole: "shield", color: "#334155", radius: 36, speed: 1.8, hp: 7200, touchDmg: 96, bulletDmg: 60, bulletSpeed: 5.0, shootCd: 84, multiShot: 6 },
+        { id: 56, name: "🏹 קשת עילית של המלך", type: "shooter", guardRole: "archer", projectileStyle: "arrow", color: "#059669", radius: 19, speed: 3.4, hp: 2450, touchDmg: 24, bulletDmg: 44, bulletSpeed: 8.8, shootCd: 44, multiShot: 2 },
+        { id: 57, name: "סייף להב השחר", type: "chaser", guardRole: "longsword", color: "#f43f5e", radius: 21, speed: 8.6, hp: 2850, touchDmg: 98, shootCd: 0 },
+        { id: 58, name: "נושא רומח קרח מלכותי", type: "shooter", guardRole: "guard_shooter", color: "#38bdf8", radius: 22, speed: 2.5, hp: 3200, touchDmg: 40, bulletDmg: 68, bulletSpeed: 6.2, shootCd: 68, multiShot: 5 },
+        { id: 59, name: "אביר ארגמן משוריין", type: "chaser", guardRole: "knight", color: "#b91c1c", radius: 23, speed: 7.9, hp: 3500, touchDmg: 102, shootCd: 0 },
+        { id: 60, name: "גנרל החיל המלכותי", type: "boss", guardRole: "knight", color: "#6366f1", radius: 34, speed: 4.5, hp: 8200, touchDmg: 105, bulletDmg: 72, bulletSpeed: 6.0, shootCd: 64, multiShot: 7 },
+        { id: 61, name: "פרש הברק המלכותי", type: "chaser", guardRole: "cavalry", color: "#facc15", radius: 24, speed: 8.8, hp: 3800, touchDmg: 104, shootCd: 0 },
+        { id: 62, name: "🏹 קשת יער הממלכה", type: "shooter", guardRole: "archer", projectileStyle: "arrow", color: "#22c55e", radius: 19, speed: 3.6, hp: 3300, touchDmg: 26, bulletDmg: 52, bulletSpeed: 9.0, shootCd: 42, multiShot: 2 },
+        { id: 63, name: "חומת מגנים חיה", type: "tank", guardRole: "shield", color: "#475569", radius: 37, speed: 1.9, hp: 10800, touchDmg: 108, bulletDmg: 68, bulletSpeed: 5.2, shootCd: 80, multiShot: 6 },
+        { id: 64, name: "אלוף חרב ארוכה מלכותי", type: "chaser", guardRole: "longsword", color: "#dc2626", radius: 22, speed: 9.2, hp: 4400, touchDmg: 112, shootCd: 0 },
+
+        // 65: Armored Cavalry Marshal Boss
+        { id: 65, name: "🐎 מפקד חיל הפרשים הכבד", type: "boss", guardRole: "cavalry", color: "#fbbf24", radius: 35, speed: 8.6, hp: 12500, touchDmg: 118, shootCd: 0 },
+
+        { id: 66, name: "אביר הלהב הכסוף", type: "chaser", guardRole: "knight", color: "#e2e8f0", radius: 23, speed: 8.8, hp: 5100, touchDmg: 115, shootCd: 0 },
+        { id: 67, name: "מרגמת ברקים מלכותית", type: "shooter", guardRole: "siege", color: "#a855f7", radius: 28, speed: 1.8, hp: 6100, touchDmg: 45, bulletDmg: 82, bulletSpeed: 6.4, shootCd: 64, multiShot: 8 },
+        { id: 68, name: "לוחם חרב ארוכה סגול", type: "chaser", guardRole: "longsword", color: "#9333ea", radius: 22, speed: 9.6, hp: 5600, touchDmg: 120, shootCd: 0 },
+        { id: 69, name: "גולם זהב של האוצר", type: "tank", guardRole: "shield", color: "#eab308", radius: 38, speed: 1.9, hp: 15500, touchDmg: 118, bulletDmg: 76, bulletSpeed: 5.4, shootCd: 78, multiShot: 8 },
+        { id: 70, name: "🏹 קשת המשמר המלכותי", type: "shooter", guardRole: "archer", projectileStyle: "arrow", color: "#15803d", radius: 20, speed: 3.8, hp: 5200, touchDmg: 30, bulletDmg: 62, bulletSpeed: 9.2, shootCd: 40, multiShot: 2 },
+        { id: 71, name: "פרש האש המלכותי", type: "chaser", guardRole: "cavalry", color: "#f97316", radius: 25, speed: 9.5, hp: 6400, touchDmg: 124, shootCd: 0 },
+        { id: 72, name: "אביר היהלום המלכותי", type: "chaser", guardRole: "knight", color: "#38bdf8", radius: 24, speed: 9.0, hp: 7200, touchDmg: 126, shootCd: 0 },
+        { id: 73, name: "בליסטרא של המצודה", type: "shooter", guardRole: "siege", color: "#b45309", radius: 29, speed: 1.8, hp: 8200, touchDmg: 48, bulletDmg: 90, bulletSpeed: 7.0, shootCd: 60, multiShot: 8 },
+        { id: 74, name: "תליין החרב הארוכה", type: "chaser", guardRole: "longsword", color: "#7f1d1d", radius: 23, speed: 10.2, hp: 7800, touchDmg: 132, shootCd: 0 },
+
+        // 75: Royal Fortress Titan Boss
+        { id: 75, name: "🛡️ טיטאן מצודת המלך", type: "boss", guardRole: "shield", color: "#ea580c", radius: 37, speed: 2.6, hp: 22000, touchDmg: 132, bulletDmg: 88, bulletSpeed: 6.0, shootCd: 68, multiShot: 8 },
+
+        { id: 76, name: "טיטאן השריון המלכותי", type: "tank", guardRole: "shield", color: "#64748b", radius: 39, speed: 2.0, hp: 24000, touchDmg: 135, bulletDmg: 86, bulletSpeed: 5.8, shootCd: 74, multiShot: 8 },
+        { id: 77, name: "אביר הכתר המשוריין", type: "chaser", guardRole: "knight", color: "#f59e0b", radius: 24, speed: 9.8, hp: 9600, touchDmg: 138, shootCd: 0 },
+        { id: 78, name: "🏹 קשת פלדה מלכותי", type: "shooter", guardRole: "archer", projectileStyle: "arrow", color: "#0ea5e9", radius: 20, speed: 4.0, hp: 8600, touchDmg: 35, bulletDmg: 74, bulletSpeed: 9.5, shootCd: 38, multiShot: 3 },
+        { id: 79, name: "מסתער חרב ארוכה על-מהיר", type: "chaser", guardRole: "longsword", color: "#f43f5e", radius: 22, speed: 11.2, hp: 10200, touchDmg: 142, shootCd: 0 },
+        { id: 80, name: "מרשל צבא המלך", type: "boss", guardRole: "knight", color: "#2563eb", radius: 36, speed: 5.2, hp: 24000, touchDmg: 140, bulletDmg: 96, bulletSpeed: 6.8, shootCd: 56, multiShot: 10 },
+        { id: 81, name: "פרש הזהב המלכותי", type: "chaser", guardRole: "cavalry", color: "#fde047", radius: 25, speed: 10.6, hp: 12400, touchDmg: 146, shootCd: 0 },
+        { id: 82, name: "מגדל מצור מהלך", type: "tank", guardRole: "shield", color: "#334155", radius: 40, speed: 1.9, hp: 32000, touchDmg: 148, bulletDmg: 94, bulletSpeed: 5.8, shootCd: 70, multiShot: 10 },
+        { id: 83, name: "שומר ההיכל המוזהב", type: "chaser", guardRole: "knight", color: "#eab308", radius: 25, speed: 10.2, hp: 14200, touchDmg: 152, shootCd: 0 },
+        { id: 84, name: "🏹 מפקד קשתי המלך", type: "shooter", guardRole: "archer", projectileStyle: "arrow", color: "#10b981", radius: 21, speed: 4.3, hp: 13500, touchDmg: 42, bulletDmg: 86, bulletSpeed: 9.8, shootCd: 36, multiShot: 3 },
+
+        // 85: Grand Palace Champion Boss
+        { id: 85, name: "🗡️ אלוף הארמון העליון", type: "boss", guardRole: "longsword", color: "#ef4444", radius: 37, speed: 10.4, hp: 32000, touchDmg: 156, shootCd: 0 },
+
+        { id: 86, name: "אלוף אבירי המלך", type: "chaser", guardRole: "knight", color: "#3b82f6", radius: 25, speed: 10.8, hp: 17500, touchDmg: 158, shootCd: 0 },
+        { id: 87, name: "לוחם חרב ארוכה אגדי", type: "chaser", guardRole: "longsword", color: "#be123c", radius: 23, speed: 11.8, hp: 18500, touchDmg: 166, shootCd: 0 },
+        { id: 88, name: "🏹 קשת הארמון העליון", type: "shooter", guardRole: "archer", projectileStyle: "arrow", color: "#06b6d4", radius: 21, speed: 4.5, hp: 17500, touchDmg: 46, bulletDmg: 96, bulletSpeed: 10.0, shootCd: 34, multiShot: 3 },
+        { id: 89, name: "גולם הקריסטל של הכס", type: "tank", guardRole: "shield", color: "#818cf8", radius: 41, speed: 2.1, hp: 46000, touchDmg: 164, bulletDmg: 102, bulletSpeed: 6.2, shootCd: 66, multiShot: 12 },
+
+        // 90-100: Royal Finale — Inner Guard + ONLY THE 3 ROYAL WIZARDS (#96-#98, HUGE HP + MASSIVE MULTI-SHOT!) + QUEEN (#99) + KING (#100) (HUGE HP, NO BULLET SPAM!)
+        { id: 90, name: "⚔️ אביר כס המלכות", type: "chaser", guardRole: "knight", color: "#facc15", radius: 26, speed: 11.2, hp: 23000, touchDmg: 172, shootCd: 0 },
+        { id: 91, name: "🏹 קשת הכס המלכותי", type: "shooter", guardRole: "archer", projectileStyle: "arrow", color: "#4ade80", radius: 21, speed: 4.7, hp: 22000, touchDmg: 52, bulletDmg: 104, bulletSpeed: 10.2, shootCd: 34, multiShot: 3 },
+        { id: 92, name: "🗡️ אלוף החרב הארוכה של הארמון", type: "chaser", guardRole: "longsword", color: "#f43f5e", radius: 24, speed: 12.2, hp: 28000, touchDmg: 184, shootCd: 0 },
+        { id: 93, name: "🛡️ קולוסוס שער הארמון", type: "tank", guardRole: "shield", color: "#475569", radius: 42, speed: 2.2, hp: 62000, touchDmg: 180, bulletDmg: 112, bulletSpeed: 6.4, shootCd: 64, multiShot: 14 },
+        { id: 94, name: "🐎 מפקד חיל הפרשים המלכותי", type: "chaser", guardRole: "cavalry", color: "#f59e0b", radius: 27, speed: 11.8, hp: 36000, touchDmg: 192, shootCd: 0 },
+        { id: 95, name: "⚔️ המשמר האישי של המלך", type: "chaser", guardRole: "knight", color: "#ef4444", radius: 27, speed: 11.5, hp: 44000, touchDmg: 198, shootCd: 0 },
+
+        // 96: Royal Wizard #1 — ✨ מכשף ההזדמנויות! (המון חיים + המון יריות + טלפורטציה מפתיעה >= 120px!)
+        { id: 96, name: "✨ מכשף ההזדמנויות", type: "boss", guardRole: "royal_wizard", wizardKey: "opportunity", color: "#c084fc", radius: 36, speed: 6.0, hp: 120000, touchDmg: 185, bulletDmg: 110, bulletSpeed: 6.8, shootCd: 48, multiShot: 18 },
+
+        // 97: Royal Wizard #2 — 🌀 מכשף הפורטלים! (המון חיים + המון יריות!)
+        { id: 97, name: "🌀 מכשף הפורטלים", type: "boss", guardRole: "royal_wizard", wizardKey: "portal", color: "#06b6d4", radius: 37, speed: 3.6, hp: 150000, touchDmg: 155, bulletDmg: 118, bulletSpeed: 7.4, shootCd: 44, multiShot: 22 },
+
+        // 98: Royal Wizard #3 — 🔀 מכשף הכאוס! (המון חיים + המון יריות!)
+        { id: 98, name: "🔀 מכשף הכאוס", type: "boss", guardRole: "royal_wizard", wizardKey: "chaos", color: "#ec4899", radius: 38, speed: 4.0, hp: 180000, touchDmg: 175, bulletDmg: 126, bulletSpeed: 7.6, shootCd: 40, multiShot: 26 },
+
+        // 99: 👸 המלכה המלכותית! (המון חיים, לא יורה יריות — מרפאת שומרים, מזמנת שומרי ראש ותוקפת במגע!)
+        { id: 99, name: "👸 המלכה המלכותית", type: "boss", guardRole: "queen", color: "#f472b6", radius: 42, speed: 4.2, hp: 250000, touchDmg: 210, shootCd: 0 },
+
+        // 100: 👑 המלך העליון! (המון חיים, לא יורה יריות — מזמן אבירי עילית ותוקף בעוצמה אדירה במגע! 100,000 💰!)
+        { id: 100, name: "👑 המלך העליון", type: "boss", guardRole: "king", color: "#facc15", radius: 48, speed: 4.5, hp: 350000, touchDmg: 260, shootCd: 0 }
+    ];
+    return templates.map(t => Object.assign({ isKingGuard: true }, t));
+})();
 let waveKillsNeeded = 0;
 let isSingleMonsterDuel = false;
 let singleDuelSpecies = null;
@@ -5508,7 +5808,13 @@ function getDifficultyWaveCoinMultiplier(diffId = gameDifficulty) {
 }
 
 function getWavePermanentCoinReward(waveNum, diffId = gameDifficulty) {
-    return Math.max(1, Math.round(waveNum * 10 * getDifficultyWaveCoinMultiplier(diffId)));
+    const mult = getDifficultyWaveCoinMultiplier(diffId);
+    if (typeof isEvilMode === 'function' && isEvilMode()) {
+        if (waveNum === 100) return Math.max(1, Math.round(100000 * mult));
+        if (waveNum === 99) return Math.max(1, Math.round(10000 * mult));
+        return Math.max(1, Math.round(waveNum * 15 * mult));
+    }
+    return Math.max(1, Math.round(waveNum * 10 * mult));
 }
 
 function getDuelPermanentCoinReward(speciesId, diffId = gameDifficulty) {
@@ -7619,6 +7925,108 @@ class HelperMonster {
 
         ctx.restore();
     }
+}
+
+// 🐾 מפלצת בת-ברית בצד הרע (נכנסת מדי פעם לעזור לשחקן נגד שומרי המלך!)
+class EvilMonsterAlly extends HelperMonster {
+    constructor(waveNum = 1) {
+        super();
+        this.isEvilAlly = true;
+        const maxPool = Math.min(MONSTER_SPECIES.length, Math.max(4, Math.min(80, Math.round(waveNum * 1.15))));
+        const minPool = Math.max(0, maxPool - 12);
+        const pickIdx = minPool + Math.floor(Math.random() * Math.max(1, maxPool - minPool));
+        const sp = MONSTER_SPECIES[pickIdx] || MONSTER_SPECIES[0];
+        this.allySpecies = sp;
+        this.radius = Math.min(24, Math.max(14, sp.radius || 16));
+        this.color = sp.color || '#a855f7';
+        this.speed = Math.min(4.8, Math.max(2.0, (sp.speed || 2.2) * 0.95));
+        const scaleMult = 1 + waveNum * 0.16;
+        this.maxHp = Math.round(140 * scaleMult);
+        this.hp = this.maxHp;
+        this.damage = Math.max(30, Math.round(32 * scaleMult));
+        this.shootCd = 38;
+        this.shootTimer = 10;
+        this.touchCd = 0;
+        // Spawn near player on a random side
+        const ang = Math.random() * Math.PI * 2;
+        this.x = Math.max(36, Math.min(canvas.width - 36, (player ? player.x : canvas.width / 2) + Math.cos(ang) * 75));
+        this.y = Math.max(36, Math.min(canvas.height - 36, (player ? player.y : canvas.height / 2) + Math.sin(ang) * 75));
+        this._previewMonster = new Monster(sp, true);
+        this._previewMonster.x = 0;
+        this._previewMonster.y = 0;
+    }
+
+    update() {
+        super.update();
+        if (this.touchCd > 0) this.touchCd--;
+        if (this.targetEnemy && this.targetEnemy.alive && this.touchCd === 0) {
+            const d = Math.hypot(this.targetEnemy.x - this.x, this.targetEnemy.y - this.y);
+            if (d < this.radius + this.targetEnemy.radius + 8) {
+                this.targetEnemy.takeDamage(Math.round(this.damage * 1.15));
+                this.touchCd = 20;
+            }
+        }
+    }
+
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        const r = this.radius;
+        // הילת בת-ברית סגולה-ירוקה מובהקת
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 9, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // גוף מפלצת בת-ברית
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-r * 0.32, -r * 0.15, Math.max(2, r * 0.18), 0, Math.PI * 2);
+        ctx.arc(r * 0.32, -r * 0.15, Math.max(2, r * 0.18), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.arc(-r * 0.32, -r * 0.15, Math.max(1.2, r * 0.09), 0, Math.PI * 2);
+        ctx.arc(r * 0.32, -r * 0.15, Math.max(1.2, r * 0.09), 0, Math.PI * 2);
+        ctx.fill();
+
+        const barW = Math.max(28, r * 2);
+        const hpPct = Math.max(0, this.hp / Math.max(1, this.maxHp));
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.fillRect(-barW / 2, -r - 14, barW, 4);
+        ctx.fillStyle = '#c084fc';
+        ctx.fillRect(-barW / 2, -r - 14, barW * hpPct, 4);
+
+        ctx.fillStyle = '#e9d5ff';
+        ctx.font = 'bold 9px Tahoma';
+        ctx.textAlign = 'center';
+        ctx.fillText(`🐾 ${this.allySpecies ? this.allySpecies.name : 'מפלצת עוזרת'}`, 0, -r - 18);
+        ctx.restore();
+    }
+}
+
+function spawnEvilModeAlliedMonster() {
+    if (!isEvilMode() || isSingleMonsterDuel) return null;
+    const aliveAllies = helperMonsters.filter(h => h && h.alive && h.isEvilAlly).length;
+    if (aliveAllies >= 4) return null;
+    const ally = new EvilMonsterAlly(currentWave || 1);
+    helperMonsters.push(ally);
+    for (let i = 0; i < 12; i++) {
+        particles.push(new Particle(ally.x, ally.y, '#a855f7', 3.5, 2.2, 20));
+        particles.push(new Particle(ally.x, ally.y, '#4ade80', 2.8, 1.8, 18));
+    }
+    addFloatingText(ally.x, ally.y - 26, `🐾 ${ally.allySpecies.name} הצטרפה לעזור לך!`, '#c084fc');
+    return ally;
 }
 
 // בוס מכני לעזרה (נפתח בדרגה 25) - בגודל חרפושית קוצים (רדיוס 24), רודף ותוקף מפלצות במגע הדדי
@@ -10214,6 +10622,11 @@ class Monster {
         this.xp = 0;
         this.xpToNext = (10 + species.id * 3) * 2;
         this.evolveGlowTimer = 0;
+        // יכולות מיוחדות של מכשפי המלך, המלכה והמלך בצד הרע
+        this.royalAbilityTimer = 75 + Math.floor(Math.random() * 55);
+        this.opportunityRushTimer = 0;
+        this.isMirrorClone = false;
+        this.isRoyalSummon = false;
 
         // Spawn on random edge
         if (Math.random() < 0.5) {
@@ -10410,6 +10823,16 @@ class Monster {
         const moveDy = closestDecoy ? (closestDecoy.y - this.y) : dy;
         const moveDist = closestDecoy ? Math.max(1, closestDecoyDist) : dist;
         let currentMonsterSpeed = (this.bloodRageTimer > 0) ? this.speed * 1.45 : this.speed;
+        if (this.opportunityRushTimer > 0) {
+            this.opportunityRushTimer--;
+            currentMonsterSpeed *= 1.65;
+            if (Math.random() < 0.35) {
+                particles.push(new Particle(this.x, this.y, '#c084fc', 2.4, 1.2, 12));
+            }
+        }
+        if (this.species && this.species.isKingGuard && !this.isPreview) {
+            this.runKingGuardSpecialAbility(target);
+        }
         if (this.slowTimer > 0) {
             this.slowTimer--;
             currentMonsterSpeed *= 0.45;
@@ -10591,14 +11014,250 @@ class Monster {
             const offset = (count >= 16)
                 ? (i * Math.PI * 2) / count
                 : (i - (count - 1) / 2) * spread;
+            const projStyle = (this.species && this.species.projectileStyle)
+                ? this.species.projectileStyle
+                : (this.species && this.species.wizardKey === 'sword_rain' ? 'sword'
+                    : (this.species && this.species.wizardKey === 'portal' ? 'portal'
+                        : (this.species && this.species.wizardKey === 'chaos' ? 'chaos' : 'orb')));
             monsterBullets.push(new MonsterBullet(
                 this.x,
                 this.y,
                 angle + offset,
                 bulletSpeed,
                 bulletDmg,
-                this.color
+                this.color,
+                projStyle
             ));
+        }
+    }
+
+    // ✨ יכולת מכשף ההזדמנויות: טלפורטציה למקום מפתיע על הלוח במרחק של לפחות 120px (~3 ס"מ) מהשחקן!
+    // מעדיף להזדמן מאחורי הכיוון שאליו השחקן מסתכל/יורה, ומיד מסתער עליו למגע!
+    performOpportunityTeleport() {
+        if (!player || !canvas) return null;
+        const minSafeDist = 120; // >= 3 ס"מ מהשחקן!
+        const margin = 42;
+        const w = Math.max(200, canvas.width || 960);
+        const h = Math.max(200, canvas.height || 640);
+        const behindAngle = (typeof player.angle === 'number' ? player.angle : 0) + Math.PI;
+        let chosenX = null;
+        let chosenY = null;
+
+        // 1) ניסיון ראשון (16 ניסיונות): הזדמנות מפתיעה מאחורי גב/מבט השחקן בטווח 135–290px
+        for (let attempt = 0; attempt < 16; attempt++) {
+            const ang = behindAngle + (Math.random() - 0.5) * 1.7;
+            const dist = 135 + Math.random() * 155;
+            const cx = player.x + Math.cos(ang) * dist;
+            const cy = player.y + Math.sin(ang) * dist;
+            if (cx >= margin && cx <= w - margin && cy >= margin && cy <= h - margin) {
+                if (Math.hypot(cx - player.x, cy - player.y) >= minSafeDist) {
+                    chosenX = cx;
+                    chosenY = cy;
+                    break;
+                }
+            }
+        }
+        // 2) גיבוי: כל מקום תקין על הלוח במרחק >= 120px מהשחקן
+        if (chosenX === null) {
+            for (let attempt = 0; attempt < 30; attempt++) {
+                const cx = margin + Math.random() * (w - margin * 2);
+                const cy = margin + Math.random() * (h - margin * 2);
+                if (Math.hypot(cx - player.x, cy - player.y) >= minSafeDist) {
+                    chosenX = cx;
+                    chosenY = cy;
+                    break;
+                }
+            }
+        }
+        // 3) גיבוי מוחלט: הפינה הרחוקה ביותר מהשחקן
+        if (chosenX === null) {
+            const corners = [
+                [margin, margin],
+                [w - margin, margin],
+                [margin, h - margin],
+                [w - margin, h - margin]
+            ];
+            let bestCorner = corners[0];
+            let bestDist = -1;
+            for (const c of corners) {
+                const d = Math.hypot(c[0] - player.x, c[1] - player.y);
+                if (d > bestDist) { bestDist = d; bestCorner = c; }
+            }
+            chosenX = bestCorner[0];
+            chosenY = bestCorner[1];
+        }
+
+        // חלקיקי היעלמות במקום הישן
+        for (let p = 0; p < 12; p++) {
+            particles.push(new Particle(this.x, this.y, '#c084fc', 3.4, 2.2, 18));
+        }
+        this.x = chosenX;
+        this.y = chosenY;
+        this.opportunityRushTimer = 115; // הסתערות מהירה ישר אל השחקן!
+        // חלקיקי הופעה במקום החדש
+        for (let p = 0; p < 16; p++) {
+            particles.push(new Particle(this.x, this.y, '#facc15', 3.6, 2.4, 20));
+            particles.push(new Particle(this.x, this.y, '#a855f7', 3.0, 2.0, 18));
+        }
+        addFloatingText(this.x, this.y - 28, '✨ מכשף ההזדמנויות הפתיע אותך!', '#e879f9');
+        return { x: this.x, y: this.y, distToPlayer: Math.hypot(this.x - player.x, this.y - player.y) };
+    }
+
+    // 👑 יכולות מיוחדות של 10 מכשפי המלך, המלכה והמלך בצד הרע!
+    runKingGuardSpecialAbility(target) {
+        if (!this.species || !this.species.isKingGuard || !player || this.empTimer > 0) return;
+        const role = this.species.guardRole;
+        const wk = this.species.wizardKey;
+        if (role !== 'royal_wizard' && role !== 'queen' && role !== 'king') return;
+
+        this.royalAbilityTimer--;
+        if (this.royalAbilityTimer > 0) return;
+
+        const diffStr = getDifficultyStrengthMultiplier();
+        const dmgBase = Math.max(12, Math.round((this.species.bulletDmg || 35) * diffStr));
+
+        if (wk === 'opportunity') {
+            this.royalAbilityTimer = 155 + Math.floor(Math.random() * 45);
+            this.performOpportunityTeleport();
+            return;
+        }
+        if (wk === 'portal') {
+            this.royalAbilityTimer = 185;
+            const behindAng = (typeof player.angle === 'number' ? player.angle : 0) + Math.PI + (Math.random() - 0.5) * 0.8;
+            const px2 = Math.max(55, Math.min(canvas.width - 55, player.x + Math.cos(behindAng) * 190));
+            const py2 = Math.max(55, Math.min(canvas.height - 55, player.y + Math.sin(behindAng) * 190));
+            const px1 = Math.max(55, Math.min(canvas.width - 55, this.x));
+            const py1 = Math.max(55, Math.min(canvas.height - 55, this.y));
+            royalPortals.push({ x1: px1, y1: py1, x2: px2, y2: py2, life: 200, maxLife: 200 });
+            // יורה פרץ פורטל מפתיע מתוך הפורטל השני ישר לכיוון השחקן!
+            const aimP = Math.atan2(player.y - py2, player.x - px2);
+            for (let k = -1; k <= 1; k++) {
+                monsterBullets.push(new MonsterBullet(px2, py2, aimP + k * 0.2, 6.8, dmgBase, '#06b6d4', 'portal'));
+            }
+            // מדלג לפורטל החדש במרחק בטוח
+            if (Math.hypot(px2 - player.x, py2 - player.y) >= 120) {
+                this.x = px2;
+                this.y = py2;
+            }
+            addFloatingText(px2, py2 - 28, '🌀 פורטל הפתעה!', '#38bdf8');
+            return;
+        }
+        if (wk === 'chaos') {
+            this.royalAbilityTimer = 210;
+            const oldMx = Math.max(45, Math.min(canvas.width - 45, this.x));
+            const oldMy = Math.max(45, Math.min(canvas.height - 45, this.y));
+            const oldPx = Math.max(45, Math.min(canvas.width - 45, player.x));
+            const oldPy = Math.max(45, Math.min(canvas.height - 45, player.y));
+            // החלפת מיקום כאוטית עם השחקן!
+            this.x = oldPx;
+            this.y = oldPy;
+            player.x = oldMx;
+            player.y = oldMy;
+            for (let k = 0; k < 10; k++) {
+                const a = (k / 10) * Math.PI * 2;
+                monsterBullets.push(new MonsterBullet(this.x, this.y, a, 6.2, dmgBase, '#ec4899', 'chaos'));
+            }
+            addFloatingText(player.x, player.y - 30, '🔀 מכשף הכאוס החליף איתך מקום!', '#f472b6');
+            return;
+        }
+        if (wk === 'lightning') {
+            this.royalAbilityTimer = 165;
+            royalZones.push({ kind: 'lightning', x: player.x, y: player.y, radius: 52, timer: 55, maxTimer: 55, damage: Math.round(dmgBase * 1.2) });
+            addFloatingText(this.x, this.y - 26, '⚡ ברק מלכותי!', '#facc15');
+            return;
+        }
+        if (wk === 'time') {
+            this.royalAbilityTimer = 180;
+            royalZones.push({ kind: 'time', x: player.x, y: player.y, radius: 72, timer: 140, maxTimer: 140, damage: 0 });
+            const heal = Math.round(this.maxHp * 0.05);
+            this.hp = Math.min(this.maxHp, this.hp + heal);
+            addFloatingText(this.x, this.y - 26, `⏳ החזרת זמן (+${heal} ❤️)`, '#c084fc');
+            return;
+        }
+        if (wk === 'mirror') {
+            this.royalAbilityTimer = 210;
+            const existingClones = monsters.filter(m => m && m.alive && m.isMirrorClone).length;
+            if (!isSingleMonsterDuel && existingClones < 2) {
+                const clone = new Monster(this.species, false);
+                clone.isMirrorClone = true;
+                clone.maxHp = Math.max(40, Math.round(this.maxHp * 0.18));
+                clone.hp = clone.maxHp;
+                clone.x = Math.max(40, Math.min(canvas.width - 40, this.x + (Math.random() < 0.5 ? -65 : 65)));
+                clone.y = Math.max(40, Math.min(canvas.height - 40, this.y + (Math.random() - 0.5) * 60));
+                monsters.push(clone);
+                addFloatingText(clone.x, clone.y - 24, '🪞 אשליית מראה!', '#38bdf8');
+            }
+            return;
+        }
+        if (wk === 'chess') {
+            this.royalAbilityTimer = 140;
+            const dirs = [0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4, Math.PI, -(3 * Math.PI) / 4, -Math.PI / 2, -Math.PI / 4];
+            for (const dAng of dirs) {
+                monsterBullets.push(new MonsterBullet(this.x, this.y, dAng, 6.8, dmgBase, '#f8fafc', 'orb'));
+            }
+            addFloatingText(this.x, this.y - 26, '♟️ מהלך מלכה!', '#e2e8f0');
+            return;
+        }
+        if (wk === 'sword_rain') {
+            this.royalAbilityTimer = 135;
+            const aim = Math.atan2(player.y - this.y, player.x - this.x);
+            for (let k = -2; k <= 2; k++) {
+                monsterBullets.push(new MonsterBullet(this.x, this.y, aim + k * 0.16, 7.6, dmgBase, '#fbbf24', 'sword'));
+            }
+            addFloatingText(this.x, this.y - 26, '⚔️ גשם חרבות!', '#fde047');
+            return;
+        }
+        if (wk === 'meteor') {
+            this.royalAbilityTimer = 155;
+            for (let m = 0; m < 2; m++) {
+                const mx = Math.max(50, Math.min(canvas.width - 50, player.x + (Math.random() - 0.5) * 140));
+                const my = Math.max(50, Math.min(canvas.height - 50, player.y + (Math.random() - 0.5) * 140));
+                royalZones.push({ kind: 'meteor', x: mx, y: my, radius: 58, timer: 62, maxTimer: 62, damage: Math.round(dmgBase * 1.35) });
+            }
+            addFloatingText(this.x, this.y - 26, '☄️ מטר מטאורים!', '#f97316');
+            return;
+        }
+        if (wk === 'dragon') {
+            this.royalAbilityTimer = 145;
+            const aim = Math.atan2(player.y - this.y, player.x - this.x);
+            for (let k = -3; k <= 3; k++) {
+                monsterBullets.push(new MonsterBullet(this.x, this.y, aim + k * 0.14, 7.2, dmgBase, '#ef4444', 'orb'));
+            }
+            addFloatingText(this.x, this.y - 26, '🐉 אש דרקון מלכותית!', '#fb923c');
+            return;
+        }
+        if (role === 'queen') {
+            this.royalAbilityTimer = 190;
+            // המלכה מרפאת שומרים סביבה ומזמנת שומר ראש!
+            for (const m of monsters) {
+                if (m && m.alive && m !== this && m.species && m.species.isKingGuard) {
+                    m.hp = Math.min(m.maxHp, m.hp + Math.round(m.maxHp * 0.12));
+                }
+            }
+            const curSummons = monsters.filter(m => m && m.alive && m.isRoyalSummon).length;
+            if (!isSingleMonsterDuel && curSummons < 3 && KING_GUARD_SPECIES[15]) {
+                const guard = new Monster(KING_GUARD_SPECIES[15], false);
+                guard.isRoyalSummon = true;
+                guard.x = Math.max(40, Math.min(canvas.width - 40, this.x + (Math.random() - 0.5) * 80));
+                guard.y = Math.max(40, Math.min(canvas.height - 40, this.y + (Math.random() - 0.5) * 80));
+                monsters.push(guard);
+            }
+            addFloatingText(this.x, this.y - 32, '👸 המלכה מחזקת את המשמר!', '#f472b6');
+            return;
+        }
+        if (role === 'king') {
+            this.royalAbilityTimer = 175;
+            // המלך לא יורה יריות — הוא מזמן אבירים ומסתער בעוצמה אדירה למגע!
+            this.opportunityRushTimer = 75;
+            const curSummons = monsters.filter(m => m && m.alive && m.isRoyalSummon).length;
+            if (!isSingleMonsterDuel && curSummons < 3 && KING_GUARD_SPECIES[13]) {
+                const knight = new Monster(KING_GUARD_SPECIES[13], false);
+                knight.isRoyalSummon = true;
+                knight.x = Math.max(40, Math.min(canvas.width - 40, this.x + (Math.random() - 0.5) * 90));
+                knight.y = Math.max(40, Math.min(canvas.height - 40, this.y + (Math.random() - 0.5) * 90));
+                monsters.push(knight);
+            }
+            addFloatingText(this.x, this.y - 36, '👑 פקודת המלך העליון!', '#fde047');
         }
     }
 
@@ -10637,7 +11296,9 @@ class Monster {
         } else {
             scoreDisplay.innerText = '0 (בדיקה 🧪)';
         }
-        waveKillsCurrent++;
+        if (!this.isMirrorClone && !this.isRoyalSummon) {
+            waveKillsCurrent++;
+        }
         if (!isTestMode && !isSingleMonsterDuel && typeof recordKingQuestProgress === 'function') {
             recordKingQuestProgress('kill_monsters', { amount: 1 });
         }
@@ -10700,8 +11361,9 @@ class Monster {
             particles.push(new Particle(orb.x, orb.y, orb.isLucky ? '#6ee7b7' : '#10b981', 3, 2, 14));
         }
 
-        // אם המפלצת בדרגת שיא סופית (50), היא מקבלת ריפוי במקום להתפתח
-        if (this.species.id >= MAX_WAVES) {
+        // אם המפלצת/שומר בדרגת שיא סופית, מקבלת ריפוי במקום להתפתח
+        const activeMaxW = getActiveMaxWaves();
+        if (this.species.id >= activeMaxW) {
             const healAmount = Math.min(this.maxHp - this.hp, 60);
             if (healAmount > 0) {
                 this.hp += healAmount;
@@ -10717,7 +11379,7 @@ class Monster {
 
         // בדיקה האם המפלצת הגיעה ל-100% ויכולה לעלות דרגה
         let leveledUp = false;
-        while (this.species.id < MAX_WAVES && this.xp >= this.xpToNext - 0.0001) {
+        while (this.species.id < activeMaxW && this.xp >= this.xpToNext - 0.0001) {
             this.xp = Math.max(0, this.xp - this.xpToNext);
             this.levelUp();
             leveledUp = true;
@@ -10731,7 +11393,8 @@ class Monster {
 
     levelUp() {
         const nextId = this.species.id + 1;
-        const nextSpecies = MONSTER_SPECIES.find(s => s.id === nextId);
+        const activePool = (this.species && this.species.isKingGuard) ? KING_GUARD_SPECIES : getActiveSpeciesList();
+        const nextSpecies = activePool.find(s => s.id === nextId);
         if (!nextSpecies) return;
 
         this.species = nextSpecies;
@@ -10776,7 +11439,8 @@ class Monster {
             addFloatingText(this.x, this.y - 28, `⬇️ דרגה 1 (מוחלשת!) 🧛`, "#fb7185");
             return;
         }
-        const prevSpecies = MONSTER_SPECIES.find(s => s.id === this.species.id - 1);
+        const activePool = (this.species && this.species.isKingGuard) ? KING_GUARD_SPECIES : getActiveSpeciesList();
+        const prevSpecies = activePool.find(s => s.id === this.species.id - 1);
         if (!prevSpecies) return;
 
         const hpRatio = this.maxHp > 0 ? Math.max(0.1, this.hp / this.maxHp) : 1;
@@ -10836,6 +11500,228 @@ class Monster {
                 g.addColorStop(1, outerColor);
                 return g;
             };
+
+            // ===== 🛡️ צד הרע: ציור מפורט לכל 100 שומרי המלך, 10 המכשפים המלכותיים, המלכה והמלך! =====
+            if (this.species && this.species.isKingGuard) {
+                const role = this.species.guardRole || 'knight';
+                const wk = this.species.wizardKey || '';
+                const bob = Math.sin(t * 0.14 + id) * 2.2;
+                const aimAng = (player && !this.isPreview) ? Math.atan2(player.y - this.y, player.x - this.x) : 0;
+
+                // הילת בוס/מכשף/מלכה/מלך
+                if (this.type === 'boss' || role === 'royal_wizard' || role === 'queen' || role === 'king') {
+                    ctx.save();
+                    const auraGrad = ctx.createRadialGradient(0, 0, r * 0.25, 0, 0, r * 1.55);
+                    auraGrad.addColorStop(0, this.color);
+                    auraGrad.addColorStop(0.55, 'rgba(250, 204, 21, 0.22)');
+                    auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.globalAlpha = 0.52 + Math.sin(t * 0.1) * 0.12;
+                    ctx.fillStyle = auraGrad;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r * 1.55, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // גלימה מלכותית למכשפים, מלכה, מלך ואבירי-על
+                if (role === 'king' || role === 'queen' || role === 'royal_wizard' || this.type === 'boss') {
+                    ctx.fillStyle = role === 'king' ? '#b91c1c' : (role === 'queen' ? '#db2777' : '#312e81');
+                    ctx.beginPath();
+                    ctx.moveTo(-r * 0.85, -r * 0.2);
+                    ctx.lineTo(r * 0.85, -r * 0.2);
+                    ctx.lineTo(r * 1.05, r * 1.05 + bob * 0.5);
+                    ctx.lineTo(-r * 1.05, r * 1.05 + bob * 0.5);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+                }
+
+                // גוף מרכזי עם הצללה תלת-ממדית
+                ctx.fillStyle = makeOrbGrad('#ffffff', this.color, '#0f172a', r);
+                ctx.beginPath();
+                ctx.arc(0, bob * 0.35, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = (role === 'king' || role === 'queen') ? '#fde047' : '#e2e8f0';
+                ctx.lineWidth = (role === 'king' || role === 'queen') ? 3 : 2;
+                ctx.stroke();
+
+                // שריון/חגורת בית המלוכה
+                ctx.fillStyle = role === 'peasant' ? '#78350f' : (role === 'archer' ? '#14532d' : '#1e293b');
+                ctx.fillRect(-r * 0.65, r * 0.2 + bob * 0.35, r * 1.3, r * 0.28);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(-r * 0.16, r * 0.18 + bob * 0.35, r * 0.32, r * 0.32);
+
+                // פרצוף / קסדה / עיניים נחושות
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath();
+                ctx.arc(0, -r * 0.18 + bob * 0.35, r * 0.48, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(-r * 0.18, -r * 0.2 + bob * 0.35, Math.max(1.8, r * 0.11), 0, Math.PI * 2);
+                ctx.arc(r * 0.18, -r * 0.2 + bob * 0.35, Math.max(1.8, r * 0.11), 0, Math.PI * 2);
+                ctx.fill();
+                // גבות כועסות על שחקן צד הרע
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = Math.max(1.2, r * 0.08);
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.32, -r * 0.34 + bob * 0.35);
+                ctx.lineTo(-r * 0.08, -r * 0.26 + bob * 0.35);
+                ctx.moveTo(r * 0.32, -r * 0.34 + bob * 0.35);
+                ctx.lineTo(r * 0.08, -r * 0.26 + bob * 0.35);
+                ctx.stroke();
+
+                // כיסוי ראש ייחודי לפי תפקיד
+                if (role === 'peasant') {
+                    // כובע קש רחב של איכר
+                    ctx.fillStyle = '#eab308';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -r * 0.6 + bob * 0.35, r * 0.95, r * 0.26, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ca8a04';
+                    ctx.beginPath();
+                    ctx.arc(0, -r * 0.65 + bob * 0.35, r * 0.5, Math.PI, 0);
+                    ctx.fill();
+                } else if (role === 'king' || role === 'queen') {
+                    // כתר מלכותי מוזהב עם אבני חן
+                    const cw = role === 'king' ? r * 0.85 : r * 0.68;
+                    const ch = role === 'king' ? r * 0.68 : r * 0.52;
+                    ctx.fillStyle = '#facc15';
+                    ctx.beginPath();
+                    ctx.moveTo(-cw, -r * 0.55 + bob * 0.35);
+                    ctx.lineTo(-cw * 0.72, -r * 0.55 - ch + bob * 0.35);
+                    ctx.lineTo(-cw * 0.3, -r * 0.55 - ch * 0.4 + bob * 0.35);
+                    ctx.lineTo(0, -r * 0.55 - ch * 1.15 + bob * 0.35);
+                    ctx.lineTo(cw * 0.3, -r * 0.55 - ch * 0.4 + bob * 0.35);
+                    ctx.lineTo(cw * 0.72, -r * 0.55 - ch + bob * 0.35);
+                    ctx.lineTo(cw, -r * 0.55 + bob * 0.35);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = '#92400e';
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+                    // אבן אודם/ספיר בכתר
+                    ctx.fillStyle = role === 'king' ? '#ef4444' : '#ec4899';
+                    ctx.beginPath();
+                    ctx.arc(0, -r * 0.78 + bob * 0.35, r * 0.14, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (role === 'royal_wizard') {
+                    // כובע מכשף מחודד זוהר עם סמל קסם
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.moveTo(-r * 0.88, -r * 0.52 + bob * 0.35);
+                    ctx.lineTo(r * 0.88, -r * 0.52 + bob * 0.35);
+                    ctx.lineTo(0, -r * 1.48 + bob * 0.35);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = '#fef08a';
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+                    // סמל מסתובב סביב מכשף ההזדמנויות / פורטלים / כאוס
+                    ctx.strokeStyle = wk === 'portal' ? '#fb923c' : (wk === 'opportunity' ? '#facc15' : '#e879f9');
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r * 1.24, t * 0.08, t * 0.08 + Math.PI * 1.2);
+                    ctx.stroke();
+                } else if (role === 'archer') {
+                    // כובע/ברדס קשת ירוק מלכותי עם נוצה!
+                    ctx.fillStyle = '#15803d';
+                    ctx.beginPath();
+                    ctx.arc(0, -r * 0.55 + bob * 0.35, r * 0.65, Math.PI, 0);
+                    ctx.fill();
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.3, -r * 0.85 + bob * 0.35);
+                    ctx.lineTo(r * 0.8, -r * 1.35 + bob * 0.35);
+                    ctx.stroke();
+                } else {
+                    // קסדת אביר/שומר מברזל עם נוצה אדומה
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.beginPath();
+                    ctx.arc(0, -r * 0.45 + bob * 0.35, r * 0.66, Math.PI, 0);
+                    ctx.fill();
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -r * 1.12 + bob * 0.35, r * 0.22, r * 0.32, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // נשק מוחזק ביד (קלשון, חרב, חרב ארוכה, קשת, מגן, מטה קסם/שרביט)
+                ctx.save();
+                ctx.rotate(aimAng);
+                if (role === 'peasant' || this.species.projectileStyle === 'pitchfork') {
+                    // קלשון עץ עם 3 שיניים חדות
+                    ctx.strokeStyle = '#92400e';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.3, r * 0.25);
+                    ctx.lineTo(r * 1.45, r * 0.25);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(r * 1.25, -r * 0.05);
+                    ctx.lineTo(r * 1.65, -r * 0.05);
+                    ctx.moveTo(r * 1.25, r * 0.25);
+                    ctx.lineTo(r * 1.72, r * 0.25);
+                    ctx.moveTo(r * 1.25, r * 0.55);
+                    ctx.lineTo(r * 1.65, r * 0.55);
+                    ctx.moveTo(r * 1.25, -r * 0.05);
+                    ctx.lineTo(r * 1.25, r * 0.55);
+                    ctx.stroke();
+                } else if (role === 'archer') {
+                    // קשת עץ וחץ מתוח כמו השחקן!
+                    ctx.strokeStyle = '#a16207';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(r * 0.72, 0, r * 0.72, -Math.PI / 3, Math.PI / 3);
+                    ctx.stroke();
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.45, 0);
+                    ctx.lineTo(r * 1.55, 0);
+                    ctx.stroke();
+                } else if (role === 'longsword') {
+                    // חרב ארוכה ענקית ומבריקה!
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillRect(r * 0.65, -r * 0.12, r * 1.55, r * 0.24);
+                    ctx.fillStyle = '#facc15';
+                    ctx.fillRect(r * 0.55, -r * 0.38, r * 0.16, r * 0.76);
+                } else if (role === 'shield') {
+                    // מגן טנק גדול בחזית
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.strokeStyle = '#facc15';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.roundRect ? ctx.roundRect(r * 0.75, -r * 0.75, r * 0.42, r * 1.5, 4) : ctx.rect(r * 0.75, -r * 0.75, r * 0.42, r * 1.5);
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (role === 'royal_wizard' || role === 'king' || role === 'queen') {
+                    // מטה קסם / שרביט מלכותי זוהר
+                    ctx.strokeStyle = '#facc15';
+                    ctx.lineWidth = 3.2;
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.4, r * 0.45);
+                    ctx.lineTo(r * 1.45, -r * 0.25);
+                    ctx.stroke();
+                    ctx.fillStyle = role === 'king' ? '#fde047' : this.color;
+                    ctx.beginPath();
+                    ctx.arc(r * 1.5, -r * 0.28, r * 0.26, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // חרב אביר קלאסית
+                    ctx.fillStyle = '#f1f5f9';
+                    ctx.fillRect(r * 0.65, -r * 0.11, r * 1.15, r * 0.22);
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.fillRect(r * 0.58, -r * 0.3, r * 0.14, r * 0.6);
+                }
+                ctx.restore();
+                return;
+            }
 
             // ===== מפלצות #51–#150: יצורי-על מפורטים בתלת-ממד זוהר (דרקונים, אבירים, רוחות, טנקי-על, יורים ובוסי גל 100 ו-150!) =====
             if (id >= 51 && id <= 150) {
@@ -14226,14 +15112,16 @@ class Monster {
 }
 
 class MonsterBullet {
-    constructor(x, y, angle, speed, damage, color) {
+    constructor(x, y, angle, speed, damage, color, style = 'orb') {
         this.x = x;
         this.y = y;
         this.angle = angle;
         this.speed = speed;
         this.damage = damage;
         this.color = color;
-        this.radius = 6;
+        this.style = style || 'orb';
+        this.radius = (this.style === 'pitchfork' || this.style === 'sword') ? 8 : 6;
+        this.spin = 0;
         this.alive = true;
     }
 
@@ -14326,6 +15214,88 @@ class MonsterBullet {
     }
 
     draw() {
+        if (this.style === 'pitchfork') {
+            this.spin = (this.spin || 0) + 0.22;
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.angle + this.spin * 0.15);
+            ctx.strokeStyle = '#a16207';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.moveTo(-11, 0);
+            ctx.lineTo(5, 0);
+            ctx.stroke();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(5, -5);
+            ctx.lineTo(13, -5);
+            ctx.moveTo(5, 0);
+            ctx.lineTo(14, 0);
+            ctx.moveTo(5, 5);
+            ctx.lineTo(13, 5);
+            ctx.moveTo(5, -5);
+            ctx.lineTo(5, 5);
+            ctx.stroke();
+            ctx.restore();
+            return;
+        }
+        if (this.style === 'arrow') {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.angle);
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-12, 0);
+            ctx.lineTo(10, 0);
+            ctx.stroke();
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.moveTo(14, 0);
+            ctx.lineTo(7, -4);
+            ctx.lineTo(7, 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(-12, 0);
+            ctx.lineTo(-15, -3.5);
+            ctx.moveTo(-12, 0);
+            ctx.lineTo(-15, 3.5);
+            ctx.stroke();
+            ctx.restore();
+            return;
+        }
+        if (this.style === 'sword') {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.angle);
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-10, -2.5, 18, 5);
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(13, 0);
+            ctx.lineTo(8, -3.5);
+            ctx.lineTo(8, 3.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(-12, -5.5, 3, 11);
+            ctx.restore();
+            return;
+        }
+        if (this.style === 'portal' || this.style === 'chaos') {
+            ctx.fillStyle = this.style === 'portal' ? '#06b6d4' : '#ec4899';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius + 1.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = this.style === 'portal' ? '#fb923c' : '#fde047';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            return;
+        }
         // ציור מהיר ללא shadowBlur (הילה עדינה חוסכת עשרות פעולות GPU בפריים)
         ctx.fillStyle = this.color;
         ctx.beginPath();
@@ -16884,16 +17854,21 @@ function startWave(waveNum) {
     currentWave = waveNum;
     waveKillsCurrent = 0;
     waveSpawnCount = 0;
+    if (isEvilMode() && !isSingleMonsterDuel && evilAllySpawnTimer < 480) {
+        evilAllySpawnTimer = 540; // מפלצת בת-ברית ראשונה מצטרפת מהר!
+    }
     updateHighScore();
 
+    const activeSpeciesList = getActiveSpeciesList();
+    const activeMaxWaves = getActiveMaxWaves();
     const biome = getWaveBiome(currentWave);
     initBiomeParticles(biome);
     initBiomeHazards(biome, waveNum);
 
     // אתחול קירות רדופים בגל רוחות רפאים (רק אם יכולות בית קברות/רוחות מופעלות ע"י המשתמש!)
     hauntedWalls = [];
-    const currentSpecies = MONSTER_SPECIES[currentWave - 1];
-    if ((waveNum === 10 || (currentSpecies && currentSpecies.name.includes("רוח"))) && enabledBiomeAbilities && enabledBiomeAbilities.mist) {
+    const currentSpecies = activeSpeciesList[currentWave - 1] || activeSpeciesList[0];
+    if (!isEvilMode() && (waveNum === 10 || (currentSpecies && currentSpecies.name.includes("רוח"))) && enabledBiomeAbilities && enabledBiomeAbilities.mist) {
         const cx = canvas.width / 2;
         const cy = canvas.height / 2;
         hauntedWalls.push({ x: cx - 180, y: cy - 140, w: 28, h: 180, hitFlash: 0 });
@@ -16902,24 +17877,103 @@ function startWave(waveNum) {
         addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "👻 זהירות: קירות רדופים הופיעו! (רוחות רפאים חוצות דרכם בחופשיות!)", "#c084fc");
     }
 
-    // כמות המפלצות בכל גל קבועה (רמת הקושי משנה את חוזק המפלצות, לא את הכמות!)
+    // כמות האויבים בכל גל קבועה (בגלי בוס מיוחדים בצד הרע 99/100 יש משמר + הבוס!)
     const baseKills = 6 + waveNum * 2;
     const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
-    waveKillsNeeded = Math.max(2, baseKills);
-    waveDisplay.innerText = `${currentWave} / ${MAX_WAVES} [${biome.icon} ${biome.name}] (${diffConf.name} ×${diffConf.multiplier} חוזק | ${waveKillsNeeded} מפלצות)`;
+    waveKillsNeeded = (isEvilMode() && (waveNum === 99 || waveNum === 100)) ? 1 : Math.max(2, baseKills);
+    const enemyWord = isEvilMode() ? 'שומרים' : 'מפלצות';
+    waveDisplay.innerText = `${currentWave} / ${activeMaxWaves} [${biome.icon} ${biome.name}] (${diffConf.name} ×${diffConf.multiplier} חוזק | ${waveKillsNeeded} ${enemyWord})`;
 
-    // מפלצת ראשונה יוצאת מיד (תוך 15 פריימים = רבע שנייה) כדי שלעולם לא יהיה מסך שחור וריק ללא מפלצות!
+    // אויב ראשון יוצא מיד (תוך 15 פריימים = רבע שנייה) כדי שלעולם לא יהיה מסך שחור וריק!
     const baseSpawnRate = Math.max(35, 110 - currentWave * 2);
     const spawnRate = Math.max(20, baseSpawnRate);
     waveSpawnTimer = Math.max(0, spawnRate - 15);
 
-    addFloatingText(canvas.width / 2, canvas.height / 2 - 50, `גל ${currentWave}: מפלצת רמה ${currentSpecies.id} - ${currentSpecies.name}! [אזור: ${biome.icon} ${biome.name}]`, biome.accent || "#f59e0b");
+    const waveTitlePrefix = isEvilMode() ? `😈 גל ${currentWave}: שומר המלך #${currentSpecies.id}` : `גל ${currentWave}: מפלצת רמה ${currentSpecies.id}`;
+    addFloatingText(canvas.width / 2, canvas.height / 2 - 50, `${waveTitlePrefix} - ${currentSpecies.name}! [אזור: ${biome.icon} ${biome.name}]`, biome.accent || "#f59e0b");
 
     if (wizardClass) updateAbilitiesHUD();
 }
 
+function updateAndDrawRoyalEffects() {
+    // 1) פורטלים של 🌀 מכשף הפורטלים
+    for (let i = royalPortals.length - 1; i >= 0; i--) {
+        const rp = royalPortals[i];
+        rp.life--;
+        const alpha = Math.min(1, rp.life / 35);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        // פורטל כניסה כחול
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(rp.x1, rp.y1, 22 + Math.sin(frameCount * 0.2) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+        ctx.fill();
+        // פורטל יציאה כתום
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(rp.x2, rp.y2, 22 + Math.cos(frameCount * 0.2) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.28)';
+        ctx.fill();
+        ctx.restore();
+        if (rp.life <= 0) royalPortals.splice(i, 1);
+    }
+
+    // 2) אזורי אזהרה (ברק, מטאור, בועת זמן)
+    for (let i = royalZones.length - 1; i >= 0; i--) {
+        const rz = royalZones[i];
+        rz.timer--;
+        const prog = 1 - Math.max(0, rz.timer / Math.max(1, rz.maxTimer));
+        ctx.save();
+        if (rz.kind === 'time') {
+            ctx.fillStyle = 'rgba(168, 85, 247, 0.22)';
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(rz.x, rz.y, rz.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        } else {
+            const col = rz.kind === 'lightning' ? '#facc15' : '#f97316';
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(rz.x, rz.y, rz.radius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = rz.kind === 'lightning' ? 'rgba(250, 204, 21, 0.22)' : 'rgba(249, 115, 22, 0.24)';
+            ctx.beginPath();
+            ctx.arc(rz.x, rz.y, Math.max(4, rz.radius * prog), 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+
+        if (rz.timer <= 0) {
+            if ((rz.kind === 'lightning' || rz.kind === 'meteor') && player) {
+                if (Math.hypot(player.x - rz.x, player.y - rz.y) <= rz.radius + player.radius) {
+                    player.takeDamage(rz.damage);
+                }
+                visualExplosions.push(new VisualExplosion(rz.x, rz.y, rz.radius, rz.kind === 'lightning' ? '#facc15' : '#f97316'));
+            }
+            royalZones.splice(i, 1);
+        }
+    }
+
+    // 3) 🐾 מפלצות בנות-ברית שנכנסות מדי פעם לעזור לשחקן בצד הרע!
+    if (isEvilMode() && !isSingleMonsterDuel && gameState === 'playing' && !isPaused) {
+        evilAllySpawnTimer++;
+        if (evilAllySpawnTimer >= 840) {
+            evilAllySpawnTimer = 0;
+            spawnEvilModeAlliedMonster();
+        }
+    }
+}
+
 function handleWaveSpawning() {
-    // במצב דו-קרב 1 נגד 1 ממדריך המפלצות: יש בדיוק מפלצת אחת, וברגע שהיא מתה — ניצחת!
+    // במצב דו-קרב 1 נגד 1 ממדריך המפלצות/השומרים: יש בדיוק אויב אחד, וברגע שהוא מת — ניצחת!
     if (isSingleMonsterDuel) {
         if (waveKillsCurrent >= 1) {
             triggerVictory();
@@ -16927,9 +17981,11 @@ function handleWaveSpawning() {
         return;
     }
 
+    const activeSpeciesList = getActiveSpeciesList();
+    const activeMaxWaves = getActiveMaxWaves();
     waveSpawnTimer++;
 
-    // קצב יציאת המפלצות קבוע לפי הגל (רמת הקושי משנה את חוזק המפלצות, לא את כמותן)
+    // קצב יציאת האויבים קבוע לפי הגל (רמת הקושי משנה את החוזק, לא את הכמות)
     const baseSpawnRate = Math.max(35, 110 - currentWave * 2);
     const spawnRate = Math.max(20, baseSpawnRate);
 
@@ -16938,18 +17994,19 @@ function handleWaveSpawning() {
         waveSpawnCount++;
 
         // Determine species to spawn:
-        // Mostly current wave species, with occasional previous species
+        // Mostly current wave species, with occasional previous species (except Queen/King solo wave bosses)
         let speciesIndex = currentWave - 1;
-        if (Math.random() < 0.25 && currentWave > 1) {
+        if (!(isEvilMode() && (currentWave === 99 || currentWave === 100)) && Math.random() < 0.25 && currentWave > 1) {
             speciesIndex = Math.floor(Math.random() * currentWave);
         }
-        monsters.push(new Monster(MONSTER_SPECIES[speciesIndex]));
+        const spToSpawn = activeSpeciesList[speciesIndex] || activeSpeciesList[0];
+        monsters.push(new Monster(spToSpawn));
     }
 
     // Check wave completion
     if (waveKillsCurrent >= waveKillsNeeded) {
         markWaveAsBeaten(currentWave);
-        if (currentWave < MAX_WAVES) {
+        if (currentWave < activeMaxWaves) {
             startWave(currentWave + 1);
         } else {
             triggerVictory();
@@ -19673,9 +20730,12 @@ function triggerVictory() {
         if (vPermShopBtn) vPermShopBtn.style.display = 'none';
         if (vRestartBtn) vRestartBtn.style.display = 'none';
     } else {
-        if (vTitle) vTitle.innerText = '🏆 ניצחון מוחץ!';
-        if (vSub) vSub.innerText = 'הבסת את כל 150 סוגי המפלצות והצלת את היקום כולו! אתה אלוף הקשתים האגדי!';
-        if (vSummary) vSummary.innerHTML = `הגעת לגל: ${MAX_WAVES} | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">${upgrades.level}</span> | ניקוד סופי: <span id="victory-score">${isTestMode ? '0 (מצב בדיקה 🧪)' : score}</span>`;
+        const activeMaxW = getActiveMaxWaves();
+        if (vTitle) vTitle.innerText = isEvilMode() ? '😈👑 ניצחון אפל מוחץ!' : '🏆 ניצחון מוחץ!';
+        if (vSub) vSub.innerText = isEvilMode()
+            ? 'הבסת את כל 100 גלי שומרי המלך, 3 המכשפים המלכותיים, המלכה והמלך העליון! הממלכה שייכת למפלצות!'
+            : 'הבסת את כל 150 סוגי המפלצות והצלת את היקום כולו! אתה אלוף הקשתים האגדי!';
+        if (vSummary) vSummary.innerHTML = `הגעת לגל: ${activeMaxW} | דרגה סופית: <span id="victory-level" style="color: #c084fc; font-weight: bold;">${upgrades.level}</span> | ניקוד סופי: <span id="victory-score">${isTestMode ? '0 (מצב בדיקה 🧪)' : score}</span>`;
         if (vDuelRetry) vDuelRetry.style.display = 'none';
         if (vGuideBtn) vGuideBtn.style.display = 'none';
         if (vPermShopBtn) vPermShopBtn.style.display = 'inline-block';
@@ -19698,6 +20758,9 @@ function triggerVictory() {
 function resetGame(waveToStart = 1) {
     isSingleMonsterDuel = false;
     singleDuelSpecies = null;
+    royalPortals = [];
+    royalZones = [];
+    evilAllySpawnTimer = 0;
     _permRunShotsFired = 0;
     _permRunArrowsUsed = 0;
     _permRunMoveFrames = 0;
@@ -19858,41 +20921,59 @@ function resetGame(waveToStart = 1) {
 ------------------------------------------------------------- */
 function populateWaveDropdowns() {
     const dropdowns = [stageSelectDropdown, inGameWaveSelect];
+    const activeList = getActiveSpeciesList();
     dropdowns.forEach(dd => {
         if (!dd) return;
         dd.innerHTML = '';
-        MONSTER_SPECIES.forEach(sp => {
+        activeList.forEach(sp => {
             const opt = document.createElement('option');
             opt.value = sp.id;
             let note = '';
-            if (sp.id === 5) note = ' 🔥 (מיני-בוס)';
-            else if (sp.id === 15) note = ' 👹 (בוס להבות)';
-            else if (sp.id === 20) note = ' 🐉 (בוס דרקוני)';
-            else if (sp.id === 25) note = ' 💀 (ליץ\' האלמוות)';
-            else if (sp.id === 30) note = ' ⚔️ (לורד האופל)';
-            else if (sp.id === 35) note = ' ⚡ (מיני-בוס פלזמה)';
-            else if (sp.id === 40) note = ' 👹 (מלך השאול הנצחי)';
-            else if (sp.id === 45) note = ' 🌌 (שליט הריק)';
-            else if (sp.id === 50) note = ' 👑 (שליט היקום - בוס אגדי!)';
-            else if (sp.id === 55) note = ' 💎👑 (מלכת הקריסטל הזוהרת)';
-            else if (sp.id === 60) note = ' 👻👑 (פנטום האתר השקוף)';
-            else if (sp.id === 65) note = ' 🔷👑 (טיטאן המצולעים התלת-ממדי)';
-            else if (sp.id === 70) note = ' ✨👑💎 (אל האור והצורות הנצחי)';
-            else if (sp.id === 75) note = ' ⚡👑 (קיסר הברק העל-קולי - בוס מהירות!)';
-            else if (sp.id === 79) note = ' ⚡🔥 (מהירות 12! הכי מהיר במשחק!)';
-            else if (sp.id === 80) note = ' ⚡👑🌌 (אל המהירות והברק)';
-            else if (sp.id === 85) note = ' 🌸👑 (קיסרית הלוטוס הזוהרת)';
-            else if (sp.id === 90) note = ' 🔮👑 (ארכון הנבולה התלת-ממדי)';
-            else if (sp.id === 95) note = ' ⚔️👑 (סרף היהלום האינסופי)';
-            else if (sp.id === 100) note = ' 👑🌌✨ (אלוהי האינסוף - 33,600 חיים ו-21 יריות במכה!)';
-            else if (sp.id === 110) note = ' 🎯👑 (אדמירל המטח - 24 יריות!)';
-            else if (sp.id === 115) note = ' 🛡️👑 (קולוסוס השריון הנצחי)';
-            else if (sp.id === 120) note = ' ⚡👑💨 (מלך הסערה - מהירות 14!)';
-            else if (sp.id === 130) note = ' 🤖👑⚡ (מגה-בוס הסייבר - 28 יריות!)';
-            else if (sp.id === 140) note = ' 🐉👑🔥 (קיסר הדרקונים - 31 יריות!)';
-            else if (sp.id === 147) note = ' 🛡️💎 (מגה-טנק האומגה - מיליון חיים ו-20 יריות!)';
-            else if (sp.id === 149) note = ' ⚡💨🌌 (מהירות 20! הכי מהיר במשחק!)';
-            else if (sp.id === 150) note = ' 👑💥🌌 (אלוהי האומגה - 90,000 חיים ו-35 יריות במכה!)';
+            if (isEvilMode()) {
+                if (sp.id === 1) note = ' 🌾 (זורק קלשונות)';
+                else if (sp.id === 15) note = ' ⚔️ (מפקד האבירים)';
+                else if (sp.id === 25) note = ' 🗡️ (מצביא החרבות הארוכות)';
+                else if (sp.id === 35) note = ' 🛡️ (שומר המבצר)';
+                else if (sp.id === 36) note = ' 🏹 (קשת המלך!)';
+                else if (sp.id === 50) note = ' ⚔️ (גנרל האבירים)';
+                else if (sp.id === 65) note = ' 🐎 (מפקד הפרשים)';
+                else if (sp.id === 75) note = ' 🛡️ (טיטאן המצודה)';
+                else if (sp.id === 85) note = ' 🗡️ (אלוף הארמון)';
+                else if (sp.id === 96) note = ' ✨ (מכשף ההזדמנויות — המון חיים ויריות!)';
+                else if (sp.id === 97) note = ' 🌀 (מכשף הפורטלים — המון חיים ויריות!)';
+                else if (sp.id === 98) note = ' 🔀 (מכשף הכאוס — המון חיים ויריות!)';
+                else if (sp.id === 99) note = ' 👸 (המלכה המלכותית • 10,000 💰!)';
+                else if (sp.id === 100) note = ' 👑 (המלך העליון • 100,000 💰!)';
+            } else {
+                if (sp.id === 5) note = ' 🔥 (מיני-בוס)';
+                else if (sp.id === 15) note = ' 👹 (בוס להבות)';
+                else if (sp.id === 20) note = ' 🐉 (בוס דרקוני)';
+                else if (sp.id === 25) note = ' 💀 (ליץ\' האלמוות)';
+                else if (sp.id === 30) note = ' ⚔️ (לורד האופל)';
+                else if (sp.id === 35) note = ' ⚡ (מיני-בוס פלזמה)';
+                else if (sp.id === 40) note = ' 👹 (מלך השאול הנצחי)';
+                else if (sp.id === 45) note = ' 🌌 (שליט הריק)';
+                else if (sp.id === 50) note = ' 👑 (שליט היקום - בוס אגדי!)';
+                else if (sp.id === 55) note = ' 💎👑 (מלכת הקריסטל הזוהרת)';
+                else if (sp.id === 60) note = ' 👻👑 (פנטום האתר השקוף)';
+                else if (sp.id === 65) note = ' 🔷👑 (טיטאן המצולעים התלת-ממדי)';
+                else if (sp.id === 70) note = ' ✨👑💎 (אל האור והצורות הנצחי)';
+                else if (sp.id === 75) note = ' ⚡👑 (קיסר הברק העל-קולי - בוס מהירות!)';
+                else if (sp.id === 79) note = ' ⚡🔥 (מהירות 12! הכי מהיר במשחק!)';
+                else if (sp.id === 80) note = ' ⚡👑🌌 (אל המהירות והברק)';
+                else if (sp.id === 85) note = ' 🌸👑 (קיסרית הלוטוס הזוהרת)';
+                else if (sp.id === 90) note = ' 🔮👑 (ארכון הנבולה התלת-ממדי)';
+                else if (sp.id === 95) note = ' ⚔️👑 (סרף היהלום האינסופי)';
+                else if (sp.id === 100) note = ' 👑🌌✨ (אלוהי האינסוף - 33,600 חיים ו-21 יריות במכה!)';
+                else if (sp.id === 110) note = ' 🎯👑 (אדמירל המטח - 24 יריות!)';
+                else if (sp.id === 115) note = ' 🛡️👑 (קולוסוס השריון הנצחי)';
+                else if (sp.id === 120) note = ' ⚡👑💨 (מלך הסערה - מהירות 14!)';
+                else if (sp.id === 130) note = ' 🤖👑⚡ (מגה-בוס הסייבר - 28 יריות!)';
+                else if (sp.id === 140) note = ' 🐉👑🔥 (קיסר הדרקונים - 31 יריות!)';
+                else if (sp.id === 147) note = ' 🛡️💎 (מגה-טנק האומגה - מיליון חיים ו-20 יריות!)';
+                else if (sp.id === 149) note = ' ⚡💨🌌 (מהירות 20! הכי מהיר במשחק!)';
+                else if (sp.id === 150) note = ' 👑💥🌌 (אלוהי האומגה - 90,000 חיים ו-35 יריות במכה!)';
+            }
             opt.innerText = `גל ${sp.id}: ${sp.name}${note}`;
             dd.appendChild(opt);
         });
@@ -21397,7 +22478,8 @@ function getDuelRemainingCoinReward(speciesId, diffId = gameDifficulty) {
 
 function markDuelMonsterAsBeaten(speciesId) {
     const id = parseInt(speciesId, 10);
-    if (!id || id < 1 || id > MAX_WAVES) return 0;
+    const activeMaxW = getActiveMaxWaves();
+    if (!id || id < 1 || id > activeMaxW) return 0;
     const isFirstTime = !duelBeatenMonsterIds.has(id);
     const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
     const targetCoins = getDuelPermanentCoinReward(id, gameDifficulty);
@@ -21415,15 +22497,15 @@ function markDuelMonsterAsBeaten(speciesId) {
     }
     try {
         localStorage.setItem(
-            getWorldStorageKey('archer_game_duel_beaten_monsters'),
+            getAlignedWorldStorageKey('archer_game_duel_beaten_monsters'),
             JSON.stringify(Array.from(duelBeatenMonsterIds).sort((a, b) => a - b))
         );
         localStorage.setItem(
-            getWorldStorageKey('archer_game_duel_best_coins'),
+            getAlignedWorldStorageKey('archer_game_duel_best_coins'),
             JSON.stringify(duelMonsterBestCoins)
         );
         localStorage.setItem(
-            getWorldStorageKey('archer_game_duel_best_diff'),
+            getAlignedWorldStorageKey('archer_game_duel_best_diff'),
             JSON.stringify(duelMonsterBestDiff)
         );
     } catch (e) {}
@@ -21453,6 +22535,7 @@ function isTomAndNivWorld() {
 }
 
 function initBeatenWaves() {
+    const activeMaxW = getActiveMaxWaves();
     maxBeatenWave = 0;
     beatenWaves.clear();
     beatenWaveBestCoins = {};
@@ -21461,24 +22544,24 @@ function initBeatenWaves() {
     duelMonsterBestCoins = {};
     duelMonsterBestDiff = {};
     try {
-        const savedDuel = localStorage.getItem(getWorldStorageKey('archer_game_duel_beaten_monsters'));
+        const savedDuel = localStorage.getItem(getAlignedWorldStorageKey('archer_game_duel_beaten_monsters'));
         if (savedDuel) {
             const arrDuel = JSON.parse(savedDuel);
             if (Array.isArray(arrDuel)) {
                 arrDuel.forEach(id => {
                     const parsed = parseInt(id, 10);
-                    if (parsed >= 1 && parsed <= MAX_WAVES) duelBeatenMonsterIds.add(parsed);
+                    if (parsed >= 1 && parsed <= activeMaxW) duelBeatenMonsterIds.add(parsed);
                 });
             }
         }
-        const savedDuelBest = localStorage.getItem(getWorldStorageKey('archer_game_duel_best_coins'));
+        const savedDuelBest = localStorage.getItem(getAlignedWorldStorageKey('archer_game_duel_best_coins'));
         if (savedDuelBest) {
             const parsedDuelBest = JSON.parse(savedDuelBest);
             if (parsedDuelBest && typeof parsedDuelBest === 'object') {
                 duelMonsterBestCoins = parsedDuelBest;
             }
         }
-        const savedDuelDiff = localStorage.getItem(getWorldStorageKey('archer_game_duel_best_diff'));
+        const savedDuelDiff = localStorage.getItem(getAlignedWorldStorageKey('archer_game_duel_best_diff'));
         if (savedDuelDiff) {
             const parsedDuelDiff = JSON.parse(savedDuelDiff);
             if (parsedDuelDiff && typeof parsedDuelDiff === 'object') {
@@ -21496,22 +22579,22 @@ function initBeatenWaves() {
         });
     } catch (e) {}
     try {
-        const savedMax = localStorage.getItem(getWorldStorageKey('archer_game_max_beaten_wave'));
+        const savedMax = localStorage.getItem(getAlignedWorldStorageKey('archer_game_max_beaten_wave'));
         if (savedMax !== null) {
             maxBeatenWave = Math.max(0, parseInt(savedMax) || 0);
         }
-        const savedBeaten = localStorage.getItem(getWorldStorageKey('archer_game_beaten_waves'));
+        const savedBeaten = localStorage.getItem(getAlignedWorldStorageKey('archer_game_beaten_waves'));
         if (savedBeaten) {
             const arr = JSON.parse(savedBeaten);
             if (Array.isArray(arr)) {
                 arr.forEach(w => {
                     const parsed = parseInt(w);
-                    if (parsed > 0) beatenWaves.add(parsed);
+                    if (parsed > 0 && parsed <= activeMaxW) beatenWaves.add(parsed);
                 });
             }
         }
-        // שחזור חד-פעמי של שלבים 1–23 בעולם של תום וניב (לאחר איפוס בטעות)
-        if (isTomAndNivWorld() && !localStorage.getItem(getWorldStorageKey('archer_game_restored_23'))) {
+        // שחזור חד-פעמי של שלבים 1–23 בעולם של תום וניב (צד טוב בלבד)
+        if (!isEvilMode() && isTomAndNivWorld() && !localStorage.getItem(getWorldStorageKey('archer_game_restored_23'))) {
             if (maxBeatenWave < 23) {
                 maxBeatenWave = 23;
                 for (let i = 1; i <= 23; i++) {
@@ -21522,31 +22605,30 @@ function initBeatenWaves() {
             }
             localStorage.setItem(getWorldStorageKey('archer_game_restored_23'), '1');
         }
-        for (let i = 1; i <= maxBeatenWave; i++) {
+        for (let i = 1; i <= Math.min(activeMaxW, maxBeatenWave); i++) {
             beatenWaves.add(i);
         }
-        const savedWaveBestCoins = localStorage.getItem(getWorldStorageKey('archer_game_wave_best_coins'));
+        const savedWaveBestCoins = localStorage.getItem(getAlignedWorldStorageKey('archer_game_wave_best_coins'));
         if (savedWaveBestCoins) {
             const parsedBest = JSON.parse(savedWaveBestCoins);
             if (parsedBest && typeof parsedBest === 'object') {
                 beatenWaveBestCoins = parsedBest;
             }
         }
-        const savedWaveBestDiff = localStorage.getItem(getWorldStorageKey('archer_game_wave_best_diff'));
+        const savedWaveBestDiff = localStorage.getItem(getAlignedWorldStorageKey('archer_game_wave_best_diff'));
         if (savedWaveBestDiff) {
             const parsedWaveDiff = JSON.parse(savedWaveBestDiff);
             if (parsedWaveDiff && typeof parsedWaveDiff === 'object') {
                 beatenWaveBestDiff = parsedWaveDiff;
             }
         }
-        // תאימות לאחור: גלים שכבר נוצחו לפני העדכון נחשבים כאילו קיבלו את הפרס הרגיל (100%),
-        // כך שאפשר עדיין לשדרג אותם ל-200% (מאסטר) או 400% (מאסטר אולטימטיבי)!
         beatenWaves.forEach(w => {
+            const baseWaveCoins = isEvilMode() ? (w === 100 ? 100000 : (w === 99 ? 10000 : w * 15)) : (w * 10);
             if (beatenWaveBestCoins[w] === undefined) {
-                beatenWaveBestCoins[w] = w * 10;
+                beatenWaveBestCoins[w] = baseWaveCoins;
             }
             if (!beatenWaveBestDiff[w]) {
-                beatenWaveBestDiff[w] = inferDifficultyFromCoins(beatenWaveBestCoins[w], w * 10);
+                beatenWaveBestDiff[w] = inferDifficultyFromCoins(beatenWaveBestCoins[w], baseWaveCoins);
             }
         });
     } catch (e) {}
@@ -21578,10 +22660,10 @@ function markWaveAsBeaten(waveNum) {
         beatenWaveBestDiff[waveNum] = gameDifficulty;
     }
     try {
-        localStorage.setItem(getWorldStorageKey('archer_game_max_beaten_wave'), maxBeatenWave.toString());
-        localStorage.setItem(getWorldStorageKey('archer_game_beaten_waves'), JSON.stringify(Array.from(beatenWaves)));
-        localStorage.setItem(getWorldStorageKey('archer_game_wave_best_coins'), JSON.stringify(beatenWaveBestCoins));
-        localStorage.setItem(getWorldStorageKey('archer_game_wave_best_diff'), JSON.stringify(beatenWaveBestDiff));
+        localStorage.setItem(getAlignedWorldStorageKey('archer_game_max_beaten_wave'), maxBeatenWave.toString());
+        localStorage.setItem(getAlignedWorldStorageKey('archer_game_beaten_waves'), JSON.stringify(Array.from(beatenWaves)));
+        localStorage.setItem(getAlignedWorldStorageKey('archer_game_wave_best_coins'), JSON.stringify(beatenWaveBestCoins));
+        localStorage.setItem(getAlignedWorldStorageKey('archer_game_wave_best_diff'), JSON.stringify(beatenWaveBestDiff));
     } catch (e) {}
     updateBeatenWavesUI();
     if (deltaCoins > 0) {
@@ -21899,18 +22981,23 @@ function renderWorldsList() {
 }
 
 function updateBeatenWavesUI() {
+    const activeMaxW = getActiveMaxWaves();
     const startBadgeCount = document.getElementById('start-screen-beaten-count');
     if (startBadgeCount) {
         startBadgeCount.innerText = beatenWaves.size;
     }
+    const startBadgeMax = document.getElementById('start-screen-beaten-max');
+    if (startBadgeMax) {
+        startBadgeMax.innerText = activeMaxW;
+    }
     const latestLabel = document.getElementById('latest-unlocked-wave-label');
     if (latestLabel) {
-        const nextWave = Math.min(MAX_WAVES, maxBeatenWave + 1);
+        const nextWave = Math.min(activeMaxW, maxBeatenWave + 1);
         latestLabel.innerText = nextWave;
     }
     const counterLabel = document.getElementById('beaten-stages-counter-label');
     if (counterLabel) {
-        counterLabel.innerText = `נוצחו: ${beatenWaves.size} / ${MAX_WAVES}`;
+        counterLabel.innerText = `נוצחו: ${beatenWaves.size} / ${activeMaxW}`;
     }
 }
 
@@ -21931,14 +23018,16 @@ function renderStageSelectVictoryList() {
     if (!container) return;
     container.innerHTML = '';
     
-    const nextUnlocked = Math.min(MAX_WAVES, maxBeatenWave + 1);
+    const activeMaxW = getActiveMaxWaves();
+    const activeList = getActiveSpeciesList();
+    const nextUnlocked = Math.min(activeMaxW, maxBeatenWave + 1);
     
-    for (let w = 1; w <= MAX_WAVES; w++) {
+    for (let w = 1; w <= activeMaxW; w++) {
         const isBeaten = beatenWaves.has(w);
         const isCurrent = (w === nextUnlocked);
         const isUnlocked = isBeaten || isCurrent || (w === 1);
         
-        const species = MONSTER_SPECIES[w - 1] || { name: `מפלצת ${w}` };
+        const species = activeList[w - 1] || { name: isEvilMode() ? `שומר ${w}` : `מפלצת ${w}` };
         const biome = getWaveBiome(w);
         
         const card = document.createElement('div');
@@ -23421,6 +24510,10 @@ function gameLoop() {
         ae.draw();
         if (!ae.alive) alchemyEffects.splice(i, 1);
     }
+    // 😈 אפקטי מכשפי המלך (פורטלים, ברקים, מטאורים, בועות זמן) + זימון מפלצות עוזרות בצד הרע!
+    if (typeof updateAndDrawRoyalEffects === 'function') {
+        updateAndDrawRoyalEffects();
+    }
     for (let i = techLasers.length - 1; i >= 0; i--) {
         const tl = techLasers[i];
         tl.life--;
@@ -23685,6 +24778,18 @@ function getMonsterDimensions(sp) {
 
 function getMonsterTypeLabel(sp) {
     if (!sp) return '⚔️ רגילה';
+    if (sp.isKingGuard) {
+        if (sp.guardRole === 'king') return '👑 המלך';
+        if (sp.guardRole === 'queen') return '👸 המלכה';
+        if (sp.guardRole === 'royal_wizard') return '🧙‍♂️ מכשף המלך';
+        if (sp.guardRole === 'archer') return '🏹 קשת המלך';
+        if (sp.guardRole === 'peasant') return '🌾 איכר';
+        if (sp.guardRole === 'longsword') return '🗡️ חרב ארוכה';
+        if (sp.guardRole === 'knight') return '⚔️ אביר';
+        if (sp.type === 'tank') return '🛡️ טנק משוריין';
+        if (sp.type === 'boss') return '👑 מפקד בוס';
+        return sp.shootCd > 0 ? '🎯 יורה' : '⚡ שומר מהיר';
+    }
     if (sp.type === 'boss') return '👑 בוס';
     if (sp.type === 'tank') return '🛡️ טנק';
     if (sp.type === 'fast' || sp.speed >= 4.5) return '⚡ מהירה';
@@ -23695,22 +24800,33 @@ function getMonsterTypeLabel(sp) {
 
 function getMonsterGuideTraits(sp) {
     const traits = [];
-    if (sp.type === 'boss') traits.push('👑 מפלצת בוס מיוחדת');
+    if (sp.isKingGuard) {
+        if (sp.guardRole === 'king') traits.push('👑 המלך העליון — חיסול בגל 100 מעניק 100,000 💰!');
+        if (sp.guardRole === 'queen') traits.push('👸 המלכה המלכותית — מרפאת שומרים ומזמנת שומרי ראש!');
+        if (sp.wizardKey === 'opportunity') traits.push('✨ מזדמן לכל מקום על הלוח (>= 3 ס"מ ממך), מפתיע מאחורי הגב, יורה המון יריות ומסתער למגע!');
+        if (sp.wizardKey === 'portal') traits.push('🌀 פותח פורטלים, יורה מטח עצום ומפתיע מתוך פורטל מאחוריך!');
+        if (sp.wizardKey === 'chaos') traits.push('🔀 מחליף איתך מקום על הלוח ומשגר מטח כאוס עצום!');
+        if (sp.guardRole === 'peasant') traits.push('🌾 איכר כפרי שזורק קלשונות חדים');
+        if (sp.guardRole === 'archer') traits.push('🏹 קשת המלך — יורה חצים בדיוק כמוך (ללא שדרוגים ומכשפים)');
+        if (sp.guardRole === 'longsword') traits.push('🗡️ לוחם חרב ארוכה מהיר במיוחד עם נזק מגע כבד');
+        if (sp.guardRole === 'knight') traits.push('⚔️ אביר מלכותי מהיר עם חרב');
+    }
+    if (sp.type === 'boss') traits.push(sp.isKingGuard ? '👑 בוס מלכותי אגדי' : '👑 מפלצת בוס מיוחדת');
     if (sp.type === 'tank') traits.push('🛡️ טנק משוריין עם הרבה חיים');
     if (sp.speed >= 15) traits.push(`🚀 מהירות אולטרה-על-אורית (${sp.speed})!`);
     else if (sp.speed >= 10) traits.push(`🏎️ מהירות על-קולית (${sp.speed})!`);
     else if (sp.speed >= 4.5) traits.push(`⚡ תנועה מהירה (${sp.speed})`);
-    if (sp.hp >= 500000) traits.push(`💎 כוח חיים אדיר (${sp.hp.toLocaleString('he-IL')} HP)!`);
+    if (sp.hp >= 100000) traits.push(`💎 כוח חיים אדיר (${sp.hp.toLocaleString('he-IL')} HP)!`);
     if (sp.shootCd > 0) {
         const shots = sp.multiShot || 1;
-        if (shots >= 16) traits.push(`🌟 מטח 360° של ${shots} יריות במכה!`);
+        if (shots >= 16) traits.push(`🌟 מטח עצום של ${shots} יריות במכה!`);
         else if (shots > 1) traits.push(`🎯 יורה ${shots} יריות במכה אחת`);
-        else traits.push('🎯 תוקפת גם בירי מרחוק');
+        else traits.push('🎯 תוקף גם בירי מרחוק');
     } else {
-        traits.push('🗡️ תוקפת במגע ישיר בלבד');
+        traits.push(sp.isKingGuard ? '🗡️ לא יורה — תוקף במגע ישיר בלבד' : '🗡️ תוקפת במגע ישיר בלבד');
     }
-    if (isMonsterGhostSpecies(sp)) traits.push('👻 חצי-שקופה / רוח רפאים');
-    if (sp.id >= 51) traits.push('✨ עיצוב 3D זוהר עם נצנצים');
+    if (!sp.isKingGuard && isMonsterGhostSpecies(sp)) traits.push('👻 חצי-שקופה / רוח רפאים');
+    if (!sp.isKingGuard && sp.id >= 51) traits.push('✨ עיצוב 3D זוהר עם נצנצים');
     return traits;
 }
 
@@ -23778,8 +24894,9 @@ function renderDuelBeatenSummary() {
     const beatenMasterEl = document.getElementById('mg-filter-beaten-master');
     const beatenUltimateEl = document.getElementById('mg-filter-beaten-ultimate');
 
+    const activeListLen = getActiveSpeciesList().length;
     const beatenCount = duelBeatenMonsterIds.size;
-    const unbeatenCount = Math.max(0, MONSTER_SPECIES.length - beatenCount);
+    const unbeatenCount = Math.max(0, activeListLen - beatenCount);
     let notUltCount = 0;
     let beginnerCount = 0;
     let goodCount = 0;
@@ -23800,8 +24917,12 @@ function renderDuelBeatenSummary() {
         }
     });
 
-    const earnableCount = Math.max(0, MONSTER_SPECIES.length - ultimateCount);
+    const earnableCount = Math.max(0, activeListLen - ultimateCount);
 
+    const allFilterBtn = document.querySelector('.mg-filter-btn[data-mg-filter="all"]');
+    if (allFilterBtn) {
+        allFilterBtn.textContent = `🌐 הכל (${activeListLen})`;
+    }
     if (filterBtnEl) {
         filterBtnEl.textContent = `🏆 נוצחו (${beatenCount})`;
     }
@@ -23809,7 +24930,9 @@ function renderDuelBeatenSummary() {
         unbeatenFilterBtnEl.textContent = `🔥 לא נוצחו (${unbeatenCount})`;
     }
     if (beatenNotUltEl) {
-        beatenNotUltEl.textContent = `💰 מפלצות שאפשר להשיג מהן כסף (${earnableCount})`;
+        beatenNotUltEl.textContent = isEvilMode()
+            ? `💰 שומרים שאפשר להשיג מהם כסף (${earnableCount})`
+            : `💰 מפלצות שאפשר להשיג מהן כסף (${earnableCount})`;
     }
     if (beatenBeginnerEl) {
         beatenBeginnerEl.textContent = `🌱 מתחיל (${beginnerCount})`;
@@ -23891,7 +25014,7 @@ function filterMonsterSpeciesList() {
     const activeList = mgActiveFilters.size > 0
         ? Array.from(mgActiveFilters)
         : (mgActiveFilter && mgActiveFilter !== 'all' ? [mgActiveFilter] : []);
-    return MONSTER_SPECIES.filter(sp => {
+    return getActiveSpeciesList().filter(sp => {
         for (let i = 0; i < activeList.length; i++) {
             if (!matchesMonsterGuideFilter(sp, activeList[i])) return false;
         }
@@ -23911,12 +25034,13 @@ function filterMonsterSpeciesList() {
 function renderMonsterGuideGrid() {
     renderDuelBeatenSummary();
     if (!mgGridEl) return;
+    const activeTotal = getActiveSpeciesList().length;
     const list = filterMonsterSpeciesList();
     if (mgCountBadge) {
         const fCount = mgActiveFilters.size;
         mgCountBadge.innerText = fCount >= 2
-            ? `מציג ${list.length} / ${MONSTER_SPECIES.length} (${fCount} מסננים פעילים)`
-            : `מציג ${list.length} / ${MONSTER_SPECIES.length}`;
+            ? `מציג ${list.length} / ${activeTotal} (${fCount} מסננים פעילים)`
+            : `מציג ${list.length} / ${activeTotal}`;
     }
     mgGridEl.innerHTML = '';
 
@@ -24042,7 +25166,8 @@ function syncMonsterGuideFiltersVisibility() {
 }
 
 function openMonsterSpotlight(speciesId) {
-    const sp = MONSTER_SPECIES.find(s => s.id === speciesId);
+    const activeList = getActiveSpeciesList();
+    const sp = activeList.find(s => s.id === speciesId);
     if (!sp || !mgSpotlightEl) return;
 
     mgSpotlightSpeciesId = sp.id;
@@ -24059,7 +25184,7 @@ function openMonsterSpotlight(speciesId) {
     const traitsEl = document.getElementById('mg-spot-traits');
     const statsEl = document.getElementById('mg-spot-stats');
 
-    if (waveEl) waveEl.textContent = `גל #${sp.id} / ${MAX_WAVES}`;
+    if (waveEl) waveEl.textContent = `גל #${sp.id} / ${getActiveMaxWaves()}`;
     if (typeEl) typeEl.textContent = getMonsterTypeLabel(sp);
     if (biomeEl) biomeEl.textContent = biome ? `${biome.icon} ${biome.name}` : '';
     if (nameEl) nameEl.textContent = sp.name;
@@ -24195,7 +25320,7 @@ function openMonsterSpotlight(speciesId) {
     const prevBtn = document.getElementById('mg-spot-prev-btn');
     const nextBtn = document.getElementById('mg-spot-next-btn');
     if (prevBtn) prevBtn.disabled = (sp.id <= 1);
-    if (nextBtn) nextBtn.disabled = (sp.id >= MONSTER_SPECIES.length);
+    if (nextBtn) nextBtn.disabled = (sp.id >= getActiveSpeciesList().length);
 
     // אנימציה חיה מוגדלת של המפלצת הנבחרת!
     stopMonsterSpotlightAnim();
@@ -24318,13 +25443,14 @@ if (mgSpotPrevBtn) {
 const mgSpotNextBtn = document.getElementById('mg-spot-next-btn');
 if (mgSpotNextBtn) {
     bindReliableClick(mgSpotNextBtn, () => {
-        if (mgSpotlightSpeciesId && mgSpotlightSpeciesId < MONSTER_SPECIES.length) {
+        if (mgSpotlightSpeciesId && mgSpotlightSpeciesId < getActiveSpeciesList().length) {
             openMonsterSpotlight(mgSpotlightSpeciesId + 1);
         }
     });
 }
 function startSingleMonsterDuel(speciesId) {
-    const sp = MONSTER_SPECIES.find(s => s.id === speciesId) || MONSTER_SPECIES[0];
+    const activeList = getActiveSpeciesList();
+    const sp = activeList.find(s => s.id === speciesId) || activeList[0];
     if (!sp) return;
 
     isTestMode = true; // לא משנה שיאים או שלבים שניצחת במשחק רגיל
@@ -25282,30 +26408,68 @@ var KING_QUEST_SEQUENCE = [
     { type: 'reach_score',      difficulty: 'legendary', target: 3000000, reward: 2500 }
 ];
 
+// 👹 סדר קבוע ומסודר של משימות מהמפלצות (בצד הרע!) — שונות לגמרי ממשימות המלך!
+const EVIL_QUEST_SEQUENCE = [
+    // 1-4: 🟢 קלות
+    { type: 'duel_monster',     difficulty: 'easy',      speciesId: 1,     reward: 300 },
+    { type: 'kill_monsters',    difficulty: 'easy',      target: 25,       reward: 350 },
+    { type: 'reach_wave',       difficulty: 'easy',      target: 5,        reward: 400 },
+    { type: 'duel_monster',     difficulty: 'easy',      speciesId: 5,     reward: 420 },
+    // 5-10: 🔵 בינוניות
+    { type: 'reach_wave',       difficulty: 'medium',    target: 15,       reward: 550 },
+    { type: 'duel_monster',     difficulty: 'medium',    speciesId: 16,    reward: 600 },
+    { type: 'reach_score',      difficulty: 'medium',    target: 120000,   reward: 650 },
+    { type: 'kill_monsters',    difficulty: 'medium',    target: 80,       reward: 700 },
+    { type: 'buy_perm_upgrade', difficulty: 'medium',    itemId: 'ammo',   reward: 750 },
+    { type: 'duel_monster',     difficulty: 'medium',    speciesId: 36,    reward: 850 },
+    // 11-15: 🟠 קשות
+    { type: 'reach_wave',       difficulty: 'hard',      target: 36,       reward: 1050 },
+    { type: 'reach_level',      difficulty: 'hard',      target: 30,       reward: 1150 },
+    { type: 'spin_wheel',       difficulty: 'hard',      target: 1,        reward: 1200 },
+    { type: 'reach_wave',       difficulty: 'hard',      target: 60,       reward: 1450 },
+    { type: 'reach_score',      difficulty: 'hard',      target: 600000,   reward: 1600 },
+    // 16-20: 🔴 אגדיות (שלושת המכשפים, המלכה והמלך!)
+    { type: 'duel_monster',     difficulty: 'legendary', speciesId: 96,    reward: 2000 },
+    { type: 'duel_monster',     difficulty: 'legendary', speciesId: 97,    reward: 2200 },
+    { type: 'duel_monster',     difficulty: 'legendary', speciesId: 98,    reward: 2400 },
+    { type: 'duel_monster',     difficulty: 'legendary', speciesId: 99,    reward: 2800 },
+    { type: 'duel_monster',     difficulty: 'legendary', speciesId: 100,   reward: 3500 }
+];
+
 function materializeKingQuest(entry, questNum) {
+    const evil = (typeof isEvilMode === 'function' && isEvilMode());
+    const activeSpeciesPool = evil ? KING_GUARD_SPECIES : MONSTER_SPECIES;
+    const guideName = evil ? 'מדריך השומרים של המלך' : 'מדריך המפלצות';
+    const giverRewardNote = evil ? 'וקבל פרס מהמפלצות!' : 'וקבל פרס מהמלך!';
+    const enemyPlural = evil ? 'שומרי מלך' : 'מפלצות';
     if (entry.type === 'reach_wave') {
         return buildKingQuestObject({
             number: questNum,
             type: 'reach_wave',
             difficulty: entry.difficulty,
-            icon: '🌊',
-            title: `להגיע לגל ${entry.target} במשחק רגיל`,
-            desc: `התקדם במשחק רגיל (לא בדיקת משחק) והגע עד לגל ${entry.target}!`,
+            icon: evil ? '🏰' : '🌊',
+            title: evil ? `לכבוש ולהגיע לגל ${entry.target} של שומרי המלך` : `להגיע לגל ${entry.target} במשחק רגיל`,
+            desc: evil
+                ? `התקדם בצד הרע (לא בדיקת משחק) והגע עד לגל ${entry.target} של שומרי המלך!`
+                : `התקדם במשחק רגיל (לא בדיקת משחק) והגע עד לגל ${entry.target}!`,
             target: entry.target,
             reward: entry.reward
         });
     }
     if (entry.type === 'duel_monster') {
-        const sp = (typeof MONSTER_SPECIES !== 'undefined' && MONSTER_SPECIES[entry.speciesId - 1])
-            ? MONSTER_SPECIES[entry.speciesId - 1]
-            : { id: entry.speciesId, name: `מפלצת #${entry.speciesId}` };
+        const sp = (typeof activeSpeciesPool !== 'undefined' && activeSpeciesPool[entry.speciesId - 1])
+            ? activeSpeciesPool[entry.speciesId - 1]
+            : { id: entry.speciesId, name: evil ? `שומר #${entry.speciesId}` : `מפלצת #${entry.speciesId}` };
+        const duelIcon = evil
+            ? (entry.speciesId === 100 ? '👑' : (entry.speciesId === 99 ? '👸' : (entry.speciesId === 96 ? '✨' : (entry.speciesId === 97 ? '🌀' : (entry.speciesId === 98 ? '🔀' : '⚔️')))))
+            : (entry.speciesId === 15 ? '🔥' : '⚔️');
         return buildKingQuestObject({
             number: questNum,
             type: 'duel_monster',
             difficulty: entry.difficulty,
-            icon: entry.speciesId === 15 ? '🔥' : '⚔️',
+            icon: duelIcon,
             title: `לנצח את ${sp.name} בדו-קרב`,
-            desc: `הבס את ${sp.name} (גל #${sp.id}) בדו-קרב 1 נגד 1 ממדריך המפלצות!`,
+            desc: `הבס את ${sp.name} (גל #${sp.id}) בדו-קרב 1 נגד 1 מ${guideName}!`,
             target: 1,
             reward: entry.reward,
             speciesId: sp.id
@@ -25320,7 +26484,7 @@ function materializeKingQuest(entry, questNum) {
             difficulty: entry.difficulty,
             icon: item.icon || '🏪',
             title: `לקנות "${item.name}" בחנות הקבועה`,
-            desc: `קנה שדרוג אחד של "${item.name}" בכסף נצחי (${item.baseCost.toLocaleString('he-IL')} 💰) וקבל פרס מהמלך!`,
+            desc: `קנה שדרוג אחד של "${item.name}" בכסף נצחי (${item.baseCost.toLocaleString('he-IL')} 💰) ${giverRewardNote}`,
             target: 1,
             reward: entry.reward,
             itemId: item.id
@@ -25331,9 +26495,9 @@ function materializeKingQuest(entry, questNum) {
             number: questNum,
             type: 'kill_monsters',
             difficulty: entry.difficulty,
-            icon: '💀',
-            title: `לחסל ${entry.target.toLocaleString('he-IL')} מפלצות במשחק רגיל`,
-            desc: `חסל בסך הכל ${entry.target.toLocaleString('he-IL')} מפלצות במשחק רגיל (מצטבר גם בין משחקים!).`,
+            icon: evil ? '😈' : '💀',
+            title: `לחסל ${entry.target.toLocaleString('he-IL')} ${enemyPlural} במשחק רגיל`,
+            desc: `חסל בסך הכל ${entry.target.toLocaleString('he-IL')} ${enemyPlural} במשחק רגיל (מצטבר גם בין משחקים!).`,
             target: entry.target,
             reward: entry.reward
         });
@@ -25357,7 +26521,7 @@ function materializeKingQuest(entry, questNum) {
             difficulty: entry.difficulty,
             icon: '🏆',
             title: `להגיע ל-${entry.target.toLocaleString('he-IL')} נקודות במשחק רגיל`,
-            desc: `חסל מפלצות ועלה בדרגות במשחק רגיל עד שתצבור ${entry.target.toLocaleString('he-IL')} נקודות במשחק אחד!`,
+            desc: `חסל ${enemyPlural} ועלה בדרגות במשחק רגיל עד שתצבור ${entry.target.toLocaleString('he-IL')} נקודות במשחק אחד!`,
             target: entry.target,
             reward: entry.reward
         });
@@ -25378,14 +26542,22 @@ function materializeKingQuest(entry, questNum) {
 
 function generateNextKingQuest(excludeType = null, questNum = 1) {
     const n = Math.max(1, parseInt(questNum, 10) || 1);
-    if (n <= KING_QUEST_SEQUENCE.length) {
-        return materializeKingQuest(KING_QUEST_SEQUENCE[n - 1], n);
+    const evil = (typeof isEvilMode === 'function' && isEvilMode());
+    const seq = evil ? EVIL_QUEST_SEQUENCE : KING_QUEST_SEQUENCE;
+    if (n <= seq.length) {
+        return materializeKingQuest(seq[n - 1], n);
     }
-    // אחרי 24 המשימות הקבועות — סדר קבוע ומחזורי של משימות אגדיות!
-    const extraIdx = n - KING_QUEST_SEQUENCE.length - 1;
+    const extraIdx = n - seq.length - 1;
     const cyclePos = extraIdx % 6;
     const tierStep = Math.floor(extraIdx / 6);
-    const endlessCycle = [
+    const endlessCycle = evil ? [
+        { type: 'reach_wave',    difficulty: 'legendary', target: Math.min(100, 75 + tierStep * 10), reward: 2400 },
+        { type: 'duel_monster',  difficulty: 'legendary', speciesId: [96, 97, 98, 99, 100][tierStep % 5], reward: 2800 },
+        { type: 'reach_score',   difficulty: 'legendary', target: 2500000 + tierStep * 1000000, reward: 2600 },
+        { type: 'kill_monsters', difficulty: 'legendary', target: 220 + tierStep * 50, reward: 2200 },
+        { type: 'reach_level',   difficulty: 'legendary', target: Math.min(150, 65 + tierStep * 10), reward: 2300 },
+        { type: 'spin_wheel',    difficulty: 'hard',      target: 2, reward: 1400 }
+    ] : [
         { type: 'reach_wave',    difficulty: 'legendary', target: Math.min(150, 85 + tierStep * 15), reward: 2200 },
         { type: 'duel_monster',  difficulty: 'legendary', speciesId: Math.min(150, 110 + tierStep * 10), reward: 2300 },
         { type: 'reach_score',   difficulty: 'legendary', target: 4000000 + tierStep * 1500000, reward: 2500 },
@@ -25398,7 +26570,7 @@ function generateNextKingQuest(excludeType = null, questNum = 1) {
 
 function saveKingQuestState() {
     try {
-        localStorage.setItem(getWorldStorageKey('archer_game_king_quest_state'), JSON.stringify(kingQuestState));
+        localStorage.setItem(getAlignedWorldStorageKey('archer_game_king_quest_state'), JSON.stringify(kingQuestState));
     } catch (e) {}
 }
 
@@ -25412,7 +26584,7 @@ function updateKingQuestStartBadge() {
 function loadKingQuestState() {
     kingQuestState = { currentQuest: null, completedCount: 0, nextNumber: 1 };
     try {
-        const raw = localStorage.getItem(getWorldStorageKey('archer_game_king_quest_state'));
+        const raw = localStorage.getItem(getAlignedWorldStorageKey('archer_game_king_quest_state'));
         if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
@@ -25424,8 +26596,8 @@ function loadKingQuestState() {
             }
         }
     } catch (e) {}
-    if (typeof KING_QUEST_SEQUENCE !== 'undefined' && Array.isArray(KING_QUEST_SEQUENCE) && typeof MONSTER_SPECIES !== 'undefined' && typeof PERM_SHOP_CATALOG !== 'undefined') {
-        const orderedMigKey = getWorldStorageKey('archer_game_king_quest_ordered_v1');
+    if (typeof KING_QUEST_SEQUENCE !== 'undefined' && Array.isArray(KING_QUEST_SEQUENCE) && typeof EVIL_QUEST_SEQUENCE !== 'undefined' && Array.isArray(EVIL_QUEST_SEQUENCE) && typeof MONSTER_SPECIES !== 'undefined' && typeof PERM_SHOP_CATALOG !== 'undefined') {
+        const orderedMigKey = getAlignedWorldStorageKey('archer_game_king_quest_ordered_v1');
         let migratedNow = false;
         try {
             if (!localStorage.getItem(orderedMigKey)) {
@@ -25511,7 +26683,10 @@ function recordKingQuestProgress(eventType, payload = {}) {
         }
         if (!wasCompleted && q.completed) {
             if (typeof addFloatingText === 'function' && typeof canvas !== 'undefined' && canvas) {
-                addFloatingText(canvas.width / 2, 90, `👑 משימת המלך הושלמה! אסוף +${q.reward} 💰 במשימות מהמלך!`, '#fde047');
+                const doneMsg = isEvilMode()
+                    ? `👹 משימת המפלצות הושלמה! אסוף +${q.reward} 💰 במשימות מהמפלצות!`
+                    : `👑 משימת המלך הושלמה! אסוף +${q.reward} 💰 במשימות מהמלך!`;
+                addFloatingText(canvas.width / 2, 90, doneMsg, '#fde047');
             }
             if (typeof sfx !== 'undefined' && sfx && typeof sfx.playLevelUp === 'function') {
                 sfx.playLevelUp();
@@ -25557,7 +26732,11 @@ function renderKingQuestsModal() {
         cardEl.classList.toggle('kq-completed', !!q.completed);
     }
     const numEl = document.getElementById('kq-number-label');
-    if (numEl) numEl.textContent = `👑 משימה #${q.number || kingQuestState.nextNumber} מהמלך`;
+    if (numEl) {
+        numEl.textContent = isEvilMode()
+            ? `👹 משימה #${q.number || kingQuestState.nextNumber} מהמפלצות`
+            : `👑 משימה #${q.number || kingQuestState.nextNumber} מהמלך`;
+    }
 
     const diffEl = document.getElementById('kq-diff-badge');
     if (diffEl) {
@@ -25721,6 +26900,155 @@ if (wizard30TicketModal) {
     });
 }
 
+/* =============================================================
+   GOOD vs EVIL ALIGNMENT CONTROLLER (🛡️ צד הטוב / 😈 צד הרע)
+============================================================= */
+var alignmentModal = document.getElementById('alignment-modal');
+
+function applyAlignmentUI() {
+    const evil = isEvilMode();
+    const activeMax = getActiveMaxWaves();
+
+    const startTitle = document.querySelector('#start-screen h1');
+    if (startTitle) {
+        startTitle.textContent = evil
+            ? '😈 משחק הקשת בצד הרע — נגד 100 שומרי המלך!'
+            : '🏹 משחק הקשת נגד 150 המפלצות';
+    }
+    const startSub = document.getElementById('start-screen-subtitle');
+    if (startSub) {
+        startSub.textContent = evil
+            ? 'הצטרפת אל המפלצות! הבס 100 גלים של שומרי המלך (איכרים זורקי קלשונות, אבירים, לוחמי חרב ארוכה, קשתי המלך, 3 המכשפים בסוף: ✨ מכשף ההזדמנויות, 🌀 הפורטלים ו🔀 הכאוס עם המון חיים והמון יריות, 👸 המלכה ו👑 המלך שמעניק 100,000 💰!) — ומפלצות עוזרות לך בקרב!'
+            : 'אתה קשת מיומן במבוך מסוכן. עליך להביס 150 סוגים של מפלצות בדרגות שונות (כולל מפלצות תלת-ממד זוהרות, טנקי-על עד מיליון חיים, יורות רב-קניות, מפלצות מהירות עד 20, ובוס גל 150 שיורה 35 יריות במכה)! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!';
+    }
+
+    const btnGood = document.getElementById('align-btn-good');
+    const btnEvil = document.getElementById('align-btn-evil');
+    if (btnGood) {
+        btnGood.classList.toggle('active-good', !evil);
+        btnGood.classList.remove('active-evil');
+    }
+    if (btnEvil) {
+        btnEvil.classList.toggle('active-evil', evil);
+        btnEvil.classList.remove('active-good');
+    }
+
+    // כפתור מדריך המפלצות <-> מדריך השומרים של המלך
+    const openGuideBtn = document.getElementById('open-monster-guide-btn');
+    if (openGuideBtn) {
+        openGuideBtn.textContent = evil ? '🛡️ מדריך השומרים של המלך' : '📖 מדריך מפלצות';
+    }
+    const hudGuide = document.getElementById('hud-guide-btn');
+    if (hudGuide) {
+        hudGuide.textContent = evil ? '🛡️ מדריך שומרים' : '📖 מדריך';
+    }
+    const goGuideBtn = document.getElementById('gameover-guide-btn');
+    if (goGuideBtn) {
+        goGuideBtn.textContent = evil ? '🛡️ חזרה למדריך השומרים' : '📖 חזרה למדריך מפלצות';
+    }
+    const vicGuideBtn = document.getElementById('victory-guide-btn');
+    if (vicGuideBtn) {
+        vicGuideBtn.textContent = evil ? '🛡️ חזרה למדריך השומרים' : '📖 חזרה למדריך';
+    }
+
+    // כפתור משימות מהמלך <-> משימות מהמפלצות (שומר על badge המוכן!)
+    const openKQBtn = document.getElementById('open-king-quests-btn');
+    if (openKQBtn) {
+        const ready = !!(kingQuestState && kingQuestState.currentQuest && kingQuestState.currentQuest.completed);
+        const label = evil ? '👹 משימות מהמפלצות' : '👑 משימות מהמלך';
+        openKQBtn.innerHTML = `${label} <span id="king-quest-btn-badge" style="display: ${ready ? 'inline-block' : 'none'}; margin-right: 6px; background: #22c55e; color: #052e16; padding: 1px 7px; border-radius: 10px; font-size: 12px; font-weight: 900;">🎁 מוכן!</span>`;
+    }
+
+    // כותרות חלון משימות
+    const kqTitle = document.getElementById('kq-modal-title');
+    if (kqTitle) kqTitle.textContent = evil ? '👹 משימות מהמפלצות!' : '👑 משימות מהמלך!';
+    const kqSub = document.getElementById('kq-modal-subtitle');
+    if (kqSub) {
+        kqSub.innerHTML = evil
+            ? 'השלם את המשימה של צבא המפלצות, קבל <b style="color:#fde047;">💰 כסף נצחי</b> לפי רמת הקושי וקבל מיד משימה חדשה!'
+            : 'השלם את המשימה של המלך, קבל <b style="color:#fde047;">💰 כסף נצחי</b> לפי רמת הקושי וקבל מיד משימה חדשה!';
+    }
+    const kqPromise = document.getElementById('kq-promise-label');
+    if (kqPromise) {
+        kqPromise.textContent = evil ? '👹 מפקד המפלצות מבטיח לך על המשימה:' : '🤴 המלך מבטיח לך על המשימה:';
+    }
+
+    // כותרות ומסנני חלון המדריך
+    const mgTitleText = document.getElementById('mg-title-text');
+    if (mgTitleText) {
+        mgTitleText.textContent = evil
+            ? '🛡️ מדריך השומרים של המלך המלא (100 שומרים, 3 מכשפים, המלכה והמלך!)'
+            : '📖 מדריך המפלצות המלא (150 סוגי מפלצות)';
+    }
+    const mgSub = document.getElementById('mg-subtitle');
+    if (mgSub) {
+        mgSub.innerHTML = evil
+            ? 'בחר רמת קושי (50%–400% חוזק וכסף נצחי!) ולחץ על שומר לדו-קרב 1v1! בסיס: <b style="color:#fde047;">+1 💰 עד +100 💰</b> (ובגל 100 רגיל המלך נותן <b style="color:#facc15;">100,000 💰</b>!).'
+            : 'בחר רמת קושי (50%–400% חוזק וכסף נצחי!) ולחץ על מפלצת לדו-קרב 1v1! בסיס: <b style="color:#fde047;">+1 💰 עד +150 💰</b> (עד <b style="color:#f87171;">+600 💰</b> במאסטר אולטימטיבי!).';
+    }
+    const mgSearch = document.getElementById('mg-search-input');
+    if (mgSearch) {
+        mgSearch.placeholder = evil
+            ? '🔍 חפש שומר לפי שם או מספר גל (איכר, אביר, קשת, הזדמנויות, פורטלים, כאוס, מלכה, מלך)...'
+            : '🔍 חפש מפלצת לפי שם או מספר גל (למשל: דרקון, בוס, 150, טנק, רוח)...';
+    }
+    const filter101 = document.querySelector('.mg-filter-btn[data-mg-filter="new101"]');
+    if (filter101) {
+        filter101.style.display = evil ? 'none' : '';
+    }
+
+    const mTracker = document.getElementById('monster-tracker');
+    if (mTracker && mTracker.lastChild && mTracker.lastChild.nodeType === 3) {
+        mTracker.lastChild.nodeValue = `/${activeMax}`;
+    }
+    const beatenMax = document.getElementById('start-screen-beaten-max');
+    if (beatenMax) beatenMax.innerText = String(activeMax);
+
+    if (typeof updateBeatenWavesUI === 'function') updateBeatenWavesUI();
+    if (typeof renderDuelBeatenSummary === 'function') renderDuelBeatenSummary();
+}
+
+function setGameAlignment(side, markChosen = true) {
+    const normalized = (side === 'evil') ? 'evil' : 'good';
+    gameAlignment = normalized;
+    try {
+        localStorage.setItem('archer_game_alignment', normalized);
+        if (markChosen) localStorage.setItem('archer_game_alignment_chosen', '1');
+    } catch (e) {}
+    if (alignmentModal && markChosen) {
+        alignmentModal.classList.add('hidden');
+    }
+    // ניקוי מסנן 101-150 אם עוברים לצד הרע
+    if (normalized === 'evil' && typeof mgActiveFilters !== 'undefined' && mgActiveFilters.has('new101')) {
+        mgActiveFilters.delete('new101');
+    }
+    initBeatenWaves();
+    loadKingQuestState();
+    populateWaveDropdowns();
+    applyAlignmentUI();
+    if (monsterGuideModal && !monsterGuideModal.classList.contains('hidden')) {
+        closeMonsterSpotlight();
+        renderMonsterGuideGrid();
+    }
+    if (kingQuestsModal && !kingQuestsModal.classList.contains('hidden')) {
+        renderKingQuestsModal();
+    }
+    return gameAlignment;
+}
+
+const alignBtnGood = document.getElementById('align-btn-good');
+if (alignBtnGood) bindReliableClick(alignBtnGood, () => { sfx.init(); setGameAlignment('good', true); });
+const alignBtnEvil = document.getElementById('align-btn-evil');
+if (alignBtnEvil) bindReliableClick(alignBtnEvil, () => { sfx.init(); setGameAlignment('evil', true); });
+const alignChooseGoodBtn = document.getElementById('align-choose-good-btn');
+if (alignChooseGoodBtn) bindReliableClick(alignChooseGoodBtn, () => { sfx.init(); setGameAlignment('good', true); });
+const alignChooseEvilBtn = document.getElementById('align-choose-evil-btn');
+if (alignChooseEvilBtn) bindReliableClick(alignChooseEvilBtn, () => { sfx.init(); setGameAlignment('evil', true); });
+const alignModalGoodCard = document.getElementById('align-modal-good-card');
+if (alignModalGoodCard) bindReliableClick(alignModalGoodCard, () => { sfx.init(); setGameAlignment('good', true); });
+const alignModalEvilCard = document.getElementById('align-modal-evil-card');
+if (alignModalEvilCard) bindReliableClick(alignModalEvilCard, () => { sfx.init(); setGameAlignment('evil', true); });
+
 // אתחול רשימות השלבים בתיבות הבחירה והגדרות ברירת מחדל
 populateWaveDropdowns();
 populateLevelDropdown();
@@ -25730,6 +27058,14 @@ setMonsterSpeedMultiplier(1.0);
 updateHighScoreDisplays();
 renderBiomeAbilitiesToggles();
 updateBiomeAbilitiesStatusBadge();
+applyAlignmentUI();
+
+// הצגת חלון בחירת צד (טוב/רע) בכניסה הראשונה למשחק!
+try {
+    if (alignmentModal && !localStorage.getItem('archer_game_alignment_chosen')) {
+        alignmentModal.classList.remove('hidden');
+    }
+} catch (e) {}
 
 // Start loop
 gameLoop();
