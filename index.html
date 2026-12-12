@@ -3256,10 +3256,9 @@
         <h1>🏹 משחק הקשת נגד 150 המפלצות</h1>
         <p id="start-screen-subtitle">אתה קשת מיומן במבוך מסוכן. עליך להביס 150 סוגים של מפלצות בדרגות שונות (כולל מפלצות תלת-ממד זוהרות, טנקי-על עד מיליון חיים, יורות רב-קניות, מפלצות מהירות עד 20, ובוס גל 150 שיורה 35 יריות במכה)! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
 
-        <!-- בחירת צד: טוב (150 מפלצות) או רע (100 שומרי המלך + 10 מכשפים + המלכה והמלך!) -->
+        <!-- תג צד העולם (קבוע לכל המשחק — טוב או רע!) -->
         <div id="alignment-switcher-bar">
-            <button id="align-btn-good" class="align-pill active-good" data-align="good" title="הילחם ב-150 גלים של מפלצות למען המלך!">🛡️ צד הטוב (150 מפלצות)</button>
-            <button id="align-btn-evil" class="align-pill" data-align="evil" title="הצטרף למפלצות ותקוף 100 גלים של שומרי המלך, 10 מכשפים, המלכה והמלך (100,000 💰)!">😈 צד הרע (100 שומרי המלך • 👑 100,000 💰!)</button>
+            <span id="alignment-status-badge" class="align-pill active-good" style="cursor: default; user-select: none;">🛡️ צד הטוב (150 מפלצות • קבוע לכל המשחק — לצד הרע פתח עולם חדש)</span>
         </div>
         
         <div class="controls-info" style="font-size: 13.5px; padding: 10px 18px; margin: 4px 0 8px 0; max-width: 640px;">
@@ -4017,7 +4016,7 @@
     <div id="alignment-modal" class="hidden">
         <div class="align-panel">
             <h2 style="margin: 0; font-size: 27px; color: #fde047; text-shadow: 0 0 14px rgba(250, 204, 21, 0.5);">⚔️ בחר את הצד שלך במשחק!</h2>
-            <p style="margin: 6px 0 0 0; font-size: 14px; color: #cbd5e1;">האם תגן על הממלכה נגד המפלצות — או שתצטרף אל המפלצות ותכבוש את טירת המלך? (אפשר תמיד להחליף צד במסך הראשי!)</p>
+            <p style="margin: 6px 0 0 0; font-size: 14px; color: #cbd5e1;">האם תגן על הממלכה נגד המפלצות — או שתצטרף אל המפלצות ותכבוש את טירת המלך? <b style="color:#fde047;">הבחירה קבועה לכל המשחק בעולם הזה!</b> (תמיד אפשר לפתוח עולם חדש לצד השני)</p>
             <div class="align-cards-row">
                 <div class="align-card good-card" id="align-modal-good-card">
                     <div style="font-size: 46px; margin-bottom: 6px;">🛡️🏹</div>
@@ -5358,11 +5357,11 @@ const KING_GUARD_SPECIES = (function buildKingGuardSpecies() {
     const templates = [
         // 1-14: Peasants, Villagers, Fast Sword Knights
         { id: 1,  name: "איכר כפרי (זורק קלשון)", type: "shooter", guardRole: "peasant", projectileStyle: "pitchfork", color: "#d97706", radius: 16, speed: 1.5, hp: 52, touchDmg: 8, bulletDmg: 11, bulletSpeed: 3.6, shootCd: 125 },
-        { id: 2,  name: "איכר זועם (קלשון ברזל)", type: "shooter", guardRole: "peasant", projectileStyle: "pitchfork", color: "#b45309", radius: 16, speed: 1.7, hp: 62, touchDmg: 10, bulletDmg: 13, bulletSpeed: 3.9, shootCd: 115 },
-        { id: 3,  name: "כלב שמירה מלכותי", type: "chaser", guardRole: "hound", color: "#92400e", radius: 14, speed: 3.2, hp: 66, touchDmg: 14, shootCd: 0 },
+        { id: 2,  name: "שומר חרב צעיר", type: "chaser", guardRole: "knight", color: "#94a3b8", radius: 17, speed: 3.2, hp: 64, touchDmg: 12, shootCd: 0 },
+        { id: 3,  name: "כלב שמירה מלכותי", type: "chaser", guardRole: "hound", color: "#92400e", radius: 14, speed: 3.5, hp: 68, touchDmg: 14, shootCd: 0 },
         { id: 4,  name: "נושא לפידים של המלך", type: "shooter", guardRole: "torchbearer", color: "#f97316", radius: 17, speed: 1.8, hp: 92, touchDmg: 10, bulletDmg: 14, bulletSpeed: 4.1, shootCd: 110 },
-        { id: 5,  name: "אביר צעיר עם חרב", type: "chaser", guardRole: "knight", color: "#94a3b8", radius: 18, speed: 3.5, hp: 118, touchDmg: 18, shootCd: 0 },
-        { id: 6,  name: "איכר קוצר (2 קלשונות)", type: "shooter", guardRole: "peasant", projectileStyle: "pitchfork", color: "#ca8a04", radius: 17, speed: 1.8, hp: 105, touchDmg: 10, bulletDmg: 14, bulletSpeed: 4.1, shootCd: 108, multiShot: 2 },
+        { id: 5,  name: "אביר מהיר עם חרב", type: "chaser", guardRole: "knight", color: "#cbd5e1", radius: 18, speed: 3.8, hp: 118, touchDmg: 18, shootCd: 0 },
+        { id: 6,  name: "מטיל פגיונות מהחומה", type: "shooter", guardRole: "guard_shooter", color: "#ca8a04", radius: 17, speed: 1.9, hp: 110, touchDmg: 10, bulletDmg: 14, bulletSpeed: 4.2, shootCd: 108, multiShot: 2 },
         { id: 7,  name: "שומר שער הכפר", type: "tank", guardRole: "shield", color: "#64748b", radius: 24, speed: 1.4, hp: 230, touchDmg: 20, shootCd: 0 },
         { id: 8,  name: "אביר מהיר עם חרב", type: "chaser", guardRole: "knight", color: "#cbd5e1", radius: 18, speed: 4.1, hp: 135, touchDmg: 22, shootCd: 0 },
         { id: 9,  name: "סייר חרב מלכותי", type: "chaser", guardRole: "knight", color: "#38bdf8", radius: 17, speed: 4.4, hp: 145, touchDmg: 24, shootCd: 0 },
@@ -7927,24 +7926,26 @@ class HelperMonster {
     }
 }
 
-// 🐾 מפלצת בת-ברית בצד הרע (נכנסת מדי פעם לעזור לשחקן נגד שומרי המלך!)
+// 🐾 מפלצת בת-ברית בצד הרע (נכנסת מדי פעם לעזור לשחקן נגד שומרי המלך — נראית ונלחמת בדיוק כמו המפלצת האמיתית!)
 class EvilMonsterAlly extends HelperMonster {
-    constructor(waveNum = 1) {
+    constructor(waveNum = 1, forcedSpecies = null) {
         super();
         this.isEvilAlly = true;
-        const maxPool = Math.min(MONSTER_SPECIES.length, Math.max(4, Math.min(80, Math.round(waveNum * 1.15))));
-        const minPool = Math.max(0, maxPool - 12);
+        const maxPool = Math.min(MONSTER_SPECIES.length, Math.max(25, Math.round(waveNum * 1.5) + 20));
+        const minPool = Math.max(0, maxPool - 30);
         const pickIdx = minPool + Math.floor(Math.random() * Math.max(1, maxPool - minPool));
-        const sp = MONSTER_SPECIES[pickIdx] || MONSTER_SPECIES[0];
+        const sp = forcedSpecies || MONSTER_SPECIES[pickIdx] || MONSTER_SPECIES[0];
         this.allySpecies = sp;
-        this.radius = Math.min(24, Math.max(14, sp.radius || 16));
-        this.color = sp.color || '#a855f7';
-        this.speed = Math.min(4.8, Math.max(2.0, (sp.speed || 2.2) * 0.95));
+        this.canShoot = !!(sp.shootCd && sp.shootCd > 0);
+        this.multiShot = this.canShoot ? Math.min(3, Math.max(1, sp.multiShot || 1)) : 0;
+        this.radius = Math.min(28, Math.max(13, sp.radius || 16));
+        this.color = sp.color || '#4ade80';
+        this.speed = Math.min(5.6, Math.max(2.0, (sp.speed || 2.2) * 1.05));
         const scaleMult = 1 + waveNum * 0.16;
         this.maxHp = Math.round(140 * scaleMult);
         this.hp = this.maxHp;
-        this.damage = Math.max(30, Math.round(32 * scaleMult));
-        this.shootCd = 38;
+        this.damage = Math.max(30, Math.round(34 * scaleMult));
+        this.shootCd = this.canShoot ? Math.max(30, Math.min(85, Math.round((sp.shootCd || 70) * 0.65))) : 0;
         this.shootTimer = 10;
         this.touchCd = 0;
         // Spawn near player on a random side
@@ -7954,65 +7955,153 @@ class EvilMonsterAlly extends HelperMonster {
         this._previewMonster = new Monster(sp, true);
         this._previewMonster.x = 0;
         this._previewMonster.y = 0;
+        this._previewMonster.hp = this._previewMonster.maxHp;
     }
 
     update() {
-        super.update();
+        if (!this.alive) return;
         if (this.touchCd > 0) this.touchCd--;
-        if (this.targetEnemy && this.targetEnemy.alive && this.touchCd === 0) {
-            const d = Math.hypot(this.targetEnemy.x - this.x, this.targetEnemy.y - this.y);
-            if (d < this.radius + this.targetEnemy.radius + 8) {
-                this.targetEnemy.takeDamage(Math.round(this.damage * 1.15));
-                this.touchCd = 20;
+
+        // חיפוש שומר המלך הקרוב ביותר בתוך הלוח
+        let nearestEnemy = null;
+        let minDist = Infinity;
+        for (let j = 0; j < monsters.length; j++) {
+            const m = monsters[j];
+            if (!m.alive) continue;
+            if (m.x < 15 || m.x > canvas.width - 15 || m.y < 15 || m.y > canvas.height - 15) continue;
+            const dist = Math.hypot(m.x - this.x, m.y - this.y);
+            if (dist < minDist) {
+                minDist = dist;
+                nearestEnemy = m;
             }
         }
+        this.targetEnemy = nearestEnemy;
+
+        if (nearestEnemy) {
+            const dx = nearestEnemy.x - this.x;
+            const dy = nearestEnemy.y - this.y;
+            const enemyDist = Math.max(1, Math.hypot(dx, dy));
+
+            if (this.canShoot) {
+                // מפלצת יורה אמיתית (גובלין יורה, מכשף אש, שלד קשת וכו'): שומרת מרחק ויורה!
+                if (enemyDist > 150) {
+                    this.x += (dx / enemyDist) * this.speed;
+                    this.y += (dy / enemyDist) * this.speed;
+                } else if (enemyDist < 85) {
+                    this.x -= (dx / enemyDist) * (this.speed * 0.75);
+                    this.y -= (dy / enemyDist) * (this.speed * 0.75);
+                }
+                this.shootTimer++;
+                if (this.shootTimer >= this.shootCd) {
+                    this.shootTimer = 0;
+                    const baseAngle = Math.atan2(nearestEnemy.y - this.y, nearestEnemy.x - this.x);
+                    const shots = this.multiShot || 1;
+                    for (let s = 0; s < shots; s++) {
+                        const off = (s - (shots - 1) / 2) * 0.18;
+                        helperBullets.push(new HelperBullet(this.x, this.y, baseAngle + off, 8.5, this.damage));
+                    }
+                    sfx.playShoot();
+                }
+            } else {
+                // מפלצת מגע אמיתית (סליים ירוק, עטלף, זומבי, עקרב וכו'): אף פעם לא יורה — רצה ישר למגע!
+                this.x += (dx / enemyDist) * this.speed;
+                this.y += (dy / enemyDist) * this.speed;
+            }
+
+            // תקיפת מגע כשהיא נוגעת בשומר
+            if (this.touchCd === 0 && enemyDist < this.radius + nearestEnemy.radius + 8) {
+                nearestEnemy.takeDamage(Math.round(this.damage * (this.canShoot ? 0.9 : 1.3)));
+                this.touchCd = 18;
+            }
+        } else if (player) {
+            const dx = player.x - this.x;
+            const dy = player.y - this.y;
+            const pDist = Math.max(1, Math.hypot(dx, dy));
+            if (pDist > 105) {
+                this.x += (dx / pDist) * this.speed;
+                this.y += (dy / pDist) * this.speed;
+            }
+        }
+
+        this.x = Math.max(28, Math.min(canvas.width - 28, this.x));
+        this.y = Math.max(28, Math.min(canvas.height - 28, this.y));
     }
 
     draw() {
         ctx.save();
         ctx.translate(this.x, this.y);
         const r = this.radius;
-        // הילת בת-ברית סגולה-ירוקה מובהקת
+
+        // הילת בת-ברית סגולה-ירוקה עדינה שמבדילה שהיא עוזרת לך!
         ctx.strokeStyle = '#a855f7';
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.arc(0, 0, r + 6, 0, Math.PI * 2);
         ctx.stroke();
         ctx.strokeStyle = '#4ade80';
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.arc(0, 0, r + 9, 0, Math.PI * 2);
         ctx.stroke();
 
-        // גוף מפלצת בת-ברית
-        ctx.fillStyle = this.color;
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(-r * 0.32, -r * 0.15, Math.max(2, r * 0.18), 0, Math.PI * 2);
-        ctx.arc(r * 0.32, -r * 0.15, Math.max(2, r * 0.18), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#4ade80';
-        ctx.beginPath();
-        ctx.arc(-r * 0.32, -r * 0.15, Math.max(1.2, r * 0.09), 0, Math.PI * 2);
-        ctx.arc(r * 0.32, -r * 0.15, Math.max(1.2, r * 0.09), 0, Math.PI * 2);
-        ctx.fill();
+        // ציור המפלצת האמיתית מ-MONSTER_SPECIES (סליים ירוק נראה בדיוק כמו סליים ירוק!)
+        if (this._previewMonster) {
+            this._previewMonster.x = 0;
+            this._previewMonster.y = 0;
+            this._previewMonster.hp = this._previewMonster.maxHp;
+            const drawScale = Math.min(1.05, Math.max(0.65, r / Math.max(12, this._previewMonster.radius || r)));
+            ctx.save();
+            ctx.scale(drawScale, drawScale);
+            this._previewMonster.draw();
+            ctx.restore();
+        }
 
         const barW = Math.max(28, r * 2);
         const hpPct = Math.max(0, this.hp / Math.max(1, this.maxHp));
         ctx.fillStyle = 'rgba(0,0,0,0.65)';
-        ctx.fillRect(-barW / 2, -r - 14, barW, 4);
-        ctx.fillStyle = '#c084fc';
-        ctx.fillRect(-barW / 2, -r - 14, barW * hpPct, 4);
+        ctx.fillRect(-barW / 2, -r - 15, barW, 4);
+        ctx.fillStyle = '#4ade80';
+        ctx.fillRect(-barW / 2, -r - 15, barW * hpPct, 4);
 
-        ctx.fillStyle = '#e9d5ff';
-        ctx.font = 'bold 9px Tahoma';
+        ctx.fillStyle = '#d9f99d';
+        ctx.font = 'bold 9.5px Tahoma';
         ctx.textAlign = 'center';
-        ctx.fillText(`🐾 ${this.allySpecies ? this.allySpecies.name : 'מפלצת עוזרת'}`, 0, -r - 18);
+        ctx.fillText(`🐾 ${this.allySpecies ? this.allySpecies.name : 'מפלצת עוזרת'}`, 0, -r - 19);
         ctx.restore();
     }
+}
+
+// ☄️ מטאורים ירוקים עוזרים בצד הרע (נופלים מהשמיים ומתפוצצים רק על שומרי המלך!)
+function spawnEvilGreenMeteors(count = 3) {
+    if (!isEvilMode() || isSingleMonsterDuel) return 0;
+    const dmg = Math.max(120, Math.round(130 * (1 + (currentWave || 1) * 0.28)));
+    const aliveGuards = monsters.filter(m => m && m.alive && m.x > 20 && m.x < canvas.width - 20 && m.y > 20 && m.y < canvas.height - 20);
+    let spawned = 0;
+    for (let i = 0; i < count; i++) {
+        let tx, ty;
+        if (aliveGuards.length > 0) {
+            const pick = aliveGuards[i % aliveGuards.length];
+            tx = Math.max(45, Math.min(canvas.width - 45, pick.x + (Math.random() - 0.5) * 36));
+            ty = Math.max(45, Math.min(canvas.height - 45, pick.y + (Math.random() - 0.5) * 36));
+        } else {
+            tx = 70 + Math.random() * Math.max(100, canvas.width - 140);
+            ty = 70 + Math.random() * Math.max(100, canvas.height - 140);
+        }
+        royalZones.push({
+            kind: 'ally_green_meteor',
+            x: tx,
+            y: ty,
+            radius: 68,
+            timer: 38 + i * 10,
+            maxTimer: 38 + i * 10,
+            damage: dmg
+        });
+        spawned++;
+    }
+    if (spawned > 0) {
+        addFloatingText(canvas.width / 2, 115, `☄️ ${spawned} מטאורים ירוקים באים לעזור לך!`, '#4ade80');
+    }
+    return spawned;
 }
 
 function spawnEvilModeAlliedMonster() {
@@ -17929,7 +18018,36 @@ function updateAndDrawRoyalEffects() {
         rz.timer--;
         const prog = 1 - Math.max(0, rz.timer / Math.max(1, rz.maxTimer));
         ctx.save();
-        if (rz.kind === 'time') {
+        if (rz.kind === 'ally_green_meteor') {
+            // מטאור ירוק עוזר נופל מהשמיים על שומרי המלך!
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(rz.x, rz.y, rz.radius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(74, 222, 128, 0.2)';
+            ctx.beginPath();
+            ctx.arc(rz.x, rz.y, Math.max(5, rz.radius * prog), 0, Math.PI * 2);
+            ctx.fill();
+            // כדור המטאור הירוק הנופל מלמעלה
+            const fallOffset = (1 - prog) * 190;
+            const mx = rz.x - fallOffset * 0.45;
+            const my = rz.y - fallOffset;
+            ctx.strokeStyle = '#86efac';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(mx - 22, my - 38);
+            ctx.lineTo(mx, my);
+            ctx.stroke();
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.arc(mx, my, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ecfccb';
+            ctx.beginPath();
+            ctx.arc(mx, my, 6, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (rz.kind === 'time') {
             ctx.fillStyle = 'rgba(168, 85, 247, 0.22)';
             ctx.strokeStyle = '#c084fc';
             ctx.lineWidth = 2.5;
@@ -17952,7 +18070,19 @@ function updateAndDrawRoyalEffects() {
         ctx.restore();
 
         if (rz.timer <= 0) {
-            if ((rz.kind === 'lightning' || rz.kind === 'meteor') && player) {
+            if (rz.kind === 'ally_green_meteor') {
+                // פוגע אך ורק בשומרי המלך — אף פעם לא בשחקן!
+                for (let m of monsters) {
+                    if (m && m.alive && Math.hypot(m.x - rz.x, m.y - rz.y) <= rz.radius + m.radius) {
+                        m.takeDamage(rz.damage);
+                    }
+                }
+                visualExplosions.push(new VisualExplosion(rz.x, rz.y, rz.radius, '#22c55e'));
+                for (let p = 0; p < 12; p++) {
+                    particles.push(new Particle(rz.x, rz.y, '#4ade80', 4.0, 2.5, 20));
+                }
+                sfx.playExplosion();
+            } else if ((rz.kind === 'lightning' || rz.kind === 'meteor') && player) {
                 if (Math.hypot(player.x - rz.x, player.y - rz.y) <= rz.radius + player.radius) {
                     player.takeDamage(rz.damage);
                 }
@@ -17962,11 +18092,14 @@ function updateAndDrawRoyalEffects() {
         }
     }
 
-    // 3) 🐾 מפלצות בנות-ברית שנכנסות מדי פעם לעזור לשחקן בצד הרע!
+    // 3) 🐾 מפלצות בנות-ברית + ☄️ מטאורים ירוקים שמגיעים מדי פעם לעזור לשחקן בצד הרע!
     if (isEvilMode() && !isSingleMonsterDuel && gameState === 'playing' && !isPaused) {
         evilAllySpawnTimer++;
-        if (evilAllySpawnTimer >= 840) {
+        if (evilAllySpawnTimer >= 720) {
             evilAllySpawnTimer = 0;
+            if (Math.random() < 0.35) {
+                spawnEvilGreenMeteors(3);
+            }
             spawnEvilModeAlliedMonster();
         }
     }
@@ -22714,11 +22847,12 @@ function createNewWorld(worldName) {
         id: newId,
         name: finalName,
         alignment: 'good',
+        alignmentLocked: false,
         createdAt: Date.now()
     });
     saveWorldsMetadata();
     switchActiveWorld(newId);
-    // בעולמות חדשים בלבד: פותח חלון בחירה בין צד הטוב לצד הרע!
+    // בעולמות חדשים בלבד: פותח חלון בחירה חד-פעמית בין צד הטוב לצד הרע (ננעל לכל המשחק)!
     const worldsModal = document.getElementById('worlds-modal-overlay');
     if (worldsModal) worldsModal.classList.add('hidden');
     if (typeof alignmentModal !== 'undefined' && alignmentModal) {
@@ -22940,6 +23074,13 @@ function renderWorldsList() {
             nameSpan.textContent = w.name;
             titleRow.appendChild(iconSpan);
             titleRow.appendChild(nameSpan);
+            const alignBadge = document.createElement('span');
+            const isWorldEvil = (w.alignment === 'evil');
+            alignBadge.style.cssText = isWorldEvil
+                ? 'font-size: 11px; background: linear-gradient(135deg, #dc2626, #7e22ce); color: #fff; padding: 2px 7px; border-radius: 10px; font-weight: bold;'
+                : 'font-size: 11px; background: linear-gradient(135deg, #0284c7, #16a34a); color: #fff; padding: 2px 7px; border-radius: 10px; font-weight: bold;';
+            alignBadge.textContent = isWorldEvil ? '😈 צד הרע' : '🛡️ צד הטוב';
+            titleRow.appendChild(alignBadge);
             if (isActive) {
                 const activePill = document.createElement('span');
                 activePill.style.cssText = 'font-size: 11.5px; background: #2563eb; color: #fff; padding: 2px 7px; border-radius: 10px;';
@@ -26948,15 +27089,13 @@ function applyAlignmentUI() {
             : 'אתה קשת מיומן במבוך מסוכן. עליך להביס 150 סוגים של מפלצות בדרגות שונות (כולל מפלצות תלת-ממד זוהרות, טנקי-על עד מיליון חיים, יורות רב-קניות, מפלצות מהירות עד 20, ובוס גל 150 שיורה 35 יריות במכה)! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!';
     }
 
-    const btnGood = document.getElementById('align-btn-good');
-    const btnEvil = document.getElementById('align-btn-evil');
-    if (btnGood) {
-        btnGood.classList.toggle('active-good', !evil);
-        btnGood.classList.remove('active-evil');
-    }
-    if (btnEvil) {
-        btnEvil.classList.toggle('active-evil', evil);
-        btnEvil.classList.remove('active-good');
+    const statusBadge = document.getElementById('alignment-status-badge');
+    if (statusBadge) {
+        statusBadge.classList.toggle('active-good', !evil);
+        statusBadge.classList.toggle('active-evil', evil);
+        statusBadge.textContent = evil
+            ? '😈 צד הרע (100 שומרי המלך • קבוע לכל המשחק — לצד הטוב פתח עולם חדש)'
+            : '🛡️ צד הטוב (150 מפלצות • קבוע לכל המשחק — לצד הרע פתח עולם חדש)';
     }
 
     // כפתור מדריך המפלצות <-> מדריך השומרים של המלך
@@ -27036,12 +27175,18 @@ function applyAlignmentUI() {
 
 function setGameAlignment(side, markChosen = true) {
     const normalized = (side === 'evil') ? 'evil' : 'good';
-    gameAlignment = normalized;
     const curW = (typeof worldsList !== 'undefined' && Array.isArray(worldsList))
         ? worldsList.find(w => w.id === activeWorldId)
         : null;
+    // אם הצד של העולם הזה כבר נבחר וננעל — אי אפשר להחליף צדדים באמצע המשחק!
+    if (curW && curW.alignmentLocked === true && curW.alignment !== normalized) {
+        if (alignmentModal) alignmentModal.classList.add('hidden');
+        return gameAlignment;
+    }
+    gameAlignment = normalized;
     if (curW) {
         curW.alignment = normalized;
+        if (markChosen) curW.alignmentLocked = true;
         saveWorldsMetadata();
     }
     try {
@@ -27059,6 +27204,7 @@ function setGameAlignment(side, markChosen = true) {
     loadKingQuestState();
     populateWaveDropdowns();
     applyAlignmentUI();
+    if (typeof renderWorldsList === 'function') renderWorldsList();
     if (monsterGuideModal && !monsterGuideModal.classList.contains('hidden')) {
         closeMonsterSpotlight();
         renderMonsterGuideGrid();
@@ -27069,10 +27215,6 @@ function setGameAlignment(side, markChosen = true) {
     return gameAlignment;
 }
 
-const alignBtnGood = document.getElementById('align-btn-good');
-if (alignBtnGood) bindReliableClick(alignBtnGood, () => { sfx.init(); setGameAlignment('good', true); });
-const alignBtnEvil = document.getElementById('align-btn-evil');
-if (alignBtnEvil) bindReliableClick(alignBtnEvil, () => { sfx.init(); setGameAlignment('evil', true); });
 const alignChooseGoodBtn = document.getElementById('align-choose-good-btn');
 if (alignChooseGoodBtn) bindReliableClick(alignChooseGoodBtn, () => { sfx.init(); setGameAlignment('good', true); });
 const alignChooseEvilBtn = document.getElementById('align-choose-evil-btn');
@@ -27093,28 +27235,38 @@ renderBiomeAbilitiesToggles();
 updateBiomeAbilitiesStatusBadge();
 applyAlignmentUI();
 
-// עולמות שכבר נפתחו לפני העדכון תמיד נשארים אוטומטית בצד הטוב בלי חלון בחירה ובלי שום איפוס!
+// עולמות שכבר נפתחו לפני העדכון ננעלים אוטומטית בצד הטוב בלי חלון בחירה ובלי שום איפוס!
 try {
     let worldsMutated = false;
-    if (Array.isArray(worldsList)) {
-        worldsList.forEach(w => {
-            if (w && w.alignment !== 'evil' && w.alignment !== 'good') {
-                w.alignment = 'good';
-                worldsMutated = true;
-            }
-        });
-    }
-    if (worldsMutated) saveWorldsMetadata();
-    const activeWAlign = getWorldAlignment(activeWorldId);
-    if (gameAlignment !== activeWAlign) {
-        setGameAlignment(activeWAlign, true);
-    }
     const hasAnyExistingProgress = (
         highScore > 0 || highWave > 1 || maxBeatenWave > 0 || permanentCoins > 0 ||
         (permanentUpgrades && Object.keys(permanentUpgrades).length > 0) ||
         (Array.isArray(worldsList) && worldsList.length > 1)
     );
-    if (hasAnyExistingProgress) {
+    if (Array.isArray(worldsList)) {
+        worldsList.forEach(w => {
+            if (!w) return;
+            if (w.alignment !== 'evil' && w.alignment !== 'good') {
+                w.alignment = 'good';
+                worldsMutated = true;
+            }
+            if (typeof w.alignmentLocked !== 'boolean') {
+                w.alignmentLocked = hasAnyExistingProgress || !!localStorage.getItem('archer_game_alignment_chosen');
+                worldsMutated = true;
+            }
+        });
+    }
+    if (worldsMutated) saveWorldsMetadata();
+    const activeW = Array.isArray(worldsList) ? worldsList.find(w => w.id === activeWorldId) : null;
+    const activeWAlign = getWorldAlignment(activeWorldId);
+    if (gameAlignment !== activeWAlign) {
+        gameAlignment = activeWAlign;
+        initBeatenWaves();
+        loadKingQuestState();
+        populateWaveDropdowns();
+        applyAlignmentUI();
+    }
+    if (hasAnyExistingProgress || (activeW && activeW.alignmentLocked)) {
         localStorage.setItem('archer_game_alignment_chosen', '1');
         if (alignmentModal) alignmentModal.classList.add('hidden');
     } else if (alignmentModal && !localStorage.getItem('archer_game_alignment_chosen')) {
