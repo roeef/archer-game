@@ -4570,13 +4570,13 @@
             </div>
         </div>
     </div>
-    <!-- חלון עיצוב וצבעי כפתורים (🎨 55 צבעים מוכנים כולל צבעי רמות הקושי + שינוי כפתורי רמות הקושי וכפתור העיצוב עצמו + ריבוע צבע חופשי!) -->
+    <!-- חלון עיצוב וצבעי כפתורים (🎨 60 צבעים מוכנים כולל צבעי רמות הקושי + תיקיית צבעים שאהבתי + ריבוע צבע חופשי!) -->
     <div id="btn-colors-modal" class="hidden">
         <div class="bc-panel">
             <div class="kq-header">
                 <div>
                     <h2 class="ps-title" style="margin:0;">🎨 עיצוב וצבעי הכפתורים שלך!</h2>
-                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;"><b>איך משתמשים?</b> 1️⃣ בחר כפתור למעלה (כולל כפתורי רמות הקושי וכפתור העיצוב עצמו!) ← 2️⃣ לחץ על אחד מ-<b>55 העיצובים המוכנים</b> או גרור את <b>העיגול בריבוע הצבע</b> ← הצבע משתנה מיד!</div>
+                    <div style="font-size: 12px; color: #cbd5e1; margin-top: 2px;"><b>איך משתמשים?</b> 1️⃣ בחר כפתור למעלה (כולל כפתורי רמות הקושי וכפתור העיצוב עצמו!) ← 2️⃣ לחץ על אחד מ-<b>60 העיצובים המוכנים</b> או גרור את <b>העיגול בריבוע הצבע</b> ← הצבע משתנה מיד!</div>
                 </div>
                 <button id="close-btn-colors-btn" class="btn" style="padding: 7px 15px; font-size: 14px; font-weight: bold; background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1.5px solid #f87171; cursor: pointer;">✖️ סגור</button>
             </div>
@@ -4590,16 +4590,16 @@
             <div class="bc-target-preview-bar">
                 <div style="text-align: right;">
                     <div style="font-size: 11.5px; color: #94a3b8; font-weight: 700;">כך נראה הכפתור שבחרת עכשיו:</div>
-                    <div id="bc-status-msg" style="font-size: 12.5px; font-weight: 800; color: #4ade80; margin-top: 2px;">בחר עיצוב מ-55 העיצובים למטה כדי לשנות צבע מיד!</div>
+                    <div id="bc-status-msg" style="font-size: 12.5px; font-weight: 800; color: #4ade80; margin-top: 2px;">בחר עיצוב מ-60 העיצובים למטה כדי לשנות צבע מיד!</div>
                 </div>
                 <div id="bc-target-live-preview">▶️ שחק עכשיו</div>
             </div>
 
             <div class="bc-body">
-                <!-- 55 עיצובים מוכנים + תיקיית צבעים שאהבתי! -->
+                <!-- 60 עיצובים מוכנים + תיקיית צבעים שאהבתי! -->
                 <div class="bc-presets-col">
                     <div class="bc-folder-tabs">
-                        <button type="button" id="bc-tab-all-btn" class="bc-folder-tab-btn active">✨ כל 55 הצבעים</button>
+                        <button type="button" id="bc-tab-all-btn" class="bc-folder-tab-btn active">✨ כל 60 הצבעים</button>
                         <button type="button" id="bc-fav-folder-btn" class="bc-folder-tab-btn">📁 תיקיית צבעים שאהבתי (<span id="bc-fav-count">0</span>)</button>
                     </div>
                     <div id="bc-fav-toolbar" class="hidden" style="display: none; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
@@ -4607,7 +4607,7 @@
                             ➕ בחר צבעים יפים להכניס לתיקייה
                         </button>
                     </div>
-                    <div id="bc-presets-header" style="font-size: 12.5px; font-weight: 900; color: #fde047; text-align: center;">✨ 55 עיצובים יפים מוכנים (לחץ לצבוע • ❤️ להכניס לתיקייה!):</div>
+                    <div id="bc-presets-header" style="font-size: 12.5px; font-weight: 900; color: #fde047; text-align: center;">✨ 60 עיצובים יפים מוכנים (לחץ לצבוע • ❤️ להכניס לתיקייה!):</div>
                     <div id="bc-presets-grid" class="bc-presets-grid"></div>
                 </div>
 
@@ -28325,7 +28325,13 @@ var BUTTON_COLOR_PRESETS = [
     { id: 'hibiscus',     name: '🌺 היביסקוס טרופי',   c1: '#ec4899', c2: '#facc15', border: '#fbcfe8', glow: 'rgba(236, 72, 153, 0.62)', gradient: 'linear-gradient(135deg, #ec4899, #f43f5e, #facc15)' },
     { id: 'knight_steel', name: '🛡️ פלדת אבירים',      c1: '#64748b', c2: '#0ea5e9', border: '#bae6fd', glow: 'rgba(14, 165, 233, 0.58)', gradient: 'linear-gradient(135deg, #64748b, #334155, #0ea5e9)' },
     { id: 'fireworks',    name: '🎆 זיקוקים קוסמיים',  c1: '#facc15', c2: '#06b6d4', border: '#fef08a', glow: 'rgba(236, 72, 153, 0.65)', gradient: 'linear-gradient(135deg, #facc15, #ec4899, #6366f1, #06b6d4)' },
-    { id: 'silver_moon',  name: '🌙 ירח כסוף-סגול',    c1: '#e0e7ff', c2: '#312e81', border: '#c7d2fe', glow: 'rgba(129, 140, 248, 0.62)', gradient: 'linear-gradient(135deg, #e0e7ff, #818cf8, #312e81)' }
+    { id: 'silver_moon',  name: '🌙 ירח כסוף-סגול',    c1: '#e0e7ff', c2: '#312e81', border: '#c7d2fe', glow: 'rgba(129, 140, 248, 0.62)', gradient: 'linear-gradient(135deg, #e0e7ff, #818cf8, #312e81)' },
+    // 5 עיצובים נדירים חדשים (סה"כ 60!)
+    { id: 'supernova',    name: '💥 סופרנובה קוסמית',  c1: '#fef08a', c2: '#4c1d95', border: '#fde047', glow: 'rgba(249, 115, 22, 0.72)', gradient: 'linear-gradient(135deg, #fef08a, #f97316, #db2777, #4c1d95)' },
+    { id: 'cyber_jade',   name: '🐉 ירקן סייבר',       c1: '#00f5d4', c2: '#0f172a', border: '#5eead4', glow: 'rgba(0, 245, 212, 0.65)', gradient: 'linear-gradient(135deg, #00f5d4, #059669, #0f172a)' },
+    { id: 'blood_moon',   name: '🌑 ירח דם אפל',       c1: '#dc2626', c2: '#0f172a', border: '#fca5a5', glow: 'rgba(220, 38, 38, 0.7)', gradient: 'linear-gradient(135deg, #991b1b, #dc2626, #0f172a)' },
+    { id: 'prism_holo',   name: '🔮 הולוגרמה קריסטל',  c1: '#67e8f9', c2: '#fde047', border: '#ffffff', glow: 'rgba(232, 121, 249, 0.68)', gradient: 'linear-gradient(135deg, #67e8f9, #e879f9, #fde047)' },
+    { id: 'royal_velvet', name: '👑 קטיפה מלכותית',    c1: '#7e22ce', c2: '#f59e0b', border: '#fde047', glow: 'rgba(168, 85, 247, 0.68)', gradient: 'linear-gradient(135deg, #1e1b4b, #7e22ce, #f59e0b)' }
 ];
 
 var customButtonStyles = {};
