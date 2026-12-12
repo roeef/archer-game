@@ -3529,6 +3529,11 @@
 
     <!-- Start Screen -->
     <div id="start-screen" class="overlay">
+        <div style="width: 100%; display: flex; justify-content: center; margin-bottom: 4px;">
+            <button id="open-special20-colors-btn" type="button" style="padding: 5px 16px; font-size: 12.5px; font-weight: 900; color: #ffffff; background: linear-gradient(135deg, #f59e0b, #ec4899, #7c3aed); border: 1.5px solid #fef08a; border-radius: 18px; cursor: pointer; box-shadow: 0 0 14px rgba(236, 72, 153, 0.45);">
+                🌟 בחר צבעים מיוחדים (20 הכי יפים!)
+            </button>
+        </div>
         <h1>🏹 משחק הקשת נגד 150 המפלצות</h1>
         <p id="start-screen-subtitle">אתה קשת מיומן במבוך מסוכן. עליך להביס 150 סוגים של מפלצות בדרגות שונות (כולל מפלצות תלת-ממד זוהרות, טנקי-על עד מיליון חיים, יורות רב-קניות, מפלצות מהירות עד 20, ובוס גל 150 שיורה 35 יריות במכה)! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
 
@@ -4596,11 +4601,17 @@
             </div>
 
             <div class="bc-body">
-                <!-- 60 עיצובים מוכנים + תיקיית צבעים שאהבתי! -->
+                <!-- 60 עיצובים מוכנים + 20 צבעים מיוחדים + תיקיית צבעים שאהבתי! -->
                 <div class="bc-presets-col">
                     <div class="bc-folder-tabs">
+                        <button type="button" id="bc-tab-special20-btn" class="bc-folder-tab-btn">🌟 20 צבעים מיוחדים</button>
                         <button type="button" id="bc-tab-all-btn" class="bc-folder-tab-btn active">✨ כל 60 הצבעים</button>
                         <button type="button" id="bc-fav-folder-btn" class="bc-folder-tab-btn">📁 תיקיית צבעים שאהבתי (<span id="bc-fav-count">0</span>)</button>
+                    </div>
+                    <div id="bc-special20-toolbar" class="hidden" style="display: none; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
+                        <button type="button" id="bc-add-all-special20-btn" class="btn" style="padding: 5px 12px; font-size: 12px; font-weight: 900; background: linear-gradient(135deg, #ec4899, #f59e0b); border: 1.5px solid #fef08a; cursor: pointer;">
+                            💖 הכנס את כל 20 המיוחדים לתיקייה שלי בלחיצה אחת!
+                        </button>
                     </div>
                     <div id="bc-fav-toolbar" class="hidden" style="display: none; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
                         <button type="button" id="bc-fav-manage-btn" class="btn" style="padding: 5px 12px; font-size: 12px; font-weight: 900; background: linear-gradient(135deg, #0ea5e9, #7c3aed); border: 1.5px solid #93c5fd; cursor: pointer;">
@@ -4750,6 +4761,7 @@
                 <div class="deck-buttons-wrap">
                     <button id="hud-pause-btn" class="hud-action-btn" title="הקפאת / המשך משחק (רווח / מגע)" style="background: rgba(245, 158, 11, 0.25); border: 1.5px solid #f59e0b; color: #fbbf24; cursor: pointer;">⏸️ הקפאה</button>
                     <button id="hud-guide-btn" class="hud-action-btn" title="פתיחת מדריך המפלצות המלא (150 מפלצות)" style="background: rgba(6, 182, 212, 0.22); border: 1.5px solid #22d3ee; color: #67e8f9; cursor: pointer;">📖 מדריך</button>
+                    <button id="hud-special20-btn" class="hud-action-btn" title="בחר מתוך 20 הצבעים המיוחדים לכפתורים!" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.85), rgba(236, 72, 153, 0.82)); border: 1.5px solid #fef08a; color: #ffffff; cursor: pointer;">🌟 צבעים מיוחדים</button>
                     <button id="hud-home-btn" class="hud-action-btn" title="חזרה למסך הבית ולשינוי הגדרות" style="background: rgba(15, 23, 42, 0.85); border: 1.5px solid #38bdf8; color: #38bdf8;">🏠 בית</button>
                     <button id="in-game-wave-btn" class="hud-action-btn">⏩ גל</button>
                     <button id="toggle-chat-btn" class="hud-action-btn">💬 צ'אט</button>
@@ -28260,6 +28272,7 @@ var BUTTON_COLOR_TARGETS = [
     { id: 'open-worlds-modal-btn',       label: '🌍 עולמות' },
     { id: 'open-reset-confirm-btn',      label: '🔄 איפוס משחק' },
     { id: 'open-btn-colors-btn',         label: '🎨 עיצוב כפתורים' },
+    { id: 'open-special20-colors-btn',   label: '🌟 צבעים מיוחדים' },
     { id: 'start-diff-beginner',         label: '🌱 רמה: מתחיל' },
     { id: 'start-diff-good',             label: '👍 רמה: טוב' },
     { id: 'start-diff-advanced',         label: '⚔️ רמה: מתקדם' },
@@ -28334,10 +28347,36 @@ var BUTTON_COLOR_PRESETS = [
     { id: 'royal_velvet', name: '👑 קטיפה מלכותית',    c1: '#7e22ce', c2: '#f59e0b', border: '#fde047', glow: 'rgba(168, 85, 247, 0.68)', gradient: 'linear-gradient(135deg, #1e1b4b, #7e22ce, #f59e0b)' }
 ];
 
+var SPECIAL_20_COLOR_IDS = [
+    'supernova', 'cyber_jade', 'prism_holo', 'blood_moon', 'royal_velvet',
+    'emperor', 'fireworks', 'rainbow', 'phoenix', 'cyber',
+    'aurora', 'goldlava', 'nebula', 'blackhole', 'obsidian',
+    'butterfly', 'diamond', 'thunder', 'venom', 'diff_ultimate'
+];
+
+function getSpecial20ColorPresets() {
+    return SPECIAL_20_COLOR_IDS
+        .map(id => BUTTON_COLOR_PRESETS.find(p => p.id === id))
+        .filter(Boolean);
+}
+
+function addAllSpecial20ToFavorites() {
+    let addedCount = 0;
+    getSpecial20ColorPresets().forEach(p => {
+        if (!isFavoriteButtonColor(p.id)) {
+            favoriteButtonColors.push(Object.assign({ kind: 'preset' }, p));
+            addedCount++;
+        }
+    });
+    saveFavoriteButtonColors();
+    return addedCount;
+}
+
 var customButtonStyles = {};
 var favoriteButtonColors = []; // 📁 תיקיית צבעים שאהבתי (נשמרת ב-localStorage!)
-var bcActiveView = 'all';      // 'all' | 'favorites'
+var bcActiveView = 'all';      // 'all' | 'special20' | 'favorites'
 var bcFavManageMode = false;   // true = בחירת צבעים להכניס/להוציא מהתיקייה
+var bcAutoPausedGame = false;  // אם נפתח מתוך משחק פעיל, חוזרים לשחק בסגירה!
 var bcSelectedTargetId = 'quick-play-btn';
 var bcActiveStop = 1; // 1 = צבע התחלה, 2 = צבע סוף
 var bcStop1Hsv = { h: 200, s: 0.82, v: 0.96 };
@@ -28687,11 +28726,17 @@ function renderButtonColorsModal(statusMessage = null) {
     const favCountEl = document.getElementById('bc-fav-count');
     if (favCountEl) favCountEl.textContent = String(favoriteButtonColors.length);
 
+    const tabSpecial20Btn = document.getElementById('bc-tab-special20-btn');
     const tabAllBtn = document.getElementById('bc-tab-all-btn');
     const tabFavBtn = document.getElementById('bc-fav-folder-btn');
+    const special20Toolbar = document.getElementById('bc-special20-toolbar');
     const favToolbar = document.getElementById('bc-fav-toolbar');
     const favManageBtn = document.getElementById('bc-fav-manage-btn');
     const presetsHeader = document.getElementById('bc-presets-header');
+    if (tabSpecial20Btn) {
+        if (bcActiveView === 'special20') tabSpecial20Btn.classList.add('active');
+        else tabSpecial20Btn.classList.remove('active');
+    }
     if (tabAllBtn) {
         if (bcActiveView === 'all') tabAllBtn.classList.add('active');
         else tabAllBtn.classList.remove('active');
@@ -28699,6 +28744,15 @@ function renderButtonColorsModal(statusMessage = null) {
     if (tabFavBtn) {
         if (bcActiveView === 'favorites') tabFavBtn.classList.add('active');
         else tabFavBtn.classList.remove('active');
+    }
+    if (special20Toolbar) {
+        if (bcActiveView === 'special20') {
+            special20Toolbar.classList.remove('hidden');
+            special20Toolbar.style.display = 'flex';
+        } else {
+            special20Toolbar.classList.add('hidden');
+            special20Toolbar.style.display = 'none';
+        }
     }
     if (favToolbar) {
         if (bcActiveView === 'favorites') {
@@ -28715,7 +28769,9 @@ function renderButtonColorsModal(statusMessage = null) {
             : '➕ בחר צבעים יפים להכניס לתיקייה';
     }
     if (presetsHeader) {
-        if (bcActiveView === 'favorites' && bcFavManageMode) {
+        if (bcActiveView === 'special20') {
+            presetsHeader.textContent = '🌟 20 הצבעים המיוחדים והכי יפים — לחיצה אחת לצביעה מידית!';
+        } else if (bcActiveView === 'favorites' && bcFavManageMode) {
             presetsHeader.textContent = '💖 לחץ על צבעים למטה כדי להכניס (❤️) או להוציא מתיקיית הצבעים שאהבת:';
         } else if (bcActiveView === 'favorites') {
             presetsHeader.textContent = `📁 הצבעים שבתיקייה שאהבת (${favoriteButtonColors.length}) — לחיצה אחת לצביעה מהירה!`;
@@ -28800,8 +28856,9 @@ function renderButtonColorsModal(statusMessage = null) {
                 presetsEl.appendChild(btn);
             });
         } else {
-            // מצב כל 55 הצבעים המוכנים (עם כפתור ❤️ מהיר להכנסה לתיקייה!)
-            BUTTON_COLOR_PRESETS.forEach(p => {
+            // מצב 20 צבעים מיוחדים OR כל 60 הצבעים המוכנים (עם כפתור ❤️ מהיר להכנסה לתיקייה!)
+            const listToRender = (bcActiveView === 'special20') ? getSpecial20ColorPresets() : BUTTON_COLOR_PRESETS;
+            listToRender.forEach(p => {
                 const isSelectedPreset = !!(activeStyle && activeStyle.id === p.id);
                 const isFav = isFavoriteButtonColor(p.id);
                 const wrap = document.createElement('div');
@@ -28851,14 +28908,31 @@ function renderButtonColorsModal(statusMessage = null) {
     updateButtonColorsTargetPreview(statusMessage);
 }
 
-function openButtonColorsModal() {
+function openButtonColorsModal(initialView = null) {
     if (!btnColorsModal) return;
-    renderButtonColorsModal();
+    if (initialView === 'special20' || initialView === 'all' || initialView === 'favorites') {
+        bcActiveView = initialView;
+        bcFavManageMode = false;
+    }
+    if (typeof gameState !== 'undefined' && gameState === 'playing') {
+        gameState = 'paused';
+        bcAutoPausedGame = true;
+    } else {
+        bcAutoPausedGame = false;
+    }
+    const statusMsg = (bcActiveView === 'special20')
+        ? '🌟 מציג רק את 20 הצבעים המיוחדים והכי יפים! לחץ על כל צבע כדי לצבוע מיד!'
+        : null;
+    renderButtonColorsModal(statusMsg);
     btnColorsModal.classList.remove('hidden');
 }
 
 function closeButtonColorsModal() {
     if (btnColorsModal) btnColorsModal.classList.add('hidden');
+    if (bcAutoPausedGame && typeof gameState !== 'undefined' && gameState === 'paused') {
+        gameState = 'playing';
+    }
+    bcAutoPausedGame = false;
 }
 
 function initButtonColorStudio() {
@@ -28868,12 +28942,41 @@ function initButtonColorStudio() {
     applyAllCustomButtonStyles();
 
     const openBtn = document.getElementById('open-btn-colors-btn');
-    if (openBtn) bindReliableClick(openBtn, () => { sfx.init(); openButtonColorsModal(); });
+    if (openBtn) bindReliableClick(openBtn, () => { sfx.init(); openButtonColorsModal('all'); });
+    const openSpecial20Btn = document.getElementById('open-special20-colors-btn');
+    if (openSpecial20Btn) bindReliableClick(openSpecial20Btn, () => { sfx.init(); openButtonColorsModal('special20'); });
+    const hudSpecial20Btn = document.getElementById('hud-special20-btn');
+    if (hudSpecial20Btn) bindReliableClick(hudSpecial20Btn, () => { sfx.init(); openButtonColorsModal('special20'); });
     const closeBtn = document.getElementById('close-btn-colors-btn');
     if (closeBtn) bindReliableClick(closeBtn, () => closeButtonColorsModal());
     if (btnColorsModal) {
         btnColorsModal.addEventListener('click', (e) => {
             if (e.target === btnColorsModal) closeButtonColorsModal();
+        });
+    }
+
+    const tabSpecial20Btn = document.getElementById('bc-tab-special20-btn');
+    if (tabSpecial20Btn) {
+        bindReliableClick(tabSpecial20Btn, () => {
+            sfx.init();
+            bcActiveView = 'special20';
+            bcFavManageMode = false;
+            renderButtonColorsModal('🌟 מציג רק את 20 הצבעים המיוחדים והכי יפים!');
+        });
+    }
+    const addAllSpecial20Btn = document.getElementById('bc-add-all-special20-btn');
+    if (addAllSpecial20Btn) {
+        bindReliableClick(addAllSpecial20Btn, () => {
+            sfx.init();
+            if (typeof sfx.playLevelUp === 'function') sfx.playLevelUp();
+            const added = addAllSpecial20ToFavorites();
+            bcActiveView = 'favorites';
+            bcFavManageMode = false;
+            renderButtonColorsModal(
+                added > 0
+                    ? `💖 כל 20 הצבעים המיוחדים נכנסו לתיקייה שלך בלחיצה אחת! (נוספו ${added})`
+                    : '💖 כל 20 הצבעים המיוחדים כבר נמצאים בתיקייה שלך!'
+            );
         });
     }
 
