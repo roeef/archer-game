@@ -22696,6 +22696,16 @@ function updateActiveWorldDisplay() {
     if (el) el.innerText = getActiveWorldName();
 }
 
+function getWorldAlignment(worldId = activeWorldId) {
+    const w = (typeof worldsList !== 'undefined' && Array.isArray(worldsList))
+        ? worldsList.find(item => item.id === worldId)
+        : null;
+    if (w && (w.alignment === 'evil' || w.alignment === 'good')) {
+        return w.alignment;
+    }
+    return 'good';
+}
+
 function createNewWorld(worldName) {
     const trimmed = (worldName || '').trim();
     const finalName = trimmed || `עולם ${worldsList.length + 1}`;
@@ -22703,10 +22713,17 @@ function createNewWorld(worldName) {
     worldsList.push({
         id: newId,
         name: finalName,
+        alignment: 'good',
         createdAt: Date.now()
     });
     saveWorldsMetadata();
     switchActiveWorld(newId);
+    // בעולמות חדשים בלבד: פותח חלון בחירה בין צד הטוב לצד הרע!
+    const worldsModal = document.getElementById('worlds-modal-overlay');
+    if (worldsModal) worldsModal.classList.add('hidden');
+    if (typeof alignmentModal !== 'undefined' && alignmentModal) {
+        alignmentModal.classList.remove('hidden');
+    }
 }
 
 let editingWorldId = null;
@@ -22729,10 +22746,19 @@ function switchActiveWorld(worldId) {
     if (!target) return;
     editingWorldId = null;
     activeWorldId = target.id;
+    // עולמות שכבר נפתחו בעבר ללא הגדרה תמיד נטענים כצד הטוב — שום דבר לא נמחק!
+    if (target.alignment !== 'evil' && target.alignment !== 'good') {
+        target.alignment = 'good';
+    }
+    gameAlignment = target.alignment;
+    try { localStorage.setItem('archer_game_alignment', gameAlignment); } catch (e) {}
     saveWorldsMetadata();
     
     // טעינת נתוני העולם הנבחר
     initBeatenWaves();
+    if (typeof loadKingQuestState === 'function') loadKingQuestState();
+    if (typeof populateWaveDropdowns === 'function') populateWaveDropdowns();
+    if (typeof applyAlignmentUI === 'function') applyAlignmentUI();
     loadActiveWorldRecords();
     updateHighScoreDisplays();
     updateActiveWorldDisplay();
@@ -27011,6 +27037,13 @@ function applyAlignmentUI() {
 function setGameAlignment(side, markChosen = true) {
     const normalized = (side === 'evil') ? 'evil' : 'good';
     gameAlignment = normalized;
+    const curW = (typeof worldsList !== 'undefined' && Array.isArray(worldsList))
+        ? worldsList.find(w => w.id === activeWorldId)
+        : null;
+    if (curW) {
+        curW.alignment = normalized;
+        saveWorldsMetadata();
+    }
     try {
         localStorage.setItem('archer_game_alignment', normalized);
         if (markChosen) localStorage.setItem('archer_game_alignment_chosen', '1');
@@ -27060,9 +27093,31 @@ renderBiomeAbilitiesToggles();
 updateBiomeAbilitiesStatusBadge();
 applyAlignmentUI();
 
-// הצגת חלון בחירת צד (טוב/רע) בכניסה הראשונה למשחק!
+// עולמות שכבר נפתחו לפני העדכון תמיד נשארים אוטומטית בצד הטוב בלי חלון בחירה ובלי שום איפוס!
 try {
-    if (alignmentModal && !localStorage.getItem('archer_game_alignment_chosen')) {
+    let worldsMutated = false;
+    if (Array.isArray(worldsList)) {
+        worldsList.forEach(w => {
+            if (w && w.alignment !== 'evil' && w.alignment !== 'good') {
+                w.alignment = 'good';
+                worldsMutated = true;
+            }
+        });
+    }
+    if (worldsMutated) saveWorldsMetadata();
+    const activeWAlign = getWorldAlignment(activeWorldId);
+    if (gameAlignment !== activeWAlign) {
+        setGameAlignment(activeWAlign, true);
+    }
+    const hasAnyExistingProgress = (
+        highScore > 0 || highWave > 1 || maxBeatenWave > 0 || permanentCoins > 0 ||
+        (permanentUpgrades && Object.keys(permanentUpgrades).length > 0) ||
+        (Array.isArray(worldsList) && worldsList.length > 1)
+    );
+    if (hasAnyExistingProgress) {
+        localStorage.setItem('archer_game_alignment_chosen', '1');
+        if (alignmentModal) alignmentModal.classList.add('hidden');
+    } else if (alignmentModal && !localStorage.getItem('archer_game_alignment_chosen')) {
         alignmentModal.classList.remove('hidden');
     }
 } catch (e) {}
