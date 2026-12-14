@@ -4091,7 +4091,7 @@
                         <h3 style="color: #c084fc; margin: 4px 0;">מכשף גניבת הנשמה</h3>
                         <div style="font-size: 12px; color: #e2e8f0; line-height: 1.45; text-align: right;">
                             <b>⚡ חזקה:</b> מחסל את כל המפלצות על הלוח! על כל לב שיורד להן, <b>הלבבות טסים אליך ומרפאים אותך</b> + מעלה את מקס החיים ב-<b>+300 ❤️</b>!<br>
-                            <b>✨ חלשה:</b> הורג את כל המפלצות על הלוח ברציפות גל אחרי גל עד שהרג <b>100 מפלצות</b>!
+                            <b>✨ חלשה:</b> הורג את כל המפלצות על הלוח ברציפות גל אחרי גל עד שהרג <b>50 מפלצות</b>!
                         </div>
                         <button type="button" class="btn-wizard-select wt6-pick-btn" data-wt6-id="soul_steal" style="background: linear-gradient(135deg, #7c3aed, #ec4899);">👻 בחר במכשף גניבת הנשמה</button>
                     </div>
@@ -21152,7 +21152,7 @@ const ALL_WIZARD_CLASSES_META = [
     { id: 'alien',       icon: '🛸', name: 'מכשף חייזרים',      strong: '2 עב"מים 🛸',          weak: '2 כדורי פלזמה 🟢', color: '#4ade80' },
     { id: 'shield',      icon: '🛡️', name: 'מכשף המגינים',      strong: 'מגן מחזיר 15שנ\' 🛡️',  weak: 'מגן חוסם 15שנ\' 🔵', color: '#38bdf8' },
     { id: 'shuriken',    icon: '🍥', name: 'מכשף השוריקנים',    strong: '5 שוריקנים 40שנ\' 🍥',  weak: 'שוריקן חוזר 🍥',   color: '#facc15' },
-    { id: 'soul_steal',  icon: '👻', name: 'מכשף גניבת הנשמה', strong: 'חיסול +300 מקס ❤️',    weak: 'קוצר 100 מפלצות 💀', color: '#c084fc' }
+    { id: 'soul_steal',  icon: '👻', name: 'מכשף גניבת הנשמה', strong: 'חיסול +300 מקס ❤️',    weak: 'קוצר 50 מפלצות 💀', color: '#c084fc' }
 ];
 
 const TIER6_WIZARD_IDS = ['shield', 'shuriken', 'soul_steal'];
@@ -21878,7 +21878,7 @@ function executeSingleWeakAbility(cls, forcedAlchemyEffect = null) {
         addFloatingText(player.x, player.y - 30, "🍥 שוריקן חכם טס בסיבוב דרך כל המפלצות וחוזר אליך!", "#fde047");
     } else if (wizardClass === 'soul_steal') {
         sfx.playExplosion();
-        soulStealReapRemaining += 100;
+        soulStealReapRemaining += 50;
         addFloatingText(player.x, player.y - 30, `👻💀 קוצר נשמות הופעל! מחסל עד ${soulStealReapRemaining} מפלצות ברציפות!`, "#e879f9");
     }
         return true;
@@ -22019,7 +22019,7 @@ function updateAbilitiesHUD(force = false) {
     } else if (wizardClass === 'soul_steal') {
         strongNameEl.innerText = `גניבת נשמה +300❤️ ${strongKey}`;
         strongIconEl.innerText = '👻';
-        weakNameEl.innerText = `קצירת 100 מפלצות ${weakKey}`;
+        weakNameEl.innerText = `קצירת 50 מפלצות ${weakKey}`;
         weakIconEl.innerText = '💀';
     }
 
