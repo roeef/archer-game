@@ -1323,6 +1323,33 @@
             padding: 6px 10px;
             gap: 4px;
         }
+        @media (max-width: 760px) {
+            .difficulty-container {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px;
+                overflow-x: visible;
+                width: 100%;
+                max-width: 440px;
+            }
+            .difficulty-container .diff-pill {
+                white-space: normal;
+                justify-content: center;
+                text-align: center;
+                font-size: 11.5px;
+                padding: 7px 8px;
+                width: 100%;
+            }
+            .difficulty-container .diff-pill[data-diff="ultimate_master"] {
+                grid-column: 1 / -1;
+                max-width: 260px;
+                justify-self: center;
+            }
+            #mg-difficulty-bar {
+                flex-wrap: wrap !important;
+                overflow-x: visible;
+            }
+        }
         .diff-pill {
             background: #1e293b;
             border: 2px solid #334155;
