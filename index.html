@@ -4044,6 +4044,65 @@
         </div>
     </div>
 
+    <!-- Level 500 Super Wizard Swap Modal (דרגה 500: החלפת מכשף למכשף-על!) -->
+    <div id="wizard-tier6-modal-overlay" class="overlay hidden" style="z-index: 990;">
+        <div style="width: 96%; max-width: 940px; max-height: 92vh; overflow-y: auto; background: linear-gradient(160deg, #0f172a 0%, #311042 55%, #0f172a 100%); border: 2px solid #facc15; border-radius: 20px; padding: 18px 22px; box-shadow: 0 0 42px rgba(250, 204, 21, 0.45); color: #f8fafc; box-sizing: border-box;">
+            <h2 style="margin: 0; font-size: 24px; color: #fde047; text-align: center; text-shadow: 0 0 14px rgba(250, 204, 21, 0.55);">👑⚡ דרגה 500 — התפתחות למכשפי העל!</h2>
+
+            <!-- שלב 1: בחירת המכשף שעליו מוותרים (או שדרוג רגיל במקום החלפה) -->
+            <div id="wt6-step-sacrifice" style="margin-top: 12px;">
+                <p id="wt6-sacrifice-subtitle" style="margin: 0 0 12px 0; font-size: 14px; color: #e2e8f0; text-align: center;">
+                    על איזה מכשף תרצה לוותר כדי להחליף אותו במכשף-על של דרגה 500? (או בחר לקחת שדרוג במקום החלפה!)
+                </p>
+                <div id="wt6-sacrifice-cards" style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;"></div>
+                <div style="text-align: center; margin-top: 14px;">
+                    <button id="wt6-skip-btn" class="btn-wizard-select" style="max-width: 520px; background: linear-gradient(135deg, #334155, #1e293b); color: #e2e8f0; border: 1.5px solid #94a3b8;">
+                        ⏭️ לא רוצה לוותר — קח שדרוג רגיל במקום החלפה!
+                    </button>
+                </div>
+            </div>
+
+            <!-- שלב 2: בחירת מכשף העל החדש (🛡️ מגינים / 🍥 שוריקנים / 👻 גניבת נשמה) -->
+            <div id="wt6-step-choose-new" class="hidden" style="margin-top: 12px;">
+                <p id="wt6-choose-new-subtitle" style="margin: 0 0 12px 0; font-size: 14px; color: #fde68a; text-align: center; font-weight: bold;">
+                    בחר מכשף-על חדש של דרגה 500!
+                </p>
+                <div id="wt6-new-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+                    <div class="wizard-card" data-wt6-id="shield" style="border-color: #38bdf8; background: linear-gradient(160deg, rgba(14,165,233,0.22), rgba(15,23,42,0.92));">
+                        <div style="font-size: 38px;">🛡️</div>
+                        <h3 style="color: #38bdf8; margin: 4px 0;">מכשף המגינים</h3>
+                        <div style="font-size: 12px; color: #e2e8f0; line-height: 1.45; text-align: right;">
+                            <b>⚡ חזקה (15 שנ'):</b> מגן חצי-עיגול ענק מולך (החצים שלך עוברים דרכו!). יריות מפלצות <b>חוזרות אליהן</b> בנזק אדיר, ומפלצות שנוגעות בו <b>סופגות את נזק המגע של עצמן</b>!<br>
+                            <b>✨ חלשה (15 שנ'):</b> אותו מגן חצי-עיגול שחוסם יריות ומגע ללא נזק לך!
+                        </div>
+                        <button type="button" class="btn-wizard-select wt6-pick-btn" data-wt6-id="shield" style="background: linear-gradient(135deg, #0284c7, #38bdf8);">🛡️ בחר במכשף המגינים</button>
+                    </div>
+                    <div class="wizard-card" data-wt6-id="shuriken" style="border-color: #facc15; background: linear-gradient(160deg, rgba(234,179,8,0.22), rgba(15,23,42,0.92));">
+                        <div style="font-size: 38px;">🍥</div>
+                        <h3 style="color: #facc15; margin: 4px 0;">מכשף השוריקנים</h3>
+                        <div style="font-size: 12px; color: #e2e8f0; line-height: 1.45; text-align: right;">
+                            <b>⚡ חזקה (40 שנ'):</b> זורק <b>5 שוריקנים ענקיים</b> שטסים בסיבובים וקשתות דרך כל המפלצות ומחסלים אותן, וכשאין מפלצות הם <b>מסתובבים במעגלים על הלוח 40 שניות</b>!<br>
+                            <b>✨ חלשה:</b> משגר שוריקן ענק שטס בסיבוב דרך כל המפלצות מהקרובה לרחוקה וחוזר אליך!
+                        </div>
+                        <button type="button" class="btn-wizard-select wt6-pick-btn" data-wt6-id="shuriken" style="background: linear-gradient(135deg, #d97706, #facc15); color: #0f172a;">🍥 בחר במכשף השוריקנים</button>
+                    </div>
+                    <div class="wizard-card" data-wt6-id="soul_steal" style="border-color: #c084fc; background: linear-gradient(160deg, rgba(168,85,247,0.25), rgba(15,23,42,0.92));">
+                        <div style="font-size: 38px;">👻</div>
+                        <h3 style="color: #c084fc; margin: 4px 0;">מכשף גניבת הנשמה</h3>
+                        <div style="font-size: 12px; color: #e2e8f0; line-height: 1.45; text-align: right;">
+                            <b>⚡ חזקה:</b> מחסל את כל המפלצות על הלוח! על כל לב שיורד להן, <b>הלבבות טסים אליך ומרפאים אותך</b> + מעלה את מקס החיים ב-<b>+300 ❤️</b>!<br>
+                            <b>✨ חלשה:</b> הורג את כל המפלצות על הלוח ברציפות גל אחרי גל עד שהרג <b>100 מפלצות</b>!
+                        </div>
+                        <button type="button" class="btn-wizard-select wt6-pick-btn" data-wt6-id="soul_steal" style="background: linear-gradient(135deg, #7c3aed, #ec4899);">👻 בחר במכשף גניבת הנשמה</button>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 12px;">
+                    <button id="wt6-back-btn" class="btn" style="padding: 7px 18px; font-size: 13px; background: #334155; border: 1px solid #64748b; cursor: pointer;">↩️ חזור לבחירה על איזה מכשף לוותר</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Game Over Screen -->
     <div id="game-over-screen" class="overlay hidden">
         <h1 id="game-over-title" style="color: #ef4444;">💀 המשחק נגמר!</h1>
@@ -4298,6 +4357,7 @@
                     <button class="level-pill" data-level="150">דרגה 150 (צבא מפלצות האינסוף ♾️👹⚔️)</button>
                     <button class="level-pill" data-level="200">דרגה 200 (כל השדרוגים 1-95 👑🌌)</button>
                     <button class="level-pill" data-level="300">דרגה 300 (שליט החצים ×5 🏹👑)</button>
+                    <button class="level-pill" data-level="500">דרגה 500 (מכשפי העל! 🛡️🍥👻)</button>
                 </div>
             </div>
 
@@ -4853,6 +4913,7 @@
                     <button id="test-lvlup-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #a855f7, #ec4899); border: 1.5px solid #d8b4fe; color: #fff; font-weight: bold; cursor: pointer;" title="עלה דרגה מידית לבדיקת שדרוגים">+1 דרגה</button>
                     <button id="test-lvlup10-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #8b5cf6, #d946ef); border: 1.5px solid #d8b4fe; color: #fff; font-weight: bold; cursor: pointer;" title="עלה 10 דרגות מידית">+10 דרגות</button>
                     <button id="test-lvlup100-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #f59e0b, #ef4444); border: 1.5px solid #fde047; color: #fff; font-weight: bold; cursor: pointer;" title="קפוץ מידית לדרגה 300!">👑 דרגה 300</button>
+                    <button id="test-lvlup500-hud-btn" class="hud-action-btn" style="display: none; background: linear-gradient(135deg, #7c3aed, #ec4899); border: 1.5px solid #facc15; color: #fff; font-weight: bold; cursor: pointer;" title="קפוץ מידית לדרגה 500 — מכשפי העל!">⚡ דרגה 500</button>
                 </div>
             </div>
 
@@ -5739,7 +5800,15 @@ let wizardTier2Chosen = false;
 let wizardTier3Chosen = false;
 let wizardTier4Chosen = false;
 let wizardTier5Chosen = false;
+let wizardTier6Chosen = false; // החלפת מכשף על בדרגה 500 (🛡️ מגינים / 🍥 שוריקנים / 👻 גניבת נשמה)
 let extraWizardChosen = false; // בחירת "מכשף נוסף (+)" החד-פעמית בדרגה 120
+
+// Tier 6 Level 500 Super Wizard Abilities state
+let halfShieldTimer = 0;           // מכשף המגינים: מגן חצי-עיגול (15 שניות = 900 פריימים)
+let halfShieldReflect = false;     // true = חזקה (מחזיר יריות ומגע!), false = חלשה (חוסם בלבד!)
+let shurikenProjectiles = [];      // מכשף השוריקנים: שוריקנים ענקיים בסיבוב
+let soulStealOrbs = [];            // מכשף גניבת הנשמה (חזקה): לבבות שטסים לשחקן
+let soulStealReapRemaining = 0;    // מכשף גניבת הנשמה (חלשה): קוצר מפלצות עד 100 חיסולים!
 let activeWizardSelectTier = 1; // 1=12, 2=20, 3=30, 4=40, 5=50
 let strongCooldownTimer = 0;
 const STRONG_COOLDOWN_MAX = 20 * 60; // 20s = 1200 frames
@@ -7676,6 +7745,24 @@ class Player {
             hatColor = '#052e16';
             bowColor = '#4ade80';
             wizardLabel = '🛸 מכשף חייזרים';
+        } else if (wizardClass === 'shield') {
+            bodyColor = '#0284c7';
+            strokeColor = '#7dd3fc';
+            hatColor = '#0c4a6e';
+            bowColor = '#38bdf8';
+            wizardLabel = '🛡️ מכשף המגינים';
+        } else if (wizardClass === 'shuriken') {
+            bodyColor = '#d97706';
+            strokeColor = '#fef08a';
+            hatColor = '#78350f';
+            bowColor = '#facc15';
+            wizardLabel = '🍥 מכשף השוריקנים';
+        } else if (wizardClass === 'soul_steal') {
+            bodyColor = '#7c3aed';
+            strokeColor = '#f0abfc';
+            hatColor = '#3b0764';
+            bowColor = '#e879f9';
+            wizardLabel = '👻 מכשף גניבת הנשמה';
         }
 
         // עטיפת לבה שזזה עם השחקן ל-7 שניות (הורגת מפלצות במגע!)
@@ -11407,6 +11494,225 @@ class PlasmaOrb {
     }
 }
 
+// עזר למכשף המגינים (דרגה 500): בדיקה אם נקודה נמצאת בחצי-העיגול הקדמי מול הקשת
+function isPointInHalfShield(px, py) {
+    if (halfShieldTimer <= 0 || !player) return false;
+    const aimA = player.angle || 0;
+    const ptA = Math.atan2(py - player.y, px - player.x);
+    let diff = ptA - aimA;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    return Math.abs(diff) <= (Math.PI / 2 + 0.14);
+}
+
+// מכשף השוריקנים (דרגה 500): שוריקנים שטסים בקשתות מעגליות דרך מפלצות (לא בקו ישר!)
+class ShurikenOrb {
+    constructor(x, y, startAngle, isStrong = false) {
+        this.x = x;
+        this.y = y;
+        this.angle = startAngle;
+        this.isStrong = !!isStrong;
+        this.speed = this.isStrong ? 12.5 : 11.0;
+        this.radius = this.isStrong ? 22 : 18;
+        this.spin = 0;
+        this.orbitPhase = startAngle;
+        this.life = this.isStrong ? (40 * 60) : (25 * 60); // חזקה: 40 שניות!
+        this.hitMonsterSet = new Set();
+        this.hitCooldowns = new Map();
+        this.returning = false;
+        this.alive = true;
+    }
+
+    update() {
+        if (!this.alive) return;
+        this.life--;
+        if (this.life <= 0) {
+            this.alive = false;
+            return;
+        }
+        this.spin += 0.38;
+        this.orbitPhase += 0.055;
+
+        for (let [m, cd] of this.hitCooldowns) {
+            if (cd <= 1) this.hitCooldowns.delete(m);
+            else this.hitCooldowns.set(m, cd - 1);
+        }
+
+        // בחירת מטרה: ביכולת החלשה עובר על כל המפלצות (מהקרובה לרחוקה) ואז חוזר לשחקן; בחזקה טס ומסתובב 40 שנ'!
+        let targetX = null;
+        let targetY = null;
+        let chasingPlayer = false;
+
+        if (!this.isStrong && this.returning && player) {
+            targetX = player.x;
+            targetY = player.y;
+            chasingPlayer = true;
+        } else {
+            let bestM = null;
+            let bestD = Infinity;
+            for (let i = 0; i < monsters.length; i++) {
+                const m = monsters[i];
+                if (!m || !m.alive) continue;
+                if (!this.isStrong && this.hitMonsterSet.has(m)) continue;
+                if (this.isStrong && this.hitCooldowns.has(m)) continue;
+                const d = Math.hypot(m.x - this.x, m.y - this.y);
+                if (d < bestD) {
+                    bestD = d;
+                    bestM = m;
+                }
+            }
+            if (bestM) {
+                targetX = bestM.x;
+                targetY = bestM.y;
+            } else if (!this.isStrong) {
+                this.returning = true;
+                if (player) {
+                    targetX = player.x;
+                    targetY = player.y;
+                    chasingPlayer = true;
+                }
+            } else {
+                // יכולת חזקה כשאין מפלצות על הלוח: מסתובב במעגלים רחבים על כל הלוח!
+                const cx = canvas.width / 2;
+                const cy = canvas.height / 2;
+                const rx = Math.max(180, canvas.width * 0.36);
+                const ry = Math.max(130, canvas.height * 0.34);
+                targetX = cx + Math.cos(this.orbitPhase) * rx;
+                targetY = cy + Math.sin(this.orbitPhase) * ry;
+            }
+        }
+
+        // תנועה במעגל/קשת חלקה (turn rate מבוקר — לא קו ישר חד!)
+        if (targetX !== null && targetY !== null) {
+            const desired = Math.atan2(targetY - this.y, targetX - this.x);
+            let diff = desired - this.angle;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            const curveBias = chasingPlayer ? 0.10 : 0.16;
+            const maxTurn = 0.22;
+            const stepTurn = Math.max(-maxTurn, Math.min(maxTurn, diff * 0.45 + curveBias));
+            this.angle += stepTurn;
+        } else {
+            this.angle += 0.08;
+        }
+
+        this.x += Math.cos(this.angle) * this.speed;
+        this.y += Math.sin(this.angle) * this.speed;
+
+        // שמירה בתוך גבולות הלוח בסיבוב חלק
+        if (this.x < 22) { this.x = 22; this.angle = Math.PI - this.angle + 0.35; }
+        else if (this.x > canvas.width - 22) { this.x = canvas.width - 22; this.angle = Math.PI - this.angle + 0.35; }
+        if (this.y < 22) { this.y = 22; this.angle = -this.angle + 0.35; }
+        else if (this.y > canvas.height - 22) { this.y = canvas.height - 22; this.angle = -this.angle + 0.35; }
+
+        if (chasingPlayer && player && Math.hypot(player.x - this.x, player.y - this.y) < player.radius + this.radius + 8) {
+            this.alive = false;
+            return;
+        }
+
+        // פגיעה במפלצות
+        const dmg = this.isStrong
+            ? Math.max(8000, Math.round((upgrades.arrowDamage || 50) * 35))
+            : Math.max(1200, Math.round((upgrades.arrowDamage || 50) * 8));
+        for (let i = 0; i < monsters.length; i++) {
+            const m = monsters[i];
+            if (!m || !m.alive) continue;
+            if (!this.isStrong && this.hitMonsterSet.has(m)) continue;
+            if (this.isStrong && this.hitCooldowns.has(m)) continue;
+            if (Math.hypot(m.x - this.x, m.y - this.y) < m.radius + this.radius + 6) {
+                if (this.isStrong) {
+                    this.hitCooldowns.set(m, 12);
+                    m.takeDamage(Math.max(dmg, Math.ceil(m.maxHp || 1)));
+                    addFloatingText(m.x, m.y - 18, `🍥💥 שוריקן חיסל!`, '#fde047');
+                } else {
+                    this.hitMonsterSet.add(m);
+                    m.takeDamage(dmg);
+                    addFloatingText(m.x, m.y - 16, `🍥 -${dmg}`, '#facc15');
+                }
+                for (let p = 0; p < 5; p++) {
+                    particles.push(new Particle(m.x, m.y, '#facc15', 3.2, 1.8, 12));
+                }
+            }
+        }
+    }
+
+    draw() {
+        if (!this.alive) return;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.spin);
+        ctx.shadowColor = this.isStrong ? '#facc15' : '#38bdf8';
+        ctx.shadowBlur = this.isStrong ? 16 : 10;
+        ctx.fillStyle = this.isStrong ? '#fde047' : '#e2e8f0';
+        ctx.strokeStyle = this.isStrong ? '#f97316' : '#0284c7';
+        ctx.lineWidth = 2;
+
+        // 4 להבי שוריקן חדים
+        for (let b = 0; b < 4; b++) {
+            ctx.rotate(Math.PI / 2);
+            ctx.beginPath();
+            ctx.moveTo(0, -4);
+            ctx.lineTo(this.radius, -3);
+            ctx.lineTo(this.radius * 0.45, 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+// מכשף גניבת הנשמה (דרגה 500): לבבות נשמה שטסים אל השחקן ומרפאים אותו
+class SoulOrb {
+    constructor(x, y, healAmount) {
+        this.x = x;
+        this.y = y;
+        this.healAmount = Math.max(1, Math.round(healAmount || 10));
+        this.speed = 9.5;
+        this.radius = 8;
+        this.alive = true;
+    }
+
+    update() {
+        if (!this.alive || !player) { this.alive = false; return; }
+        const dx = player.x - this.x;
+        const dy = player.y - this.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < player.radius + this.radius + 8) {
+            this.alive = false;
+            upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + this.healAmount);
+            if (player) player.hp = upgrades.hp;
+            addFloatingText(player.x, player.y - 26, `+${this.healAmount} ❤️ נשמה!`, '#c084fc');
+            updateHUD();
+            return;
+        }
+        this.x += (dx / dist) * this.speed;
+        this.y += (dy / dist) * this.speed;
+    }
+
+    draw() {
+        if (!this.alive) return;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.shadowColor = '#ec4899';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fce7f3';
+        ctx.font = 'bold 11px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('❤️', 0, 1);
+        ctx.restore();
+    }
+}
+
 /* -------------------------------------------------------------
    LUCK SYSTEM HELPERS
    רמה 1: 1/3 סיכוי ל-2 עיגולים (2/3 ל-1)
@@ -11602,6 +11908,25 @@ class Monster {
                 }
             }
         }
+
+        // חסימת מעבר ע"י חצי-מגן המגינים (דרגה 500: חצי עיגול מול הקשת!)
+        if (halfShieldTimer > 0 && player && isPointInHalfShield(this.x, this.y)) {
+            const shieldDist = player.radius + 78;
+            const distToPlayer = Math.hypot(this.x - player.x, this.y - player.y);
+            if (distToPlayer < shieldDist) {
+                const pushX = (this.x - player.x) / (distToPlayer || 1);
+                const pushY = (this.y - player.y) / (distToPlayer || 1);
+                this.x = player.x + pushX * shieldDist;
+                this.y = player.y + pushY * shieldDist;
+                if (halfShieldReflect && (!this._shieldReflectCd || this._shieldReflectCd <= 0)) {
+                    this._shieldReflectCd = 18;
+                    const refTouchDmg = Math.max(80, Math.round((this.touchDamage || this.damage || 20) * 6));
+                    this.takeDamage(refTouchDmg);
+                    addFloatingText(this.x, this.y - 20, `🛡️💥 מגן החזיר -${refTouchDmg}!`, '#38bdf8');
+                }
+            }
+        }
+        if (this._shieldReflectCd > 0) this._shieldReflectCd--;
 
         // חסימת מעבר ע"י חומה קפואה (מכשף קרח)
         if (iceWallTimer > 0) {
@@ -16107,6 +16432,31 @@ class MonsterBullet {
             }
         }
 
+        // חסימת / החזרת כדורי אויב ע"י חצי-מגן המגינים (דרגה 500)
+        if (halfShieldTimer > 0 && player && isPointInHalfShield(this.x, this.y)) {
+            const shieldDist = player.radius + 78;
+            const distToPlayer = Math.hypot(this.x - player.x, this.y - player.y);
+            if (distToPlayer < shieldDist + this.radius) {
+                this.alive = false;
+                if (halfShieldReflect && typeof HelperBullet === 'function') {
+                    let targetM = null;
+                    let minMD = Infinity;
+                    for (let j = 0; j < monsters.length; j++) {
+                        const m = monsters[j];
+                        if (!m || !m.alive) continue;
+                        const d = Math.hypot(m.x - this.x, m.y - this.y);
+                        if (d < minMD) { minMD = d; targetM = m; }
+                    }
+                    const refAng = targetM ? Math.atan2(targetM.y - this.y, targetM.x - this.x) : (player.angle || 0);
+                    const refBulletDmg = Math.max(120, Math.round((this.damage || 10) * 12));
+                    helperBullets.push(new HelperBullet(this.x, this.y, refAng, 11.5, refBulletDmg));
+                    addFloatingText(this.x, this.y - 14, `🛡️↩️ -${refBulletDmg}!`, '#38bdf8');
+                }
+                particles.push(new Particle(this.x, this.y, '#38bdf8', 3.2, 1.6, 12));
+                return;
+            }
+        }
+
         // חסימת כדורי אויב ע\"י חומה קפואה
         if (iceWallTimer > 0 && player) {
             const wallDist = player.radius + 65;
@@ -19120,6 +19470,8 @@ function gainXP(amount) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "👑🌌♾️ עלית לדרגה 200: נפתח 'כל השדרוגים (1–95)' בבת אחת!", "#fde047");
         } else if (upgrades.level === 300) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "🏹👑⚡ עלית לדרגה 300: נפתח 'שליט החצים ×5' — כל שדרוגי החצים ×5 בבת אחת!", "#38bdf8");
+        } else if (upgrades.level === 500 && !wizardTier6Chosen) {
+            addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "👑⚡ עלית לדרגה 500: התפתחות למכשפי העל (מגינים / שוריקנים / גניבת נשמה)!", "#facc15");
         }
 
     }
@@ -19128,8 +19480,10 @@ function gainXP(amount) {
         if (levelsGained > 1) {
             pendingUpgradePoints += (levelsGained - 1);
         }
-        // דרגה 12: מכשף | 20: החלף מכשף | 30: החלף 3 | 40: החלף 2 | 50: החלף 4 | 120: מכשף נוסף (+) חד-פעמי!
-        if (upgrades.level >= 120 && wizardTier5Chosen && !extraWizardChosen) {
+        // דרגה 12: מכשף | 20: החלף מכשף | 30: החלף 3 | 40: החלף 2 | 50: החלף 4 | 120: מכשף נוסף (+) | 500: מכשפי העל!
+        if (upgrades.level >= 500 && wizardTier5Chosen && !wizardTier6Chosen) {
+            openWizardTier6Modal();
+        } else if (upgrades.level >= 120 && wizardTier5Chosen && !extraWizardChosen) {
             openExtraWizardModal();
         } else if (upgrades.level >= 50 && !wizardTier5Chosen) {
             wizardClassChosen = true;
@@ -20794,9 +21148,151 @@ const ALL_WIZARD_CLASSES_META = [
     { id: 'necromancer', icon: '💀', name: 'מכשף שלדים',    strong: '5 שלדים 💀',      weak: 'הורדת דרגה ⬇️',    color: '#c084fc' },
     { id: 'alchemy',     icon: '🧪', name: 'מכשף שיקויים',  strong: 'שיקוי ענקים ⚗️',  weak: 'שיקוי אקראי 🧪',   color: '#a3e635' },
     { id: 'engineer',    icon: '🧱', name: 'מכשף מהנדס',    strong: 'מבצר על 🏰',      weak: '12 מוקשים 💣',     color: '#fbbf24' },
-    { id: 'sand',        icon: '🏜️', name: 'מכשף חול',      strong: '6 מומיות 🏜️',     weak: 'חול טובעני ⏳',    color: '#fde047' },
-    { id: 'alien',       icon: '🛸', name: 'מכשף חייזרים',  strong: '2 עב"מים 🛸',     weak: '2 כדורי פלזמה 🟢', color: '#4ade80' }
+    { id: 'sand',        icon: '🏜️', name: 'מכשף חול',          strong: '6 מומיות 🏜️',          weak: 'חול טובעני ⏳',    color: '#fde047' },
+    { id: 'alien',       icon: '🛸', name: 'מכשף חייזרים',      strong: '2 עב"מים 🛸',          weak: '2 כדורי פלזמה 🟢', color: '#4ade80' },
+    { id: 'shield',      icon: '🛡️', name: 'מכשף המגינים',      strong: 'מגן מחזיר 15שנ\' 🛡️',  weak: 'מגן חוסם 15שנ\' 🔵', color: '#38bdf8' },
+    { id: 'shuriken',    icon: '🍥', name: 'מכשף השוריקנים',    strong: '5 שוריקנים 40שנ\' 🍥',  weak: 'שוריקן חוזר 🍥',   color: '#facc15' },
+    { id: 'soul_steal',  icon: '👻', name: 'מכשף גניבת הנשמה', strong: 'חיסול +300 מקס ❤️',    weak: 'קוצר 100 מפלצות 💀', color: '#c084fc' }
 ];
+
+const TIER6_WIZARD_IDS = ['shield', 'shuriken', 'soul_steal'];
+let wt6SacrificeSlot = 'main'; // 'main' | 'extra0' | ...
+
+function openWizardTier6Modal() {
+    if (wizardTier6Chosen) return;
+    const overlay = document.getElementById('wizard-tier6-modal-overlay');
+    const stepSac = document.getElementById('wt6-step-sacrifice');
+    const stepNew = document.getElementById('wt6-step-choose-new');
+    const sacCardsEl = document.getElementById('wt6-sacrifice-cards');
+    const sacSubEl = document.getElementById('wt6-sacrifice-subtitle');
+    if (!overlay || !stepSac || !stepNew || !sacCardsEl) return;
+
+    if (typeof clearMovementKeys === 'function') clearMovementKeys();
+    gameState = 'wizard_select';
+    if (upgradeModal) upgradeModal.classList.add('hidden');
+
+    const slots = [];
+    if (wizardClass) slots.push({ slotKey: 'main', label: 'מכשף ראשי', wizId: wizardClass });
+    for (let i = 0; i < extraWizardClasses.length; i++) {
+        if (extraWizardClasses[i]) {
+            slots.push({ slotKey: `extra_${i}`, index: i, label: 'מכשף נוסף', wizId: extraWizardClasses[i] });
+        }
+    }
+
+    sacCardsEl.innerHTML = '';
+    if (slots.length === 0) {
+        wt6SacrificeSlot = 'main';
+        stepSac.classList.add('hidden');
+        stepNew.classList.remove('hidden');
+        overlay.classList.remove('hidden');
+        return;
+    }
+
+    if (sacSubEl) {
+        sacSubEl.textContent = slots.length > 1
+            ? 'יש לך 2 מכשפים! בחר על איזה מכשף לוותר כדי להחליף אותו במכשף-על של דרגה 500 (או קח שדרוג במקום):'
+            : 'האם תרצה לוותר על המכשף הנוכחי שלך ולהחליף אותו במכשף-על של דרגה 500 (או קח שדרוג במקום)?';
+    }
+
+    slots.forEach(sl => {
+        const meta = ALL_WIZARD_CLASSES_META.find(w => w.id === sl.wizId) || { icon: '🧙‍♂️', name: sl.wizId, strong: '', weak: '', color: '#38bdf8' };
+        const card = document.createElement('div');
+        card.className = 'wizard-card';
+        card.style.cssText = `min-width: 220px; max-width: 280px; border-color: ${meta.color}; cursor: pointer;`;
+        card.innerHTML = `
+            <div style="font-size: 11px; color: #fde047; font-weight: 900;">${sl.label}</div>
+            <div style="font-size: 36px; margin: 2px 0;">${meta.icon}</div>
+            <h3 style="color: ${meta.color}; margin: 4px 0;">${meta.name}</h3>
+            <div style="font-size: 11.5px; color: #cbd5e1; margin-bottom: 8px;">⚡ ${meta.strong}<br>✨ ${meta.weak}</div>
+            <button type="button" class="btn-wizard-select" style="background: linear-gradient(135deg, #f59e0b, #dc2626);">🔄 וותר על ${meta.name} והחלף</button>
+        `;
+        card.onclick = () => {
+            wt6SacrificeSlot = sl.slotKey;
+            stepSac.classList.add('hidden');
+            stepNew.classList.remove('hidden');
+            const newSub = document.getElementById('wt6-choose-new-subtitle');
+            if (newSub) newSub.textContent = `בחר מכשף-על חדש של דרגה 500 במקום ${meta.icon} ${meta.name}!`;
+        };
+        sacCardsEl.appendChild(card);
+    });
+
+    stepSac.classList.remove('hidden');
+    stepNew.classList.add('hidden');
+    overlay.classList.remove('hidden');
+}
+
+function selectWizardTier6Class(newId, slotOverride = null) {
+    if (!TIER6_WIZARD_IDS.includes(newId) || wizardTier6Chosen) return false;
+    const slotKey = slotOverride || wt6SacrificeSlot || 'main';
+    if (slotKey.startsWith('extra_')) {
+        const idx = parseInt(slotKey.split('_')[1], 10) || 0;
+        if (extraWizardClasses[idx] !== undefined) {
+            extraWizardClasses[idx] = newId;
+        } else {
+            wizardClass = newId;
+        }
+    } else {
+        wizardClass = newId;
+    }
+    wizardClassChosen = true;
+    wizardTier2Chosen = true;
+    wizardTier3Chosen = true;
+    wizardTier4Chosen = true;
+    wizardTier5Chosen = true;
+    wizardTier6Chosen = true;
+    strongCooldownTimer = 0;
+    weakCooldownTimer = 0;
+
+    const overlay = document.getElementById('wizard-tier6-modal-overlay');
+    if (overlay) overlay.classList.add('hidden');
+    if (abilitiesHud) abilitiesHud.classList.remove('hidden');
+
+    const meta = ALL_WIZARD_CLASSES_META.find(w => w.id === newId);
+    if (player && meta) {
+        addFloatingText(player.x, player.y - 45, `👑⚡ התפתחת למכשף העל: ${meta.icon} ${meta.name}!`, meta.color);
+    }
+    sfx.playLevelUp();
+    updateAbilitiesHUD(true);
+    updateHUD();
+    if (pendingUpgradePoints > 0) {
+        triggerUpgradeChoice();
+    } else {
+        gameState = 'playing';
+    }
+    return true;
+}
+
+function skipWizardTier6TakeUpgrade() {
+    wizardTier6Chosen = true;
+    const overlay = document.getElementById('wizard-tier6-modal-overlay');
+    if (overlay) overlay.classList.add('hidden');
+    if (abilitiesHud && wizardClass) abilitiesHud.classList.remove('hidden');
+    if (player) {
+        addFloatingText(player.x, player.y - 45, '⏭️ נשארת עם המכשפים שלך — קח שדרוג במקום! ⬆️', '#94a3b8');
+    }
+    sfx.playLevelUp();
+    if (pendingUpgradePoints > 0) pendingUpgradePoints++;
+    else pendingUpgradePoints = 1;
+    triggerUpgradeChoice();
+}
+
+const wt6SkipBtn = document.getElementById('wt6-skip-btn');
+if (wt6SkipBtn) wt6SkipBtn.onclick = () => skipWizardTier6TakeUpgrade();
+const wt6BackBtn = document.getElementById('wt6-back-btn');
+if (wt6BackBtn) {
+    wt6BackBtn.onclick = () => {
+        const stepSac = document.getElementById('wt6-step-sacrifice');
+        const stepNew = document.getElementById('wt6-step-choose-new');
+        if (stepSac) stepSac.classList.remove('hidden');
+        if (stepNew) stepNew.classList.add('hidden');
+    };
+}
+document.querySelectorAll('.wt6-pick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const nid = btn.dataset ? btn.dataset.wt6Id : null;
+        if (nid) selectWizardTier6Class(nid);
+    });
+});
 
 function getAllActiveWizards() {
     const list = [];
@@ -20873,7 +21369,7 @@ function openExtraWizardModal() {
 
     const owned = new Set(getAllActiveWizards());
     grid.innerHTML = '';
-    ALL_WIZARD_CLASSES_META.forEach(w => {
+    ALL_WIZARD_CLASSES_META.filter(w => !TIER6_WIZARD_IDS.includes(w.id)).forEach(w => {
         const isOwned = owned.has(w.id);
         const card = document.createElement('div');
         card.className = `extra-wizard-card${isOwned ? ' owned' : ''}`;
@@ -21045,6 +21541,38 @@ function executeSingleStrongAbility(cls) {
         alienUFOs.push(new AlienUFO(player.x - 80, player.y - 60, 0));
         alienUFOs.push(new AlienUFO(player.x + 80, player.y - 60, 1));
         addFloatingText(player.x, player.y - 35, "חטיפת עב\"ם! 2 חלליות ל-30 שניות! 🛸👽", "#4ade80");
+    } else if (wizardClass === 'shield') {
+        sfx.playLevelUp();
+        halfShieldTimer = 15 * 60; // 15 שניות = 900 פריימים
+        halfShieldReflect = true;
+        addFloatingText(player.x, player.y - 35, "🛡️💥 מגן חצי-עיגול מחזיר ל-15 שניות! (יריות ומגע חוזרים למפלצות!)", "#38bdf8");
+    } else if (wizardClass === 'shuriken') {
+        sfx.playShoot();
+        const baseA = player.angle || 0;
+        for (let i = 0; i < 5; i++) {
+            const a = baseA + (i * Math.PI * 2) / 5;
+            shurikenProjectiles.push(new ShurikenOrb(player.x + Math.cos(a) * 24, player.y + Math.sin(a) * 24, a, true));
+        }
+        addFloatingText(player.x, player.y - 35, "🍥⚡ 5 שוריקנים ענקיים מסתובבים ומחסלים ל-40 שניות!", "#facc15");
+    } else if (wizardClass === 'soul_steal') {
+        sfx.playExplosion();
+        let totalDrained = 0;
+        for (let i = 0; i < monsters.length; i++) {
+            const m = monsters[i];
+            if (!m || !m.alive) continue;
+            const drained = Math.max(10, Math.ceil(m.hp || 10));
+            totalDrained += drained;
+            m.takeDamage(Math.max(drained + 999, 50000));
+            const orbHeal = Math.max(25, Math.min(2500, Math.round(drained * 0.25)));
+            soulStealOrbs.push(new SoulOrb(m.x, m.y, orbHeal));
+        }
+        upgrades.maxHp += 300;
+        if (player) player.maxHp = upgrades.maxHp;
+        const instantHeal = Math.max(300, Math.round(totalDrained * 0.15));
+        upgrades.hp = Math.min(upgrades.maxHp, upgrades.hp + instantHeal);
+        if (player) player.hp = upgrades.hp;
+        addFloatingText(player.x, player.y - 38, `👻❤️ גניבת נשמה! +300 מקס חיים (${upgrades.maxHp}) והלבבות טסים אליך!`, "#c084fc");
+        updateHUD();
     }
     } finally {
         wizardClass = savedClass;
@@ -21338,6 +21866,20 @@ function executeSingleWeakAbility(cls, forcedAlchemyEffect = null) {
         plasmaOrbs.push(new PlasmaOrb(player.x, player.y, baseA - 0.22));
         plasmaOrbs.push(new PlasmaOrb(player.x, player.y, baseA + 0.22));
         addFloatingText(player.x, player.y - 30, "לייזר פלזמה כפול קופץ ל-20 שניות! 🟢🛸", "#4ade80");
+    } else if (wizardClass === 'shield') {
+        sfx.playFrost();
+        halfShieldTimer = 15 * 60; // 15 שניות = 900 פריימים
+        halfShieldReflect = false; // חוסם בלבד (ללא החזרת נזק!)
+        addFloatingText(player.x, player.y - 30, "🛡️🔵 מגן חצי-עיגול חוסם ל-15 שניות (0 נזק לך!)", "#7dd3fc");
+    } else if (wizardClass === 'shuriken') {
+        sfx.playShoot();
+        const baseA = player.angle || 0;
+        shurikenProjectiles.push(new ShurikenOrb(player.x, player.y, baseA, false));
+        addFloatingText(player.x, player.y - 30, "🍥 שוריקן חכם טס בסיבוב דרך כל המפלצות וחוזר אליך!", "#fde047");
+    } else if (wizardClass === 'soul_steal') {
+        sfx.playExplosion();
+        soulStealReapRemaining += 100;
+        addFloatingText(player.x, player.y - 30, `👻💀 קוצר נשמות הופעל! מחסל עד ${soulStealReapRemaining} מפלצות ברציפות!`, "#e879f9");
     }
         return true;
     } finally {
@@ -21464,6 +22006,21 @@ function updateAbilitiesHUD(force = false) {
         strongIconEl.innerText = '🛸';
         weakNameEl.innerText = `פלזמה כפולה ${weakKey}`;
         weakIconEl.innerText = '🟢';
+    } else if (wizardClass === 'shield') {
+        strongNameEl.innerText = `מגן מחזיר 15שנ' ${strongKey}`;
+        strongIconEl.innerText = '🛡️';
+        weakNameEl.innerText = `מגן חוסם 15שנ' ${weakKey}`;
+        weakIconEl.innerText = '🔵';
+    } else if (wizardClass === 'shuriken') {
+        strongNameEl.innerText = `5 שוריקנים 40שנ' ${strongKey}`;
+        strongIconEl.innerText = '🍥';
+        weakNameEl.innerText = `שוריקן חוזר ${weakKey}`;
+        weakIconEl.innerText = '🌀';
+    } else if (wizardClass === 'soul_steal') {
+        strongNameEl.innerText = `גניבת נשמה +300❤️ ${strongKey}`;
+        strongIconEl.innerText = '👻';
+        weakNameEl.innerText = `קצירת 100 מפלצות ${weakKey}`;
+        weakIconEl.innerText = '💀';
     }
 
     if (extraWizardClasses.length > 0) {
@@ -21631,6 +22188,8 @@ function updateHUD(forceImmediate = false) {
     if (testLvlup10BtnEl) testLvlup10BtnEl.style.display = showTestControls ? 'inline-block' : 'none';
     const testLvlup100BtnEl = document.getElementById('test-lvlup100-hud-btn');
     if (testLvlup100BtnEl) testLvlup100BtnEl.style.display = showTestControls ? 'inline-block' : 'none';
+    const testLvlup500BtnEl = document.getElementById('test-lvlup500-hud-btn');
+    if (testLvlup500BtnEl) testLvlup500BtnEl.style.display = showTestControls ? 'inline-block' : 'none';
 
     // הצגת ניקוד - אם במצב דו-קרב מציגים כמה חיים נשארו למפלצת בזמן אמת!
     if (isSingleMonsterDuel) {
@@ -21902,11 +22461,19 @@ function resetGame(waveToStart = 1) {
     wizardTier3Chosen = false;
     wizardTier4Chosen = false;
     wizardTier5Chosen = false;
+    wizardTier6Chosen = false;
     extraWizardChosen = false;
     activeWizardSelectTier = 1;
     strongCooldownTimer = 0;
     weakCooldownTimer = 0;
     iceWallTimer = 0;
+    halfShieldTimer = 0;
+    halfShieldReflect = false;
+    shurikenProjectiles = [];
+    soulStealOrbs = [];
+    soulStealReapRemaining = 0;
+    const wt6El = document.getElementById('wizard-tier6-modal-overlay');
+    if (wt6El) wt6El.classList.add('hidden');
     windRushTimer = 0;
     giantPotionTimer = 0;
     lavaWrapTimer = 0;
@@ -22029,7 +22596,7 @@ function populateWaveDropdowns() {
 function populateLevelDropdown() {
     if (!levelSelectDropdown) return;
     levelSelectDropdown.innerHTML = '';
-    for (let lvl = 0; lvl <= 300; lvl++) {
+    for (let lvl = 0; lvl <= 500; lvl++) {
         const opt = document.createElement('option');
         opt.value = lvl;
         let note = '';
@@ -22065,6 +22632,7 @@ function populateLevelDropdown() {
         else if (lvl === 150) note = ' ♾️👹⚔️ (צבא מפלצות האינסוף — רמה 15!)';
         else if (lvl === 200) note = ' 👑🌌♾️ (כל השדרוגים 1–95 בבת אחת!)';
         else if (lvl === 300) note = ' 🏹👑⚡ (שליט החצים ×5 — כל שדרוגי החצים ×5 בבת אחת!)';
+        else if (lvl === 500) note = ' 👑🛡️🍥👻 (דרגה 500 — החלפה למכשפי העל!)';
         opt.innerText = `דרגה ${lvl}${note}`;
         levelSelectDropdown.appendChild(opt);
     }
@@ -22084,7 +22652,7 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false, startLeve
     }
 
     waveNum = Math.max(1, Math.min(MAX_WAVES, parseInt(waveNum) || 1));
-    startLevel = Math.max(0, Math.min(300, parseInt(startLevel) || 0));
+    startLevel = Math.max(0, Math.min(500, parseInt(startLevel) || 0));
 
     sfx.init();
     startScreen.classList.add('hidden');
@@ -22115,7 +22683,15 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false, startLeve
         if (chatPanel) chatPanel.classList.add('hidden');
     }
 
-    if (isTestMode && startLevel >= 50 && !wizardTier5Chosen) {
+    if (isTestMode && startLevel >= 500 && !wizardTier6Chosen) {
+        wizardClassChosen = true;
+        wizardTier2Chosen = true;
+        wizardTier4Chosen = true;
+        wizardTier3Chosen = true;
+        wizardTier5Chosen = true;
+        if (!wizardClass) wizardClass = 'alien';
+        openWizardTier6Modal();
+    } else if (isTestMode && startLevel >= 50 && !wizardTier5Chosen) {
         wizardClassChosen = true;
         wizardTier2Chosen = true;
         wizardTier4Chosen = true;
@@ -24209,7 +24785,13 @@ function startStageToWin(chosenWave) {
     wizardTier3Chosen = false;
     wizardTier4Chosen = false;
     wizardTier5Chosen = false;
+    wizardTier6Chosen = false;
     extraWizardChosen = false;
+    halfShieldTimer = 0;
+    halfShieldReflect = false;
+    shurikenProjectiles = [];
+    soulStealOrbs = [];
+    soulStealReapRemaining = 0;
     activeWizardSelectTier = 1;
     
     // השחקן מקבל חיים מלאים ורגילים
@@ -24519,6 +25101,30 @@ if (testLvlup100HudBtn) {
     };
 }
 
+const testLvlup500HudBtn = document.getElementById('test-lvlup500-hud-btn');
+if (testLvlup500HudBtn) {
+    testLvlup500HudBtn.onclick = () => {
+        if (!isTestMode || isSingleMonsterDuel || gameState !== 'playing') return;
+        upgrades.level = 500;
+        pendingUpgradePoints = 0;
+        if (levelDisplay) levelDisplay.innerText = 500;
+        upgrades.xpToNext = getXpToNextForLevel(500);
+        if (player) {
+            addFloatingText(player.x, player.y - 45, "⚡👑 קפיצה לדרגה 500 — מכשפי העל!", "#facc15");
+        }
+        wizardClassChosen = true;
+        wizardTier2Chosen = true;
+        wizardTier3Chosen = true;
+        wizardTier4Chosen = true;
+        wizardTier5Chosen = true;
+        if (!wizardClass) wizardClass = 'alien';
+        if (!wizardTier6Chosen) {
+            openWizardTier6Modal();
+        }
+        updateHUD(true);
+    };
+}
+
 const skipRemainingUpgradesBtn = document.getElementById('skip-remaining-upgrades-btn');
 if (skipRemainingUpgradesBtn) {
     skipRemainingUpgradesBtn.onclick = () => {
@@ -24691,7 +25297,13 @@ function goToHomeScreen() {
     wizardTier3Chosen = false;
     wizardTier4Chosen = false;
     wizardTier5Chosen = false;
+    wizardTier6Chosen = false;
     extraWizardChosen = false;
+    halfShieldTimer = 0;
+    halfShieldReflect = false;
+    shurikenProjectiles = [];
+    soulStealOrbs = [];
+    soulStealReapRemaining = 0;
     activeWizardSelectTier = 1;
     pendingWaveNext = null;
 
@@ -25091,6 +25703,7 @@ function gameLoop() {
         if (strongCooldownTimer > 0) strongCooldownTimer--;
         if (weakCooldownTimer > 0) weakCooldownTimer--;
         if (iceWallTimer > 0) iceWallTimer--;
+        if (halfShieldTimer > 0) halfShieldTimer--;
         if (windRushTimer > 0) windRushTimer--;
         if (giantPotionTimer > 0) giantPotionTimer--;
         if (lavaWrapTimer > 0) lavaWrapTimer--;
@@ -25714,6 +26327,55 @@ function gameLoop() {
             ctx.strokeRect(cx - 5, cy - 5, 10, 10);
         }
         ctx.restore();
+    }
+
+    // 6.6. Draw Half-Circle Shield (מכשף המגינים — דרגה 500)
+    if (halfShieldTimer > 0 && player) {
+        const aimA = player.angle || 0;
+        const shieldR = player.radius + 78;
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.strokeStyle = halfShieldReflect ? '#38bdf8' : '#93c5fd';
+        ctx.shadowColor = halfShieldReflect ? '#0ea5e9' : '#60a5fa';
+        ctx.shadowBlur = halfShieldReflect ? 24 : 14;
+        ctx.lineWidth = halfShieldReflect ? 7 : 5;
+        ctx.beginPath();
+        ctx.arc(0, 0, shieldR, aimA - Math.PI / 2, aimA + Math.PI / 2);
+        ctx.stroke();
+
+        ctx.fillStyle = halfShieldReflect ? 'rgba(56, 189, 248, 0.14)' : 'rgba(147, 197, 253, 0.10)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, shieldR, aimA - Math.PI / 2, aimA + Math.PI / 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    }
+
+    // 6.7. Update & Draw ShurikenOrbs (מכשף השוריקנים), SoulOrbs & Soul Reap 100 (מכשף גניבת הנשמה)
+    for (let i = shurikenProjectiles.length - 1; i >= 0; i--) {
+        const sh = shurikenProjectiles[i];
+        sh.update();
+        sh.draw();
+        if (!sh.alive) shurikenProjectiles.splice(i, 1);
+    }
+    for (let i = soulStealOrbs.length - 1; i >= 0; i--) {
+        const so = soulStealOrbs[i];
+        so.update();
+        so.draw();
+        if (!so.alive) soulStealOrbs.splice(i, 1);
+    }
+    if (soulStealReapRemaining > 0 && typeof monsters !== 'undefined' && (frameCount % 6 === 0)) {
+        for (let i = monsters.length - 1; i >= 0; i--) {
+            if (soulStealReapRemaining <= 0) break;
+            const m = monsters[i];
+            if (!m || !m.alive) continue;
+            m.takeDamage(Math.max(Math.ceil(m.hp || 1) + 999, 50000));
+            if (!m.alive) {
+                soulStealReapRemaining--;
+                addFloatingText(m.x, m.y - 16, `👻💀 נשארו ${soulStealReapRemaining}/100`, '#e879f9');
+            }
+        }
     }
 
     // 6.8. Update & Draw Visual Explosions (פיצוצי מגע)
