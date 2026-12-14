@@ -2633,13 +2633,6 @@
             text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.9) !important;
             box-shadow: 0 0 16px rgba(232, 121, 249, 0.65) !important;
         }
-        #open-special20-colors-btn {
-            background: linear-gradient(135deg, #fef08a 0%, #f97316 36%, #db2777 70%, #4c1d95 100%) !important;
-            border: 1.5px solid #fde047 !important;
-            color: #ffffff !important;
-            text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.88) !important;
-            box-shadow: 0 0 18px rgba(249, 115, 22, 0.68) !important;
-        }
 
         /* Difficulty Pills (Start Screen, Test Modal & Monster Guide) */
         .diff-pill {
@@ -3614,11 +3607,6 @@
 
     <!-- Start Screen -->
     <div id="start-screen" class="overlay">
-        <div style="width: 100%; display: flex; justify-content: center; margin-bottom: 4px;">
-            <button id="open-special20-colors-btn" type="button" style="padding: 5px 16px; font-size: 12.5px; font-weight: 900; color: #ffffff; background: linear-gradient(135deg, #f59e0b, #ec4899, #7c3aed); border: 1.5px solid #fef08a; border-radius: 18px; cursor: pointer; box-shadow: 0 0 14px rgba(236, 72, 153, 0.45);">
-                🌟 בחר צבעים מיוחדים (20 הכי יפים!)
-            </button>
-        </div>
         <h1>🏹 משחק הקשת נגד 150 המפלצות</h1>
         <p id="start-screen-subtitle">אתה קשת מיומן במבוך מסוכן. עליך להביס 150 סוגים של מפלצות בדרגות שונות (כולל מפלצות תלת-ממד זוהרות, טנקי-על עד מיליון חיים, יורות רב-קניות, מפלצות מהירות עד 20, ובוס גל 150 שיורה 35 יריות במכה)! שים לב: חלקן יורות עליך כדורים, וחלקן מהירות מאוד ורודפות כדי לפגוע בך במגע!</p>
 
@@ -29318,7 +29306,6 @@ var BUTTON_COLOR_TARGETS = [
     { id: 'open-worlds-modal-btn',       label: '🌍 עולמות' },
     { id: 'open-reset-confirm-btn',      label: '🔄 איפוס משחק' },
     { id: 'open-btn-colors-btn',         label: '🎨 עיצוב כפתורים' },
-    { id: 'open-special20-colors-btn',   label: '🌟 צבעים מיוחדים' },
     { id: 'start-diff-beginner',         label: '🌱 רמה: מתחיל' },
     { id: 'start-diff-good',             label: '👍 רמה: טוב' },
     { id: 'start-diff-advanced',         label: '⚔️ רמה: מתקדם' },
@@ -29989,8 +29976,6 @@ function initButtonColorStudio() {
 
     const openBtn = document.getElementById('open-btn-colors-btn');
     if (openBtn) bindReliableClick(openBtn, () => { sfx.init(); openButtonColorsModal('all'); });
-    const openSpecial20Btn = document.getElementById('open-special20-colors-btn');
-    if (openSpecial20Btn) bindReliableClick(openSpecial20Btn, () => { sfx.init(); openButtonColorsModal('special20'); });
     const hudSpecial20Btn = document.getElementById('hud-special20-btn');
     if (hudSpecial20Btn) bindReliableClick(hudSpecial20Btn, () => { sfx.init(); openButtonColorsModal('special20'); });
     const closeBtn = document.getElementById('close-btn-colors-btn');
