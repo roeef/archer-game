@@ -19146,13 +19146,13 @@ let waveSpawnTimer = 0;
 let waveSpawnCount = 0;
 
 function startWave(waveNum) {
+    const activeSpeciesList = getActiveSpeciesList();
+    const activeMaxWaves = getActiveMaxWaves();
+    waveNum = Math.max(1, Math.min(activeMaxWaves, parseInt(waveNum, 10) || 1));
     currentWave = waveNum;
     waveKillsCurrent = 0;
     waveSpawnCount = 0;
     updateHighScore();
-
-    const activeSpeciesList = getActiveSpeciesList();
-    const activeMaxWaves = getActiveMaxWaves();
     const biome = getWaveBiome(currentWave);
     initBiomeParticles(biome);
     initBiomeHazards(biome, waveNum);
@@ -22660,8 +22660,8 @@ function jumpToWave(waveNum, activateChat = false, asTestMode = false, startLeve
         startLevel = 0;
     }
 
-    waveNum = Math.max(1, Math.min(MAX_WAVES, parseInt(waveNum) || 1));
-    startLevel = Math.max(0, Math.min(500, parseInt(startLevel) || 0));
+    waveNum = Math.max(1, Math.min(getActiveMaxWaves(), parseInt(waveNum, 10) || 1));
+    startLevel = Math.max(0, Math.min(500, parseInt(startLevel, 10) || 0));
 
     sfx.init();
     startScreen.classList.add('hidden');
@@ -24984,17 +24984,104 @@ if (testChatPlaysBtn && stageSelectDropdown) {
     };
 }
 
+var GOOD_MODE_STAGE_PILLS = [
+    { w: 1, label: 'גל 1 (התחלה)' },
+    { w: 5, label: 'גל 5 (מיני-בוס 🔥)' },
+    { w: 10, label: 'גל 10 (רוח רפאים)' },
+    { w: 15, label: 'גל 15 (שד להבות 👹)' },
+    { w: 20, label: 'גל 20 (גנרל דרקוני 🐉)' },
+    { w: 25, label: 'גל 25 (ליץ\' האלמוות 💀)' },
+    { w: 30, label: 'גל 30 (לורד האופל ⚔️)' },
+    { w: 35, label: 'גל 35 (לורד פלזמה ⚡)' },
+    { w: 40, label: 'גל 40 (מלך השאול 👹)' },
+    { w: 45, label: 'גל 45 (שליט הריק 🌌)' },
+    { w: 50, label: 'גל 50 (שליט היקום 👑)' },
+    { w: 55, label: 'גל 55 (מלכת הקריסטל 💎👑)' },
+    { w: 60, label: 'גל 60 (פנטום האתר 👻👑)' },
+    { w: 65, label: 'גל 65 (טיטאן המצולעים 🔷👑)' },
+    { w: 70, label: 'גל 70 (אל האור ✨👑)' },
+    { w: 75, label: 'גל 75 (קיסר הברק ⚡👑)' },
+    { w: 79, label: 'גל 79 (מהירות 12! ⚡🔥)' },
+    { w: 80, label: 'גל 80 (אל המהירות ⚡👑)' },
+    { w: 85, label: 'גל 85 (קיסרית הלוטוס 🌸👑)' },
+    { w: 90, label: 'גל 90 (ארכון הנבולה 🔮👑)' },
+    { w: 95, label: 'גל 95 (סרף היהלום ⚔️👑)' },
+    { w: 100, label: 'גל 100 (בוס 21 יריות! 👑🌌✨)' },
+    { w: 110, label: 'גל 110 (אדמירל המטח 🎯👑)' },
+    { w: 115, label: 'גל 115 (קולוסוס השריון 🛡️👑)' },
+    { w: 120, label: 'גל 120 (מלך הסערה ⚡👑)' },
+    { w: 130, label: 'גל 130 (מגה-בוס סייבר 🤖👑)' },
+    { w: 140, label: 'גל 140 (קיסר הדרקונים 🐉👑)' },
+    { w: 147, label: 'גל 147 (מגה-טנק 1M 🛡️)' },
+    { w: 149, label: 'גל 149 (מהירות 20! ⚡💨)' },
+    { w: 150, label: 'גל 150 (בוס 35 יריות! 👑💥🌌)' }
+];
+
+var EVIL_MODE_STAGE_PILLS = [
+    { w: 1, label: 'גל 1 (🌾 איכר זורק קלשון)' },
+    { w: 5, label: 'גל 5 (⚔️ אביר חרב)' },
+    { w: 10, label: 'גל 10 (⚔️ אביר מגן)' },
+    { w: 15, label: 'גל 15 (⚔️ מפקד האבירים)' },
+    { w: 20, label: 'גל 20 (🗡️ לוחם חרב ארוכה)' },
+    { w: 25, label: 'גל 25 (🗡️ מצביא החרבות)' },
+    { w: 30, label: 'גל 30 (🛡️ שומר חמוש)' },
+    { w: 36, label: 'גל 36 (🏹 קשת המלך!)' },
+    { w: 50, label: 'גל 50 (⚔️ גנרל האבירים)' },
+    { w: 65, label: 'גל 65 (🐎 מפקד הפרשים)' },
+    { w: 75, label: 'גל 75 (🛡️ טיטאן המצודה)' },
+    { w: 85, label: 'גל 85 (🗡️ אלוף הארמון)' },
+    { w: 96, label: 'גל 96 (✨ מכשף ההזדמנויות!)' },
+    { w: 97, label: 'גל 97 (🌀 מכשף הפורטלים!)' },
+    { w: 98, label: 'גל 98 (🔀 מכשף הכאוס!)' },
+    { w: 99, label: 'גל 99 (👸 המלכה המלכותית!)' },
+    { w: 100, label: 'גל 100 (👑 המלך העליון! 100,000 💰)' }
+];
+
+function bindStagePillsHandlers() {
+    document.querySelectorAll('.stage-pill').forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll('.stage-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if (stageSelectDropdown) stageSelectDropdown.value = btn.dataset.wave;
+            if (inGameWaveSelect) inGameWaveSelect.value = btn.dataset.wave;
+            const chosenLvl = levelSelectDropdown ? (parseInt(levelSelectDropdown.value) || 0) : 0;
+            jumpToWave(btn.dataset.wave, false, true, chosenLvl);
+        };
+    });
+}
+
+function updateStagePillsForAlignment() {
+    const evil = (typeof isEvilMode === 'function' && isEvilMode());
+    const pillList = evil ? EVIL_MODE_STAGE_PILLS : GOOD_MODE_STAGE_PILLS;
+    const containers = [
+        document.querySelector('#test-mode-modal .quick-stage-pills'),
+        document.querySelector('#wave-jump-modal .quick-stage-pills')
+    ];
+    containers.forEach(box => {
+        if (!box) return;
+        box.innerHTML = '';
+        pillList.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'stage-pill';
+            btn.dataset.wave = String(item.w);
+            btn.textContent = item.label;
+            box.appendChild(btn);
+        });
+    });
+    const wjModal = document.getElementById('wave-jump-modal');
+    if (wjModal) {
+        const wjP = wjModal.querySelector('p');
+        if (wjP) {
+            wjP.textContent = evil
+                ? 'בחר גל מ-1 עד 100 של שומרי המלך לקפיצה ישירה (מתחילים כקשת בסיסי ללא שדרוגים מוקדמים)!'
+                : 'בחר גל מ-1 עד 150 לקפיצה ישירה (מתחילים כקשת בסיסי ללא שדרוגים מוקדמים)!';
+        }
+    }
+    bindStagePillsHandlers();
+}
+
 // לחיצה על כל אחת מגלולות השלבים המהירים בחלון בדיקת משחק
-document.querySelectorAll('.stage-pill').forEach(btn => {
-    btn.onclick = () => {
-        document.querySelectorAll('.stage-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        if (stageSelectDropdown) stageSelectDropdown.value = btn.dataset.wave;
-        if (inGameWaveSelect) inGameWaveSelect.value = btn.dataset.wave;
-        const chosenLvl = levelSelectDropdown ? (parseInt(levelSelectDropdown.value) || 0) : 0;
-        jumpToWave(btn.dataset.wave, false, true, chosenLvl);
-    };
-});
+bindStagePillsHandlers();
 
 // לחיצה על כל אחת מגלולות הדרגה המהירה בחלון בדיקת משחק
 document.querySelectorAll('.level-pill').forEach(btn => {
@@ -29113,6 +29200,7 @@ function applyAlignmentUI() {
 
     if (typeof updateBeatenWavesUI === 'function') updateBeatenWavesUI();
     if (typeof renderDuelBeatenSummary === 'function') renderDuelBeatenSummary();
+    if (typeof updateStagePillsForAlignment === 'function') updateStagePillsForAlignment();
 }
 
 function setGameAlignment(side, markChosen = true) {
