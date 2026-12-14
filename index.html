@@ -19157,9 +19157,9 @@ function startWave(waveNum) {
         addFloatingText(canvas.width / 2, canvas.height / 2 - 80, "👻 זהירות: קירות רדופים הופיעו! (רוחות רפאים חוצות דרכם בחופשיות!)", "#c084fc");
     }
 
-    // כמות האויבים בכל גל (בצד הרע השומרים חזקים יותר ולכן יש כחצי כמות בכל גל, וגלים 96–100 הם בוס אחד אגדי!)
+    // כמות האויבים בכל גל (בצד הרע השומרים חזקים יותר ולכן יש כחצי כמות בכל גל; גלים 96–99 = בוס אחד; גל 100 האחרון = 3 המכשפים + המלכה + המלך = 5 בוסים!)
     const baseKills = isEvilMode()
-        ? (waveNum >= 96 ? 1 : Math.max(3, Math.round(3 + waveNum * 0.9)))
+        ? (waveNum === 100 ? 5 : (waveNum >= 96 ? 1 : Math.max(3, Math.round(3 + waveNum * 0.9))))
         : (6 + waveNum * 2);
     const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
     waveKillsNeeded = Math.max(1, baseKills);
@@ -19174,7 +19174,10 @@ function startWave(waveNum) {
     waveSpawnTimer = Math.max(0, spawnRate - 15);
 
     const waveTitlePrefix = isEvilMode() ? `😈 גל ${currentWave}: שומר המלך #${currentSpecies.id}` : `גל ${currentWave}: מפלצת רמה ${currentSpecies.id}`;
-    addFloatingText(canvas.width / 2, canvas.height / 2 - 50, `${waveTitlePrefix} - ${currentSpecies.name}! [אזור: ${biome.icon} ${biome.name}]`, biome.accent || "#f59e0b");
+    const waveBannerMsg = (isEvilMode() && currentWave === 100)
+        ? `👑 גל 100 אחרון! המלך העליון 👑, המלכה 👸 ו-3 המכשפים (✨🌀🔀) יחד בקרב הגורלי! [100,000 💰!]`
+        : `${waveTitlePrefix} - ${currentSpecies.name}! [אזור: ${biome.icon} ${biome.name}]`;
+    addFloatingText(canvas.width / 2, canvas.height / 2 - 50, waveBannerMsg, biome.accent || "#f59e0b");
 
     if (wizardClass) updateAbilitiesHUD();
 }
@@ -19322,16 +19325,19 @@ function handleWaveSpawning() {
     const baseSpawnRate = isEvilMode()
         ? Math.max(48, Math.round(130 - currentWave * 1.5))
         : Math.max(35, 110 - currentWave * 2);
-    const spawnRate = Math.max(20, baseSpawnRate);
+    const spawnRate = (isEvilMode() && currentWave === 100) ? 25 : Math.max(20, baseSpawnRate);
 
     if (waveSpawnTimer >= spawnRate && waveSpawnCount < waveKillsNeeded) {
         waveSpawnTimer = 0;
         waveSpawnCount++;
 
         // Determine species to spawn:
-        // Mostly current wave species, with occasional previous species (except Evil finale solo bosses 96-100)
+        // בגל 100 האחרון בצד הרע מזדמנים כל 5 הבוסים המלכותיים: 3 המכשפים (#96-#98), המלכה (#99) והמלך העליון (#100)!
         let speciesIndex = currentWave - 1;
-        if (!(isEvilMode() && currentWave >= 96) && Math.random() < 0.25 && currentWave > 1) {
+        if (isEvilMode() && currentWave === 100) {
+            const finaleOrder = [95, 96, 97, 98, 99]; // #96 הזדמנויות, #97 פורטלים, #98 כאוס, #99 המלכה, #100 המלך
+            speciesIndex = finaleOrder[Math.min(finaleOrder.length - 1, waveSpawnCount - 1)];
+        } else if (!(isEvilMode() && currentWave >= 96) && Math.random() < 0.25 && currentWave > 1) {
             speciesIndex = Math.floor(Math.random() * currentWave);
         }
         const spToSpawn = activeSpeciesList[speciesIndex] || activeSpeciesList[0];
