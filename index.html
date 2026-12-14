@@ -20090,15 +20090,16 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 19. חץ חודר אינסופי (נפתח בדרגה 55)
+    // 19. חץ חודר אינסופי (נפתח בדרגה 55 — מוגבל לרכישה אחת!)
     {
         id: 'infinite_pierce',
         name: 'חץ חודר אינסופי ♾️',
         unlockLevel: 55,
+        maxLevel: 1,
         isLegendary: true,
         tierName: 'נפתח בדרגה 55',
         badgeClass: 'badge-legendary',
-        isMaxed: () => false,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.infinite_pierce) || 0) >= 1,
         getDesc: () => {
             const active = !!(upgrades.infinitePierce || (upgrades.counts && upgrades.counts.infinite_pierce));
             return `החצים שלך נטענים באנרגיה קוסמית וחודרים דרך <b>כל המפלצות במסך בלי לעצור עד אינסוף</b>! ♾️🎯<br>החץ ממשיך לטוס עד קצה המסך ולא נעלם בפגיעות!<br>מצב: ${active ? '<b>פעיל תמיד (אינסוף חדירות)!</b>' : '<b>נרכש פעם אחת ומעניק חדירה בלתי מוגבלת!</b>'}`;
@@ -20312,21 +20313,22 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 26. חיים אינסופיים (נפתח בדרגה 85)
+    // 26. חיים אינסופיים (נפתח בדרגה 85 — מוגבל ל-3 פעמים!)
     {
         id: 'infinite_hp',
         name: 'חיים אינסופיים 💖♾️',
         unlockLevel: 85,
+        maxLevel: 3,
         isLegendary: true,
         tierName: 'נפתח בדרגה 85',
         badgeClass: 'badge-legendary',
-        isMaxed: () => false,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.infinite_hp) || 0) >= 3,
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.infinite_hp) || 0;
             const curHp = Math.ceil(upgrades.hp);
             const curMax = upgrades.maxHp;
             const nextMax = Math.round(curMax * 3);
-            return `<b>מכפיל פי 3 (x3)</b> את מקסימום החיים שלך ו<b>ממלא את כל החיים למקסימום המלא</b> מיד!<br>חיים כרגע: <b>💖 ${curHp} / ${curMax}</b>.<br>נרכש: <b>${cnt} פעמים</b>.<br>ברמה הבאה: מקס חיים מזנק ל-<b>💖 ${nextMax}</b> עם ריפוי מלא!`;
+            return `<b>מכפיל פי 3 (x3)</b> את מקסימום החיים שלך ו<b>ממלא את כל החיים למקסימום המלא</b> מיד!<br>חיים כרגע: <b>💖 ${curHp} / ${curMax}</b>.<br>נרכש: <b>${cnt} / 3 פעמים</b>.<br>ברמה הבאה: מקס חיים מזנק ל-<b>💖 ${nextMax}</b> עם ריפוי מלא!`;
         },
         icon: '💖♾️',
         apply: () => {
@@ -20443,19 +20445,20 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 29. כל השדרוגים (דרגות 0-40) (נפתח בדרגה 100)
+    // 29. כל השדרוגים (דרגות 0-40) (נפתח בדרגה 100 — מוגבל ל-3 פעמים!)
     {
         id: 'all_upgrades_40',
         name: 'כל השדרוגים (0–40) 👑🌟',
         unlockLevel: 100,
+        maxLevel: 3,
         isLegendary: true,
         tierName: 'נפתח בדרגה 100',
         badgeClass: 'badge-legendary',
-        isMaxed: () => false,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.all_upgrades_40) || 0) >= 3,
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.all_upgrades_40) || 0;
             const baseCount = UPGRADE_POOL.filter(u => (u.unlockLevel || 0) <= 40 && u.id !== 'all_upgrades_40').length;
-            return `שדרוג-על אגדי של דרגה 100! מפעיל בבת אחת את <b>כל ${baseCount} השדרוגים שנפתחים מדרגה 0 עד דרגה 40</b>!<br>כולל אריזת חצים, מהירות, קשת מהירה, נזק, חדירה, חיים, הרחבת חצים, גובלין, מזל, פיתיון, פיצוץ מגע, לב עולה, בוס מכני, הקטנה, הגדלת חץ וחצי כיווץ!<br>נרכש: <b>${cnt} פעמים</b>.`;
+            return `שדרוג-על אגדי של דרגה 100! מפעיל בבת אחת את <b>כל ${baseCount} השדרוגים שנפתחים מדרגה 0 עד דרגה 40</b>!<br>כולל אריזת חצים, מהירות, קשת מהירה, נזק, חדירה, חיים, הרחבת חצים, גובלין, מזל, פיתיון, פיצוץ מגע, לב עולה, בוס מכני, הקטנה, הגדלת חץ וחצי כיווץ!<br>נרכש: <b>${cnt} / 3 פעמים</b>.`;
         },
         icon: '👑🌟',
         apply: () => {
@@ -20530,19 +20533,20 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 31. כל השדרוגים (1–95) (נפתח בדרגה 200)
+    // 31. כל השדרוגים (1–95) (נפתח בדרגה 200 — מוגבל לפעם אחת!)
     {
         id: 'all_upgrades_1_95',
         name: 'כל השדרוגים (1–95) 👑🌌♾️',
         unlockLevel: 200,
+        maxLevel: 1,
         isLegendary: true,
         tierName: 'נפתח בדרגה 200',
         badgeClass: 'badge-legendary',
-        isMaxed: () => false,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.all_upgrades_1_95) || 0) >= 1,
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.all_upgrades_1_95) || 0;
             const baseCount = UPGRADE_POOL.filter(u => (u.unlockLevel || 0) >= 1 && (u.unlockLevel || 0) <= 95).length;
-            return `שדרוג-העל הסופי של דרגה 200! מפעיל בבת אחת את <b>כל ${baseCount} השדרוגים שנפתחים מדרגה 1 עד דרגה 95</b> (כולל חץ חודר אינסופי, חצים עוקבים, חיים אינסופיים ×3, מזל מפלצתי +9, מתקפת בוסים ומפלצת האינסוף)!<br>נרכש: <b>${cnt} פעמים</b>.`;
+            return `שדרוג-העל הסופי של דרגה 200! מפעיל בבת אחת את <b>כל ${baseCount} השדרוגים שנפתחים מדרגה 1 עד דרגה 95</b> (כולל חץ חודר אינסופי, חצים עוקבים, חיים אינסופיים ×3, מזל מפלצתי +9, מתקפת בוסים ומפלצת האינסוף)!<br>נרכש: <b>${cnt} / 1 פעמים</b>.`;
         },
         icon: '👑🌌♾️',
         apply: () => {
@@ -20574,18 +20578,19 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 32. שליט החצים ×5 (נפתח בדרגה 300) — מפעיל ×5 פעמים כל שדרוג במשחק שקשור לחצים בלבד!
+    // 32. שליט החצים ×5 (נפתח בדרגה 300 — מוגבל לפעם אחת!)
     {
         id: 'arrow_master_x5',
         name: 'שליט החצים ×5 🏹👑⚡',
         unlockLevel: 300,
+        maxLevel: 1,
         isLegendary: true,
         tierName: 'נפתח בדרגה 300',
         badgeClass: 'badge-legendary',
-        isMaxed: () => false,
+        isMaxed: () => ((upgrades.counts && upgrades.counts.arrow_master_x5) || 0) >= 1,
         getDesc: () => {
             const cnt = (upgrades.counts && upgrades.counts.arrow_master_x5) || 0;
-            return `שדרוג-על אגדי של דרגה 300! כאילו קנית <b>×5 פעמים</b> את <b>כל 12 השדרוגים שקשורים לחצים בלבד</b>:<br>אריזת חצים, קשת מהירה, חיצים חדים, חץ חודר, הרחבת חצים, הגדלת חץ, חצי כיווץ, אריזת חצים כפולה, מגה חץ, חץ חודר אינסופי, נזק מפלצתי פי 5 וחצים עוקבים!<br>נרכש: <b>${cnt} פעמים</b>.`;
+            return `שדרוג-על אגדי של דרגה 300! כאילו קנית <b>×5 פעמים</b> את <b>כל 12 השדרוגים שקשורים לחצים בלבד</b>:<br>אריזת חצים, קשת מהירה, חיצים חדים, חץ חודר, הרחבת חצים, הגדלת חץ, חצי כיווץ, אריזת חצים כפולה, מגה חץ, חץ חודר אינסופי, נזק מפלצתי פי 5 וחצים עוקבים!<br>נרכש: <b>${cnt} / 1 פעמים</b>.`;
         },
         icon: '🏹👑⚡',
         apply: () => {
@@ -20683,8 +20688,11 @@ function triggerUpgradeChoice() {
         if (isMaxed) lockText = '✓ נרכש במלואו (רמה מקסימלית)!';
         const unlockLabel = isMaxed ? 'רמה מקסימלית' : (upg.unlockWave ? `נפתח בגל ${upg.unlockWave}` : `נפתח בדרגה ${upg.unlockLevel}`);
 
-        // אינסוף שדרוגים ללא הגבלה - מציג את הרמה הנוכחית ללא הגבלת מקסימום!
-        const levelBadgeHtml = `<div style="font-size: 10.5px; color: #38bdf8; margin: 1px 0 3px 0; font-weight: bold;">(רמה ${curLevel} ♾️ אינסופי)</div>`;
+        // מציג רמה נוכחית + הגבלת מקסימום אם יש (או אינסופי אם אין הגבלה)
+        const hasMaxCap = !!(upg.maxLevel && upg.maxLevel > 0);
+        const levelBadgeHtml = hasMaxCap
+            ? `<div style="font-size: 10.5px; color: #fde047; margin: 1px 0 3px 0; font-weight: bold;">(נרכש ${curLevel} / ${upg.maxLevel} 🔒)</div>`
+            : `<div style="font-size: 10.5px; color: #38bdf8; margin: 1px 0 3px 0; font-weight: bold;">(רמה ${curLevel} ♾️ אינסופי)</div>`;
 
         const card = document.createElement('div');
         card.className = `upgrade-card ${isLocked ? 'locked' : ''} ${upg.isLegendary ? 'legendary' : ''}`;
@@ -20695,10 +20703,10 @@ function triggerUpgradeChoice() {
             ${levelBadgeHtml}
             <div class="upgrade-desc">${upg.getDesc()}</div>
             ${isMaxed ?
-                `<div class="upgrade-lock-badge" style="background: rgba(34, 197, 94, 0.15); border-color: #22c55e; color: #4ade80;">✓ נרכש במלואו (רמה מקסימלית)</div>` :
+                `<div class="upgrade-lock-badge" style="background: rgba(34, 197, 94, 0.15); border-color: #22c55e; color: #4ade80;">✓ נרכש במלואו (${curLevel}/${upg.maxLevel || curLevel})</div>` :
                 (isLocked ? 
                     `<div class="upgrade-lock-badge">${lockText}</div>` : 
-                    `<div style="font-size: 9.5px; color: #4ade80; margin-top: 3px; font-weight: bold; background: rgba(34, 197, 94, 0.18); border: 1px solid #22c55e; border-radius: 4px; padding: 2px 4px; width: 90%; box-sizing: border-box; text-align: center;">⚡ שדרג לרמה ${curLevel + 1}! (אינסוף ♾️)</div>`
+                    `<div style="font-size: 9.5px; color: #4ade80; margin-top: 3px; font-weight: bold; background: rgba(34, 197, 94, 0.18); border: 1px solid #22c55e; border-radius: 4px; padding: 2px 4px; width: 90%; box-sizing: border-box; text-align: center;">${hasMaxCap ? `⚡ שדרג לרמה ${curLevel + 1}/${upg.maxLevel}!` : `⚡ שדרג לרמה ${curLevel + 1}! (אינסוף ♾️)`}</div>`
                 )
             }
         `;
@@ -20745,6 +20753,7 @@ function triggerUpgradeChoice() {
             if (gameState !== 'upgrade') return;
             const available = UPGRADE_POOL.filter(upg => {
                 if (upg.requiredClass && wizardClass && upg.requiredClass !== wizardClass) return false;
+                if (upg.isMaxed && upg.isMaxed()) return false;
                 return upg.unlockWave ? (currentWave >= upg.unlockWave) : (upgrades.level >= upg.unlockLevel);
             });
             if (available.length > 0) {
@@ -25015,6 +25024,7 @@ if (quickAutoUpgradesBtn) {
             pendingUpgradePoints--;
             const available = UPGRADE_POOL.filter(upg => {
                 if (upg.requiredClass && wizardClass && upg.requiredClass !== wizardClass) return false;
+                if (upg.isMaxed && upg.isMaxed()) return false;
                 return upg.unlockWave ? (currentWave >= upg.unlockWave) : (upgrades.level >= upg.unlockLevel);
             });
             if (available.length > 0) {
