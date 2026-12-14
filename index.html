@@ -8201,7 +8201,7 @@ class TinyOferHelper {
     update() {
         if (!this.alive) return;
 
-        // 1. איסוף מיידי של כל איסמרגד שעופר קטנטן נוגע בו — מעניק XP כאילו השחקן נגע בו!
+        // 1. איסוף מיידי של כל איסמרגד שאספן קטנטן נוגע בו — מעניק XP כאילו השחקן נגע בו!
         let nearestOrb = null;
         let minOrbDist = Infinity;
         if (typeof xpOrbs !== 'undefined' && Array.isArray(xpOrbs)) {
@@ -8214,7 +8214,7 @@ class TinyOferHelper {
                     if (typeof sfx !== 'undefined' && sfx && typeof sfx.playPickup === 'function') {
                         sfx.playPickup();
                     }
-                    addFloatingText(orb.x, orb.y - 12, `+${orb.value} 💎 (עופר קטנטן!)`, orb.isLucky ? '#facc15' : '#34d399');
+                    addFloatingText(orb.x, orb.y - 12, `+${orb.value} 💎 (אספן קטנטן!)`, orb.isLucky ? '#facc15' : '#34d399');
                     for (let p = 0; p < 5; p++) {
                         particles.push(new Particle(orb.x, orb.y, orb.isLucky ? '#facc15' : '#34d399', 2.4, 1.6, 14));
                     }
@@ -8258,13 +8258,13 @@ class TinyOferHelper {
         }
         this.hp -= amount;
         if (typeof sfx !== 'undefined' && sfx && typeof sfx.playHit === 'function') sfx.playHit();
-        addFloatingText(this.x, this.y - 16, `עופר קטנטן: -${amount}`, '#fbbf24');
+        addFloatingText(this.x, this.y - 16, `אספן קטנטן: -${amount}`, '#fbbf24');
         for (let i = 0; i < 4; i++) {
             particles.push(new Particle(this.x, this.y, '#34d399', 2.8, 1.4, 12));
         }
         if (this.hp <= 0) {
             this.alive = false;
-            addFloatingText(this.x, this.y - 24, '🦌 עופר קטנטן הובס!', '#fca5a5');
+            addFloatingText(this.x, this.y - 24, '💎 אספן קטנטן הובס!', '#fca5a5');
         }
     }
 
@@ -19184,14 +19184,14 @@ const UPGRADE_POOL = [
             updateHUD();
         }
     },
-    // 0b. עופר קטנטן (תמיד זמין ובטוח! רץ אחרי איסמרגדים ואוסף אותם כאילו השחקן נגע בהם!)
+    // 0b. אספן קטנטן (תמיד זמין ובטוח! רץ אחרי איסמרגדים ואוסף אותם כאילו השחקן נגע בהם!)
     {
         id: 'tiny_ofer',
-        name: 'עופר קטנטן 🦌💎',
+        name: 'אספן קטנטן 💎',
         unlockLevel: 1,
-        isLegendary: true,
+        isLegendary: false,
         tierName: 'תמיד זמין (דרגה 1+)',
-        badgeClass: 'badge-legendary',
+        badgeClass: 'badge-basic',
         isMaxed: () => false,
         getDesc: () => {
             const ofer = helperMonsters.find(h => h instanceof TinyOferHelper && h.alive);
@@ -19199,11 +19199,11 @@ const UPGRADE_POOL = [
             if (!ofer) {
                 const startHp = 3000 + Math.max(0, cnt) * 1000;
                 const startSpd = (3.2 + Math.max(0, cnt)).toFixed(1);
-                return `מזמן את <b>עופר קטנטן</b> עם <b>${startHp.toLocaleString('he-IL')} ❤️ חיים</b>! הוא לא תוקף, אלא רץ אחרי איסמרגדים ואוסף אותם כאילו שאתה נגעת בהם (מעלה דרגות מהר!) • מהירות: ${startSpd}.<br>נרכש: <b>${cnt} פעמים</b>.`;
+                return `מזמן את <b>אספן קטנטן</b> עם <b>${startHp.toLocaleString('he-IL')} ❤️ חיים</b>! הוא לא תוקף, אלא רץ אחרי איסמרגדים ואוסף אותם כאילו שאתה נגעת בהם (מעלה דרגות מהר!) • מהירות: ${startSpd}.<br>נרכש: <b>${cnt} פעמים</b>.`;
             }
-            return `מחזק את <b>עופר קטנטן</b> (רמה ${ofer.level}):<br>מוסיף לו <b>+1,000 ❤️ חיים</b> (כרגע ${Math.ceil(ofer.hp).toLocaleString('he-IL')}/${ofer.maxHp.toLocaleString('he-IL')}) ו-<b>+1 למהירות</b> (כרגע ${ofer.speed.toFixed(1)} ← ${(ofer.speed + 1).toFixed(1)})!<br>נרכש: <b>${cnt} פעמים</b>.`;
+            return `מחזק את <b>אספן קטנטן</b> (רמה ${ofer.level}):<br>מוסיף לו <b>+1,000 ❤️ חיים</b> (כרגע ${Math.ceil(ofer.hp).toLocaleString('he-IL')}/${ofer.maxHp.toLocaleString('he-IL')}) ו-<b>+1 למהירות</b> (כרגע ${ofer.speed.toFixed(1)} ← ${(ofer.speed + 1).toFixed(1)})!<br>נרכש: <b>${cnt} פעמים</b>.`;
         },
-        icon: '🦌',
+        icon: '💎',
         apply: () => {
             upgrades.counts = upgrades.counts || {};
             upgrades.counts.tiny_ofer = (upgrades.counts.tiny_ofer || 0) + 1;
@@ -19220,13 +19220,13 @@ const UPGRADE_POOL = [
                     ofer.speed = 3.2 + (cnt - 1);
                 }
                 helperMonsters.push(ofer);
-                addFloatingText(px, py - 35, `🦌 עופר קטנטן הצטרף! (${ofer.maxHp.toLocaleString('he-IL')} ❤️, אוסף איסמרגדים!)`, '#34d399');
+                addFloatingText(px, py - 35, `💎 אספן קטנטן הצטרף! (${ofer.maxHp.toLocaleString('he-IL')} ❤️, אוסף איסמרגדים!)`, '#34d399');
             } else {
                 existing.level++;
                 existing.maxHp += 1000;
                 existing.hp += 1000;
                 existing.speed += 1;
-                addFloatingText(px, py - 35, `🦌 עופר קטנטן התחזק! +1,000 ❤️ ו-+1 מהירות (רמה ${existing.level})!`, '#34d399');
+                addFloatingText(px, py - 35, `💎 אספן קטנטן התחזק! +1,000 ❤️ ו-+1 מהירות (רמה ${existing.level})!`, '#34d399');
             }
             if (typeof sfx !== 'undefined' && sfx && typeof sfx.playLevelUp === 'function') sfx.playLevelUp();
             updateHUD();
