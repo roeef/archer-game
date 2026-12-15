@@ -9863,10 +9863,10 @@ class GiantTornado {
             particles.push(new Particle(this.x + Math.cos(a) * d, this.y + Math.sin(a) * d, '#5eead4', 2.4, 1.5, 14));
         }
 
-        // שאיבה, סחרור והעפה של מפלצות + נזק מתמשך
+        // שאיבה, סחרור והעפה של מפלצות + נזק מתמשך (המלך והמלכה חסינים!)
         for (let j = 0; j < monsters.length; j++) {
             const m = monsters[j];
-            if (!m.alive) continue;
+            if (!m.alive || isRoyalWizardImmune(m)) continue;
             const dx = this.x - m.x;
             const dy = this.y - m.y;
             const dist = Math.hypot(dx, dy);
@@ -11269,7 +11269,7 @@ class QuicksandPool {
 
         for (let j = 0; j < monsters.length; j++) {
             const m = monsters[j];
-            if (!m.alive) continue;
+            if (!m.alive || isRoyalWizardImmune(m)) continue;
             const dx = this.x - m.x;
             const dy = this.y - m.y;
             const dist = Math.hypot(dx, dy);
@@ -11341,8 +11341,8 @@ class AlienUFO {
         if (this.life <= 0) { this.alive = false; return; }
         if (this.abductCd > 0) this.abductCd--;
 
-        // בחירת מפלצת חיה (חללית 0 קרובה ביותר, חללית 1 שנייה בקרבתה אם אפשר)
-        const living = monsters.filter(m => m.alive);
+        // בחירת מפלצת חיה (חללית 0 קרובה ביותר, חללית 1 שנייה בקרבתה אם אפשר — המלך והמלכה חסינים לחטיפה!)
+        const living = monsters.filter(m => m.alive && !isRoyalWizardImmune(m));
         living.sort((a, b) => Math.hypot(a.x - this.x, a.y - this.y) - Math.hypot(b.x - this.x, b.y - this.y));
         const target = living[Math.min(this.offsetIdx, living.length - 1)] || null;
         this.beamTarget = target;
@@ -11742,6 +11742,19 @@ function getLuckChanceText(level) {
     if (rem === 2) return `שני שליש (2/3) סיכוי ל-${base + 1} עיגולים, שליש (1/3) ל-${base}`;
 }
 
+let wizardDamageDepth = 0;
+let waveMonsterRevivedUsed = false;
+function isRoyalWizardImmune(m) {
+    return !!(m && m.species && (m.species.guardRole === 'king' || m.species.guardRole === 'queen'));
+}
+function notifyRoyalWizardImmune(m) {
+    if (!m || !m.alive) return;
+    if (!m._royalImmuneTextCd || m._royalImmuneTextCd <= 0) {
+        m._royalImmuneTextCd = 45;
+        addFloatingText(m.x, m.y - (m.radius || 30) - 10, '🛡️ חסין לקסמי מכשפים!', '#fde047');
+    }
+}
+
 class Monster {
     constructor(species, isPreview = false) {
         this.isPreview = isPreview;
@@ -11794,6 +11807,14 @@ class Monster {
     update() {
         if (!this.alive || !player) return;
 
+        if (this._royalImmuneTextCd > 0) this._royalImmuneTextCd--;
+        if (isRoyalWizardImmune(this)) {
+            this.frozenTimer = 0;
+            this.slowTimer = 0;
+            this.webbedTimer = 0;
+            this.poisonTimer = 0;
+        }
+
         if (this.evolveGlowTimer > 0) {
             this.evolveGlowTimer--;
         }
@@ -11839,23 +11860,26 @@ class Monster {
             if (!this.alive) return;
         }
 
-        // עטיפת לבה שזזה עם השחקן ל-7 שניות (מכשף לבה - חוסמת מפלצות לחלוטין והורגת כל מפלצת במגע!)
+        // עטיפת לבה שזזה עם השחקן ל-7 שניות (מכשף לבה - חוסמת מפלצות לחלוטין והורגת כל מפלצת במגע, מלבד המלך והמלכה החסינים לקסמי מכשפים!)
         if (typeof lavaWrapTimer !== 'undefined' && lavaWrapTimer > 0 && player) {
             const wrapDist = player.radius + 54 + this.radius;
             const dWrap = Math.hypot(this.x - player.x, this.y - player.y);
             if (dWrap < wrapDist) {
-                // דחיפה מיידית החוצה כדי שאף מפלצת לא תחדור פנימה לעולם
-                const pushX = (this.x - player.x) / (dWrap || 1);
-                const pushY = (this.y - player.y) / (dWrap || 1);
-                this.x = player.x + pushX * wrapDist;
-                this.y = player.y + pushY * wrapDist;
-                const lethalDmg = Math.max(999999, Math.ceil(this.hp * 2));
-                this.takeDamage(lethalDmg);
-                addFloatingText(this.x, this.y - 18, `נשרפה בעטיפת לבה! 💀🌋`, "#f97316");
-                for (let p = 0; p < 10; p++) {
-                    particles.push(new Particle(this.x, this.y, '#f97316', 3.0, 2.0, 15));
+                if (isRoyalWizardImmune(this)) {
+                    notifyRoyalWizardImmune(this);
+                } else {
+                    const pushX = (this.x - player.x) / (dWrap || 1);
+                    const pushY = (this.y - player.y) / (dWrap || 1);
+                    this.x = player.x + pushX * wrapDist;
+                    this.y = player.y + pushY * wrapDist;
+                    const lethalDmg = Math.max(999999, Math.ceil(this.hp * 2));
+                    this.takeDamage(lethalDmg, true);
+                    addFloatingText(this.x, this.y - 18, `נשרפה בעטיפת לבה! 💀🌋`, "#f97316");
+                    for (let p = 0; p < 10; p++) {
+                        particles.push(new Particle(this.x, this.y, '#f97316', 3.0, 2.0, 15));
+                    }
+                    return;
                 }
-                return;
             }
         }
 
@@ -11917,9 +11941,13 @@ class Monster {
                 this.y = player.y + pushY * shieldDist;
                 if (halfShieldReflect && (!this._shieldReflectCd || this._shieldReflectCd <= 0)) {
                     this._shieldReflectCd = 18;
-                    const refTouchDmg = Math.max(80, Math.round((this.touchDamage || this.damage || 20) * 6));
-                    this.takeDamage(refTouchDmg);
-                    addFloatingText(this.x, this.y - 20, `🛡️💥 מגן החזיר -${refTouchDmg}!`, '#38bdf8');
+                    if (isRoyalWizardImmune(this)) {
+                        notifyRoyalWizardImmune(this);
+                    } else {
+                        const refTouchDmg = Math.max(80, Math.round((this.touchDamage || this.damage || 20) * 6));
+                        this.takeDamage(refTouchDmg, true);
+                        addFloatingText(this.x, this.y - 20, `🛡️💥 מגן החזיר -${refTouchDmg}!`, '#38bdf8');
+                    }
                 }
             }
         }
@@ -12428,8 +12456,12 @@ class Monster {
         }
     }
 
-    takeDamage(amount) {
+    takeDamage(amount, fromWizard = false) {
         if (!this.alive) return;
+        if ((fromWizard || wizardDamageDepth > 0) && isRoyalWizardImmune(this)) {
+            notifyRoyalWizardImmune(this);
+            return;
+        }
         this.hp -= amount;
         sfx.playHit();
         addFloatingText(this.x, this.y - 15, `-${amount}`, "#ffffff");
@@ -12440,6 +12472,23 @@ class Monster {
         }
 
         if (this.hp <= 0) {
+            // 🧪 בצד הטוב: מפלצת אחת בכל גל/דו-קרב יכולה לחזור לחיים עם שיקוי החייאה!
+            if (!isEvilMode() && !waveMonsterRevivedUsed && !this.isMirrorClone && !this.isRoyalSummon && amount < 999999) {
+                const shouldRevive = (this.species && this.species.type === 'boss') ||
+                    isSingleMonsterDuel ||
+                    (waveKillsCurrent + 1 >= waveKillsNeeded);
+                if (shouldRevive) {
+                    waveMonsterRevivedUsed = true;
+                    this.hp = Math.max(300, Math.round(this.maxHp * 0.5));
+                    this.alive = true;
+                    if (typeof sfx !== 'undefined' && sfx && typeof sfx.playLevelUp === 'function') sfx.playLevelUp();
+                    addFloatingText(this.x, this.y - (this.radius || 22) - 12, `🧪💀 ${this.species ? this.species.name : 'המפלצת'} חזרה לחיים עם שיקוי החייאה!`, '#ec4899');
+                    for (let p = 0; p < 18; p++) {
+                        particles.push(new Particle(this.x, this.y, p % 2 === 0 ? '#ec4899' : '#c084fc', 4.0, 2.5, 22));
+                    }
+                    return;
+                }
+            }
             this.alive = false;
             this.onDeath();
         }
@@ -12599,6 +12648,10 @@ class Monster {
 
     downgrade() {
         if (!this.alive || !this.species) return;
+        if (isRoyalWizardImmune(this)) {
+            notifyRoyalWizardImmune(this);
+            return;
+        }
         if (this.species.id <= 1) {
             // כבר בדרגה 1 (הנמוכה ביותר) - מחליש ומוריד חצי מהחיים הנוכחיים!
             const dmg = Math.max(20, Math.ceil(this.hp * 0.5));
@@ -17884,6 +17937,23 @@ const BIOMES = {
 
 function getWaveBiome(waveNum) {
     const w = parseInt(waveNum) || 1;
+    if (typeof isEvilMode === 'function' && isEvilMode()) {
+        const sp = (typeof KING_GUARD_SPECIES !== 'undefined' && Array.isArray(KING_GUARD_SPECIES))
+            ? KING_GUARD_SPECIES[Math.max(0, Math.min(KING_GUARD_SPECIES.length - 1, w - 1))]
+            : null;
+        const role = sp ? sp.guardRole : '';
+        if (w === 99 || w === 100 || role === 'king' || role === 'queen') return BIOMES.emperor; // המלך והמלכה בהיכל הכס!
+        if (w === 98 || (role === 'royal_wizard' && sp.wizardKey === 'chaos')) return BIOMES.cosmic; // מכשף הכאוס — קרע כבידה קוסמי!
+        if (w === 97 || (role === 'royal_wizard' && sp.wizardKey === 'portal')) return BIOMES.cyber; // מכשף הפורטלים — שערי פורטלים!
+        if (w === 96 || role === 'royal_wizard') return BIOMES.shadow_woods; // מכשף ההזדמנויות — צללים והזדמנויות!
+        if (role === 'torch_archer' || w === 4) return BIOMES.volcano; // נושא לפידים של המלך — אש ולפידים!
+        if (role === 'peasant' || w === 1) return BIOMES.forest; // איכר זורק קלשון — שדות הכפר!
+        if (role === 'dog' || w === 3) return BIOMES.forest; // כלב שמירה — סיור ביער!
+        if (role === 'archer') return (w % 2 === 0) ? BIOMES.fortress : BIOMES.ruins; // קשתי המלך — חומות ועמודי טירה!
+        if (role === 'longsword') return (w % 2 === 0) ? BIOMES.totem : BIOMES.fortress; // לוחמי חרב ארוכה — זעם ומבצר!
+        if (role === 'knight' || w >= 36) return (w % 3 === 0) ? BIOMES.shield_forge : ((w % 3 === 1) ? BIOMES.fortress : BIOMES.ruins);
+        return BIOMES.fortress;
+    }
     if (w >= 150) return BIOMES.emperor; // אלוהי האומגה האינסופי (גל 150 - מיליון חיים ו-35 יריות!) 👑💥🌌
     if (w >= 141) return (w % 3 === 0) ? BIOMES.abyss : ((w % 3 === 1) ? BIOMES.cosmic : BIOMES.cyber);
     if (w === 140 || w === 130 || w === 120 || w === 110) return BIOMES.emperor;
@@ -19149,6 +19219,7 @@ function startWave(waveNum) {
     currentWave = waveNum;
     waveKillsCurrent = 0;
     waveSpawnCount = 0;
+    waveMonsterRevivedUsed = false;
     updateHighScore();
     const biome = getWaveBiome(currentWave);
     initBiomeParticles(biome);
@@ -21419,6 +21490,7 @@ function activateAbility(slotNum) {
 function executeSingleStrongAbility(cls) {
     const savedClass = wizardClass;
     wizardClass = cls;
+    wizardDamageDepth++;
     try {
         if (wizardClass === 'fire') {
         sfx.playFlame();
@@ -21587,6 +21659,7 @@ function executeSingleStrongAbility(cls) {
         updateHUD();
     }
     } finally {
+        wizardDamageDepth = Math.max(0, wizardDamageDepth - 1);
         wizardClass = savedClass;
     }
 }
@@ -21604,6 +21677,7 @@ function activateStrongAbility() {
 function executeSingleWeakAbility(cls, forcedAlchemyEffect = null) {
     const savedClass = wizardClass;
     wizardClass = cls;
+    wizardDamageDepth++;
     try {
         if (wizardClass === 'fire') {
         sfx.playFlame();
@@ -21895,6 +21969,7 @@ function executeSingleWeakAbility(cls, forcedAlchemyEffect = null) {
     }
         return true;
     } finally {
+        wizardDamageDepth = Math.max(0, wizardDamageDepth - 1);
         wizardClass = savedClass;
     }
 }
@@ -22389,6 +22464,7 @@ function triggerVictory() {
 function resetGame(waveToStart = 1) {
     isSingleMonsterDuel = false;
     isRoyalFiveDuel = false;
+    waveMonsterRevivedUsed = false;
     singleDuelSpecies = null;
     royalPortals = [];
     royalZones = [];
@@ -25831,6 +25907,8 @@ function gameLoop() {
     handleWaveSpawning();
 
     // 1.5. Update & Draw Thorn Traps (מכשף צמחים) & Earth Cracks (מכשף אדמה - 10 סדקים באדמה)
+    wizardDamageDepth++;
+    try {
     for (let i = thornTraps.length - 1; i >= 0; i--) {
         const tt = thornTraps[i];
         tt.update();
@@ -25890,6 +25968,9 @@ function gameLoop() {
         et.update();
         et.draw();
         if (!et.alive) engineerTurrets.splice(i, 1);
+    }
+    } finally {
+        wizardDamageDepth = Math.max(0, wizardDamageDepth - 1);
     }
 
     // 2. Update & Draw XP Orbs
@@ -26210,6 +26291,8 @@ function gameLoop() {
     }
 
     // 3.8. Update & Draw Homing Fireballs (מכשף אש)
+    wizardDamageDepth++;
+    try {
     for (let i = homingFireballs.length - 1; i >= 0; i--) {
         const fb = homingFireballs[i];
         fb.update();
@@ -26327,6 +26410,9 @@ function gameLoop() {
         ae.update();
         ae.draw();
         if (!ae.alive) alchemyEffects.splice(i, 1);
+    }
+    } finally {
+        wizardDamageDepth = Math.max(0, wizardDamageDepth - 1);
     }
     // 😈 אפקטי מכשפי המלך (פורטלים, ברקים, מטאורים, בועות זמן) + זימון מפלצות עוזרות בצד הרע!
     if (typeof updateAndDrawRoyalEffects === 'function') {
@@ -26468,7 +26554,9 @@ function gameLoop() {
         ctx.restore();
     }
 
-    // 6.7. Update & Draw ShurikenOrbs (מכשף השוריקנים), SoulOrbs & Soul Reap 100 (מכשף גניבת הנשמה)
+    // 6.7. Update & Draw ShurikenOrbs (מכשף השוריקנים), SoulOrbs & Soul Reap 50 (מכשף גניבת הנשמה)
+    wizardDamageDepth++;
+    try {
     for (let i = shurikenProjectiles.length - 1; i >= 0; i--) {
         const sh = shurikenProjectiles[i];
         sh.update();
@@ -26486,12 +26574,19 @@ function gameLoop() {
             if (soulStealReapRemaining <= 0) break;
             const m = monsters[i];
             if (!m || !m.alive) continue;
-            m.takeDamage(Math.max(Math.ceil(m.hp || 1) + 999, 50000));
+            if (isRoyalWizardImmune(m)) {
+                notifyRoyalWizardImmune(m);
+                continue;
+            }
+            m.takeDamage(Math.max(Math.ceil(m.hp || 1) + 999, 50000), true);
             if (!m.alive) {
                 soulStealReapRemaining--;
-                addFloatingText(m.x, m.y - 16, `👻💀 נשארו ${soulStealReapRemaining}/100`, '#e879f9');
+                addFloatingText(m.x, m.y - 16, `👻💀 נשארו ${soulStealReapRemaining}/50`, '#e879f9');
             }
         }
+    }
+    } finally {
+        wizardDamageDepth = Math.max(0, wizardDamageDepth - 1);
     }
 
     // 6.8. Update & Draw Visual Explosions (פיצוצי מגע)
