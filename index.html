@@ -5881,6 +5881,7 @@ const MAX_WAVES = 160;
 var EVIL_MAX_WAVES = 100;
 var victoryXMark = null;
 var soulWizardsPhase = false;
+var soulWizardsSpawnGrace = 0;
 var worldKeys = 0;
 var gameAlignment = 'good';
 try {
@@ -12630,6 +12631,7 @@ class Monster {
 
     takeDamage(amount, fromWizard = false) {
         if (!this.alive) return;
+        if (soulWizardsSpawnGrace > 0 && this.species && this.species.wizardKey === 'soul_wizard') return;
         if ((fromWizard || wizardDamageDepth > 0) && isRoyalWizardImmune(this)) {
             notifyRoyalWizardImmune(this);
             return;
@@ -19614,19 +19616,45 @@ function tickStolenUpgradeTimer() {
     }
 }
 
-function spawnVictoryXMark() {
+function clearActiveBoardEffectsForTransition() {
     monsters = [];
     monsterBullets = [];
     royalPortals = [];
     royalZones = [];
+    arrows = [];
+    gunFireballs = [];
+    thrownDaggers = [];
+    if (typeof soulStealReapRemaining !== 'undefined') soulStealReapRemaining = 0;
+    if (typeof soulStealOrbs !== 'undefined') soulStealOrbs = [];
+    if (typeof shurikenProjectiles !== 'undefined') shurikenProjectiles = [];
+    if (typeof lavaWrapTimer !== 'undefined') lavaWrapTimer = 0;
+    if (typeof thornTraps !== 'undefined') thornTraps = [];
+    if (typeof earthCracks !== 'undefined') earthCracks = [];
+    if (typeof lavaPools !== 'undefined') lavaPools = [];
+    if (typeof lavaVolcanoes !== 'undefined') lavaVolcanoes = [];
+    if (typeof poisonWebs !== 'undefined') poisonWebs = [];
+    if (typeof quicksandPools !== 'undefined') quicksandPools = [];
+    if (typeof landmines !== 'undefined') landmines = [];
+    if (typeof fireShockwaves !== 'undefined') fireShockwaves = [];
+    if (typeof homingFireballs !== 'undefined') homingFireballs = [];
+    if (typeof waterJets !== 'undefined') waterJets = [];
+    if (typeof tsunamiWaves !== 'undefined') tsunamiWaves = [];
+    if (typeof tornadoes !== 'undefined') tornadoes = [];
+    if (typeof flyingRocks !== 'undefined') flyingRocks = [];
+    if (typeof ufos !== 'undefined') ufos = [];
+    if (typeof alienOrbs !== 'undefined') alienOrbs = [];
+}
+
+function spawnVictoryXMark() {
+    clearActiveBoardEffectsForTransition();
     victoryXMark = { x: canvas.width / 2, y: canvas.height / 2, radius: 34, pulse: 0 };
     addFloatingText(canvas.width / 2, canvas.height / 2 - 55, '❌ הלוח נוקה! לך אל סימן ה-X לקבלת 🗝️ מפתח!', '#fde047');
 }
 
 function startSoulWizardsWave() {
+    clearActiveBoardEffectsForTransition();
     soulWizardsPhase = true;
-    monsters = [];
-    monsterBullets = [];
+    soulWizardsSpawnGrace = 30;
     const count = 2;
     for (let i = 0; i < count; i++) {
         const sw = new Monster(SOUL_WIZARD_SPECIES, false);
@@ -19688,6 +19716,10 @@ function handleWaveSpawning() {
 
     // שלב סודי של מכשפי הנשמה אחרי לחיצה/הליכה לסימן ה-X:
     if (soulWizardsPhase) {
+        if (soulWizardsSpawnGrace > 0) {
+            soulWizardsSpawnGrace--;
+            return;
+        }
         const anyAlive = monsters.some(m => m && m.alive);
         if (!anyAlive) {
             soulWizardsPhase = false;
@@ -22775,6 +22807,7 @@ function resetGame(waveToStart = 1) {
     singleDuelSpecies = null;
     victoryXMark = null;
     soulWizardsPhase = false;
+    soulWizardsSpawnGrace = 0;
     stolenUpgradeState = null;
     royalPortals = [];
     royalZones = [];
