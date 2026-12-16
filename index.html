@@ -3672,6 +3672,9 @@
                 <button id="open-monster-guide-btn" class="btn" style="padding: 13px 20px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #0284c7, #06b6d4); border: 1.5px solid #67e8f9; box-shadow: 0 0 18px rgba(6, 182, 212, 0.45); cursor: pointer;">
                     📖 מדריך מפלצות
                 </button>
+                <button id="open-aliens-guide-btn" class="btn" style="padding: 13px 20px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #7e22ce, #db2777); border: 1.5px solid #f0abfc; box-shadow: 0 0 18px rgba(192, 132, 252, 0.5); cursor: pointer;">
+                    👽 מדריך חייזרים
+                </button>
             </div>
             <div id="start-records-bar" style="margin-top: 6px; margin-bottom: 2px; font-size: 15.5px; font-weight: bold; color: #facc15; text-shadow: 0 0 10px rgba(250, 204, 21, 0.4); display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
                 <span>👑 שיא נקודות: <span id="start-high-score">0</span></span>
@@ -5250,6 +5253,11 @@ const MONSTER_SPECIES = [
 
 const SOUL_WIZARD_SPECIES = { id: 901, name: "👻💀 מכשף נשמה", type: "boss", guardRole: "royal_wizard", wizardKey: "soul_wizard", color: "#a855f7", radius: 34, speed: 3.4, hp: 95000, touchDmg: 120, bulletDmg: 45, bulletSpeed: 6.2, shootCd: 55, multiShot: 6 };
 const SOUL_HELPER_SPECIES = { id: 902, name: "👻 עוזר נשמה", type: "shooter", isSoulHelper: true, projectileStyle: "maxhp_drain", color: "#c084fc", radius: 18, speed: 3.2, hp: 18000, touchDmg: 40, bulletDmg: 25, bulletSpeed: 5.8, shootCd: 72, multiShot: 2 };
+const ALIEN_GUIDE_SPECIES = [SOUL_WIZARD_SPECIES, SOUL_HELPER_SPECIES];
+var isAliensGuideMode = false;
+function getGuideSpeciesList() {
+    return isAliensGuideMode ? ALIEN_GUIDE_SPECIES : getActiveSpeciesList();
+}
 const IMMORTAL_MONSTER_HELPER_SPECIES = { id: 903, name: "∞🛡️ עוזר נצחי", type: "shooter", isImmortalHelper: true, color: "#38bdf8", radius: 20, speed: 3.8, hp: 999999, touchDmg: 85, bulletDmg: 95, bulletSpeed: 7.0, shootCd: 58, multiShot: 3 };
 
 /* -------------------------------------------------------------
@@ -27193,6 +27201,8 @@ function getMonsterGuideTraits(sp) {
         if (sp.guardRole === 'longsword') traits.push('🗡️ לוחם חרב ארוכה מהיר במיוחד עם נזק מגע כבד');
         if (sp.guardRole === 'knight') traits.push('⚔️ אביר מלכותי מהיר עם חרב');
     }
+    if (sp.wizardKey === 'soul_wizard') traits.push('👻💀 מכשף נשמה — מזמן 2 עוזרים שיורים כדורים שמורידים את מקס החיים (ואם החיים במקס מורידים גם מהחיים)!');
+    if (sp.isSoulHelper) traits.push('👻 עוזר נשמה — יורה כדורים סגולים שמקטינים את מקס החיים (ואת החיים הנוכחיים אם אתה במקס)!');
     if (sp.type === 'boss') traits.push(sp.isKingGuard ? '👑 בוס מלכותי אגדי' : '👑 מפלצת בוס מיוחדת');
     if (sp.type === 'tank') traits.push('🛡️ טנק משוריין עם הרבה חיים');
     if (sp.speed >= 15) traits.push(`🚀 מהירות אולטרה-על-אורית (${sp.speed})!`);
@@ -27276,7 +27286,7 @@ function renderDuelBeatenSummary() {
     const beatenMasterEl = document.getElementById('mg-filter-beaten-master');
     const beatenUltimateEl = document.getElementById('mg-filter-beaten-ultimate');
 
-    const activeListLen = getActiveSpeciesList().length;
+    const activeListLen = getGuideSpeciesList().length;
     const beatenCount = duelBeatenMonsterIds.size;
     const unbeatenCount = Math.max(0, activeListLen - beatenCount);
     let notUltCount = 0;
@@ -27396,7 +27406,7 @@ function filterMonsterSpeciesList() {
     const activeList = mgActiveFilters.size > 0
         ? Array.from(mgActiveFilters)
         : (mgActiveFilter && mgActiveFilter !== 'all' ? [mgActiveFilter] : []);
-    return getActiveSpeciesList().filter(sp => {
+    return getGuideSpeciesList().filter(sp => {
         for (let i = 0; i < activeList.length; i++) {
             if (!matchesMonsterGuideFilter(sp, activeList[i])) return false;
         }
@@ -27416,7 +27426,7 @@ function filterMonsterSpeciesList() {
 function renderMonsterGuideGrid() {
     renderDuelBeatenSummary();
     if (!mgGridEl) return;
-    const activeTotal = getActiveSpeciesList().length;
+    const activeTotal = getGuideSpeciesList().length;
     const list = filterMonsterSpeciesList();
     if (mgCountBadge) {
         const fCount = mgActiveFilters.size;
@@ -27548,7 +27558,7 @@ function syncMonsterGuideFiltersVisibility() {
 }
 
 function openMonsterSpotlight(speciesId) {
-    const activeList = getActiveSpeciesList();
+    const activeList = getGuideSpeciesList();
     const sp = activeList.find(s => s.id === speciesId);
     if (!sp || !mgSpotlightEl) return;
 
@@ -27701,8 +27711,9 @@ function openMonsterSpotlight(speciesId) {
 
     const prevBtn = document.getElementById('mg-spot-prev-btn');
     const nextBtn = document.getElementById('mg-spot-next-btn');
-    if (prevBtn) prevBtn.disabled = (sp.id <= 1);
-    if (nextBtn) nextBtn.disabled = (sp.id >= getActiveSpeciesList().length);
+    const curIdx = activeList.findIndex(s => s.id === sp.id);
+    if (prevBtn) prevBtn.disabled = (curIdx <= 0);
+    if (nextBtn) nextBtn.disabled = (curIdx < 0 || curIdx >= activeList.length - 1);
 
     // אנימציה חיה מוגדלת של המפלצת הנבחרת!
     stopMonsterSpotlightAnim();
@@ -27732,6 +27743,32 @@ function closeMonsterSpotlight() {
 
 function openMonsterGuide(initialSpeciesId = null) {
     if (!monsterGuideModal) return;
+    isAliensGuideMode = false;
+    if (typeof applyAlignmentUI === 'function') applyAlignmentUI();
+    if (gameState === 'playing' && !mgPausedByGuide) {
+        mgWasPausedBefore = isPaused;
+        isPaused = true;
+        mgPausedByGuide = true;
+        if (typeof updatePauseButtonUI === 'function') updatePauseButtonUI();
+    }
+    monsterGuideModal.classList.remove('hidden');
+    closeMonsterSpotlight();
+    renderMonsterGuideGrid();
+    if (initialSpeciesId) {
+        openMonsterSpotlight(initialSpeciesId);
+    }
+}
+
+function openAliensGuide(initialSpeciesId = null) {
+    if (!monsterGuideModal) return;
+    isAliensGuideMode = true;
+    mgActiveFilters.clear();
+    if (mgSearchInput) mgSearchInput.value = '';
+    if (typeof updateMonsterGuideFilterButtonsUI === 'function') updateMonsterGuideFilterButtonsUI();
+    const mgTitleText = document.getElementById('mg-title-text');
+    if (mgTitleText) mgTitleText.textContent = '👽 מדריך חייזרים — מכשף הנשמה (מוריד מקס חיים)';
+    const mgSub = document.getElementById('mg-subtitle');
+    if (mgSub) mgSub.innerHTML = 'כאן מופיעים יצורי הגל הסודי שאחרי ה-❌: <b style="color:#e879f9;">👻💀 מכשף נשמה</b> שמזמן 2 עוזרים שיורים כדורים שמורידים את <b style="color:#fde047;">מקס החיים</b>!';
     if (gameState === 'playing' && !mgPausedByGuide) {
         mgWasPausedBefore = isPaused;
         isPaused = true;
@@ -27749,6 +27786,8 @@ function openMonsterGuide(initialSpeciesId = null) {
 function closeMonsterGuide() {
     stopMonsterSpotlightAnim();
     mgSpotlightSpeciesId = null;
+    isAliensGuideMode = false;
+    if (typeof applyAlignmentUI === 'function') applyAlignmentUI();
     if (mgSpotlightEl) mgSpotlightEl.classList.add('hidden');
     if (mgGridEl) mgGridEl.classList.remove('hidden');
     if (monsterGuideModal) monsterGuideModal.classList.add('hidden');
@@ -27765,6 +27804,13 @@ if (openMonsterGuideBtn) {
     bindReliableClick(openMonsterGuideBtn, () => {
         sfx.init();
         openMonsterGuide();
+    });
+}
+const openAliensGuideBtn = document.getElementById('open-aliens-guide-btn');
+if (openAliensGuideBtn) {
+    bindReliableClick(openAliensGuideBtn, () => {
+        sfx.init();
+        openAliensGuide();
     });
 }
 const hudGuideBtn = document.getElementById('hud-guide-btn');
