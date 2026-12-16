@@ -5242,14 +5242,15 @@ const MONSTER_SPECIES = [
     { id: 154, name: "תותחן האופל הכבד 💥🌑", type: "shooter", color: "#be123c", radius: 34, speed: 3.6, hp: 125000, touchDmg: 220, bulletDmg: 185, bulletSpeed: 8.6, shootCd: 34, multiShot: 16 },
     { id: 155, name: "דרקון החלל העליון 🐉🌌", type: "boss", color: "#f43f5e", radius: 52, speed: 6.8, hp: 220000, touchDmg: 350, bulletDmg: 195, bulletSpeed: 8.4, shootCd: 38, multiShot: 20 },
     { id: 156, name: "🦹‍♂️ מכשף גניבת השדרוגים", type: "boss", guardRole: "royal_wizard", wizardKey: "steal_upgrade", color: "#f59e0b", radius: 40, speed: 5.4, hp: 240000, touchDmg: 260, bulletDmg: 175, bulletSpeed: 7.8, shootCd: 44, multiShot: 16 },
-    { id: 157, name: "🪞 מכשף הכפילים והצללים", type: "boss", guardRole: "royal_wizard", wizardKey: "mirror", color: "#38bdf8", radius: 40, speed: 4.8, hp: 260000, touchDmg: 270, bulletDmg: 185, bulletSpeed: 8.0, shootCd: 42, multiShot: 18 },
-    { id: 158, name: "⚡🌑 מכשף הסופה האפלה", type: "boss", guardRole: "royal_wizard", wizardKey: "lightning", color: "#7c3aed", radius: 41, speed: 5.2, hp: 280000, touchDmg: 280, bulletDmg: 195, bulletSpeed: 8.2, shootCd: 40, multiShot: 20 },
+    { id: 157, name: "🛡️ מכשף העוזרים הנצחיים", type: "boss", guardRole: "royal_wizard", wizardKey: "immortal_helpers", color: "#38bdf8", radius: 40, speed: 4.8, hp: 260000, touchDmg: 270, bulletDmg: 185, bulletSpeed: 8.0, shootCd: 42, multiShot: 18 },
+    { id: 158, name: "🧲 מכשף המגנטיות", type: "boss", guardRole: "royal_wizard", wizardKey: "magnet_pull", color: "#ec4899", radius: 41, speed: 5.2, hp: 280000, touchDmg: 280, bulletDmg: 195, bulletSpeed: 8.2, shootCd: 40, multiShot: 20 },
     { id: 159, name: "👸 מלכת המפלצות", type: "boss", monsterRoyalRole: "monster_queen", color: "#ec4899", radius: 48, speed: 4.6, hp: 360000, touchDmg: 340, shootCd: 0 },
     { id: 160, name: "👑 מלך המפלצות העליון", type: "boss", monsterRoyalRole: "monster_king", color: "#facc15", radius: 58, speed: 5.0, hp: 500000, touchDmg: 420, bulletDmg: 210, bulletSpeed: 8.4, shootCd: 46, multiShot: 18 }
 ];
 
 const SOUL_WIZARD_SPECIES = { id: 901, name: "👻💀 מכשף נשמה", type: "boss", guardRole: "royal_wizard", wizardKey: "soul_wizard", color: "#a855f7", radius: 34, speed: 3.4, hp: 95000, touchDmg: 120, bulletDmg: 45, bulletSpeed: 6.2, shootCd: 55, multiShot: 6 };
 const SOUL_HELPER_SPECIES = { id: 902, name: "👻 עוזר נשמה", type: "shooter", isSoulHelper: true, projectileStyle: "maxhp_drain", color: "#c084fc", radius: 18, speed: 3.2, hp: 18000, touchDmg: 40, bulletDmg: 25, bulletSpeed: 5.8, shootCd: 72, multiShot: 2 };
+const IMMORTAL_MONSTER_HELPER_SPECIES = { id: 903, name: "∞🛡️ עוזר נצחי", type: "shooter", isImmortalHelper: true, color: "#38bdf8", radius: 20, speed: 3.8, hp: 999999, touchDmg: 85, bulletDmg: 95, bulletSpeed: 7.0, shootCd: 58, multiShot: 3 };
 
 /* -------------------------------------------------------------
    SYNTHESIZED SOUND EFFECTS (Web Audio API - No external files)
@@ -11923,6 +11924,7 @@ class Monster {
         if (!this.alive || !player) return;
 
         if (this._royalImmuneTextCd > 0) this._royalImmuneTextCd--;
+        if (this._immortalCd > 0) this._immortalCd--;
         if (isRoyalWizardImmune(this)) {
             this.frozenTimer = 0;
             this.slowTimer = 0;
@@ -12596,6 +12598,38 @@ class Monster {
             }
             return;
         }
+        if (wk === 'immortal_helpers') {
+            this.royalAbilityTimer = 200;
+            const curImmortal = monsters.filter(m => m && m.alive && m.species && m.species.isImmortalHelper && m._immortalMaster === this).length;
+            const toSpawn = Math.max(0, 2 - curImmortal);
+            for (let s = 0; s < toSpawn; s++) {
+                const helper = new Monster(IMMORTAL_MONSTER_HELPER_SPECIES, false);
+                helper._immortalMaster = this;
+                helper.isRoyalSummon = true;
+                const ang = (s === 0 ? -0.8 : 0.8) + Math.random() * 0.3;
+                helper.x = Math.max(40, Math.min(canvas.width - 40, this.x + Math.cos(ang) * 65));
+                helper.y = Math.max(40, Math.min(canvas.height - 40, this.y + Math.sin(ang) * 65));
+                monsters.push(helper);
+            }
+            if (toSpawn > 0) {
+                addFloatingText(this.x, this.y - 30, '🛡️∞ מכשף העוזרים זימן 2 עוזרים אלמותיים!', '#38bdf8');
+            }
+            return;
+        }
+        if (wk === 'magnet_pull') {
+            this.royalAbilityTimer = 175;
+            const dMag = Math.hypot(this.x - player.x, this.y - player.y);
+            if (dMag > 55) {
+                const pull = Math.min(48, dMag - 45);
+                player.x += ((this.x - player.x) / dMag) * pull;
+                player.y += ((this.y - player.y) / dMag) * pull;
+            }
+            for (let k = 0; k < 8; k++) {
+                monsterBullets.push(new MonsterBullet(this.x, this.y, (k / 8) * Math.PI * 2, 6.8, dmgBase, '#ec4899', 'orb'));
+            }
+            addFloatingText(this.x, this.y - 30, '🧲 משיכה מגנטית!', '#f472b6');
+            return;
+        }
         if (mRole === 'monster_queen') {
             this.royalAbilityTimer = 185;
             for (const m of monsters) {
@@ -12631,6 +12665,13 @@ class Monster {
 
     takeDamage(amount, fromWizard = false) {
         if (!this.alive) return;
+        if (this.species && this.species.isImmortalHelper) {
+            if (!this._immortalCd || this._immortalCd <= 0) {
+                this._immortalCd = 35;
+                addFloatingText(this.x, this.y - 18, '∞🛡️ אלמותי!', '#38bdf8');
+            }
+            return;
+        }
         if (soulWizardsSpawnGrace > 0 && this.species && this.species.wizardKey === 'soul_wizard') return;
         if ((fromWizard || wizardDamageDepth > 0) && isRoyalWizardImmune(this)) {
             notifyRoyalWizardImmune(this);
@@ -12688,6 +12729,13 @@ class Monster {
         }
         if (!this.isMirrorClone && !this.isRoyalSummon) {
             waveKillsCurrent++;
+        }
+        if (typeof monsters !== 'undefined') {
+            for (const hm of monsters) {
+                if (hm && hm.alive && hm.species && hm.species.isImmortalHelper && hm._immortalMaster === this) {
+                    hm.alive = false;
+                }
+            }
         }
         if (!isTestMode && !isSingleMonsterDuel && typeof recordKingQuestProgress === 'function') {
             recordKingQuestProgress('kill_monsters', { amount: 1 });
@@ -19414,6 +19462,9 @@ function startWave(waveNum) {
     waveKillsCurrent = 0;
     waveSpawnCount = 0;
     waveMonsterRevivedUsed = false;
+    if (typeof monsters !== 'undefined') {
+        monsters = monsters.filter(m => !(m && m.species && m.species.isImmortalHelper));
+    }
     updateHighScore();
     const biome = getWaveBiome(currentWave);
     initBiomeParticles(biome);
