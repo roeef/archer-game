@@ -4903,7 +4903,10 @@
                 <div style="background:rgba(30,41,59,0.75);border:1px solid rgba(148,163,184,0.3);border-radius:12px;padding:12px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;">
                         <b id="gm-list-title" style="color:#fde047;font-size:14px;">👹 גלים במערכת המפלצות</b>
-                        <button type="button" id="gm-add-unit-btn" class="btn" style="padding:5px 12px;font-size:12.5px;font-weight:bold;background:linear-gradient(135deg,#0ea5e9,#2563eb);border:1px solid #7dd3fc;cursor:pointer;">➕ הוסף חדש</button>
+                        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                            <button type="button" id="gm-add-unit-btn" class="btn" style="padding:5px 10px;font-size:12px;font-weight:bold;background:linear-gradient(135deg,#0ea5e9,#2563eb);border:1px solid #7dd3fc;cursor:pointer;">➕ הוסף</button>
+                            <button type="button" id="gm-load-200-btn" class="btn" style="padding:5px 10px;font-size:12px;font-weight:bold;background:linear-gradient(135deg,#8b5cf6,#ec4899);border:1px solid #f0abfc;cursor:pointer;" title="טען 200 רעיונות מוכנים לעריכה!">✨ 200 מוכנים</button>
+                        </div>
                     </div>
                     <div id="gm-units-list" style="display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto;padding-left:2px;"></div>
                 </div>
@@ -4935,7 +4938,12 @@
                         <label style="font-size:12px;color:#cbd5e1;">📏 גודל (<span id="gm-radius-val">26</span> px):
                             <input id="gm-radius-input" type="range" min="12" max="75" value="26" style="width:100%;" />
                         </label>
-                        <label style="font-size:12px;color:#cbd5e1;">🎭 סוג התנהגות:
+                        <label style="font-size:12px;color:#cbd5e1;">🎭 צורה / מראה:
+                            <select id="gm-shape-select" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;">
+                                <!-- Populated dynamically with all 360+ shapes -->
+                            </select>
+                        </label>
+                        <label style="font-size:12px;color:#cbd5e1;">⚔️ סוג התנהגות:
                             <select id="gm-type-select" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;">
                                 <option value="chaser">⚡ רודף מהיר</option>
                                 <option value="shooter">🎯 יורה</option>
@@ -13425,7 +13433,7 @@ class Monster {
         ctx.save();
         ctx.translate(this.x, this.y);
 
-        const id = this.species ? this.species.id : 1;
+        const id = (this.species && this.species.customShapeId) ? this.species.customShapeId : (this.species ? this.species.id : 1);
         const r = this.radius;
         const t = (typeof frameCount !== 'undefined' ? frameCount : 0) + (this.animSeed || (this.animSeed = Math.random() * 100));
 
@@ -15443,16 +15451,17 @@ class Monster {
                 return;
             }
 
-            // 2. סליים ירוק שקוף ומבריק (#1) — ג'לי נוצץ וקופצני!
+            // 2. סליים ירוק שקוף ומבריק (#1) — ג'לי נוצץ וקופצני (תומך בצבע מותאם אישית בהכנת משחק!)
             if (id === 1) {
+                const slimeCol = (this.species && this.species.isCustomUnit && this.color) ? this.color : '#4ade80';
                 const squishX = 1 + Math.sin(t * 0.14) * 0.1;
                 const squishY = 1 - Math.sin(t * 0.14) * 0.09;
                 ctx.save();
                 ctx.scale(squishX, squishY);
-                ctx.globalAlpha = 0.82;
-                ctx.shadowColor = '#4ade80';
+                ctx.globalAlpha = 0.85;
+                ctx.shadowColor = slimeCol;
                 ctx.shadowBlur = 14;
-                ctx.fillStyle = makeOrbGrad('#dcfce7', '#4ade80', '#15803d', r);
+                ctx.fillStyle = makeOrbGrad('#ffffff', slimeCol, slimeCol, r);
                 ctx.beginPath();
                 ctx.arc(0, r * 0.08, r * 0.98, Math.PI, 0, false);
                 ctx.quadraticCurveTo(r * 1.05, r * 0.92, 0, r * 0.85);
@@ -31803,6 +31812,8 @@ function renderGameMakerUI() {
     setVal('gm-radius-input', cur.radius || 26);
     const rValEl = document.getElementById('gm-radius-val');
     if (rValEl) rValEl.textContent = String(cur.radius || 26);
+    populateGmShapeSelect();
+    setVal('gm-shape-select', String(cur.customShapeId || cur.id || 1));
     setVal('gm-type-select', cur.type || 'chaser');
     setVal('gm-hp-input', cur.hp || 500);
     setVal('gm-speed-input', cur.speed || 3.0);
@@ -31839,6 +31850,75 @@ function renderGameMakerUI() {
     }
 }
 
+function populateGmShapeSelect() {
+    const sel = document.getElementById('gm-shape-select');
+    if (!sel || (sel.children && sel.children.length > 0)) return;
+    if (typeof MONSTER_SPECIES !== 'undefined') {
+        MONSTER_SPECIES.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = String(s.id);
+            opt.textContent = `👹 צורה #${s.id}: ${s.name}`;
+            sel.appendChild(opt);
+        });
+    }
+    if (typeof KING_GUARD_SPECIES !== 'undefined') {
+        KING_GUARD_SPECIES.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = String(500 + s.id);
+            opt.textContent = `🛡️ צורה #${s.id}: ${s.name}`;
+            sel.appendChild(opt);
+        });
+    }
+    if (typeof ALIEN_SPECIES !== 'undefined') {
+        ALIEN_SPECIES.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = String(s.id);
+            opt.textContent = `👽 צורה #${s.alienWave || (s.id - 900)}: ${s.name}`;
+            sel.appendChild(opt);
+        });
+    }
+}
+
+function build200CustomPresets(systemKey) {
+    const baseSrc = systemKey === 'guards'
+        ? (typeof KING_GUARD_SPECIES !== 'undefined' ? KING_GUARD_SPECIES : [])
+        : (systemKey === 'aliens' ? (typeof ALIEN_SPECIES !== 'undefined' ? ALIEN_SPECIES : []) : (typeof MONSTER_SPECIES !== 'undefined' ? MONSTER_SPECIES : []));
+    const colorNames = ['אדום', 'כחול', 'סגול', 'זהב', 'חום', 'ירוק', 'ורוד', 'טורקיז', 'כתום', 'אופל'];
+    const abKeys = ['', 'eye_laser', 'soul_wizard', 'maxhp_drain', 'alien_missiles', 'teleport_strike', 'portal_ambush', 'gravity_pull', 'meteor_rain', 'lightning_storm', 'shield_aura'];
+    const out = [];
+    for (let i = 0; i < 200; i++) {
+        const src = baseSrc[i % Math.max(1, baseSrc.length)] || { id: 1, name: 'סליים', type: 'chaser', radius: 20, speed: 3, hp: 100, touchDmg: 15, bulletDmg: 0, shootCd: 0, multiShot: 1 };
+        const isVariant = i >= baseSrc.length;
+        const colIdx = i % GM_COLOR_SWATCHES.length;
+        const shapeId = (systemKey === 'guards') ? (500 + (src.id || 1)) : (src.id || 1);
+        const ab = isVariant ? abKeys[(i * 3) % abKeys.length] : (src.alienAbility || '');
+        const scale = isVariant ? (1 + (i - baseSrc.length) * 0.08) : 1;
+        out.push({
+            id: i + 1,
+            name: isVariant ? `${src.name} (${colorNames[colIdx]})` : src.name,
+            type: src.type || 'chaser',
+            color: isVariant ? GM_COLOR_SWATCHES[colIdx] : (src.color || GM_COLOR_SWATCHES[colIdx]),
+            radius: Math.max(12, Math.min(75, src.radius || 24)),
+            speed: +(Math.min(20, (src.speed || 3) * (isVariant ? 1.12 : 1))).toFixed(2),
+            hp: Math.max(20, Math.round((src.hp || 100) * scale)),
+            touchDmg: Math.max(0, Math.round((src.touchDmg || 10) * scale)),
+            bulletDmg: Math.max(0, Math.round((src.bulletDmg || 0) * scale)),
+            bulletSpeed: src.bulletSpeed || (src.shootCd > 0 ? 6.5 : 0),
+            shootCd: src.shootCd || 0,
+            multiShot: src.multiShot || 1,
+            customShapeId: shapeId,
+            isCustomUnit: true,
+            isCustomKing: (i === 199),
+            isKingGuard: (systemKey === 'guards'),
+            guardRole: src.guardRole || undefined,
+            isAlien: (systemKey === 'aliens') || !!ab,
+            alienAbility: ab,
+            wizardKey: ab === 'soul_wizard' ? 'soul_wizard' : (src.wizardKey || undefined)
+        });
+    }
+    return out;
+}
+
 function syncCurrentGmUnitFromInputs() {
     const list = getGmActiveList();
     const cur = list[gmSelectedIdx];
@@ -31849,6 +31929,11 @@ function syncCurrentGmUnitFromInputs() {
     cur.radius = Math.max(12, Math.min(75, parseInt(getV('gm-radius-input'), 10) || 26));
     const rValEl = document.getElementById('gm-radius-val');
     if (rValEl) rValEl.textContent = String(cur.radius);
+    const chosenShapeId = parseInt(getV('gm-shape-select'), 10);
+    if (chosenShapeId > 0) {
+        cur.customShapeId = chosenShapeId;
+    }
+    cur.isCustomUnit = true;
     cur.type = getV('gm-type-select') || 'chaser';
     cur.hp = Math.max(10, parseInt(getV('gm-hp-input'), 10) || 100);
     cur.speed = Math.max(0.5, Math.min(22, parseFloat(getV('gm-speed-input')) || 3.0));
@@ -31930,7 +32015,7 @@ document.querySelectorAll('.gm-tab-btn').forEach(btn => {
         renderGameMakerUI();
     });
 });
-['gm-name-input', 'gm-color-input', 'gm-radius-input', 'gm-type-select', 'gm-hp-input', 'gm-speed-input', 'gm-touch-input', 'gm-bullet-dmg-input', 'gm-shoot-cd-input', 'gm-multishot-input', 'gm-ability-select', 'gm-king-checkbox'].forEach(elId => {
+['gm-name-input', 'gm-color-input', 'gm-radius-input', 'gm-shape-select', 'gm-type-select', 'gm-hp-input', 'gm-speed-input', 'gm-touch-input', 'gm-bullet-dmg-input', 'gm-shoot-cd-input', 'gm-multishot-input', 'gm-ability-select', 'gm-king-checkbox'].forEach(elId => {
     const el = document.getElementById(elId);
     if (el) {
         el.addEventListener('input', () => syncCurrentGmUnitFromInputs());
@@ -31961,6 +32046,16 @@ if (gmAddUnitBtn) {
             alienAbility: ''
         });
         gmSelectedIdx = list.length - 1;
+        saveCustomGameConfig();
+        renderGameMakerUI();
+    });
+}
+const gmLoad200Btn = document.getElementById('gm-load-200-btn');
+if (gmLoad200Btn) {
+    bindReliableClick(gmLoad200Btn, () => {
+        if (!customGameConfig) loadCustomGameConfig();
+        customGameConfig[gmActiveSystem] = build200CustomPresets(gmActiveSystem);
+        gmSelectedIdx = 0;
         saveCustomGameConfig();
         renderGameMakerUI();
     });
