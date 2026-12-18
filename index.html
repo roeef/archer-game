@@ -12420,8 +12420,7 @@ class Monster {
     shootAtTarget(target) {
         if (this.empTimer > 0) return; // משותק ע"י פצצת EMP (מכשף טכנולוגיה)
         if (this.species && this.species.alienAbility === 'eye_laser') {
-            this.fireAlienEyeLaser(target);
-            return;
+            return; // חייזר לייזר יורה רק לייזר אדום מהעיניים (ללא יריות רגילות!)
         }
         sfx.playMonsterShoot();
         const angle = Math.atan2(target.y - this.y, target.x - this.x);
@@ -12778,30 +12777,28 @@ class Monster {
         if (!target || !player) return;
         sfx.playMonsterShoot();
         const ang = (typeof fixedAngle === 'number') ? fixedAngle : Math.atan2(target.y - this.y, target.x - this.x);
-        const beamLen = 1400;
         const dmg = Math.max(15, Math.round((this.species.bulletDmg || 60) * monsterBulletDamageMultiplierSetting * getDifficultyStrengthMultiplier()));
         const perpX = -Math.sin(ang) * 7;
         const perpY = Math.cos(ang) * 7;
         for (const side of [-1, 1]) {
             const x1 = this.x + perpX * side;
             const y1 = this.y + perpY * side;
-            const x2 = x1 + Math.cos(ang) * beamLen;
-            const y2 = y1 + Math.sin(ang) * beamLen;
-            alienEyeLasers.push({ x1, y1, x2, y2, life: 18, maxLife: 18, color: '#f43f5e' });
+            alienEyeLasers.push({
+                x1,
+                y1,
+                ang,
+                curLen: 35,
+                maxLen: 1400,
+                growSpeed: 72,
+                damage: dmg,
+                hitDone: false,
+                source: this,
+                life: 26,
+                maxLife: 26,
+                color: '#ef4444'
+            });
         }
-        // בדיקת פגיעה מיידית לאורך קו הלייזר שנפרס על כל הלוח!
-        const dx = Math.cos(ang);
-        const dy = Math.sin(ang);
-        const px = player.x - this.x;
-        const py = player.y - this.y;
-        const proj = px * dx + py * dy;
-        if (proj >= 0 && proj <= beamLen) {
-            const perpDist = Math.abs(px * dy - py * dx);
-            if (perpDist <= player.radius + 11) {
-                player.takeDamage(dmg, this);
-            }
-        }
-        addFloatingText(this.x, this.y - 28, '👁️⚡ עיני לייזר!', '#fb7185');
+        addFloatingText(this.x, this.y - 28, '👁️🔴 לייזר אדום!', '#ef4444');
     }
 
     runAlienSpecialAbility(target) {
@@ -20118,13 +20115,13 @@ function updateAndDrawAlienEyeLasers() {
     for (let i = alienEyeLasers.length - 1; i >= 0; i--) {
         const b = alienEyeLasers[i];
         b.life--;
-        const alpha = Math.max(0, b.life / (b.maxLife || 18));
+        const alpha = Math.max(0, b.life / (b.maxLife || 26));
         ctx.save();
         ctx.globalAlpha = alpha;
         ctx.lineCap = 'round';
         if (b.isWarning) {
             ctx.setLineDash([8, 6]);
-            ctx.strokeStyle = b.color || '#fbbf24';
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.75)';
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(b.x1, b.y1);
@@ -20134,17 +20131,35 @@ function updateAndDrawAlienEyeLasers() {
             if (b.life <= 0) alienEyeLasers.splice(i, 1);
             continue;
         }
-        ctx.strokeStyle = b.color || '#f43f5e';
-        ctx.lineWidth = 8;
+        b.curLen = Math.min(b.maxLen || 1400, (b.curLen || 0) + (b.growSpeed || 72));
+        const dx = Math.cos(b.ang || 0);
+        const dy = Math.sin(b.ang || 0);
+        const x2 = b.x1 + dx * b.curLen;
+        const y2 = b.y1 + dy * b.curLen;
+        if (!b.hitDone && player && b.damage > 0) {
+            const px = player.x - b.x1;
+            const py = player.y - b.y1;
+            const proj = px * dx + py * dy;
+            if (proj >= 0 && proj <= b.curLen) {
+                const perpDist = Math.abs(px * dy - py * dx);
+                if (perpDist <= player.radius + 10) {
+                    b.hitDone = true;
+                    player.takeDamage(b.damage, b.source || null);
+                }
+            }
+        }
+        // קו אדום טהור ומהיר (ללא צבע לבן/צהוב!)
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 9;
         ctx.beginPath();
         ctx.moveTo(b.x1, b.y1);
-        ctx.lineTo(b.x2, b.y2);
+        ctx.lineTo(x2, y2);
         ctx.stroke();
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(b.x1, b.y1);
-        ctx.lineTo(b.x2, b.y2);
+        ctx.lineTo(x2, y2);
         ctx.stroke();
         ctx.restore();
         if (b.life <= 0) alienEyeLasers.splice(i, 1);
