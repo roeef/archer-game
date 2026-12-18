@@ -5283,16 +5283,17 @@ const ALIEN_SPECIES = (function buildAlienSpecies() {
     const list = [];
     for (let i = 1; i <= 100; i++) {
         const id = 900 + i;
-        if (i === 1) {
-            list.push({ id, alienWave: 1, isAlien: true, name: "👻💀 מכשף נשמה", type: "boss", guardRole: "royal_wizard", wizardKey: "soul_wizard", alienAbility: "soul_wizard", alienAbilityDesc: abilities[1].label, color: "#a855f7", radius: 34, speed: 3.4, hp: 95000, touchDmg: 120, bulletDmg: 45, bulletSpeed: 6.2, shootCd: 55, multiShot: 6 });
+        const smoothHp = Math.round(25000 * Math.pow(1.032, i - 1));
+        if (i === 50) {
+            list.push({ id, alienWave: 50, isAlien: true, name: "👁️⚡ חייזר עיני לייזר", type: "boss", alienAbility: "eye_laser", alienAbilityDesc: abilities[0].label, color: "#f43f5e", radius: 34, speed: 4.5, hp: smoothHp, touchDmg: Math.round(45 + i * 3.2), bulletDmg: Math.round(25 + i * 1.45), bulletSpeed: 8.5, shootCd: 120, multiShot: 1 });
             continue;
         }
-        if (i === 2) {
-            list.push({ id, alienWave: 2, isAlien: true, name: "👁️⚡ חייזר עיני לייזר", type: "shooter", alienAbility: "eye_laser", alienAbilityDesc: abilities[0].label, color: "#f43f5e", radius: 26, speed: 3.2, hp: 55000, touchDmg: 95, bulletDmg: 65, bulletSpeed: 8.5, shootCd: 120, multiShot: 1 });
+        if (i === 99) {
+            list.push({ id, alienWave: 99, isAlien: true, name: "👻💀 מכשף נשמה", type: "boss", guardRole: "royal_wizard", wizardKey: "soul_wizard", alienAbility: "soul_wizard", alienAbilityDesc: abilities[1].label, color: "#a855f7", radius: 44, speed: 5.0, hp: 580000, touchDmg: 380, bulletDmg: 175, bulletSpeed: 7.8, shootCd: 44, multiShot: 8 });
             continue;
         }
         if (i === 100) {
-            list.push({ id, alienWave: 100, isAlien: true, name: "👑👽 קיסר החייזרים האומגה (בוס עליון)", type: "boss", guardRole: "royal_wizard", wizardKey: "soul_wizard", alienAbility: "eye_laser", alienAbilityDesc: "👁️⚡ עיני לייזר + 👻💀 זימון עוזרי נשמה + ☄️ מטאורים!", color: "#facc15", radius: 52, speed: 5.2, hp: 650000, touchDmg: 420, bulletDmg: 190, bulletSpeed: 8.8, shootCd: 120, multiShot: 12 });
+            list.push({ id, alienWave: 100, isAlien: true, name: "👑👽 קיסר החייזרים האומגה (בוס עליון)", type: "boss", guardRole: "royal_wizard", wizardKey: "soul_wizard", alienAbility: "eye_laser", alienAbilityDesc: "👁️⚡ עיני לייזר + 👻💀 זימון עוזרי נשמה + ☄️ מטאורים!", color: "#facc15", radius: 52, speed: 5.4, hp: 650000, touchDmg: 420, bulletDmg: 190, bulletSpeed: 8.8, shootCd: 120, multiShot: 12 });
             continue;
         }
         const ab = abilities[(i - 1) % abilities.length];
@@ -5302,8 +5303,8 @@ const ALIEN_SPECIES = (function buildAlienSpecies() {
         const pName = prefixes[(i * 3) % prefixes.length];
         const rName = roots[(i * 7) % roots.length];
         const icon = ab.label.split(' ')[0];
-        const hp = Math.round((45000 + i * 4800) * (isBoss ? 2.2 : isTank ? 1.55 : 1.0));
-        const speed = +(isFast ? Math.min(14, 5.2 + i * 0.08) : (isTank ? 2.5 + i * 0.02 : 3.4 + i * 0.04)).toFixed(2);
+        const hp = smoothHp;
+        const speed = +(isFast ? Math.min(14, 3.6 + i * 0.08) : (isTank ? 2.4 + i * 0.025 : 2.8 + i * 0.04)).toFixed(2);
         const radius = isBoss ? 40 : (isTank ? 32 : (isFast ? 20 : 25));
         const shootCd = ab.key === 'eye_laser' ? 120 : (isFast ? 0 : Math.max(36, 95 - Math.floor(i * 0.45)));
         const bulletStyle = ab.key === 'maxhp_drain' ? 'maxhp_drain' : 'orb';
@@ -5320,8 +5321,8 @@ const ALIEN_SPECIES = (function buildAlienSpecies() {
             radius,
             speed,
             hp,
-            touchDmg: Math.round(90 + i * 2.8),
-            bulletDmg: shootCd > 0 ? Math.round(40 + i * 1.4) : 0,
+            touchDmg: Math.round(45 + i * 3.2),
+            bulletDmg: shootCd > 0 ? Math.round(25 + i * 1.45) : 0,
             bulletSpeed: 6.4 + Math.min(3.0, i * 0.03),
             shootCd,
             multiShot: isBoss ? 8 : (ab.key === 'spiral_barrage' ? 6 : (ab.key === 'eye_laser' ? 1 : 3))
