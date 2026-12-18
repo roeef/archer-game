@@ -13,6 +13,11 @@
             margin: 0;
             padding: 0;
             user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea {
+            user-select: text;
+            -webkit-user-select: text;
         }
 
         html, body {
@@ -32002,6 +32007,15 @@ function syncCurrentGmUnitFromInputs() {
         cur.isCustomKing = false;
     }
     saveCustomGameConfig();
+    const unitsListEl = document.getElementById('gm-units-list');
+    if (unitsListEl && unitsListEl.children && unitsListEl.children[gmSelectedIdx]) {
+        const row = unitsListEl.children[gmSelectedIdx];
+        if (row && row.children && row.children.length >= 3) {
+            row.children[0].style.background = cur.color || '#4ade80';
+            row.children[1].textContent = `${cur.isCustomKing ? '👑 ' : ''}${gmSelectedIdx + 1}. ${cur.name}`;
+            row.children[2].textContent = `${cur.hp} ❤️`;
+        }
+    }
     const prevCanvas = document.getElementById('gm-preview-canvas');
     if (prevCanvas && typeof renderMonsterPreview === 'function') {
         renderMonsterPreview(prevCanvas, cur, 1);
