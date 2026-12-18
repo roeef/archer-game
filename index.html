@@ -4316,6 +4316,32 @@
                 </div>
             </div>
 
+            <!-- בחירת גל חייזרים (1-100) לבדיקה -->
+            <div style="background: rgba(88, 28, 135, 0.3); padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(232, 121, 249, 0.45); margin-bottom: 14px;">
+                <div style="font-size: 13.5px; font-weight: bold; color: #f0abfc; margin-bottom: 8px; text-align: center;">
+                    👽 או בחר גל חייזרים לקפיצה ישירה (1–100):
+                </div>
+                <div style="display: flex; gap: 8px; justify-content: center; align-items: center; margin-bottom: 10px;">
+                    <select id="test-alien-wave-dropdown" class="wave-dropdown" style="flex: 1; max-width: 320px;">
+                        <!-- Populated dynamically in JS -->
+                    </select>
+                </div>
+                <div class="quick-stage-pills" id="test-alien-stage-pills" style="margin-bottom: 10px;">
+                    <button type="button" class="stage-pill alien-stage-pill active" data-alien-wave="1">גל חייזרים 1</button>
+                    <button type="button" class="stage-pill alien-stage-pill" data-alien-wave="10">גל 10 (בוס)</button>
+                    <button type="button" class="stage-pill alien-stage-pill" data-alien-wave="25">גל 25</button>
+                    <button type="button" class="stage-pill alien-stage-pill" data-alien-wave="50">גל 50 (👁️⚡ לייזר)</button>
+                    <button type="button" class="stage-pill alien-stage-pill" data-alien-wave="75">גל 75</button>
+                    <button type="button" class="stage-pill alien-stage-pill" data-alien-wave="99">גל 99 (👻💀 מכשף נשמה)</button>
+                    <button type="button" class="stage-pill alien-stage-pill" data-alien-wave="100">גל 100 (👑👽 קיסר החייזרים)</button>
+                </div>
+                <div style="text-align: center;">
+                    <button type="button" id="jump-alien-wave-btn" class="btn" style="padding: 9px 20px; font-size: 14px; font-weight: bold; background: linear-gradient(135deg, #7e22ce, #db2777); border: 1px solid #f0abfc; cursor: pointer;">
+                        👽 שחק בגל חייזרים שנבחר (בדרגה שנבחרה)
+                    </button>
+                </div>
+            </div>
+
             <!-- בחירת דרגה התחלתית -->
             <div style="background: rgba(30, 41, 59, 0.7); padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.35); margin-bottom: 14px;">
                 <div style="font-size: 13.5px; font-weight: bold; color: #38bdf8; margin-bottom: 8px; text-align: center;">
@@ -23612,10 +23638,12 @@ let isTestMode = false;
 var lastTestModeWave = 1;
 var lastTestModeLevel = 0;
 var lastTestModeChat = false;
+var lastTestModeIsAlien = false;
 
 function jumpToWave(waveNum, activateChat = false, asTestMode = false, startLevel = 0) {
     if (asTestMode) {
         isTestMode = true;
+        lastTestModeIsAlien = false;
         lastTestModeWave = Math.max(1, parseInt(waveNum, 10) || 1);
         lastTestModeLevel = Math.max(0, parseInt(startLevel, 10) || 0);
         lastTestModeChat = !!activateChat;
@@ -25968,6 +25996,74 @@ if (stageSelectVictoryModalEl) {
             closeStageSelectVictoryModal();
         }
     });
+}
+
+function jumpToAlienWave(alienWaveNum, activateChat = false, asTestMode = true, startLevel = 0) {
+    const w = Math.max(1, Math.min(100, parseInt(alienWaveNum, 10) || 1));
+    startLevel = Math.max(0, Math.min(500, parseInt(startLevel, 10) || 0));
+    isTestMode = !!asTestMode;
+    if (isTestMode) {
+        lastTestModeIsAlien = true;
+        lastTestModeWave = w;
+        lastTestModeLevel = startLevel;
+        lastTestModeChat = !!activateChat;
+    }
+    sfx.init();
+    if (startScreen) startScreen.classList.add('hidden');
+    if (gameOverScreen) gameOverScreen.classList.add('hidden');
+    if (victoryScreen) victoryScreen.classList.add('hidden');
+    if (waveJumpModal) waveJumpModal.classList.add('hidden');
+    const testModeModal = document.getElementById('test-mode-modal');
+    if (testModeModal) testModeModal.classList.add('hidden');
+
+    resetGame(getActiveMaxWaves());
+    if (isTestMode && startLevel > 0) {
+        upgrades.level = startLevel;
+        levelDisplay.innerText = startLevel;
+        upgrades.xpToNext = getXpToNextForLevel(startLevel);
+        pendingUpgradePoints = 0;
+    }
+    soulWizardsPhase = true;
+    soulWizardsSpawnGrace = 15;
+    startAlienWave(w);
+    const sp = ALIEN_SPECIES[w - 1] || ALIEN_SPECIES[0];
+    const firstAlien = new Monster(sp, false);
+    firstAlien.x = canvas.width - 120;
+    firstAlien.y = 120;
+    monsters.push(firstAlien);
+    waveSpawnCount = 1;
+    setChatPlaysMode(!!activateChat, false);
+    isPaused = false;
+    gameState = 'playing';
+    updateHUD();
+}
+
+// חיבור כפתורי קפיצה לגלי חייזרים בחלון בדיקת משחק
+const testAlienWaveDropdown = document.getElementById('test-alien-wave-dropdown');
+if (testAlienWaveDropdown && typeof ALIEN_SPECIES !== 'undefined') {
+    testAlienWaveDropdown.innerHTML = '';
+    ALIEN_SPECIES.forEach(sp => {
+        const opt = document.createElement('option');
+        opt.value = String(sp.alienWave);
+        opt.textContent = `גל חייזרים ${sp.alienWave}: ${sp.name}`;
+        testAlienWaveDropdown.appendChild(opt);
+    });
+}
+document.querySelectorAll('.alien-stage-pill').forEach(btn => {
+    btn.onclick = () => {
+        document.querySelectorAll('.alien-stage-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (testAlienWaveDropdown) testAlienWaveDropdown.value = btn.dataset.alienWave;
+        sfx.init();
+        sfx.playHit();
+    };
+});
+const jumpAlienWaveBtn = document.getElementById('jump-alien-wave-btn');
+if (jumpAlienWaveBtn && testAlienWaveDropdown) {
+    jumpAlienWaveBtn.onclick = () => {
+        const chosenLvl = levelSelectDropdown ? (parseInt(levelSelectDropdown.value) || 0) : 0;
+        jumpToAlienWave(testAlienWaveDropdown.value, false, true, chosenLvl);
+    };
 }
 
 // כפתורי בדיקת משחק (קפיצה לשלב ולדרגה שנבחרו / משחק עם צ'אט)
@@ -28551,7 +28647,11 @@ if (gameoverDuelRetryBtn) {
             const idToFight = singleDuelSpecies ? singleDuelSpecies.id : 1;
             startSingleMonsterDuel(idToFight);
         } else if (isTestMode) {
-            jumpToWave(lastTestModeWave || currentWave || 1, lastTestModeChat, true, lastTestModeLevel || 0);
+            if (lastTestModeIsAlien) {
+                jumpToAlienWave(lastTestModeWave || alienWave || 1, lastTestModeChat, true, lastTestModeLevel || 0);
+            } else {
+                jumpToWave(lastTestModeWave || currentWave || 1, lastTestModeChat, true, lastTestModeLevel || 0);
+            }
         }
     });
 }
