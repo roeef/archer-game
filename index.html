@@ -16978,7 +16978,47 @@ class Monster {
             ctx.restore();
         };
 
-        drawBody();
+        if (this.species && this.species.isCustomUnit && this.color && typeof document !== 'undefined' && typeof ctx.drawImage === 'function') {
+            let tintedOk = false;
+            try {
+                const box = Math.max(64, Math.ceil(r * 4.8));
+                if (!window._gmMaskCanvas) window._gmMaskCanvas = document.createElement('canvas');
+                if (!window._gmTintCanvas) window._gmTintCanvas = document.createElement('canvas');
+                const mCanvas = window._gmMaskCanvas;
+                const tCanvas = window._gmTintCanvas;
+                if (mCanvas.width !== box || mCanvas.height !== box) { mCanvas.width = box; mCanvas.height = box; }
+                if (tCanvas.width !== box || tCanvas.height !== box) { tCanvas.width = box; tCanvas.height = box; }
+                const mCtx = mCanvas.getContext('2d');
+                const tCtx = tCanvas.getContext('2d');
+                if (mCtx && tCtx) {
+                    mCtx.clearRect(0, 0, box, box);
+                    tCtx.clearRect(0, 0, box, box);
+                    const realCtx = ctx;
+                    ctx = mCtx;
+                    mCtx.save();
+                    mCtx.translate(box / 2, box / 2);
+                    drawBody();
+                    mCtx.restore();
+                    ctx = realCtx;
+
+                    tCtx.save();
+                    tCtx.globalCompositeOperation = 'source-over';
+                    tCtx.drawImage(mCanvas, 0, 0);
+                    tCtx.globalCompositeOperation = 'color';
+                    tCtx.fillStyle = this.color;
+                    tCtx.fillRect(0, 0, box, box);
+                    tCtx.globalCompositeOperation = 'destination-in';
+                    tCtx.drawImage(mCanvas, 0, 0);
+                    tCtx.restore();
+
+                    ctx.drawImage(tCanvas, -box / 2, -box / 2);
+                    tintedOk = true;
+                }
+            } catch (e) { tintedOk = false; }
+            if (!tintedOk) drawBody();
+        } else {
+            drawBody();
+        }
 
         if (this.isPreview) {
             ctx.restore();
