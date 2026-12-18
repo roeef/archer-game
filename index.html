@@ -3657,6 +3657,9 @@
                 <button id="start-with-wizard30-btn" class="btn" style="display: none; padding: 13px 20px; font-size: 16px; font-weight: 900; background: linear-gradient(135deg, #dc2626, #9333ea); border: 2px solid #fde047; box-shadow: 0 0 24px rgba(239, 68, 68, 0.6); cursor: pointer; align-items: center; gap: 6px;">
                     🧙‍♂️ שחק עם מכשף דרגה 30! (<span id="start-wiz30-count">0</span>)
                 </button>
+                <button id="start-with-key-aliens-btn" class="btn" style="display: none; padding: 13px 20px; font-size: 16px; font-weight: 900; background: linear-gradient(135deg, #7e22ce, #db2777); border: 2px solid #f0abfc; box-shadow: 0 0 24px rgba(192, 132, 252, 0.65); cursor: pointer; align-items: center; gap: 6px;">
+                    🗝️ השתמש במפתח — קפוץ ישר לחייזרים! (<span id="start-key-aliens-count">0</span>)
+                </button>
                 <button id="open-perm-shop-btn" class="btn" style="padding: 13px 22px; font-size: 16px; font-weight: bold; background: linear-gradient(135deg, #f59e0b, #ea580c); border: 2px solid #fde047; box-shadow: 0 0 20px rgba(245, 158, 11, 0.55); cursor: pointer;">
                     🏪 חנות שדרוגים קבועים (💰 <span id="start-perm-coins-btn">0</span>)
                 </button>
@@ -19758,8 +19761,7 @@ function updateAndDrawVictoryXMark() {
 
     if (Math.hypot(player.x - victoryXMark.x, player.y - victoryXMark.y) < player.radius + victoryXMark.radius) {
         victoryXMark = null;
-        if (typeof addWorldKeys === 'function') addWorldKeys(1);
-        addFloatingText(player.x, player.y - 36, '🗝️ השגת מפתח! 👻💀 מכשפי הנשמה נכנסים לזירה!', '#e879f9');
+        addFloatingText(player.x, player.y - 36, '👻💀 מכשפי הנשמה (החייזרים) נכנסים לזירה!', '#e879f9');
         startSoulWizardsWave();
     }
 }
@@ -24515,6 +24517,11 @@ function updatePermanentCoinsUI() {
     if (w30ModalCountEl) w30ModalCountEl.innerText = String(wiz30Count);
     const startWiz30Btn = document.getElementById('start-with-wizard30-btn');
     if (startWiz30Btn) startWiz30Btn.style.display = wiz30Count > 0 ? 'inline-flex' : 'none';
+    const keyCount = Math.max(0, Math.floor(worldKeys || 0));
+    const startKeyAliensCountEl = document.getElementById('start-key-aliens-count');
+    if (startKeyAliensCountEl) startKeyAliensCountEl.innerText = String(keyCount);
+    const startKeyAliensBtn = document.getElementById('start-with-key-aliens-btn');
+    if (startKeyAliensBtn) startKeyAliensBtn.style.display = keyCount > 0 ? 'inline-flex' : 'none';
     if (typeof updateFortuneWheelSpinButtonUI === 'function') {
         updateFortuneWheelSpinButtonUI();
     }
@@ -24834,6 +24841,10 @@ function markWaveAsBeaten(waveNum) {
         }
     } else {
         addFloatingText(canvas.width / 2, canvas.height / 2 - 90, `🎉 גל ${waveNum} נוצח בהצלחה!`, '#4ade80');
+    }
+    if (typeof isEvilMode === 'function' && isEvilMode() && waveNum === 100 && typeof addWorldKeys === 'function') {
+        addWorldKeys(1);
+        addFloatingText(canvas.width / 2, canvas.height / 2 - 125, '🗝️ חיסלת את המלך העליון וקיבלת מפתח למקום החייזרים!', '#f0abfc');
     }
 }
 
@@ -29742,6 +29753,30 @@ function useWizard30Ticket(wizardType) {
 const startWithWizard30Btn = document.getElementById('start-with-wizard30-btn');
 if (startWithWizard30Btn) {
     bindReliableClick(startWithWizard30Btn, () => { sfx.init(); openWizard30TicketModal(); });
+}
+
+function useWorldKeyToJumpToAliens() {
+    if (typeof worldKeys !== 'number' || worldKeys <= 0) return false;
+    worldKeys = Math.max(0, Math.floor(worldKeys) - 1);
+    try {
+        localStorage.setItem(getAlignedWorldStorageKey('archer_game_world_keys'), String(worldKeys));
+    } catch (e) {}
+    updatePermanentCoinsUI();
+    if (typeof startScreen !== 'undefined' && startScreen) startScreen.classList.add('hidden');
+    if (typeof gameOverScreen !== 'undefined' && gameOverScreen) gameOverScreen.classList.add('hidden');
+    if (typeof victoryScreen !== 'undefined' && victoryScreen) victoryScreen.classList.add('hidden');
+    isTestMode = false;
+    isSingleMonsterDuel = false;
+    resetGame(getActiveMaxWaves());
+    gameState = 'playing';
+    startSoulWizardsWave();
+    updateHUD();
+    return true;
+}
+
+const startWithKeyAliensBtn = document.getElementById('start-with-key-aliens-btn');
+if (startWithKeyAliensBtn) {
+    bindReliableClick(startWithKeyAliensBtn, () => { sfx.init(); useWorldKeyToJumpToAliens(); });
 }
 const closeWizard30ModalBtn = document.getElementById('close-wizard30-modal-btn');
 if (closeWizard30ModalBtn) {
