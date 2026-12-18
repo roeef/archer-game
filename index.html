@@ -12495,6 +12495,14 @@ class Monster {
             this.x += (moveDx / moveDist) * currentMonsterSpeed;
             this.y += (moveDy / moveDist) * currentMonsterSpeed;
 
+            if (this.species && this.species.isCustomUnit && this.shootCd > 0) {
+                this.shootTimer++;
+                if (this.shootTimer >= this.shootCd) {
+                    this.shootTimer = 0;
+                    this.shootAtTarget(target);
+                }
+            }
+
             // Touch Damage check
             if (dist < this.radius + target.radius) {
                 if (target instanceof MechanicalBossHelper) {
@@ -31799,17 +31807,17 @@ function initButtonColorStudio() {
 function getDefaultCustomGameConfig() {
     return {
         monsters: [
-            { id: 1, name: "סליים כביש ירוק", type: "chaser", color: "#4ade80", radius: 18, speed: 2.6, hp: 60, touchDmg: 10, bulletDmg: 0, bulletSpeed: 0, shootCd: 0, multiShot: 1, isCustomKing: false, alienAbility: "" },
-            { id: 2, name: "מפלצת לבה אדומה", type: "shooter", color: "#ef4444", radius: 24, speed: 2.2, hp: 180, touchDmg: 18, bulletDmg: 16, bulletSpeed: 5.0, shootCd: 75, multiShot: 3, isCustomKing: false, alienAbility: "" },
-            { id: 3, name: "👑 מלך המפלצות שיצרתי", type: "boss", color: "#facc15", radius: 44, speed: 3.4, hp: 1500, touchDmg: 45, bulletDmg: 28, bulletSpeed: 6.2, shootCd: 55, multiShot: 8, isCustomKing: true, alienAbility: "meteor_rain" }
+            { id: 1, name: "סליים כביש ירוק", type: "chaser", color: "#4ade80", radius: 18, speed: 2.6, hp: 60, touchDmg: 10, bulletDmg: 0, bulletSpeed: 0, shootCd: 0, multiShot: 1, isCustomUnit: true, isCustomKing: false, alienAbility: "" },
+            { id: 2, name: "מפלצת לבה אדומה", type: "shooter", color: "#ef4444", radius: 24, speed: 2.2, hp: 180, touchDmg: 18, bulletDmg: 16, bulletSpeed: 5.0, shootCd: 75, multiShot: 3, isCustomUnit: true, isCustomKing: false, alienAbility: "" },
+            { id: 3, name: "👑 מלך המפלצות שיצרתי", type: "boss", color: "#facc15", radius: 44, speed: 3.4, hp: 1500, touchDmg: 45, bulletDmg: 28, bulletSpeed: 6.2, shootCd: 55, multiShot: 8, isCustomUnit: true, isCustomKing: true, alienAbility: "meteor_rain" }
         ],
         guards: [
-            { id: 1, name: "שומר חום מהיר", type: "chaser", isKingGuard: true, guardRole: "knight", color: "#92400e", radius: 20, speed: 3.5, hp: 90, touchDmg: 15, bulletDmg: 0, bulletSpeed: 0, shootCd: 0, multiShot: 1, isCustomKing: false, alienAbility: "" },
-            { id: 2, name: "👑 מלך השומרים שיצרתי", type: "boss", isKingGuard: true, guardRole: "king", color: "#facc15", radius: 46, speed: 3.8, hp: 2000, touchDmg: 55, bulletDmg: 30, bulletSpeed: 6.5, shootCd: 60, multiShot: 6, isCustomKing: true, alienAbility: "teleport_strike" }
+            { id: 1, name: "שומר חום מהיר", type: "chaser", isKingGuard: true, guardRole: "knight", color: "#92400e", radius: 20, speed: 3.5, hp: 90, touchDmg: 15, bulletDmg: 0, bulletSpeed: 0, shootCd: 0, multiShot: 1, isCustomUnit: true, isCustomKing: false, alienAbility: "" },
+            { id: 2, name: "👑 מלך השומרים שיצרתי", type: "boss", isKingGuard: true, guardRole: "king", color: "#facc15", radius: 46, speed: 3.8, hp: 2000, touchDmg: 55, bulletDmg: 30, bulletSpeed: 6.5, shootCd: 60, multiShot: 6, isCustomUnit: true, isCustomKing: true, alienAbility: "teleport_strike" }
         ],
         aliens: [
-            { id: 1, name: "חייזר לייזר אדום", type: "shooter", isAlien: true, alienWave: 1, color: "#ef4444", radius: 26, speed: 3.2, hp: 400, touchDmg: 25, bulletDmg: 24, bulletSpeed: 7.0, shootCd: 120, multiShot: 1, isCustomKing: false, alienAbility: "eye_laser" },
-            { id: 2, name: "👑 מלך החייזרים שיצרתי", type: "boss", isAlien: true, alienWave: 2, color: "#a855f7", radius: 46, speed: 4.0, hp: 3000, touchDmg: 65, bulletDmg: 38, bulletSpeed: 7.5, shootCd: 50, multiShot: 8, isCustomKing: true, alienAbility: "soul_wizard", wizardKey: "soul_wizard", guardRole: "royal_wizard" }
+            { id: 1, name: "חייזר לייזר אדום", type: "shooter", isAlien: true, alienWave: 1, color: "#ef4444", radius: 26, speed: 3.2, hp: 400, touchDmg: 25, bulletDmg: 24, bulletSpeed: 7.0, shootCd: 120, multiShot: 1, isCustomUnit: true, isCustomKing: false, alienAbility: "eye_laser" },
+            { id: 2, name: "👑 מלך החייזרים שיצרתי", type: "boss", isAlien: true, alienWave: 2, color: "#a855f7", radius: 46, speed: 4.0, hp: 3000, touchDmg: 65, bulletDmg: 38, bulletSpeed: 7.5, shootCd: 50, multiShot: 8, isCustomUnit: true, isCustomKing: true, alienAbility: "soul_wizard", wizardKey: "soul_wizard", guardRole: "royal_wizard" }
         ]
     };
 }
@@ -31824,6 +31832,7 @@ function loadCustomGameConfig() {
             if (parsed && typeof parsed === 'object') {
                 ['monsters', 'guards', 'aliens'].forEach(sys => {
                     if (Array.isArray(parsed[sys]) && parsed[sys].length > 0) {
+                        parsed[sys].forEach(u => { if (u && typeof u === 'object') u.isCustomUnit = true; });
                         customGameConfig[sys] = parsed[sys];
                     }
                 });
@@ -31927,6 +31936,7 @@ function renderGameMakerUI() {
                 const l = getGmActiveList();
                 if (l[gmSelectedIdx]) {
                     l[gmSelectedIdx].color = c;
+                    l[gmSelectedIdx].isCustomUnit = true;
                     setVal('gm-color-input', c);
                     saveCustomGameConfig();
                     renderGameMakerUI();
