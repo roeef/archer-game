@@ -3689,11 +3689,15 @@
                 <span style="color: #fde047;">💰 כסף נצחי: <span id="start-perm-coins-top">0</span></span>
                 <span style="color: #fbbf24;">🗝️ מפתחות: <span id="start-keys-top">0</span></span>
             </div>
-            <!-- כפתור פתיחת משחק חדש / ניהול עולמות מתחת לבדיקת משחק -->
             <div style="margin-top: 4px; text-align: center;">
-                <button id="open-worlds-modal-btn" class="btn" style="padding: 10px 24px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #8b5cf6, #3b82f6); border: 2px solid #c084fc; border-radius: 20px; box-shadow: 0 0 16px rgba(139, 92, 246, 0.4); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
-                    🌍 פתיחת משחק חדש (ניהול עולמות ומשתמשים)
-                </button>
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center;">
+                    <button id="open-worlds-modal-btn" class="btn" style="padding: 10px 24px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #8b5cf6, #3b82f6); border: 2px solid #c084fc; border-radius: 20px; box-shadow: 0 0 16px rgba(139, 92, 246, 0.4); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                        🌍 פתיחת משחק חדש (ניהול עולמות ומשתמשים)
+                    </button>
+                    <button id="open-game-maker-btn" class="btn" style="padding: 10px 24px; font-size: 15px; font-weight: bold; background: linear-gradient(135deg, #f59e0b, #ec4899); border: 2px solid #fde047; border-radius: 20px; box-shadow: 0 0 18px rgba(245, 158, 11, 0.5); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                        🛠️ הכנת משחק
+                    </button>
+                </div>
                 <div style="margin-top: 4px; font-size: 13px; color: #a5f3fc; font-weight: bold;">
                     עולם פעיל כרגע: <span id="active-world-name-display" style="color: #facc15; font-size: 14px;">עולם ראשי</span>
                 </div>
@@ -4876,6 +4880,116 @@
         </div>
     </div>
 
+    <!-- חלון הכנת משחק מותאם אישית (🛠️ הכנת משחק: מפלצות, שומרי המלך וחייזרים) -->
+    <div id="game-maker-modal" class="hidden" style="position:fixed;inset:0;background:rgba(2,6,23,0.92);display:flex;align-items:center;justify-content:center;z-index:1160;padding:12px;">
+        <div style="background:#0f172a;border:2.5px solid #f59e0b;border-radius:18px;padding:18px 20px;max-width:960px;width:96%;max-height:92vh;overflow-y:auto;box-shadow:0 0 40px rgba(245,158,11,0.4);color:#f8fafc;direction:rtl;box-sizing:border-box;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid rgba(148,163,184,0.25);padding-bottom:10px;">
+                <div>
+                    <h2 style="margin:0;color:#fde047;font-size:22px;">🛠️ הכנת משחק — בנה את המפלצות, שומרי המלך והחייזרים שלך!</h2>
+                    <div style="font-size:12.5px;color:#cbd5e1;margin-top:2px;">צור דמויות, שנה צבעים, גדלים ומדדים, ובחר <b>👑 מלך</b> לכל מערכת (המלך נותן <b>100,000 💰 + 🗝️ מפתח</b>)!</div>
+                </div>
+                <button id="close-game-maker-btn" class="btn" style="padding:7px 16px;font-size:14px;font-weight:bold;background:linear-gradient(135deg,#ef4444,#b91c1c);border:1.5px solid #f87171;cursor:pointer;">✖️ סגור</button>
+            </div>
+
+            <!-- לשוניות 3 המערכות -->
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
+                <button type="button" class="btn gm-tab-btn" data-gm-system="monsters" style="padding:9px 18px;font-size:14.5px;font-weight:900;background:linear-gradient(135deg,#16a34a,#15803d);border:2px solid #86efac;cursor:pointer;">👹 מערכת המפלצות (<span id="gm-count-monsters">0</span>)</button>
+                <button type="button" class="btn gm-tab-btn" data-gm-system="guards" style="padding:9px 18px;font-size:14.5px;font-weight:900;background:#1e293b;border:1.5px solid #60a5fa;cursor:pointer;">🛡️ מערכת שומרי המלך (<span id="gm-count-guards">0</span>)</button>
+                <button type="button" class="btn gm-tab-btn" data-gm-system="aliens" style="padding:9px 18px;font-size:14.5px;font-weight:900;background:#1e293b;border:1.5px solid #e879f9;cursor:pointer;">👽 מערכת החייזרים (<span id="gm-count-aliens">0</span>)</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:minmax(240px,1fr) minmax(300px,1.5fr);gap:14px;align-items:start;">
+                <!-- צד ימין: רשימת הגלים במערכת -->
+                <div style="background:rgba(30,41,59,0.75);border:1px solid rgba(148,163,184,0.3);border-radius:12px;padding:12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;">
+                        <b id="gm-list-title" style="color:#fde047;font-size:14px;">👹 גלים במערכת המפלצות</b>
+                        <button type="button" id="gm-add-unit-btn" class="btn" style="padding:5px 12px;font-size:12.5px;font-weight:bold;background:linear-gradient(135deg,#0ea5e9,#2563eb);border:1px solid #7dd3fc;cursor:pointer;">➕ הוסף חדש</button>
+                    </div>
+                    <div id="gm-units-list" style="display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto;padding-left:2px;"></div>
+                </div>
+
+                <!-- צד שמאל: עורך הדמות + תצוגה חיה -->
+                <div style="background:rgba(30,41,59,0.75);border:1px solid rgba(148,163,184,0.3);border-radius:12px;padding:14px;">
+                    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(148,163,184,0.2);">
+                        <canvas id="gm-preview-canvas" width="120" height="120" style="background:#020617;border:2px solid #facc15;border-radius:14px;flex-shrink:0;"></canvas>
+                        <div style="flex:1;min-width:190px;display:flex;flex-direction:column;gap:8px;">
+                            <label style="font-size:12.5px;color:#cbd5e1;font-weight:bold;">
+                                ✏️ שם הדמות:
+                                <input id="gm-name-input" type="text" maxlength="32" style="width:100%;margin-top:3px;padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:14px;box-sizing:border-box;" />
+                            </label>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <label style="font-size:12.5px;color:#cbd5e1;font-weight:bold;display:flex;align-items:center;gap:6px;">
+                                    🎨 צבע:
+                                    <input id="gm-color-input" type="color" value="#4ade80" style="width:40px;height:30px;border:none;background:none;cursor:pointer;" />
+                                </label>
+                                <div id="gm-color-swatches" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+                            </div>
+                            <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:900;color:#fde047;cursor:pointer;background:rgba(250,204,21,0.12);padding:6px 10px;border-radius:8px;border:1px solid rgba(250,204,21,0.4);">
+                                <input id="gm-king-checkbox" type="checkbox" style="width:17px;height:17px;cursor:pointer;" />
+                                👑 זהו המלך של המערכת! (מעניק 100,000 💰 + 🗝️ מפתח)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:12px;">
+                        <label style="font-size:12px;color:#cbd5e1;">📏 גודל (<span id="gm-radius-val">26</span> px):
+                            <input id="gm-radius-input" type="range" min="12" max="75" value="26" style="width:100%;" />
+                        </label>
+                        <label style="font-size:12px;color:#cbd5e1;">🎭 סוג התנהגות:
+                            <select id="gm-type-select" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;">
+                                <option value="chaser">⚡ רודף מהיר</option>
+                                <option value="shooter">🎯 יורה</option>
+                                <option value="tank">🛡️ טנק שריון</option>
+                                <option value="boss">👑 בוס</option>
+                            </select>
+                        </label>
+                        <label style="font-size:12px;color:#cbd5e1;">❤️ חיים (HP):
+                            <input id="gm-hp-input" type="number" min="10" max="5000000" step="50" value="500" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;box-sizing:border-box;" />
+                        </label>
+                        <label style="font-size:12px;color:#cbd5e1;">💨 מהירות:
+                            <input id="gm-speed-input" type="number" min="0.5" max="22" step="0.2" value="3.2" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;box-sizing:border-box;" />
+                        </label>
+                        <label style="font-size:12px;color:#cbd5e1;">⚔️ נזק מגע:
+                            <input id="gm-touch-input" type="number" min="0" max="5000" step="5" value="25" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;box-sizing:border-box;" />
+                        </label>
+                        <label style="font-size:12px;color:#cbd5e1;">💥 נזק ירייה:
+                            <input id="gm-bullet-dmg-input" type="number" min="0" max="5000" step="5" value="20" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;box-sizing:border-box;" />
+                        </label>
+                        <label style="font-size:12px;color:#cbd5e1;">⏱️ השהיית ירי (0=לא יורה):
+                            <input id="gm-shoot-cd-input" type="number" min="0" max="240" step="5" value="75" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;box-sizing:border-box;" />
+                        </label>
+                        <label style="font-size:12px;color:#cbd5e1;">🌟 כמות יריות במכה:
+                            <input id="gm-multishot-input" type="number" min="1" max="40" step="1" value="3" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;box-sizing:border-box;" />
+                        </label>
+                        <label style="font-size:12px;color:#cbd5e1;grid-column:span 2;">✨ יכולת מיוחדת:
+                            <select id="gm-ability-select" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;">
+                                <option value="">ללא יכולת מיוחדת</option>
+                                <option value="eye_laser">👁️🔴 לייזר עיניים אדום מהיר</option>
+                                <option value="soul_wizard">👻💀 זימון 2 עוזרי נשמה (מורידים מקס חיים)</option>
+                                <option value="maxhp_drain">❤️‍🩹 כדורים שמורידים מקס חיים</option>
+                                <option value="alien_missiles">🚀 טילים מתבייתים</option>
+                                <option value="teleport_strike">✨ טלפורטציה מפתיעה</option>
+                                <option value="portal_ambush">🌀 פתיחת פורטל מאחוריך</option>
+                                <option value="gravity_pull">🧲 משיכת כבידה</option>
+                                <option value="meteor_rain">☄️ מטר מטאורים</option>
+                                <option value="lightning_storm">⚡ סופת ברקים</option>
+                                <option value="shield_aura">🛡️ הילת ריפוי</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;align-items:center;">
+                        <button type="button" id="gm-delete-unit-btn" class="btn" style="padding:7px 14px;font-size:13px;background:rgba(239,68,68,0.2);border:1px solid #ef4444;color:#fca5a5;cursor:pointer;">🗑️ מחק דמות זו</button>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" id="gm-save-btn" class="btn" style="padding:8px 16px;font-size:13.5px;font-weight:bold;background:linear-gradient(135deg,#0284c7,#2563eb);border:1.5px solid #7dd3fc;cursor:pointer;">💾 שמור שינויים</button>
+                            <button type="button" id="gm-play-system-btn" class="btn" style="padding:9px 20px;font-size:14.5px;font-weight:900;background:linear-gradient(135deg,#22c55e,#16a34a);border:2px solid #86efac;box-shadow:0 0 18px rgba(34,197,94,0.5);cursor:pointer;">🚀 שחק במשחק שהכנת!</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- חלון בחירת מכשף דרגה 50 בתחילת משחק (🛸 כרטיס מכשף דרגה 50 אגדי!) -->
     <div id="wizard50-ticket-modal" class="hidden" style="position:fixed;inset:0;background:rgba(2,6,23,0.9);display:flex;align-items:center;justify-content:center;z-index:1150;padding:14px;">
         <div class="w30-panel" style="border-color:#a855f7;">
@@ -6050,12 +6164,23 @@ var royalZones = [];
 function isEvilMode() {
     return gameAlignment === 'evil';
 }
+var isCustomGameMode = false;
+var customGameSystem = 'monsters';
+var customGameKingPaid = {};
+var customGameConfig = null;
+
 function getActiveSpeciesList() {
+    if (isCustomGameMode && customGameConfig && Array.isArray(customGameConfig[customGameSystem]) && customGameConfig[customGameSystem].length > 0) {
+        return customGameConfig[customGameSystem];
+    }
     return (isEvilMode() && typeof KING_GUARD_SPECIES !== 'undefined' && Array.isArray(KING_GUARD_SPECIES))
         ? KING_GUARD_SPECIES
         : MONSTER_SPECIES;
 }
 function getActiveMaxWaves() {
+    if (isCustomGameMode && customGameConfig && Array.isArray(customGameConfig[customGameSystem]) && customGameConfig[customGameSystem].length > 0) {
+        return customGameConfig[customGameSystem].length;
+    }
     return isEvilMode() ? EVIL_MAX_WAVES : MAX_WAVES;
 }
 function getAlignmentStorageSuffix() {
@@ -20315,6 +20440,27 @@ function handleWaveSpawning() {
 
     // Check wave completion
     if (waveKillsCurrent >= waveKillsNeeded) {
+        if (isCustomGameMode) {
+            const curSp = activeSpeciesList[currentWave - 1];
+            if (curSp && curSp.isCustomKing) {
+                if (!customGameKingPaid[customGameSystem]) {
+                    customGameKingPaid[customGameSystem] = true;
+                    try {
+                        localStorage.setItem(getWorldStorageKey('archer_game_custom_king_paid_v1'), JSON.stringify(customGameKingPaid));
+                    } catch (e) {}
+                    if (typeof addPermanentCoins === 'function') addPermanentCoins(100000);
+                    addFloatingText(canvas.width / 2, canvas.height / 2 - 110, `👑 הבסת את ${curSp.name}! +100,000 💰!`, '#fde047');
+                }
+                if (typeof addWorldKeys === 'function') addWorldKeys(1);
+                addFloatingText(canvas.width / 2, canvas.height / 2 - 75, '🗝️ קיבלת מפתח מהמלך שיצרת!', '#f0abfc');
+            }
+            if (currentWave < activeMaxWaves) {
+                startWave(currentWave + 1);
+            } else {
+                triggerVictory();
+            }
+            return;
+        }
         markWaveAsBeaten(currentWave);
         if (currentWave < activeMaxWaves) {
             startWave(currentWave + 1);
@@ -23387,6 +23533,7 @@ function triggerVictory() {
 function resetGame(waveToStart = 1) {
     isSingleMonsterDuel = false;
     isRoyalFiveDuel = false;
+    isCustomGameMode = false;
     waveMonsterRevivedUsed = false;
     singleDuelSpecies = null;
     victoryXMark = null;
@@ -31541,6 +31688,301 @@ function initButtonColorStudio() {
         window.addEventListener('pointermove', (e) => { if (draggingHue) handleHue(e.clientX); });
         window.addEventListener('pointerup', () => { draggingHue = false; });
     }
+}
+
+/* -------------------------------------------------------------
+   🛠️ הכנת משחק מותאם אישית (CUSTOM GAME BUILDER)
+   מאפשר יצירת מפלצות, שומרי מלך וחייזרים עם צבעים, גדלים, מדדים,
+   יכולות מיוחדות ובחירת מלך לכל מערכת (מעניק 100,000 💰 + 🗝️ מפתח)!
+------------------------------------------------------------- */
+function getDefaultCustomGameConfig() {
+    return {
+        monsters: [
+            { id: 1, name: "סליים כביש ירוק", type: "chaser", color: "#4ade80", radius: 18, speed: 2.6, hp: 60, touchDmg: 10, bulletDmg: 0, bulletSpeed: 0, shootCd: 0, multiShot: 1, isCustomKing: false, alienAbility: "" },
+            { id: 2, name: "מפלצת לבה אדומה", type: "shooter", color: "#ef4444", radius: 24, speed: 2.2, hp: 180, touchDmg: 18, bulletDmg: 16, bulletSpeed: 5.0, shootCd: 75, multiShot: 3, isCustomKing: false, alienAbility: "" },
+            { id: 3, name: "👑 מלך המפלצות שיצרתי", type: "boss", color: "#facc15", radius: 44, speed: 3.4, hp: 1500, touchDmg: 45, bulletDmg: 28, bulletSpeed: 6.2, shootCd: 55, multiShot: 8, isCustomKing: true, alienAbility: "meteor_rain" }
+        ],
+        guards: [
+            { id: 1, name: "שומר חום מהיר", type: "chaser", isKingGuard: true, guardRole: "knight", color: "#92400e", radius: 20, speed: 3.5, hp: 90, touchDmg: 15, bulletDmg: 0, bulletSpeed: 0, shootCd: 0, multiShot: 1, isCustomKing: false, alienAbility: "" },
+            { id: 2, name: "👑 מלך השומרים שיצרתי", type: "boss", isKingGuard: true, guardRole: "king", color: "#facc15", radius: 46, speed: 3.8, hp: 2000, touchDmg: 55, bulletDmg: 30, bulletSpeed: 6.5, shootCd: 60, multiShot: 6, isCustomKing: true, alienAbility: "teleport_strike" }
+        ],
+        aliens: [
+            { id: 1, name: "חייזר לייזר אדום", type: "shooter", isAlien: true, alienWave: 1, color: "#ef4444", radius: 26, speed: 3.2, hp: 400, touchDmg: 25, bulletDmg: 24, bulletSpeed: 7.0, shootCd: 120, multiShot: 1, isCustomKing: false, alienAbility: "eye_laser" },
+            { id: 2, name: "👑 מלך החייזרים שיצרתי", type: "boss", isAlien: true, alienWave: 2, color: "#a855f7", radius: 46, speed: 4.0, hp: 3000, touchDmg: 65, bulletDmg: 38, bulletSpeed: 7.5, shootCd: 50, multiShot: 8, isCustomKing: true, alienAbility: "soul_wizard", wizardKey: "soul_wizard", guardRole: "royal_wizard" }
+        ]
+    };
+}
+
+function loadCustomGameConfig() {
+    customGameConfig = getDefaultCustomGameConfig();
+    customGameKingPaid = {};
+    try {
+        const raw = localStorage.getItem(getWorldStorageKey('archer_game_custom_builder_v1'));
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+                ['monsters', 'guards', 'aliens'].forEach(sys => {
+                    if (Array.isArray(parsed[sys]) && parsed[sys].length > 0) {
+                        customGameConfig[sys] = parsed[sys];
+                    }
+                });
+            }
+        }
+        const paidRaw = localStorage.getItem(getWorldStorageKey('archer_game_custom_king_paid_v1'));
+        if (paidRaw) {
+            const pParsed = JSON.parse(paidRaw);
+            if (pParsed && typeof pParsed === 'object') customGameKingPaid = pParsed;
+        }
+    } catch (e) {}
+}
+
+function saveCustomGameConfig() {
+    if (!customGameConfig) return;
+    try {
+        localStorage.setItem(getWorldStorageKey('archer_game_custom_builder_v1'), JSON.stringify(customGameConfig));
+    } catch (e) {}
+}
+
+loadCustomGameConfig();
+
+var gmActiveSystem = 'monsters';
+var gmSelectedIdx = 0;
+const GM_COLOR_SWATCHES = ['#4ade80', '#92400e', '#ef4444', '#3b82f6', '#a855f7', '#facc15', '#ec4899', '#06b6d4', '#f97316', '#334155'];
+
+function getGmActiveList() {
+    if (!customGameConfig) loadCustomGameConfig();
+    if (!Array.isArray(customGameConfig[gmActiveSystem]) || customGameConfig[gmActiveSystem].length === 0) {
+        customGameConfig[gmActiveSystem] = getDefaultCustomGameConfig()[gmActiveSystem];
+    }
+    return customGameConfig[gmActiveSystem];
+}
+
+function renderGameMakerUI() {
+    if (!customGameConfig) loadCustomGameConfig();
+    const list = getGmActiveList();
+    if (gmSelectedIdx < 0 || gmSelectedIdx >= list.length) gmSelectedIdx = 0;
+
+    ['monsters', 'guards', 'aliens'].forEach(sys => {
+        const cntEl = document.getElementById(`gm-count-${sys}`);
+        if (cntEl) cntEl.textContent = String((customGameConfig[sys] || []).length);
+    });
+    document.querySelectorAll('.gm-tab-btn').forEach(btn => {
+        const active = (btn.dataset.gmSystem === gmActiveSystem);
+        btn.style.background = active ? 'linear-gradient(135deg,#16a34a,#15803d)' : '#1e293b';
+        btn.style.borderWidth = active ? '2px' : '1.5px';
+    });
+    const titles = { monsters: '👹 גלים במערכת המפלצות', guards: '🛡️ גלים במערכת שומרי המלך', aliens: '👽 גלים במערכת החייזרים' };
+    const listTitleEl = document.getElementById('gm-list-title');
+    if (listTitleEl) listTitleEl.textContent = titles[gmActiveSystem] || '';
+
+    const unitsListEl = document.getElementById('gm-units-list');
+    if (unitsListEl) {
+        unitsListEl.innerHTML = '';
+        list.forEach((u, idx) => {
+            const row = document.createElement('div');
+            const isSel = (idx === gmSelectedIdx);
+            row.style.cssText = `display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;border:1.5px solid ${isSel ? '#fde047' : 'rgba(148,163,184,0.25)'};background:${isSel ? 'rgba(250,204,21,0.16)' : 'rgba(15,23,42,0.75)'};`;
+            row.innerHTML = `
+                <span style="width:16px;height:16px;border-radius:50%;background:${u.color || '#4ade80'};border:1.5px solid #fff;flex-shrink:0;"></span>
+                <span style="flex:1;font-size:13px;font-weight:bold;color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${u.isCustomKing ? '👑 ' : ''}${idx + 1}. ${u.name}</span>
+                <span style="font-size:11px;color:#94a3b8;">${u.hp} ❤️</span>
+            `;
+            row.onclick = () => {
+                gmSelectedIdx = idx;
+                renderGameMakerUI();
+            };
+            unitsListEl.appendChild(row);
+        });
+    }
+
+    const cur = list[gmSelectedIdx];
+    if (!cur) return;
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setVal('gm-name-input', cur.name || '');
+    setVal('gm-color-input', cur.color || '#4ade80');
+    setVal('gm-radius-input', cur.radius || 26);
+    const rValEl = document.getElementById('gm-radius-val');
+    if (rValEl) rValEl.textContent = String(cur.radius || 26);
+    setVal('gm-type-select', cur.type || 'chaser');
+    setVal('gm-hp-input', cur.hp || 500);
+    setVal('gm-speed-input', cur.speed || 3.0);
+    setVal('gm-touch-input', cur.touchDmg || 0);
+    setVal('gm-bullet-dmg-input', cur.bulletDmg || 0);
+    setVal('gm-shoot-cd-input', cur.shootCd || 0);
+    setVal('gm-multishot-input', cur.multiShot || 1);
+    setVal('gm-ability-select', cur.alienAbility || '');
+    const kingCb = document.getElementById('gm-king-checkbox');
+    if (kingCb) kingCb.checked = !!cur.isCustomKing;
+
+    const swBox = document.getElementById('gm-color-swatches');
+    if (swBox && swBox.children.length === 0) {
+        GM_COLOR_SWATCHES.forEach(c => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.style.cssText = `width:20px;height:20px;border-radius:50%;background:${c};border:1.5px solid #fff;cursor:pointer;padding:0;`;
+            b.onclick = () => {
+                const l = getGmActiveList();
+                if (l[gmSelectedIdx]) {
+                    l[gmSelectedIdx].color = c;
+                    setVal('gm-color-input', c);
+                    saveCustomGameConfig();
+                    renderGameMakerUI();
+                }
+            };
+            swBox.appendChild(b);
+        });
+    }
+
+    const prevCanvas = document.getElementById('gm-preview-canvas');
+    if (prevCanvas && typeof renderMonsterPreview === 'function') {
+        renderMonsterPreview(prevCanvas, cur, 1);
+    }
+}
+
+function syncCurrentGmUnitFromInputs() {
+    const list = getGmActiveList();
+    const cur = list[gmSelectedIdx];
+    if (!cur) return;
+    const getV = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+    cur.name = (getV('gm-name-input') || '').trim() || 'יצור מותאם';
+    cur.color = getV('gm-color-input') || '#4ade80';
+    cur.radius = Math.max(12, Math.min(75, parseInt(getV('gm-radius-input'), 10) || 26));
+    const rValEl = document.getElementById('gm-radius-val');
+    if (rValEl) rValEl.textContent = String(cur.radius);
+    cur.type = getV('gm-type-select') || 'chaser';
+    cur.hp = Math.max(10, parseInt(getV('gm-hp-input'), 10) || 100);
+    cur.speed = Math.max(0.5, Math.min(22, parseFloat(getV('gm-speed-input')) || 3.0));
+    cur.touchDmg = Math.max(0, parseInt(getV('gm-touch-input'), 10) || 0);
+    cur.bulletDmg = Math.max(0, parseInt(getV('gm-bullet-dmg-input'), 10) || 0);
+    cur.shootCd = Math.max(0, parseInt(getV('gm-shoot-cd-input'), 10) || 0);
+    cur.multiShot = Math.max(1, parseInt(getV('gm-multishot-input'), 10) || 1);
+    cur.bulletSpeed = cur.shootCd > 0 ? 6.5 : 0;
+    const abVal = getV('gm-ability-select') || '';
+    cur.alienAbility = abVal;
+    if (abVal) {
+        cur.isAlien = true;
+        if (abVal === 'soul_wizard') { cur.wizardKey = 'soul_wizard'; cur.guardRole = 'royal_wizard'; }
+        else { delete cur.wizardKey; }
+    } else {
+        cur.isAlien = (gmActiveSystem === 'aliens');
+    }
+    cur.isKingGuard = (gmActiveSystem === 'guards');
+    const kingCb = document.getElementById('gm-king-checkbox');
+    if (kingCb && kingCb.checked) {
+        list.forEach((item, i) => { item.isCustomKing = (i === gmSelectedIdx); });
+    } else if (kingCb) {
+        cur.isCustomKing = false;
+    }
+    saveCustomGameConfig();
+    const prevCanvas = document.getElementById('gm-preview-canvas');
+    if (prevCanvas && typeof renderMonsterPreview === 'function') {
+        renderMonsterPreview(prevCanvas, cur, 1);
+    }
+}
+
+function openGameMakerModal() {
+    loadCustomGameConfig();
+    const modal = document.getElementById('game-maker-modal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    renderGameMakerUI();
+}
+
+function closeGameMakerModal() {
+    const modal = document.getElementById('game-maker-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function playCustomGame(systemKey = gmActiveSystem) {
+    loadCustomGameConfig();
+    if (!['monsters', 'guards', 'aliens'].includes(systemKey)) systemKey = 'monsters';
+    const list = customGameConfig[systemKey] || [];
+    if (list.length === 0) return false;
+    list.forEach((u, idx) => { u.id = idx + 1; });
+    closeGameMakerModal();
+    if (startScreen) startScreen.classList.add('hidden');
+    if (gameOverScreen) gameOverScreen.classList.add('hidden');
+    if (victoryScreen) victoryScreen.classList.add('hidden');
+    isTestMode = false;
+    isSingleMonsterDuel = false;
+    resetGame(1);
+    isCustomGameMode = true;
+    customGameSystem = systemKey;
+    startWave(1);
+    gameState = 'playing';
+    updateHUD();
+    addFloatingText(canvas.width / 2, canvas.height / 2 - 70, `🛠️ משחק מותאם אישית: ${list.length} גלים שיצרת!`, '#fde047');
+    return true;
+}
+
+const openGameMakerBtn = document.getElementById('open-game-maker-btn');
+if (openGameMakerBtn) {
+    bindReliableClick(openGameMakerBtn, () => { sfx.init(); openGameMakerModal(); });
+}
+const closeGameMakerBtn = document.getElementById('close-game-maker-btn');
+if (closeGameMakerBtn) {
+    bindReliableClick(closeGameMakerBtn, () => closeGameMakerModal());
+}
+document.querySelectorAll('.gm-tab-btn').forEach(btn => {
+    bindReliableClick(btn, () => {
+        gmActiveSystem = btn.dataset.gmSystem || 'monsters';
+        gmSelectedIdx = 0;
+        renderGameMakerUI();
+    });
+});
+['gm-name-input', 'gm-color-input', 'gm-radius-input', 'gm-type-select', 'gm-hp-input', 'gm-speed-input', 'gm-touch-input', 'gm-bullet-dmg-input', 'gm-shoot-cd-input', 'gm-multishot-input', 'gm-ability-select', 'gm-king-checkbox'].forEach(elId => {
+    const el = document.getElementById(elId);
+    if (el) {
+        el.addEventListener('input', () => syncCurrentGmUnitFromInputs());
+        el.addEventListener('change', () => { syncCurrentGmUnitFromInputs(); renderGameMakerUI(); });
+    }
+});
+const gmAddUnitBtn = document.getElementById('gm-add-unit-btn');
+if (gmAddUnitBtn) {
+    bindReliableClick(gmAddUnitBtn, () => {
+        const list = getGmActiveList();
+        const nextNum = list.length + 1;
+        list.push({
+            id: nextNum,
+            name: gmActiveSystem === 'aliens' ? `👽 חייזר ${nextNum}` : (gmActiveSystem === 'guards' ? `🛡️ שומר ${nextNum}` : `👹 מפלצת ${nextNum}`),
+            type: 'shooter',
+            color: GM_COLOR_SWATCHES[nextNum % GM_COLOR_SWATCHES.length],
+            radius: 26,
+            speed: 3.2,
+            hp: 300 + nextNum * 150,
+            touchDmg: 20,
+            bulletDmg: 18,
+            bulletSpeed: 6.0,
+            shootCd: 75,
+            multiShot: 3,
+            isCustomKing: false,
+            isKingGuard: (gmActiveSystem === 'guards'),
+            isAlien: (gmActiveSystem === 'aliens'),
+            alienAbility: ''
+        });
+        gmSelectedIdx = list.length - 1;
+        saveCustomGameConfig();
+        renderGameMakerUI();
+    });
+}
+const gmDeleteUnitBtn = document.getElementById('gm-delete-unit-btn');
+if (gmDeleteUnitBtn) {
+    bindReliableClick(gmDeleteUnitBtn, () => {
+        const list = getGmActiveList();
+        if (list.length <= 1) return;
+        list.splice(gmSelectedIdx, 1);
+        gmSelectedIdx = Math.max(0, Math.min(gmSelectedIdx, list.length - 1));
+        saveCustomGameConfig();
+        renderGameMakerUI();
+    });
+}
+const gmSaveBtn = document.getElementById('gm-save-btn');
+if (gmSaveBtn) {
+    bindReliableClick(gmSaveBtn, () => { syncCurrentGmUnitFromInputs(); renderGameMakerUI(); });
+}
+const gmPlaySystemBtn = document.getElementById('gm-play-system-btn');
+if (gmPlaySystemBtn) {
+    bindReliableClick(gmPlaySystemBtn, () => { syncCurrentGmUnitFromInputs(); playCustomGame(gmActiveSystem); });
 }
 
 initButtonColorStudio();
