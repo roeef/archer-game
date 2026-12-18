@@ -4849,7 +4849,7 @@
     </div> <!-- end canvas-wrapper -->
 
     <!-- לוח בקרה ומדדים תחתון - כל המדדים, הג'ויסטיק, כפתורי ההקפאה והיכולות ממוקמים כאן מתחת ללוח המשחק -->
-    <div id="bottom-control-deck">
+    <div id="bottom-control-deck" style="display: none;">
         <!-- צד שמאל: כפתור הקפאה מהיר למובייל ובקר ג'ויסטיק וירטואלי -->
         <div id="deck-left-controls">
             <button id="mobile-pause-btn" class="hud-action-btn" title="הקפאת / המשך משחק" style="padding: 0;">
@@ -5708,7 +5708,8 @@ function resizeGameCanvas() {
     container.style.width = `${winW}px`;
     container.style.height = `${winH}px`;
 
-    const deckH = (deck && deck.offsetHeight > 0) ? deck.offsetHeight : (winW <= 820 ? 90 : 96);
+    const isDeckHidden = !deck || deck.style.display === 'none' || deck.classList.contains('hidden');
+    const deckH = isDeckHidden ? 0 : (deck.offsetHeight > 0 ? deck.offsetHeight : (winW <= 820 ? 90 : 96));
     const availH = Math.max(200, winH - deckH);
     const aspect = winW / availH;
     let targetW, targetH;
@@ -22963,7 +22964,20 @@ let _hudDirty = false;
 let _lastArrowsHtml = '';
 let _inGameLoopFrame = false;
 
+function syncBottomControlDeckVisibility() {
+    const deck = document.getElementById('bottom-control-deck');
+    if (!deck) return;
+    const onStart = (typeof gameState === 'undefined' || gameState === 'start') ||
+        (typeof startScreen !== 'undefined' && startScreen && !startScreen.classList.contains('hidden'));
+    const nextDisplay = onStart ? 'none' : '';
+    if (deck.style.display !== nextDisplay) {
+        deck.style.display = nextDisplay;
+        if (typeof resizeGameCanvas === 'function') resizeGameCanvas();
+    }
+}
+
 function updateHUD(forceImmediate = false) {
+    if (typeof syncBottomControlDeckVisibility === 'function') syncBottomControlDeckVisibility();
     if (_inGameLoopFrame && !forceImmediate && gameState === 'playing') {
         _hudDirty = true;
         return;
@@ -26308,6 +26322,7 @@ function goToHomeScreen() {
     if (biomeAbModalEl) biomeAbModalEl.classList.add('hidden');
     if (abilitiesHud) abilitiesHud.classList.add('hidden');
     if (chatPanel) chatPanel.classList.add('hidden');
+    if (typeof syncBottomControlDeckVisibility === 'function') syncBottomControlDeckVisibility();
     setChatPlaysMode(false, false);
 
     // ניקוי מלא של שדה הקרב
