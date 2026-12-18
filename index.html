@@ -4991,6 +4991,7 @@
                     <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;align-items:center;">
                         <button type="button" id="gm-delete-unit-btn" class="btn" style="padding:7px 14px;font-size:13px;background:rgba(239,68,68,0.2);border:1px solid #ef4444;color:#fca5a5;cursor:pointer;">🗑️ מחק דמות זו</button>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" id="gm-duel-unit-btn" class="btn" style="padding:8px 16px;font-size:13.5px;font-weight:bold;background:linear-gradient(135deg,#f59e0b,#d97706);border:1.5px solid #fde047;color:#fff;cursor:pointer;">⚔️ דו-קרב מול הדמות</button>
                             <button type="button" id="gm-save-btn" class="btn" style="padding:8px 16px;font-size:13.5px;font-weight:bold;background:linear-gradient(135deg,#0284c7,#2563eb);border:1.5px solid #7dd3fc;cursor:pointer;">💾 שמור שינויים</button>
                             <button type="button" id="gm-play-system-btn" class="btn" style="padding:9px 20px;font-size:14.5px;font-weight:900;background:linear-gradient(135deg,#22c55e,#16a34a);border:2px solid #86efac;box-shadow:0 0 18px rgba(34,197,94,0.5);cursor:pointer;">🚀 שחק במשחק שהכנת!</button>
                         </div>
@@ -23389,15 +23390,19 @@ function triggerGameOver() {
         if (goTitle) goTitle.innerText = '💀 הפסדת בדו-קרב 1 נגד 1!';
         if (goSub) {
             const subWave = singleDuelSpecies.isAlien ? (singleDuelSpecies.alienWave || (singleDuelSpecies.id - 900)) : singleDuelSpecies.id;
-            goSub.innerText = `${singleDuelSpecies.name} (גל #${subWave}) ניצחה הפעם — נסה שוב!`;
+            goSub.innerText = singleDuelSpecies.isCustomDuel
+                ? `${singleDuelSpecies.name} ניצחה אותך בדו-קרב הבדיקה — חזור להכנת משחק כדי להחליש/לשנות אותה או נסה שוב!`
+                : `${singleDuelSpecies.name} (גל #${subWave}) ניצחה הפעם — נסה שוב!`;
         }
         // בדו-קרב ממדריך המפלצות מוצגים רק 3 כפתורים: נסה שוב, חזרה למדריך מפלצות, וחזרה למסך הראשי
         if (goDuelRetry) goDuelRetry.style.display = 'inline-block';
         if (goGuideBtn) {
             goGuideBtn.style.display = 'inline-block';
-            goGuideBtn.textContent = singleDuelSpecies.isAlien
-                ? '👽 חזרה למדריך חייזרים'
-                : (isEvilMode() ? '🛡️ חזרה למדריך השומרים' : '📖 חזרה למדריך מפלצות');
+            goGuideBtn.textContent = singleDuelSpecies.isCustomDuel
+                ? '🛠️ חזרה להכנת משחק'
+                : (singleDuelSpecies.isAlien
+                    ? '👽 חזרה למדריך חייזרים'
+                    : (isEvilMode() ? '🛡️ חזרה למדריך השומרים' : '📖 חזרה למדריך מפלצות'));
         }
         if (goHomeBtn) goHomeBtn.style.display = 'inline-block';
         if (goPermShopBtn) goPermShopBtn.style.display = 'none';
@@ -23474,7 +23479,9 @@ function triggerVictory() {
     if (isSingleMonsterDuel && singleDuelSpecies) {
         let duelCoinReward = 0;
         const wasAlreadyBeaten = duelBeatenMonsterIds.has(singleDuelSpecies.id);
-        if (isRoyalFiveDuel) {
+        if (singleDuelSpecies.isCustomDuel) {
+            duelCoinReward = 0;
+        } else if (isRoyalFiveDuel) {
             if (typeof markDuelMonsterAsBeaten === 'function') {
                 [96, 97, 98, 99, 100].forEach(id => {
                     duelCoinReward += (markDuelMonsterAsBeaten(id) || 0);
@@ -23494,13 +23501,17 @@ function triggerVictory() {
         const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
         const pctLabel = Math.round(getDifficultyWaveCoinMultiplier(gameDifficulty) * 100) + '%';
         const actualDuelHp = Math.max(1, Math.round(singleDuelSpecies.hp * monsterHpMultiplierSetting * getDifficultyStrengthMultiplier()));
-        const coinLine = duelCoinReward > 0
-            ? ` | <span style="color:#fde047;font-weight:bold;">+${duelCoinReward} 💰 כסף נצחי (${wasAlreadyBeaten ? 'שדרוג רמת קושי!' : 'ניצחון ראשון!'})</span>`
-            : ` | <span style="color:#94a3b8;">(כבר קיבלת תגמול ברמת קושי זו או גבוהה יותר)</span>`;
+        const coinLine = singleDuelSpecies.isCustomDuel
+            ? ` | <span style="color:#86efac;font-weight:bold;">❤️ נשארו לך ${Math.ceil(upgrades.hp)}/${Math.ceil(upgrades.maxHp)} חיים — חזור להכנת משחק כדי לשנות!</span>`
+            : (duelCoinReward > 0
+                ? ` | <span style="color:#fde047;font-weight:bold;">+${duelCoinReward} 💰 כסף נצחי (${wasAlreadyBeaten ? 'שדרוג רמת קושי!' : 'ניצחון ראשון!'})</span>`
+                : ` | <span style="color:#94a3b8;">(כבר קיבלת תגמול ברמת קושי זו או גבוהה יותר)</span>`);
         if (vTitle) vTitle.innerText = isRoyalFiveDuel ? '👑🏆 ניצחת את המלך, המלכה ו-3 המכשפים!' : '🏆 ניצחת בדו-קרב 1 נגד 1!';
         if (vSub) vSub.innerText = isRoyalFiveDuel
             ? `אדיר! הבסת בדו-קרב את 3 המכשפים המלכותיים, המלכה והמלך העליון ברמת קושי ${diffConf.name} (${pctLabel})!`
-            : `כל הכבוד! הבסת לבד את ${singleDuelSpecies.name} (גל #${singleDuelSpecies.id}) ברמת קושי ${diffConf.name} (${pctLabel}) בלי לעלות דרגה!`;
+            : (singleDuelSpecies.isCustomDuel
+                ? `בדיקת איזון הושלמה! הבסת את הדמות שיצרת "${singleDuelSpecies.name}" ונשארו לך ${Math.ceil(upgrades.hp)}/${Math.ceil(upgrades.maxHp)} ❤️.`
+                : `כל הכבוד! הבסת לבד את ${singleDuelSpecies.name} (גל #${singleDuelSpecies.id}) ברמת קושי ${diffConf.name} (${pctLabel}) בלי לעלות דרגה!`);
         if (vSummary) vSummary.innerHTML = isRoyalFiveDuel
             ? `⚔️ אויבים שנוצחו: <span style="color:#fde047;font-weight:bold;">👑 המלך, 👸 המלכה ו-3 המכשפים (✨🌀🔀)</span> | ⚙️ קושי: <span style="color:${diffConf.color};font-weight:bold;">${diffConf.name}</span>${coinLine}`
             : `⚔️ מפלצת שנוצחה: <span style="color:#38bdf8;font-weight:bold;">${singleDuelSpecies.name}</span> | ⚙️ קושי: <span style="color:${diffConf.color};font-weight:bold;">${diffConf.name}</span> | ❤️ חיים: <span style="color:#f87171;font-weight:bold;">${actualDuelHp.toLocaleString('he-IL')}</span>${coinLine}`;
@@ -23508,9 +23519,11 @@ function triggerVictory() {
         if (vDuelRetry) vDuelRetry.style.display = 'inline-block';
         if (vGuideBtn) {
             vGuideBtn.style.display = 'inline-block';
-            vGuideBtn.textContent = singleDuelSpecies.isAlien
-                ? '👽 חזרה למדריך חייזרים'
-                : (isEvilMode() ? '🛡️ חזרה למדריך השומרים' : '📖 חזרה למדריך');
+            vGuideBtn.textContent = singleDuelSpecies.isCustomDuel
+                ? '🛠️ חזרה להכנת משחק'
+                : (singleDuelSpecies.isAlien
+                    ? '👽 חזרה למדריך חייזרים'
+                    : (isEvilMode() ? '🛡️ חזרה למדריך השומרים' : '📖 חזרה למדריך'));
         }
         if (vHomeBtn) vHomeBtn.style.display = 'inline-block';
         if (vPermShopBtn) vPermShopBtn.style.display = 'none';
@@ -28689,7 +28702,9 @@ var isRoyalFiveDuel = false;
 function startSingleMonsterDuel(speciesId) {
     const activeList = getActiveSpeciesList();
     const allLists = [...activeList, ...(typeof ALIEN_SPECIES !== 'undefined' ? ALIEN_SPECIES : []), ...(typeof ALIEN_GUIDE_SPECIES !== 'undefined' ? ALIEN_GUIDE_SPECIES : [])];
-    const sp = allLists.find(s => s.id === speciesId) || activeList[0];
+    const sp = (typeof speciesId === 'object' && speciesId !== null)
+        ? speciesId
+        : (allLists.find(s => s.id === speciesId) || activeList[0]);
     if (!sp) return;
 
     isTestMode = true; // לא משנה שיאים או שלבים שניצחת במשחק רגיל
@@ -28731,7 +28746,9 @@ function startSingleMonsterDuel(speciesId) {
     const duelDiffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
     if (waveDisplay) {
         const displayWaveNum = sp.isAlien ? (sp.alienWave || (sp.id - 900)) : sp.id;
-        waveDisplay.innerText = `⚔️ דו-קרב 1v1 (${duelDiffConf.name}): ${sp.name} (גל #${displayWaveNum})`;
+        waveDisplay.innerText = sp.isCustomDuel
+            ? `⚔️ דו-קרב בדיקה (${duelDiffConf.name}): ${sp.name}`
+            : `⚔️ דו-קרב 1v1 (${duelDiffConf.name}): ${sp.name} (גל #${displayWaveNum})`;
     }
 
     setChatPlaysMode(false, false);
@@ -28831,7 +28848,9 @@ const victoryDuelRetryBtn = document.getElementById('victory-duel-retry-btn');
 if (victoryDuelRetryBtn) {
     bindReliableClick(victoryDuelRetryBtn, () => {
         if (isRoyalFiveDuel) startRoyalFiveBossesDuel();
-        else {
+        else if (singleDuelSpecies && singleDuelSpecies.isCustomDuel) {
+            startSingleMonsterDuel(singleDuelSpecies);
+        } else {
             const idToFight = singleDuelSpecies ? singleDuelSpecies.id : 1;
             startSingleMonsterDuel(idToFight);
         }
@@ -28840,12 +28859,19 @@ if (victoryDuelRetryBtn) {
 const victoryGuideBtn = document.getElementById('victory-guide-btn');
 if (victoryGuideBtn) {
     bindReliableClick(victoryGuideBtn, () => {
+        const isCustomDuel = !!(singleDuelSpecies && singleDuelSpecies.isCustomDuel);
+        const customSys = singleDuelSpecies ? (singleDuelSpecies.customSystem || 'monsters') : 'monsters';
+        const customIdx = singleDuelSpecies ? (singleDuelSpecies.customIdx || 0) : 0;
         const isAlienDuel = !!(singleDuelSpecies && singleDuelSpecies.isAlien);
         const idToOpen = singleDuelSpecies ? singleDuelSpecies.id : null;
         if (victoryScreen) victoryScreen.classList.add('hidden');
         if (startScreen) startScreen.classList.remove('hidden');
         gameState = 'start';
-        if (isAlienDuel) openAliensGuide(idToOpen);
+        if (isCustomDuel) {
+            gmActiveSystem = customSys;
+            gmSelectedIdx = customIdx;
+            openGameMakerModal();
+        } else if (isAlienDuel) openAliensGuide(idToOpen);
         else openMonsterGuide(idToOpen);
     });
 }
@@ -28854,8 +28880,12 @@ if (gameoverDuelRetryBtn) {
     bindReliableClick(gameoverDuelRetryBtn, () => {
         if (isRoyalFiveDuel) startRoyalFiveBossesDuel();
         else if (isSingleMonsterDuel) {
-            const idToFight = singleDuelSpecies ? singleDuelSpecies.id : 1;
-            startSingleMonsterDuel(idToFight);
+            if (singleDuelSpecies && singleDuelSpecies.isCustomDuel) {
+                startSingleMonsterDuel(singleDuelSpecies);
+            } else {
+                const idToFight = singleDuelSpecies ? singleDuelSpecies.id : 1;
+                startSingleMonsterDuel(idToFight);
+            }
         } else if (isTestMode) {
             if (lastTestModeIsAlien) {
                 jumpToAlienWave(lastTestModeWave || alienWave || 1, lastTestModeChat, true, lastTestModeLevel || 0);
@@ -28868,12 +28898,19 @@ if (gameoverDuelRetryBtn) {
 const gameoverGuideBtn = document.getElementById('gameover-guide-btn');
 if (gameoverGuideBtn) {
     bindReliableClick(gameoverGuideBtn, () => {
+        const isCustomDuel = !!(singleDuelSpecies && singleDuelSpecies.isCustomDuel);
+        const customSys = singleDuelSpecies ? (singleDuelSpecies.customSystem || 'monsters') : 'monsters';
+        const customIdx = singleDuelSpecies ? (singleDuelSpecies.customIdx || 0) : 0;
         const isAlienDuel = !!(singleDuelSpecies && singleDuelSpecies.isAlien);
         const idToOpen = singleDuelSpecies ? singleDuelSpecies.id : null;
         if (gameOverScreen) gameOverScreen.classList.add('hidden');
         if (startScreen) startScreen.classList.remove('hidden');
         gameState = 'start';
-        if (isAlienDuel) openAliensGuide(idToOpen);
+        if (isCustomDuel) {
+            gmActiveSystem = customSys;
+            gmSelectedIdx = customIdx;
+            openGameMakerModal();
+        } else if (isAlienDuel) openAliensGuide(idToOpen);
         else openMonsterGuide(idToOpen);
     });
 }
@@ -31988,6 +32025,20 @@ function closeGameMakerModal() {
     }
 }
 
+function startCustomUnitDuel(unit, systemKey = gmActiveSystem, unitIdx = gmSelectedIdx) {
+    if (!unit) return false;
+    const duelSpecies = Object.assign({}, unit, {
+        id: (unitIdx || 0) + 1,
+        isCustomUnit: true,
+        isCustomDuel: true,
+        customSystem: systemKey,
+        customIdx: unitIdx || 0
+    });
+    closeGameMakerModal();
+    startSingleMonsterDuel(duelSpecies);
+    return true;
+}
+
 function playCustomGame(systemKey = gmActiveSystem) {
     loadCustomGameConfig();
     if (!['monsters', 'guards', 'aliens'].includes(systemKey)) systemKey = 'monsters';
@@ -32079,6 +32130,15 @@ if (gmDeleteUnitBtn) {
         gmSelectedIdx = Math.max(0, Math.min(gmSelectedIdx, list.length - 1));
         saveCustomGameConfig();
         renderGameMakerUI();
+    });
+}
+const gmDuelUnitBtn = document.getElementById('gm-duel-unit-btn');
+if (gmDuelUnitBtn) {
+    bindReliableClick(gmDuelUnitBtn, () => {
+        syncCurrentGmUnitFromInputs();
+        const list = getGmActiveList();
+        const cur = list[gmSelectedIdx];
+        if (cur) startCustomUnitDuel(cur, gmActiveSystem, gmSelectedIdx);
     });
 }
 const gmSaveBtn = document.getElementById('gm-save-btn');
