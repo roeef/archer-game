@@ -23158,6 +23158,14 @@ function triggerGameOver() {
         if (goHomeBtn) goHomeBtn.style.display = 'inline-block';
         if (goPermShopBtn) goPermShopBtn.style.display = 'none';
         if (goRestartBtn) goRestartBtn.style.display = 'none';
+    } else if (isTestMode) {
+        if (goTitle) goTitle.innerText = '💀 הפסדת בבדיקת משחק!';
+        if (goSub) goSub.innerText = `נפלת בגל ${currentWave} במצב בדיקה 🧪 — לחץ "נסה שוב" כדי לנסות שוב מאותו גל!`;
+        if (goDuelRetry) goDuelRetry.style.display = 'inline-block';
+        if (goGuideBtn) goGuideBtn.style.display = 'none';
+        if (goPermShopBtn) goPermShopBtn.style.display = 'none';
+        if (goRestartBtn) goRestartBtn.style.display = 'none';
+        if (goHomeBtn) goHomeBtn.style.display = 'inline-block';
     } else {
         if (goTitle) goTitle.innerText = '💀 המשחק נגמר!';
         if (goSub) goSub.innerText = 'נפלת בקרב... אך הקשת תמיד מוכן למבחן הבא!';
@@ -23578,10 +23586,16 @@ function populateLevelDropdown() {
 }
 
 let isTestMode = false;
+var lastTestModeWave = 1;
+var lastTestModeLevel = 0;
+var lastTestModeChat = false;
 
 function jumpToWave(waveNum, activateChat = false, asTestMode = false, startLevel = 0) {
     if (asTestMode) {
         isTestMode = true;
+        lastTestModeWave = Math.max(1, parseInt(waveNum, 10) || 1);
+        lastTestModeLevel = Math.max(0, parseInt(startLevel, 10) || 0);
+        lastTestModeChat = !!activateChat;
     }
     // אם לא במצב בדיקה - חייבים להתחיל מגל 1, וללא צ'אט
     if (!isTestMode) {
@@ -28489,9 +28503,11 @@ const gameoverDuelRetryBtn = document.getElementById('gameover-duel-retry-btn');
 if (gameoverDuelRetryBtn) {
     bindReliableClick(gameoverDuelRetryBtn, () => {
         if (isRoyalFiveDuel) startRoyalFiveBossesDuel();
-        else {
+        else if (isSingleMonsterDuel) {
             const idToFight = singleDuelSpecies ? singleDuelSpecies.id : 1;
             startSingleMonsterDuel(idToFight);
+        } else if (isTestMode) {
+            jumpToWave(lastTestModeWave || currentWave || 1, lastTestModeChat, true, lastTestModeLevel || 0);
         }
     });
 }
