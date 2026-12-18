@@ -23165,7 +23165,10 @@ function triggerGameOver() {
     }
     if (isSingleMonsterDuel && singleDuelSpecies) {
         if (goTitle) goTitle.innerText = '💀 הפסדת בדו-קרב 1 נגד 1!';
-        if (goSub) goSub.innerText = `${singleDuelSpecies.name} (גל #${singleDuelSpecies.id}) ניצחה הפעם — נסה שוב!`;
+        if (goSub) {
+            const subWave = singleDuelSpecies.isAlien ? (singleDuelSpecies.alienWave || (singleDuelSpecies.id - 900)) : singleDuelSpecies.id;
+            goSub.innerText = `${singleDuelSpecies.name} (גל #${subWave}) ניצחה הפעם — נסה שוב!`;
+        }
         // בדו-קרב ממדריך המפלצות מוצגים רק 3 כפתורים: נסה שוב, חזרה למדריך מפלצות, וחזרה למסך הראשי
         if (goDuelRetry) goDuelRetry.style.display = 'inline-block';
         if (goGuideBtn) {
@@ -27955,7 +27958,9 @@ function renderMonsterGuideGrid() {
 
         const topRow = document.createElement('div');
         topRow.className = 'mg-card-top';
-        topRow.innerHTML = `<span class="mg-wave-badge">גל #${sp.id}</span><span class="mg-type-badge">${getMonsterTypeLabel(sp)}</span>`;
+        topRow.innerHTML = sp.isAlien
+            ? `<span class="mg-type-badge">${getMonsterTypeLabel(sp)}</span>`
+            : `<span class="mg-wave-badge">גל #${sp.id}</span><span class="mg-type-badge">${getMonsterTypeLabel(sp)}</span>`;
 
         const previewWrap = document.createElement('div');
         previewWrap.className = 'mg-preview-wrap';
@@ -28405,7 +28410,8 @@ function startSingleMonsterDuel(speciesId) {
 
     const duelDiffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
     if (waveDisplay) {
-        waveDisplay.innerText = `⚔️ דו-קרב 1v1 (${duelDiffConf.name}): ${sp.name} (גל #${sp.id})`;
+        const displayWaveNum = sp.isAlien ? (sp.alienWave || (sp.id - 900)) : sp.id;
+        waveDisplay.innerText = `⚔️ דו-קרב 1v1 (${duelDiffConf.name}): ${sp.name} (גל #${displayWaveNum})`;
     }
 
     setChatPlaysMode(false, false);
