@@ -24917,7 +24917,8 @@ function loadPermanentShopData() {
     }
 }
 
-function addPermanentCoins(amount) {
+function addPermanentCoins(amount, fromDuel = false) {
+    if (!fromDuel && typeof isTestMode !== 'undefined' && isTestMode && !(typeof isSingleMonsterDuel !== 'undefined' && isSingleMonsterDuel)) return;
     const amt = Math.max(0, Math.floor(amount || 0));
     if (amt <= 0) return;
     permanentCoins += amt;
@@ -24926,6 +24927,7 @@ function addPermanentCoins(amount) {
 }
 
 function addWorldKeys(amount) {
+    if ((typeof isTestMode !== 'undefined' && isTestMode) || (typeof isSingleMonsterDuel !== 'undefined' && isSingleMonsterDuel)) return;
     const amt = Math.max(0, Math.floor(amount || 0));
     if (amt <= 0) return;
     worldKeys += amt;
@@ -25120,7 +25122,7 @@ function markDuelMonsterAsBeaten(speciesId) {
     } catch (e) {}
     if (coinReward > 0) {
         const pctLabel = Math.round(getDifficultyWaveCoinMultiplier(gameDifficulty) * 100) + '%';
-        addPermanentCoins(coinReward);
+        addPermanentCoins(coinReward, true);
         if (isFirstTime) {
             addFloatingText(canvas.width / 2, canvas.height / 2 - 95, `💰 ניצחון ראשון במדריך (${diffConf.name} ${pctLabel})! +${coinReward} כסף נצחי!`, '#fde047');
         } else {
