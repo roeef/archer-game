@@ -5254,14 +5254,88 @@ const MONSTER_SPECIES = [
     { id: 160, name: "👑 מלך המפלצות העליון", type: "boss", monsterRoyalRole: "monster_king", color: "#facc15", radius: 58, speed: 5.0, hp: 500000, touchDmg: 420, bulletDmg: 210, bulletSpeed: 8.4, shootCd: 46, multiShot: 18 }
 ];
 
-const SOUL_WIZARD_SPECIES = { id: 901, name: "👻💀 מכשף נשמה", type: "boss", guardRole: "royal_wizard", wizardKey: "soul_wizard", color: "#a855f7", radius: 34, speed: 3.4, hp: 95000, touchDmg: 120, bulletDmg: 45, bulletSpeed: 6.2, shootCd: 55, multiShot: 6 };
-const SOUL_HELPER_SPECIES = { id: 902, name: "👻 עוזר נשמה", type: "shooter", isSoulHelper: true, projectileStyle: "maxhp_drain", color: "#c084fc", radius: 18, speed: 3.2, hp: 18000, touchDmg: 40, bulletDmg: 25, bulletSpeed: 5.8, shootCd: 72, multiShot: 2 };
-const ALIEN_GUIDE_SPECIES = [SOUL_WIZARD_SPECIES, SOUL_HELPER_SPECIES];
+const SOUL_HELPER_SPECIES = { id: 1001, name: "👻 עוזר נשמה", type: "shooter", isSoulHelper: true, projectileStyle: "maxhp_drain", color: "#c084fc", radius: 18, speed: 3.2, hp: 18000, touchDmg: 40, bulletDmg: 25, bulletSpeed: 5.8, shootCd: 72, multiShot: 2 };
+const IMMORTAL_MONSTER_HELPER_SPECIES = { id: 1002, name: "∞🛡️ עוזר נצחי", type: "shooter", isImmortalHelper: true, color: "#38bdf8", radius: 20, speed: 3.8, hp: 999999, touchDmg: 85, bulletDmg: 95, bulletSpeed: 7.0, shootCd: 58, multiShot: 3 };
+
+const ALIEN_SPECIES = (function buildAlienSpecies() {
+    const abilities = [
+        { key: 'eye_laser', label: '👁️⚡ יורה עיני לייזר על כל הלוח כל 2 שניות' },
+        { key: 'soul_wizard', label: '👻💀 מזמן 2 עוזרי נשמה שמורידים מקס חיים' },
+        { key: 'maxhp_drain', label: '❤️‍🩹 יורה כדורי אנרגיה שמורידים את מקס החיים' },
+        { key: 'gravity_pull', label: '🧲 שדה כבידה חייזרי שמושך אותך אליו' },
+        { key: 'teleport_strike', label: '✨ טלפורטציה מפתיעה לכל מקום על הלוח' },
+        { key: 'portal_ambush', label: '🌀 פותח פורטל מאחוריך ויורה ממנו' },
+        { key: 'meteor_rain', label: '☄️ מטר מטאורים קוסמי מהחלל' },
+        { key: 'lightning_storm', label: '⚡ סופת ברקים חייזרית על המיקום שלך' },
+        { key: 'frost_nova', label: '❄️ טבעת קרח גלקטית מקפיאה' },
+        { key: 'acid_burst', label: '🧪 מטח חומצה פלזמתית מתפזר' },
+        { key: 'shield_aura', label: '🛡️ הילת ריפוי ומגן חייזרית' },
+        { key: 'dash_blitz', label: '💨 זינוק על-חללי מהיר לעברך' },
+        { key: 'spiral_barrage', label: '🌌 ספירלת כדורי פלזמה קוסמית' },
+        { key: 'steal_upgrade', label: '🦹‍♂️ משבש שדרוגים זמני' },
+        { key: 'alien_missiles', label: '🚀 משגר טילים חייזריים מתבייתים' },
+        { key: 'alien_black_hole', label: '🕳️ פותח חור שחור חייזרי שואב' },
+        { key: 'alien_emp_pulse', label: '💥 משגר גל הלם קוסמי סביבו' }
+    ];
+    const prefixes = ['סייר', 'צייד', 'לוחם', 'טכנו', 'אסטרו', 'קוונטי', 'נבולה', 'גלקטי', 'פלזמה', 'טלפתי'];
+    const roots = ['זנומורף', 'כוכבים', 'הריק', 'לייזר', 'חלל', 'ממד', 'אורביט', 'נובה', 'פוטון', 'אנטרופי'];
+    const colors = ['#a855f7', '#ec4899', '#06b6d4', '#22d3ee', '#10b981', '#f43f5e', '#8b5cf6', '#f59e0b', '#38bdf8', '#e879f9'];
+    const list = [];
+    for (let i = 1; i <= 100; i++) {
+        const id = 900 + i;
+        if (i === 1) {
+            list.push({ id, alienWave: 1, isAlien: true, name: "👻💀 מכשף נשמה", type: "boss", guardRole: "royal_wizard", wizardKey: "soul_wizard", alienAbility: "soul_wizard", alienAbilityDesc: abilities[1].label, color: "#a855f7", radius: 34, speed: 3.4, hp: 95000, touchDmg: 120, bulletDmg: 45, bulletSpeed: 6.2, shootCd: 55, multiShot: 6 });
+            continue;
+        }
+        if (i === 2) {
+            list.push({ id, alienWave: 2, isAlien: true, name: "👁️⚡ חייזר עיני לייזר", type: "shooter", alienAbility: "eye_laser", alienAbilityDesc: abilities[0].label, color: "#f43f5e", radius: 26, speed: 3.2, hp: 55000, touchDmg: 95, bulletDmg: 65, bulletSpeed: 8.5, shootCd: 120, multiShot: 1 });
+            continue;
+        }
+        if (i === 100) {
+            list.push({ id, alienWave: 100, isAlien: true, name: "👑👽 קיסר החייזרים האומגה (בוס עליון)", type: "boss", guardRole: "royal_wizard", wizardKey: "soul_wizard", alienAbility: "eye_laser", alienAbilityDesc: "👁️⚡ עיני לייזר + 👻💀 זימון עוזרי נשמה + ☄️ מטאורים!", color: "#facc15", radius: 52, speed: 5.2, hp: 650000, touchDmg: 420, bulletDmg: 190, bulletSpeed: 8.8, shootCd: 120, multiShot: 12 });
+            continue;
+        }
+        const ab = abilities[(i - 1) % abilities.length];
+        const isBoss = (i % 10 === 0);
+        const isTank = !isBoss && (i % 5 === 0);
+        const isFast = !isBoss && !isTank && (i % 4 === 3);
+        const pName = prefixes[(i * 3) % prefixes.length];
+        const rName = roots[(i * 7) % roots.length];
+        const icon = ab.label.split(' ')[0];
+        const hp = Math.round((45000 + i * 4800) * (isBoss ? 2.2 : isTank ? 1.55 : 1.0));
+        const speed = +(isFast ? Math.min(14, 5.2 + i * 0.08) : (isTank ? 2.5 + i * 0.02 : 3.4 + i * 0.04)).toFixed(2);
+        const radius = isBoss ? 40 : (isTank ? 32 : (isFast ? 20 : 25));
+        const shootCd = ab.key === 'eye_laser' ? 120 : (isFast ? 0 : Math.max(36, 95 - Math.floor(i * 0.45)));
+        const bulletStyle = ab.key === 'maxhp_drain' ? 'maxhp_drain' : 'orb';
+        list.push({
+            id,
+            alienWave: i,
+            isAlien: true,
+            name: `${icon} חייזר ${pName} ${rName}${isBoss ? ' (בוס)' : ''}`,
+            type: isBoss ? 'boss' : (isTank ? 'tank' : (shootCd > 0 ? 'shooter' : 'chaser')),
+            alienAbility: ab.key,
+            alienAbilityDesc: ab.label,
+            projectileStyle: bulletStyle,
+            color: colors[i % colors.length],
+            radius,
+            speed,
+            hp,
+            touchDmg: Math.round(90 + i * 2.8),
+            bulletDmg: shootCd > 0 ? Math.round(40 + i * 1.4) : 0,
+            bulletSpeed: 6.4 + Math.min(3.0, i * 0.03),
+            shootCd,
+            multiShot: isBoss ? 8 : (ab.key === 'spiral_barrage' ? 6 : (ab.key === 'eye_laser' ? 1 : 3))
+        });
+    }
+    return list;
+})();
+
+const SOUL_WIZARD_SPECIES = ALIEN_SPECIES[0];
+const ALIEN_GUIDE_SPECIES = ALIEN_SPECIES;
 var isAliensGuideMode = false;
 function getGuideSpeciesList() {
     return isAliensGuideMode ? ALIEN_GUIDE_SPECIES : getActiveSpeciesList();
 }
-const IMMORTAL_MONSTER_HELPER_SPECIES = { id: 903, name: "∞🛡️ עוזר נצחי", type: "shooter", isImmortalHelper: true, color: "#38bdf8", radius: 20, speed: 3.8, hp: 999999, touchDmg: 85, bulletDmg: 95, bulletSpeed: 7.0, shootCd: 58, multiShot: 3 };
 
 /* -------------------------------------------------------------
    SYNTHESIZED SOUND EFFECTS (Web Audio API - No external files)
@@ -5894,6 +5968,8 @@ var EVIL_MAX_WAVES = 100;
 var victoryXMark = null;
 var soulWizardsPhase = false;
 var soulWizardsSpawnGrace = 0;
+var alienWave = 1;
+var alienEyeLasers = [];
 var worldKeys = 0;
 var gameAlignment = 'good';
 try {
@@ -9544,6 +9620,13 @@ class HelperBullet {
     }
 
     update() {
+        if (this.style === 'alien_missile' && player) {
+            const aimM = Math.atan2(player.y - this.y, player.x - this.x);
+            let diffM = aimM - this.angle;
+            while (diffM > Math.PI) diffM -= Math.PI * 2;
+            while (diffM < -Math.PI) diffM += Math.PI * 2;
+            this.angle += Math.max(-0.035, Math.min(0.035, diffM));
+        }
         this.x += Math.cos(this.angle) * this.speed;
         this.y += Math.sin(this.angle) * this.speed;
 
@@ -10173,6 +10256,13 @@ class FlyingRock {
     }
 
     update() {
+        if (this.style === 'alien_missile' && player) {
+            const aimM = Math.atan2(player.y - this.y, player.x - this.x);
+            let diffM = aimM - this.angle;
+            while (diffM > Math.PI) diffM -= Math.PI * 2;
+            while (diffM < -Math.PI) diffM += Math.PI * 2;
+            this.angle += Math.max(-0.035, Math.min(0.035, diffM));
+        }
         this.x += Math.cos(this.angle) * this.speed;
         this.y += Math.sin(this.angle) * this.speed;
         this.rot += 0.2;
@@ -11912,6 +12002,9 @@ class Monster {
         this.evolveGlowTimer = 0;
         // יכולות מיוחדות של מכשפי המלך, המלכה והמלך בצד הרע
         this.royalAbilityTimer = 75 + Math.floor(Math.random() * 55);
+        this.alienAbilityTimer = (species && species.alienAbility === 'eye_laser') ? 120 : (80 + Math.floor(Math.random() * 45));
+        this.eyeLaserCharge = 0;
+        this.eyeLaserAimAng = 0;
         this.opportunityRushTimer = 0;
         this.isMirrorClone = false;
         this.isRoyalSummon = false;
@@ -12156,6 +12249,9 @@ class Monster {
         if (this.species && (this.species.isKingGuard || this.species.guardRole === 'royal_wizard' || this.species.monsterRoyalRole) && !this.isPreview) {
             this.runKingGuardSpecialAbility(target);
         }
+        if (this.species && this.species.isAlien && !this.isPreview) {
+            this.runAlienSpecialAbility(target);
+        }
         if (this.slowTimer > 0) {
             this.slowTimer--;
             currentMonsterSpeed *= 0.45;
@@ -12323,6 +12419,10 @@ class Monster {
 
     shootAtTarget(target) {
         if (this.empTimer > 0) return; // משותק ע"י פצצת EMP (מכשף טכנולוגיה)
+        if (this.species && this.species.alienAbility === 'eye_laser') {
+            this.fireAlienEyeLaser(target);
+            return;
+        }
         sfx.playMonsterShoot();
         const angle = Math.atan2(target.y - this.y, target.x - this.x);
         const count = this.species.multiShot || 1;
@@ -12671,6 +12771,212 @@ class Monster {
                 monsters.push(guard);
             }
             addFloatingText(this.x, this.y - 36, '👑 פקודת מלך המפלצות!', '#fde047');
+        }
+    }
+
+    fireAlienEyeLaser(target, fixedAngle = null) {
+        if (!target || !player) return;
+        sfx.playMonsterShoot();
+        const ang = (typeof fixedAngle === 'number') ? fixedAngle : Math.atan2(target.y - this.y, target.x - this.x);
+        const beamLen = 1400;
+        const dmg = Math.max(15, Math.round((this.species.bulletDmg || 60) * monsterBulletDamageMultiplierSetting * getDifficultyStrengthMultiplier()));
+        const perpX = -Math.sin(ang) * 7;
+        const perpY = Math.cos(ang) * 7;
+        for (const side of [-1, 1]) {
+            const x1 = this.x + perpX * side;
+            const y1 = this.y + perpY * side;
+            const x2 = x1 + Math.cos(ang) * beamLen;
+            const y2 = y1 + Math.sin(ang) * beamLen;
+            alienEyeLasers.push({ x1, y1, x2, y2, life: 18, maxLife: 18, color: '#f43f5e' });
+        }
+        // בדיקת פגיעה מיידית לאורך קו הלייזר שנפרס על כל הלוח!
+        const dx = Math.cos(ang);
+        const dy = Math.sin(ang);
+        const px = player.x - this.x;
+        const py = player.y - this.y;
+        const proj = px * dx + py * dy;
+        if (proj >= 0 && proj <= beamLen) {
+            const perpDist = Math.abs(px * dy - py * dx);
+            if (perpDist <= player.radius + 11) {
+                player.takeDamage(dmg, this);
+            }
+        }
+        addFloatingText(this.x, this.y - 28, '👁️⚡ עיני לייזר!', '#fb7185');
+    }
+
+    runAlienSpecialAbility(target) {
+        if (!this.species || !this.species.isAlien || !player || this.empTimer > 0) return;
+        const ab = this.species.alienAbility;
+        if (!ab) return;
+        if (this.eyeLaserCharge > 0) {
+            this.eyeLaserCharge--;
+            // עדכון זווית טעינה קלה וקו אזהרה דק בזמן הבנייה לירייה
+            const targetAng = Math.atan2(player.y - this.y, player.x - this.x);
+            let diff = targetAng - this.eyeLaserAimAng;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            this.eyeLaserAimAng += diff * 0.14;
+            alienEyeLasers.push({
+                x1: this.x,
+                y1: this.y,
+                x2: this.x + Math.cos(this.eyeLaserAimAng) * 1400,
+                y2: this.y + Math.sin(this.eyeLaserAimAng) * 1400,
+                life: 2,
+                maxLife: 2,
+                isWarning: true,
+                color: '#fbbf24'
+            });
+            if (this.eyeLaserCharge <= 0) {
+                this.alienAbilityTimer = 120; // 2 שניות בין יריות
+                this.fireAlienEyeLaser(target || player, this.eyeLaserAimAng);
+            }
+            return;
+        }
+        this.alienAbilityTimer--;
+        if (this.alienAbilityTimer > 0) return;
+
+        const diffStr = getDifficultyStrengthMultiplier();
+        const dmgBase = Math.max(16, Math.round((this.species.bulletDmg || 45) * diffStr));
+
+        if (ab === 'eye_laser') {
+            this.eyeLaserCharge = 40; // זמן בנייה לירייה (40 פריימים)
+            this.eyeLaserAimAng = Math.atan2(player.y - this.y, player.x - this.x);
+            addFloatingText(this.x, this.y - 26, '👁️🔥 טוען לייזר עיניים...', '#fbbf24');
+            return;
+        }
+        if (ab === 'soul_wizard') {
+            this.alienAbilityTimer = 210;
+            return; // מטופל ע"י runKingGuardSpecialAbility
+        }
+        if (ab === 'maxhp_drain') {
+            this.alienAbilityTimer = 155;
+            const aim = Math.atan2(player.y - this.y, player.x - this.x);
+            for (let k = -1; k <= 1; k++) {
+                monsterBullets.push(new MonsterBullet(this.x, this.y, aim + k * 0.2, 6.4, Math.max(15, Math.round(dmgBase * 0.55)), '#e879f9', 'maxhp_drain'));
+            }
+            addFloatingText(this.x, this.y - 24, '❤️‍🩹 קרן שואבת מקס חיים!', '#e879f9');
+            return;
+        }
+        if (ab === 'gravity_pull') {
+            this.alienAbilityTimer = 175;
+            const d = Math.hypot(this.x - player.x, this.y - player.y);
+            if (d > 50) {
+                const pull = Math.min(46, d - 40);
+                player.x += ((this.x - player.x) / d) * pull;
+                player.y += ((this.y - player.y) / d) * pull;
+            }
+            for (let k = 0; k < 6; k++) {
+                monsterBullets.push(new MonsterBullet(this.x, this.y, (k / 6) * Math.PI * 2, 6.2, dmgBase, '#38bdf8', 'orb'));
+            }
+            addFloatingText(this.x, this.y - 24, '🧲 משיכת כבידה חייזרית!', '#38bdf8');
+            return;
+        }
+        if (ab === 'teleport_strike') {
+            this.alienAbilityTimer = 170;
+            this.performOpportunityTeleport();
+            return;
+        }
+        if (ab === 'portal_ambush') {
+            this.alienAbilityTimer = 185;
+            const behindAng = (typeof player.angle === 'number' ? player.angle : 0) + Math.PI + (Math.random() - 0.5) * 0.7;
+            const px2 = Math.max(55, Math.min(canvas.width - 55, player.x + Math.cos(behindAng) * 185));
+            const py2 = Math.max(55, Math.min(canvas.height - 55, player.y + Math.sin(behindAng) * 185));
+            royalPortals.push({ x1: this.x, y1: this.y, x2: px2, y2: py2, life: 180, maxLife: 180 });
+            const aimP = Math.atan2(player.y - py2, player.x - px2);
+            for (let k = -1; k <= 1; k++) {
+                monsterBullets.push(new MonsterBullet(px2, py2, aimP + k * 0.18, 7.0, dmgBase, '#06b6d4', 'portal'));
+            }
+            addFloatingText(px2, py2 - 26, '🌀 פורטל חייזרי!', '#22d3ee');
+            return;
+        }
+        if (ab === 'meteor_rain') {
+            this.alienAbilityTimer = 165;
+            for (let m = 0; m < 2; m++) {
+                const mx = Math.max(50, Math.min(canvas.width - 50, player.x + (Math.random() - 0.5) * 130));
+                const my = Math.max(50, Math.min(canvas.height - 50, player.y + (Math.random() - 0.5) * 130));
+                royalZones.push({ kind: 'meteor', x: mx, y: my, radius: 55, timer: 60, maxTimer: 60, damage: Math.round(dmgBase * 1.25) });
+            }
+            addFloatingText(this.x, this.y - 24, '☄️ מטאור קוסמי!', '#f97316');
+            return;
+        }
+        if (ab === 'lightning_storm') {
+            this.alienAbilityTimer = 160;
+            royalZones.push({ kind: 'lightning', x: player.x, y: player.y, radius: 52, timer: 55, maxTimer: 55, damage: Math.round(dmgBase * 1.2) });
+            addFloatingText(this.x, this.y - 24, '⚡ ברק חייזרי!', '#facc15');
+            return;
+        }
+        if (ab === 'frost_nova') {
+            this.alienAbilityTimer = 165;
+            for (let k = 0; k < 10; k++) {
+                monsterBullets.push(new MonsterBullet(this.x, this.y, (k / 10) * Math.PI * 2, 5.8, dmgBase, '#7dd3fc', 'orb'));
+            }
+            addFloatingText(this.x, this.y - 24, '❄️ טבעת קרח גלקטית!', '#7dd3fc');
+            return;
+        }
+        if (ab === 'acid_burst') {
+            this.alienAbilityTimer = 155;
+            const aim = Math.atan2(player.y - this.y, player.x - this.x);
+            for (let k = -2; k <= 2; k++) {
+                monsterBullets.push(new MonsterBullet(this.x, this.y, aim + k * 0.22, 6.8, dmgBase, '#4ade80', 'orb'));
+            }
+            addFloatingText(this.x, this.y - 24, '🧪 מטח פלזמה ירוקה!', '#4ade80');
+            return;
+        }
+        if (ab === 'shield_aura') {
+            this.alienAbilityTimer = 190;
+            const heal = Math.round(this.maxHp * 0.08);
+            this.hp = Math.min(this.maxHp, this.hp + heal);
+            addFloatingText(this.x, this.y - 24, `🛡️ מגן חייזרי (+${heal} ❤️)`, '#38bdf8');
+            return;
+        }
+        if (ab === 'dash_blitz') {
+            this.alienAbilityTimer = 145;
+            this.opportunityRushTimer = 65;
+            addFloatingText(this.x, this.y - 24, '💨 זינוק על-חללי!', '#f43f5e');
+            return;
+        }
+        if (ab === 'spiral_barrage') {
+            this.alienAbilityTimer = 140;
+            const spinOff = (frameCount || 0) * 0.15;
+            for (let k = 0; k < 8; k++) {
+                monsterBullets.push(new MonsterBullet(this.x, this.y, spinOff + (k / 8) * Math.PI * 2, 6.5, dmgBase, '#c084fc', 'orb'));
+            }
+            addFloatingText(this.x, this.y - 24, '🌌 ספירלה קוסמית!', '#c084fc');
+            return;
+        }
+        if (ab === 'steal_upgrade') {
+            this.alienAbilityTimer = 210;
+            if (typeof applyTemporaryUpgradeSteal === 'function') applyTemporaryUpgradeSteal();
+            return;
+        }
+        if (ab === 'alien_missiles') {
+            this.alienAbilityTimer = 150;
+            const aim = Math.atan2(player.y - this.y, player.x - this.x);
+            for (let k = -1; k <= 1; k++) {
+                monsterBullets.push(new MonsterBullet(this.x, this.y, aim + k * 0.35, 6.2, Math.round(dmgBase * 1.15), '#f97316', 'alien_missile'));
+            }
+            addFloatingText(this.x, this.y - 24, '🚀 טילים חייזריים!', '#fb923c');
+            return;
+        }
+        if (ab === 'alien_black_hole') {
+            this.alienAbilityTimer = 185;
+            const bx = Math.max(60, Math.min(canvas.width - 60, (this.x + player.x) / 2));
+            const by = Math.max(60, Math.min(canvas.height - 60, (this.y + player.y) / 2));
+            royalZones.push({ kind: 'time', x: bx, y: by, radius: 75, timer: 130, maxTimer: 130, damage: 0 });
+            const dBh = Math.hypot(bx - player.x, by - player.y);
+            if (dBh > 30) {
+                player.x += ((bx - player.x) / dBh) * Math.min(42, dBh);
+                player.y += ((by - player.y) / dBh) * Math.min(42, dBh);
+            }
+            addFloatingText(bx, by - 26, '🕳️ חור שחור חייזרי!', '#c084fc');
+            return;
+        }
+        if (ab === 'alien_emp_pulse') {
+            this.alienAbilityTimer = 155;
+            for (let k = 0; k < 12; k++) {
+                monsterBullets.push(new MonsterBullet(this.x, this.y, (k / 12) * Math.PI * 2, 7.2, dmgBase, '#22d3ee', 'orb'));
+            }
+            addFloatingText(this.x, this.y - 24, '💥 גל הלם קוסמי!', '#22d3ee');
         }
     }
 
@@ -16668,6 +16974,13 @@ class MonsterBullet {
     }
 
     update() {
+        if (this.style === 'alien_missile' && player) {
+            const aimM = Math.atan2(player.y - this.y, player.x - this.x);
+            let diffM = aimM - this.angle;
+            while (diffM > Math.PI) diffM -= Math.PI * 2;
+            while (diffM < -Math.PI) diffM += Math.PI * 2;
+            this.angle += Math.max(-0.035, Math.min(0.035, diffM));
+        }
         this.x += Math.cos(this.angle) * this.speed;
         this.y += Math.sin(this.angle) * this.speed;
 
@@ -16865,6 +17178,25 @@ class MonsterBullet {
             ctx.fill();
             ctx.fillStyle = '#92400e';
             ctx.fillRect(-12, -5.5, 3, 11);
+            ctx.restore();
+            return;
+        }
+        if (this.style === 'alien_missile') {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.angle);
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.moveTo(13, 0);
+            ctx.lineTo(-8, -5);
+            ctx.lineTo(-5, 0);
+            ctx.lineTo(-8, 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(-7, 0, 3.5, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
             return;
         }
@@ -18188,6 +18520,7 @@ const BIOMES = {
 
 function getWaveBiome(waveNum) {
     const w = parseInt(waveNum) || 1;
+    if (w >= 901) return (w % 2 === 0) ? BIOMES.abyss : BIOMES.cosmic;
     if (typeof isEvilMode === 'function' && isEvilMode()) {
         const sp = (typeof KING_GUARD_SPECIES !== 'undefined' && Array.isArray(KING_GUARD_SPECIES))
             ? KING_GUARD_SPECIES[Math.max(0, Math.min(KING_GUARD_SPECIES.length - 1, w - 1))]
@@ -19681,8 +20014,9 @@ function tickStolenUpgradeTimer() {
 function clearActiveBoardEffectsForTransition() {
     monsters = [];
     monsterBullets = [];
-    royalPortals = [];
-    royalZones = [];
+    if (typeof royalPortals !== 'undefined') royalPortals = [];
+    if (typeof royalZones !== 'undefined') royalZones = [];
+    if (typeof alienEyeLasers !== 'undefined') alienEyeLasers = [];
     arrows = [];
     gunFireballs = [];
     thrownDaggers = [];
@@ -19713,20 +20047,33 @@ function spawnVictoryXMark() {
     addFloatingText(canvas.width / 2, canvas.height / 2 - 55, '❌ הלוח נוקה! לך אל סימן ה-X לקבלת 🗝️ מפתח!', '#fde047');
 }
 
+function startAlienWave(wNum) {
+    alienWave = Math.max(1, Math.min(100, parseInt(wNum, 10) || 1));
+    waveKillsCurrent = 0;
+    waveSpawnCount = 0;
+    waveSpawnTimer = 35;
+    const sp = ALIEN_SPECIES[alienWave - 1] || ALIEN_SPECIES[0];
+    const biome = getWaveBiome(sp.id);
+    initBiomeParticles(biome);
+    initBiomeHazards(biome, sp.id);
+    const kills = (alienWave === 100) ? 3 : Math.min(14, 2 + Math.floor(alienWave / 5));
+    waveKillsNeeded = kills;
+    if (waveDisplay) {
+        waveDisplay.innerText = `👽 גל חייזרים ${alienWave} / 100 [${sp.name}] (${kills} חייזרים)`;
+    }
+    addFloatingText(canvas.width / 2, canvas.height / 2 - 70, `👽 גל חייזרים ${alienWave} / 100: ${sp.name}!`, '#e879f9');
+}
+
 function startSoulWizardsWave() {
     clearActiveBoardEffectsForTransition();
     soulWizardsPhase = true;
     soulWizardsSpawnGrace = 30;
-    const count = 2;
-    for (let i = 0; i < count; i++) {
-        const sw = new Monster(SOUL_WIZARD_SPECIES, false);
-        sw.x = i === 0 ? 110 : canvas.width - 110;
-        sw.y = 110;
-        monsters.push(sw);
-    }
-    if (waveDisplay) {
-        waveDisplay.innerText = '👻💀 גל סודי: מכשפי הנשמה! (זהירות מיריות מקטינות מקס חיים!)';
-    }
+    startAlienWave(1);
+    const firstAlien = new Monster(ALIEN_SPECIES[0], false);
+    firstAlien.x = 120;
+    firstAlien.y = 115;
+    monsters.push(firstAlien);
+    waveSpawnCount = 1;
 }
 
 function updateAndDrawVictoryXMark() {
@@ -19766,6 +20113,44 @@ function updateAndDrawVictoryXMark() {
     }
 }
 
+function updateAndDrawAlienEyeLasers() {
+    if (!Array.isArray(alienEyeLasers) || alienEyeLasers.length === 0) return;
+    for (let i = alienEyeLasers.length - 1; i >= 0; i--) {
+        const b = alienEyeLasers[i];
+        b.life--;
+        const alpha = Math.max(0, b.life / (b.maxLife || 18));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.lineCap = 'round';
+        if (b.isWarning) {
+            ctx.setLineDash([8, 6]);
+            ctx.strokeStyle = b.color || '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(b.x1, b.y1);
+            ctx.lineTo(b.x2, b.y2);
+            ctx.stroke();
+            ctx.restore();
+            if (b.life <= 0) alienEyeLasers.splice(i, 1);
+            continue;
+        }
+        ctx.strokeStyle = b.color || '#f43f5e';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+        ctx.restore();
+        if (b.life <= 0) alienEyeLasers.splice(i, 1);
+    }
+}
+
 function handleWaveSpawning() {
     // במצב דו-קרב ממדריך המפלצות/השומרים: ניצחון ברגע שכל אויבי הדו-קרב הובסו!
     if (isSingleMonsterDuel) {
@@ -19775,16 +20160,34 @@ function handleWaveSpawning() {
         return;
     }
 
-    // שלב סודי של מכשפי הנשמה אחרי לחיצה/הליכה לסימן ה-X:
+    // שלב סודי של 100 גלי החייזרים אחרי סימן ה-X או שימוש במפתח:
     if (soulWizardsPhase) {
         if (soulWizardsSpawnGrace > 0) {
             soulWizardsSpawnGrace--;
             return;
         }
-        const anyAlive = monsters.some(m => m && m.alive);
-        if (!anyAlive) {
-            soulWizardsPhase = false;
-            triggerVictory();
+        waveSpawnTimer++;
+        const alienSpawnRate = Math.max(26, Math.round(75 - alienWave * 0.45));
+        if (waveKillsCurrent < waveKillsNeeded && waveSpawnTimer >= alienSpawnRate && waveSpawnCount < waveKillsNeeded) {
+            waveSpawnTimer = 0;
+            waveSpawnCount++;
+            let alienIdx = alienWave - 1;
+            if (alienWave > 1 && Math.random() < 0.25) {
+                alienIdx = Math.floor(Math.random() * alienWave);
+            }
+            const spAlien = ALIEN_SPECIES[alienIdx] || ALIEN_SPECIES[0];
+            monsters.push(new Monster(spAlien, false));
+        }
+        if (waveKillsCurrent >= waveKillsNeeded) {
+            const anyRealAlienAlive = monsters.some(m => m && m.alive && !m.isRoyalSummon && !(m.species && (m.species.isImmortalHelper || m.species.isSoulHelper)));
+            if (!anyRealAlienAlive) {
+                if (alienWave < 100) {
+                    startAlienWave(alienWave + 1);
+                } else {
+                    soulWizardsPhase = false;
+                    triggerVictory();
+                }
+            }
         }
         return;
     }
@@ -22869,9 +23272,12 @@ function resetGame(waveToStart = 1) {
     victoryXMark = null;
     soulWizardsPhase = false;
     soulWizardsSpawnGrace = 0;
+    alienWave = 1;
+    alienEyeLasers = [];
     stolenUpgradeState = null;
-    royalPortals = [];
-    royalZones = [];
+    if (typeof royalPortals !== 'undefined') royalPortals = [];
+    if (typeof royalZones !== 'undefined') royalZones = [];
+    if (typeof alienEyeLasers !== 'undefined') alienEyeLasers = [];
     evilAllySpawnTimer = 0;
     goodGuardAllySpawnTimer = 0;
     _permRunShotsFired = 0;
@@ -26856,6 +27262,7 @@ function gameLoop() {
     // 😈 אפקטי מכשפי המלך (פורטלים, ברקים, מטאורים, בועות זמן) + זימון מפלצות עוזרות בצד הרע!
     if (typeof updateAndDrawRoyalEffects === 'function') {
         updateAndDrawRoyalEffects();
+        if (typeof updateAndDrawAlienEyeLasers === 'function') updateAndDrawAlienEyeLasers();
     }
     for (let i = techLasers.length - 1; i >= 0; i--) {
         const tl = techLasers[i];
@@ -27179,6 +27586,7 @@ function getMonsterDimensions(sp) {
 
 function getMonsterTypeLabel(sp) {
     if (!sp) return '⚔️ רגילה';
+    if (sp.isAlien) return `👽 חייזר גל ${sp.alienWave || (sp.id - 900)}`;
     if (sp.isKingGuard) {
         if (sp.guardRole === 'king') return '👑 המלך';
         if (sp.guardRole === 'queen') return '👸 המלכה';
@@ -27212,6 +27620,7 @@ function getMonsterGuideTraits(sp) {
         if (sp.guardRole === 'longsword') traits.push('🗡️ לוחם חרב ארוכה מהיר במיוחד עם נזק מגע כבד');
         if (sp.guardRole === 'knight') traits.push('⚔️ אביר מלכותי מהיר עם חרב');
     }
+    if (sp.isAlien && sp.alienAbilityDesc) traits.push(`👽 יכולת מיוחדת: ${sp.alienAbilityDesc}`);
     if (sp.wizardKey === 'soul_wizard') traits.push('👻💀 מכשף נשמה — מזמן 2 עוזרים שיורים כדורים שמורידים את מקס החיים (ואם החיים במקס מורידים גם מהחיים)!');
     if (sp.isSoulHelper) traits.push('👻 עוזר נשמה — יורה כדורים סגולים שמקטינים את מקס החיים (ואת החיים הנוכחיים אם אתה במקס)!');
     if (sp.type === 'boss') traits.push(sp.isKingGuard ? '👑 בוס מלכותי אגדי' : '👑 מפלצת בוס מיוחדת');
@@ -27587,7 +27996,7 @@ function openMonsterSpotlight(speciesId) {
     const traitsEl = document.getElementById('mg-spot-traits');
     const statsEl = document.getElementById('mg-spot-stats');
 
-    if (waveEl) waveEl.textContent = `גל #${sp.id} / ${getActiveMaxWaves()}`;
+    if (waveEl) waveEl.textContent = sp.isAlien ? `👽 גל חייזרים #${sp.alienWave || (sp.id - 900)} / 100` : `גל #${sp.id} / ${getActiveMaxWaves()}`;
     if (typeEl) typeEl.textContent = getMonsterTypeLabel(sp);
     if (biomeEl) biomeEl.textContent = biome ? `${biome.icon} ${biome.name}` : '';
     if (nameEl) nameEl.textContent = sp.name;
@@ -27777,9 +28186,9 @@ function openAliensGuide(initialSpeciesId = null) {
     if (mgSearchInput) mgSearchInput.value = '';
     if (typeof updateMonsterGuideFilterButtonsUI === 'function') updateMonsterGuideFilterButtonsUI();
     const mgTitleText = document.getElementById('mg-title-text');
-    if (mgTitleText) mgTitleText.textContent = '👽 מדריך חייזרים — מכשף הנשמה (מוריד מקס חיים)';
+    if (mgTitleText) mgTitleText.textContent = '👽 מדריך חייזרים המלא (100 חייזרים בגלים עם יכולות מיוחדות!)';
     const mgSub = document.getElementById('mg-subtitle');
-    if (mgSub) mgSub.innerHTML = 'כאן מופיעים יצורי הגל הסודי שאחרי ה-❌: <b style="color:#e879f9;">👻💀 מכשף נשמה</b> שמזמן 2 עוזרים שיורים כדורים שמורידים את <b style="color:#fde047;">מקס החיים</b>!';
+    if (mgSub) mgSub.innerHTML = 'בחר חייזר מתוך <b style="color:#e879f9;">100 החייזרים</b> לצפייה ביכולת המיוחדת שלו או לקרב 1v1! כולל <b style="color:#fde047;">👻💀 מכשף נשמה</b> ו-<b style="color:#fb7185;">👁️⚡ חייזר עיני לייזר</b>!';
     if (gameState === 'playing' && !mgPausedByGuide) {
         mgWasPausedBefore = isPaused;
         isPaused = true;
@@ -27891,7 +28300,8 @@ var isRoyalFiveDuel = false;
 
 function startSingleMonsterDuel(speciesId) {
     const activeList = getActiveSpeciesList();
-    const sp = activeList.find(s => s.id === speciesId) || activeList[0];
+    const allLists = [...activeList, ...(typeof ALIEN_SPECIES !== 'undefined' ? ALIEN_SPECIES : []), ...(typeof ALIEN_GUIDE_SPECIES !== 'undefined' ? ALIEN_GUIDE_SPECIES : [])];
+    const sp = allLists.find(s => s.id === speciesId) || activeList[0];
     if (!sp) return;
 
     isTestMode = true; // לא משנה שיאים או שלבים שניצחת במשחק רגיל
