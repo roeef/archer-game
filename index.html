@@ -4994,7 +4994,11 @@
                     </div>
 
                     <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;align-items:center;">
-                        <button type="button" id="gm-delete-unit-btn" class="btn" style="padding:7px 14px;font-size:13px;background:rgba(239,68,68,0.2);border:1px solid #ef4444;color:#fca5a5;cursor:pointer;">🗑️ מחק דמות זו</button>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button type="button" id="gm-delete-unit-btn" class="btn" style="padding:7px 12px;font-size:12.5px;background:rgba(239,68,68,0.2);border:1px solid #ef4444;color:#fca5a5;cursor:pointer;">🗑️ מחק דמות זו</button>
+                            <button type="button" id="gm-reset-one-btn" class="btn" style="padding:7px 12px;font-size:12.5px;background:rgba(148,163,184,0.2);border:1px solid #94a3b8;color:#e2e8f0;cursor:pointer;" title="מאתחל את המערכת למפלצת אחת במצב הרגיל">🔄 החזר למפלצת אחת (רגיל)</button>
+                            <button type="button" id="gm-undo-btn" class="btn" style="padding:7px 12px;font-size:12.5px;background:rgba(250,204,21,0.18);border:1px solid #facc15;color:#fde047;cursor:pointer;display:none;">↩️ בטל מחיקה/איפוס</button>
+                        </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
                             <button type="button" id="gm-duel-unit-btn" class="btn" style="padding:8px 16px;font-size:13.5px;font-weight:bold;background:linear-gradient(135deg,#f59e0b,#d97706);border:1.5px solid #fde047;color:#fff;cursor:pointer;">⚔️ דו-קרב מול הדמות</button>
                             <button type="button" id="gm-save-btn" class="btn" style="padding:8px 16px;font-size:13.5px;font-weight:bold;background:linear-gradient(135deg,#0284c7,#2563eb);border:1.5px solid #7dd3fc;cursor:pointer;">💾 שמור שינויים</button>
@@ -32175,11 +32179,59 @@ if (gmLoad200Btn) {
         renderGameMakerUI();
     });
 }
+var gmUndoStack = [];
+function pushGmUndoSnapshot() {
+    const list = getGmActiveList();
+    gmUndoStack.push({ system: gmActiveSystem, idx: gmSelectedIdx, list: JSON.parse(JSON.stringify(list)) });
+    if (gmUndoStack.length > 15) gmUndoStack.shift();
+    const undoBtn = document.getElementById('gm-undo-btn');
+    if (undoBtn) undoBtn.style.display = 'inline-block';
+}
+const gmUndoBtn = document.getElementById('gm-undo-btn');
+if (gmUndoBtn) {
+    bindReliableClick(gmUndoBtn, () => {
+        if (gmUndoStack.length === 0) return;
+        const snap = gmUndoStack.pop();
+        gmActiveSystem = snap.system;
+        customGameConfig[gmActiveSystem] = snap.list;
+        gmSelectedIdx = Math.max(0, Math.min(snap.idx, snap.list.length - 1));
+        if (gmUndoStack.length === 0) gmUndoBtn.style.display = 'none';
+        saveCustomGameConfig();
+        renderGameMakerUI();
+    });
+}
+const gmResetOneBtn = document.getElementById('gm-reset-one-btn');
+if (gmResetOneBtn) {
+    bindReliableClick(gmResetOneBtn, () => {
+        pushGmUndoSnapshot();
+        const defList = getDefaultCustomGameConfig()[gmActiveSystem];
+        customGameConfig[gmActiveSystem] = [JSON.parse(JSON.stringify(defList[0]))];
+        gmSelectedIdx = 0;
+        saveCustomGameConfig();
+        renderGameMakerUI();
+    });
+}
 const gmDeleteUnitBtn = document.getElementById('gm-delete-unit-btn');
 if (gmDeleteUnitBtn) {
+    let deleteConfirmTimer = null;
+    let deleteArmed = false;
     bindReliableClick(gmDeleteUnitBtn, () => {
         const list = getGmActiveList();
         if (list.length <= 1) return;
+        if (!deleteArmed) {
+            deleteArmed = true;
+            gmDeleteUnitBtn.textContent = '⚠️ לחץ שוב למחיקה';
+            if (deleteConfirmTimer) clearTimeout(deleteConfirmTimer);
+            deleteConfirmTimer = setTimeout(() => {
+                deleteArmed = false;
+                gmDeleteUnitBtn.textContent = '🗑️ מחק דמות זו';
+            }, 3000);
+            return;
+        }
+        deleteArmed = false;
+        if (deleteConfirmTimer) clearTimeout(deleteConfirmTimer);
+        gmDeleteUnitBtn.textContent = '🗑️ מחק דמות זו';
+        pushGmUndoSnapshot();
         list.splice(gmSelectedIdx, 1);
         gmSelectedIdx = Math.max(0, Math.min(gmSelectedIdx, list.length - 1));
         saveCustomGameConfig();
