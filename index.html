@@ -3151,7 +3151,9 @@
             justify-content: center;
             padding: 16px;
         }
-        #wizard30-ticket-modal.hidden {
+        #wizard30-ticket-modal.hidden,
+        #wizard50-ticket-modal.hidden,
+        #game-maker-modal.hidden {
             display: none !important;
         }
         .w30-panel {
@@ -30577,11 +30579,15 @@ function openWizard50TicketModal() {
     if (typeof wizard50Tickets !== 'number' || wizard50Tickets <= 0) return false;
     updatePermanentCoinsUI();
     wizard50TicketModal.classList.remove('hidden');
+    wizard50TicketModal.style.display = 'flex';
     return true;
 }
 
 function closeWizard50TicketModal() {
-    if (wizard50TicketModal) wizard50TicketModal.classList.add('hidden');
+    if (wizard50TicketModal) {
+        wizard50TicketModal.classList.add('hidden');
+        wizard50TicketModal.style.display = 'none';
+    }
 }
 
 function useWizard50Ticket(wizardType) {
@@ -31970,12 +31976,16 @@ function openGameMakerModal() {
     const modal = document.getElementById('game-maker-modal');
     if (!modal) return;
     modal.classList.remove('hidden');
+    modal.style.display = 'flex';
     renderGameMakerUI();
 }
 
 function closeGameMakerModal() {
     const modal = document.getElementById('game-maker-modal');
-    if (modal) modal.classList.add('hidden');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+    }
 }
 
 function playCustomGame(systemKey = gmActiveSystem) {
