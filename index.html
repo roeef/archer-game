@@ -6547,7 +6547,12 @@ function getWavePermanentCoinReward(waveNum, diffId = gameDifficulty) {
 }
 
 function getDuelPermanentCoinReward(speciesId, diffId = gameDifficulty) {
-    return Math.max(1, Math.round(speciesId * getDifficultyWaveCoinMultiplier(diffId)));
+    const mult = getDifficultyWaveCoinMultiplier(diffId);
+    if (speciesId >= 901 && speciesId <= 1000) {
+        const alienIdx = speciesId - 900; // 1..100 => 10, 20, 30, ..., 1000
+        return Math.max(1, Math.round(alienIdx * 10 * mult));
+    }
+    return Math.max(1, Math.round(speciesId * mult));
 }
 
 const DIFFICULTY_RANK_ORDER = {
@@ -25089,13 +25094,14 @@ function getDuelClaimedCoins(speciesId) {
     if (!id || !duelBeatenMonsterIds.has(id)) return 0;
     const storedCoins = Math.max(0, parseInt(duelMonsterBestCoins[id] || 0, 10) || 0);
     const bestDiff = duelMonsterBestDiff[id];
-    const diffCoins = bestDiff ? getDuelPermanentCoinReward(id, bestDiff) : id;
+    const diffCoins = bestDiff ? getDuelPermanentCoinReward(id, bestDiff) : getDuelPermanentCoinReward(id, 'advanced');
     return Math.max(storedCoins, diffCoins);
 }
 
 function getDuelRemainingCoinReward(speciesId, diffId = gameDifficulty) {
     const id = parseInt(speciesId, 10);
-    if (!id || id < 1 || id > MAX_WAVES) return 0;
+    const isAlienId = (id >= 901 && id <= 1000);
+    if (!id || (!isAlienId && (id < 1 || id > MAX_WAVES))) return 0;
     const target = getDuelPermanentCoinReward(id, diffId);
     const claimed = getDuelClaimedCoins(id);
     return Math.max(0, target - claimed);
@@ -25104,7 +25110,8 @@ function getDuelRemainingCoinReward(speciesId, diffId = gameDifficulty) {
 function markDuelMonsterAsBeaten(speciesId) {
     const id = parseInt(speciesId, 10);
     const activeMaxW = getActiveMaxWaves();
-    if (!id || id < 1 || id > activeMaxW) return 0;
+    const isAlienId = (id >= 901 && id <= 1000);
+    if (!id || (!isAlienId && (id < 1 || id > activeMaxW))) return 0;
     const isFirstTime = !duelBeatenMonsterIds.has(id);
     const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
     const targetCoins = getDuelPermanentCoinReward(id, gameDifficulty);
@@ -28244,7 +28251,7 @@ function openAliensGuide(initialSpeciesId = null) {
     const mgTitleText = document.getElementById('mg-title-text');
     if (mgTitleText) mgTitleText.textContent = '👽 מדריך חייזרים המלא (100 חייזרים בגלים עם יכולות מיוחדות!)';
     const mgSub = document.getElementById('mg-subtitle');
-    if (mgSub) mgSub.innerHTML = 'בחר חייזר מתוך <b style="color:#e879f9;">100 החייזרים</b> לצפייה ביכולת המיוחדת שלו או לקרב 1v1! כולל <b style="color:#fde047;">👻💀 מכשף נשמה</b> ו-<b style="color:#fb7185;">👁️⚡ חייזר עיני לייזר</b>!';
+    if (mgSub) mgSub.innerHTML = 'בחר חייזר מתוך <b style="color:#e879f9;">100 החייזרים</b> לצפייה ביכולת המיוחדת שלו או לקרב 1v1! בסיס: <b style="color:#fde047;">+10 💰, +20 💰, +30 💰... עד +1,000 💰</b>!';
     if (gameState === 'playing' && !mgPausedByGuide) {
         mgWasPausedBefore = isPaused;
         isPaused = true;
