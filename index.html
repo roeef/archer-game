@@ -27773,9 +27773,10 @@ function renderDuelBeatenSummary() {
     const beatenMasterEl = document.getElementById('mg-filter-beaten-master');
     const beatenUltimateEl = document.getElementById('mg-filter-beaten-ultimate');
 
-    const activeListLen = getGuideSpeciesList().length;
-    const beatenCount = duelBeatenMonsterIds.size;
-    const unbeatenCount = Math.max(0, activeListLen - beatenCount);
+    const activeGuideList = getGuideSpeciesList();
+    const activeGuideIds = new Set(activeGuideList.map(s => s.id));
+    const activeListLen = activeGuideList.length;
+    let beatenCount = 0;
     let notUltCount = 0;
     let beginnerCount = 0;
     let goodCount = 0;
@@ -27784,6 +27785,8 @@ function renderDuelBeatenSummary() {
     let ultimateCount = 0;
 
     duelBeatenMonsterIds.forEach(id => {
+        if (!activeGuideIds.has(id)) return;
+        beatenCount++;
         const diff = getDuelMonsterBestDiff(id);
         if (diff === 'ultimate_master') {
             ultimateCount++;
@@ -27795,6 +27798,7 @@ function renderDuelBeatenSummary() {
             else advancedCount++;
         }
     });
+    const unbeatenCount = Math.max(0, activeListLen - beatenCount);
 
     const earnableCount = Math.max(0, activeListLen - ultimateCount);
 
@@ -27809,9 +27813,11 @@ function renderDuelBeatenSummary() {
         unbeatenFilterBtnEl.textContent = `🔥 לא נוצחו (${unbeatenCount})`;
     }
     if (beatenNotUltEl) {
-        beatenNotUltEl.textContent = isEvilMode()
-            ? `💰 שומרים שאפשר להשיג מהם כסף (${earnableCount})`
-            : `💰 מפלצות שאפשר להשיג מהן כסף (${earnableCount})`;
+        beatenNotUltEl.textContent = isAliensGuideMode
+            ? `💰 חייזרים שאפשר להשיג מהם כסף (${earnableCount})`
+            : (isEvilMode()
+                ? `💰 שומרים שאפשר להשיג מהם כסף (${earnableCount})`
+                : `💰 מפלצות שאפשר להשיג מהן כסף (${earnableCount})`);
     }
     if (beatenBeginnerEl) {
         beatenBeginnerEl.textContent = `🌱 מתחיל (${beginnerCount})`;
@@ -27853,9 +27859,10 @@ function matchesMonsterGuideFilter(sp, filterKey) {
     if (filterKey === 'fast') return (sp.speed >= 4.5 || sp.type === 'fast');
     if (filterKey === 'tank') return isMonsterTankSpecies(sp);
     if (filterKey === 'ghost') return isMonsterGhostSpecies(sp);
-    if (filterKey === 'waves1_50') return (sp.id >= 1 && sp.id <= 50);
-    if (filterKey === 'new51') return (sp.id >= 51 && sp.id <= 100);
-    if (filterKey === 'new101') return (sp.id >= 101);
+    const waveNum = sp.isAlien ? (sp.alienWave || (sp.id - 900)) : sp.id;
+    if (filterKey === 'waves1_50') return (waveNum >= 1 && waveNum <= 50);
+    if (filterKey === 'new51') return (waveNum >= 51 && waveNum <= 100);
+    if (filterKey === 'new101') return (!sp.isAlien && sp.id >= 101);
     return true;
 }
 
@@ -28234,6 +28241,9 @@ function openMonsterGuide(initialSpeciesId = null) {
     if (!monsterGuideModal) return;
     isAliensGuideMode = false;
     if (typeof applyAlignmentUI === 'function') applyAlignmentUI();
+    const filter101 = document.querySelector('.mg-filter-btn[data-mg-filter="new101"]');
+    if (filter101) filter101.style.display = 'none';
+    if (typeof renderDuelBeatenSummary === 'function') renderDuelBeatenSummary();
     if (gameState === 'playing' && !mgPausedByGuide) {
         mgWasPausedBefore = isPaused;
         isPaused = true;
@@ -28258,6 +28268,9 @@ function openAliensGuide(initialSpeciesId = null) {
     if (mgTitleText) mgTitleText.textContent = '👽 מדריך חייזרים המלא (100 חייזרים בגלים עם יכולות מיוחדות!)';
     const mgSub = document.getElementById('mg-subtitle');
     if (mgSub) mgSub.innerHTML = 'בחר חייזר מתוך <b style="color:#e879f9;">100 החייזרים</b> לצפייה ביכולת המיוחדת שלו או לקרב 1v1! בסיס: <b style="color:#fde047;">+10 💰, +20 💰, +30 💰... עד +1,000 💰</b>!';
+    const filter101 = document.querySelector('.mg-filter-btn[data-mg-filter="new101"]');
+    if (filter101) filter101.style.display = 'none';
+    if (typeof renderDuelBeatenSummary === 'function') renderDuelBeatenSummary();
     if (gameState === 'playing' && !mgPausedByGuide) {
         mgWasPausedBefore = isPaused;
         isPaused = true;
