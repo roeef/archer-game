@@ -5005,7 +5005,7 @@
                             <button type="button" id="gm-undo-btn" class="btn" style="padding:7px 12px;font-size:12.5px;background:rgba(250,204,21,0.18);border:1px solid #facc15;color:#fde047;cursor:pointer;display:none;">↩️ בטל מחיקה/איפוס</button>
                         </div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                            <button type="button" id="gm-duel-unit-btn" class="btn" style="padding:8px 16px;font-size:13.5px;font-weight:bold;background:linear-gradient(135deg,#f59e0b,#d97706);border:1.5px solid #fde047;color:#fff;cursor:pointer;">⚔️ דו-קרב מול הדמות</button>
+                            <button type="button" id="gm-duel-unit-btn" class="btn" style="padding:8px 16px;font-size:13.5px;font-weight:bold;background:linear-gradient(135deg,#f59e0b,#d97706);border:1.5px solid #fde047;color:#fff;cursor:pointer;">🌊 בדוק גל שלם של הדמות</button>
                             <button type="button" id="gm-save-btn" class="btn" style="padding:8px 16px;font-size:13.5px;font-weight:bold;background:linear-gradient(135deg,#0284c7,#2563eb);border:1.5px solid #7dd3fc;cursor:pointer;">💾 שמור שינויים</button>
                             <button type="button" id="gm-play-system-btn" class="btn" style="padding:9px 20px;font-size:14.5px;font-weight:900;background:linear-gradient(135deg,#22c55e,#16a34a);border:2px solid #86efac;box-shadow:0 0 18px rgba(34,197,94,0.5);cursor:pointer;">🚀 שחק במשחק שהכנת!</button>
                         </div>
@@ -20441,6 +20441,16 @@ function updateAndDrawAlienEyeLasers() {
 function handleWaveSpawning() {
     // במצב דו-קרב ממדריך המפלצות/השומרים: ניצחון ברגע שכל אויבי הדו-קרב הובסו!
     if (isSingleMonsterDuel) {
+        if (singleDuelSpecies && singleDuelSpecies.isCustomWaveTest && waveSpawnCount < waveKillsNeeded) {
+            waveSpawnTimer++;
+            const testWavePos = (singleDuelSpecies.customIdx || 0) + 1;
+            const spawnRate = Math.max(25, 95 - testWavePos * 2);
+            if (waveSpawnTimer >= spawnRate) {
+                waveSpawnTimer = 0;
+                waveSpawnCount++;
+                monsters.push(new Monster(singleDuelSpecies));
+            }
+        }
         if (waveKillsCurrent >= Math.max(1, waveKillsNeeded)) {
             triggerVictory();
         }
@@ -28790,7 +28800,9 @@ function startSingleMonsterDuel(speciesId) {
     }
     upgrades.explosiveCount = 0; // פיצוץ מגע התחלתי אף פעם לא עובד בדו-קרב ממדריך המפלצות!
     currentWave = sp.id;
-    waveKillsNeeded = 1;
+    const isWaveTest = !!sp.isCustomWaveTest;
+    const testWavePos = (sp.customIdx || 0) + 1;
+    waveKillsNeeded = isWaveTest ? (sp.isCustomKing ? 1 : Math.max(6, 6 + testWavePos * 2)) : 1;
     waveSpawnCount = 1;
     waveKillsCurrent = 0;
     waveSpawnTimer = 0;
@@ -28801,7 +28813,7 @@ function startSingleMonsterDuel(speciesId) {
     initBiomeHazards(biome, currentWave);
     hauntedWalls = [];
 
-    // יצירת מפלצת אחת בלבד במרחק בטוח מהשחקן!
+    // יצירת מפלצת ראשונה במרחק בטוח מהשחקן (ובבדיקת גל שלם יצטרפו שאר המפלצות בהדרגה!)
     const duelMonster = new Monster(sp);
     duelMonster.x = Math.min(canvas.width - 70, Math.max(70, canvas.width * 0.82));
     duelMonster.y = canvas.height / 2;
@@ -28810,9 +28822,11 @@ function startSingleMonsterDuel(speciesId) {
     const duelDiffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
     if (waveDisplay) {
         const displayWaveNum = sp.isAlien ? (sp.alienWave || (sp.id - 900)) : sp.id;
-        waveDisplay.innerText = sp.isCustomDuel
-            ? `⚔️ דו-קרב בדיקה (${duelDiffConf.name}): ${sp.name}`
-            : `⚔️ דו-קרב 1v1 (${duelDiffConf.name}): ${sp.name} (גל #${displayWaveNum})`;
+        waveDisplay.innerText = sp.isCustomWaveTest
+            ? `🌊 בדיקת גל שלם (${duelDiffConf.name}): ${sp.name} (${waveKillsNeeded} יריבים)`
+            : (sp.isCustomDuel
+                ? `⚔️ דו-קרב בדיקה (${duelDiffConf.name}): ${sp.name}`
+                : `⚔️ דו-קרב 1v1 (${duelDiffConf.name}): ${sp.name} (גל #${displayWaveNum})`);
     }
 
     setChatPlaysMode(false, false);
@@ -28821,7 +28835,14 @@ function startSingleMonsterDuel(speciesId) {
     isPaused = false;
     gameState = 'playing';
     updateHUD(true);
-    addFloatingText(canvas.width / 2, canvas.height / 2 - 60, `⚔️ דו-קרב 1v1 (${duelDiffConf.name}): הבס את ${sp.name} כדי לנצח!`, "#facc15");
+    addFloatingText(
+        canvas.width / 2,
+        canvas.height / 2 - 60,
+        sp.isCustomWaveTest
+            ? `🌊 בדיקת גל שלם (${waveKillsNeeded} × ${sp.name})!`
+            : `⚔️ דו-קרב 1v1 (${duelDiffConf.name}): הבס את ${sp.name} כדי לנצח!`,
+        "#facc15"
+    );
 }
 
 function startRoyalFiveBossesDuel() {
@@ -32244,6 +32265,7 @@ function startCustomUnitDuel(unit, systemKey = gmActiveSystem, unitIdx = gmSelec
         id: (unitIdx || 0) + 1,
         isCustomUnit: true,
         isCustomDuel: true,
+        isCustomWaveTest: true,
         customSystem: systemKey,
         customIdx: unitIdx || 0
     });
