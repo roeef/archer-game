@@ -31861,7 +31861,14 @@ loadCustomGameConfig();
 
 var gmActiveSystem = 'monsters';
 var gmSelectedIdx = 0;
-const GM_COLOR_SWATCHES = ['#4ade80', '#92400e', '#ef4444', '#3b82f6', '#a855f7', '#facc15', '#ec4899', '#06b6d4', '#f97316', '#334155'];
+const GM_COLOR_SWATCHES = [
+    '#4ade80', '#22c55e', '#15803d', '#84cc16', '#bef264',
+    '#facc15', '#eab308', '#f59e0b', '#f97316', '#ea580c',
+    '#ef4444', '#dc2626', '#991b1b', '#f43f5e', '#ec4899',
+    '#d946ef', '#a855f7', '#7c3aed', '#6366f1', '#4f46e5',
+    '#3b82f6', '#0284c7', '#06b6d4', '#14b8a6', '#10b981',
+    '#92400e', '#78350f', '#e2e8f0', '#94a3b8', '#334155'
+];
 
 function getGmActiveList() {
     if (!customGameConfig) loadCustomGameConfig();
