@@ -17115,6 +17115,11 @@ class Monster {
                     tCtx.globalCompositeOperation = 'color';
                     tCtx.fillStyle = this.color;
                     tCtx.fillRect(0, 0, box, box);
+                    tCtx.globalCompositeOperation = 'source-atop';
+                    tCtx.globalAlpha = 0.35;
+                    tCtx.fillStyle = this.color;
+                    tCtx.fillRect(0, 0, box, box);
+                    tCtx.globalAlpha = 1;
                     tCtx.globalCompositeOperation = 'destination-in';
                     tCtx.drawImage(mCanvas, 0, 0);
                     tCtx.restore();
@@ -32204,7 +32209,7 @@ function renderGameMakerUI() {
                     }
                 } else {
                     u.colors.push(c);
-                    u.color = u.colors[0];
+                    u.color = c;
                 }
                 u.isCustomUnit = true;
                 setVal('gm-color-input', u.color);
