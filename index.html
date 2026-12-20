@@ -5531,6 +5531,63 @@ const ALIEN_SPECIES = (function buildAlienSpecies() {
             multiShot: isBoss ? 8 : (ab.key === 'spiral_barrage' ? 6 : (ab.key === 'eye_laser' ? 1 : 3))
         });
     }
+    // 20 גלי על חדשים (#101-#120): חייזרים אדירים עם המון חיים ויכולות חזקות במיוחד!
+    const omegaPrefixes = ['טיטאן', 'אומגה', 'סופרנובה', 'היפר', 'קוואזאר', 'ארמגדון', 'גלקסיון', 'אפוקליפסה', 'אימפריאל', 'קולוסוס'];
+    const omegaRoots = ['כאוס', 'קוסמוס', 'אבדון', 'ריק-אינסוף', 'פולסאר', 'חור-שחור', 'סערה', 'תוהו', 'קרינה', 'נצח'];
+    for (let i = 101; i <= 120; i++) {
+        const id = 900 + i;
+        if (i === 120) {
+            list.push({
+                id,
+                alienWave: 120,
+                isAlien: true,
+                wizardImmune: true,
+                name: '🛡️👑👽 אל החייזרים החסין (בוס סופי)',
+                type: 'boss',
+                guardRole: 'royal_wizard',
+                wizardKey: 'soul_wizard',
+                alienAbility: 'eye_laser',
+                alienAbilityDesc: '🛡️ חסינות מוחלטת ליכולות מכשפים! + 👁️⚡ עיני לייזר + 👻💀 עוזרי נשמה + ☄️ מטאורים!',
+                color: '#fde047',
+                radius: 56,
+                speed: 6.2,
+                hp: 2500000,
+                touchDmg: 850,
+                bulletDmg: 420,
+                bulletSpeed: 10.5,
+                shootCd: 110,
+                multiShot: 16
+            });
+            continue;
+        }
+        const ab = abilities[(i * 5) % abilities.length];
+        const isOmegaBoss = (i % 5 === 0);
+        const step = i - 100; // 1..19
+        const hp = Math.round(720000 * Math.pow(1.062, step - 1));
+        const icon = ab.label.split(' ')[0];
+        const pName = omegaPrefixes[(step * 3) % omegaPrefixes.length];
+        const rName = omegaRoots[(step * 7) % omegaRoots.length];
+        const shootCd = ab.key === 'eye_laser' ? 110 : Math.max(24, 52 - step);
+        list.push({
+            id,
+            alienWave: i,
+            isAlien: true,
+            name: `${icon} ${pName} ${rName} (על #${i})${isOmegaBoss ? ' 👑' : ''}`,
+            type: isOmegaBoss ? 'boss' : (i % 2 === 0 ? 'tank' : 'shooter'),
+            alienAbility: ab.key,
+            alienAbilityDesc: `💥 כוח על! ${ab.label}`,
+            projectileStyle: ab.key === 'maxhp_drain' ? 'maxhp_drain' : 'orb',
+            color: colors[(i * 3) % colors.length],
+            radius: isOmegaBoss ? 48 : 36,
+            speed: +(5.4 + step * 0.25).toFixed(2),
+            hp,
+            touchDmg: Math.round(450 + step * 20),
+            bulletDmg: Math.round(205 + step * 10),
+            bulletSpeed: +(8.5 + step * 0.14).toFixed(2),
+            shootCd,
+            multiShot: isOmegaBoss ? 14 : 10
+        });
+    }
     return list;
 })();
 
@@ -6763,11 +6820,12 @@ function getWavePermanentCoinReward(waveNum, diffId = gameDifficulty) {
 
 function getDuelPermanentCoinReward(speciesId, diffId = gameDifficulty) {
     const mult = getDifficultyWaveCoinMultiplier(diffId);
-    if (speciesId >= 901 && speciesId <= 1000) {
-        const alienIdx = speciesId - 900; // 1..100 => 10, 20, 30, ..., 1000
-        return Math.max(1, Math.round(alienIdx * 10 * mult));
+    if (speciesId >= 901 && speciesId <= 1020) {
+        const alienIdx = speciesId - 900; // 1..120 => 30, 60, 90, ..., 3600
+        return Math.max(1, Math.round(alienIdx * 30 * mult));
     }
-    return Math.max(1, Math.round(speciesId * mult));
+    const perWaveStep = (typeof isEvilMode === 'function' && isEvilMode()) ? 2 : 1;
+    return Math.max(1, Math.round(speciesId * perWaveStep * mult));
 }
 
 const DIFFICULTY_RANK_ORDER = {
@@ -12183,7 +12241,7 @@ function getLuckChanceText(level) {
 let wizardDamageDepth = 0;
 let waveMonsterRevivedUsed = false;
 function isRoyalWizardImmune(m) {
-    return !!(m && m.species && (m.species.guardRole === 'king' || m.species.guardRole === 'queen'));
+    return !!(m && m.species && (m.species.guardRole === 'king' || m.species.guardRole === 'queen' || m.species.wizardImmune));
 }
 function notifyRoyalWizardImmune(m) {
     if (!m || !m.alive) return;
@@ -20317,7 +20375,7 @@ function spawnVictoryXMark() {
 }
 
 function startAlienWave(wNum) {
-    alienWave = Math.max(1, Math.min(100, parseInt(wNum, 10) || 1));
+    alienWave = Math.max(1, Math.min(120, parseInt(wNum, 10) || 1));
     waveKillsCurrent = 0;
     waveSpawnCount = 0;
     waveSpawnTimer = 35;
@@ -20325,12 +20383,12 @@ function startAlienWave(wNum) {
     const biome = getWaveBiome(sp.id);
     initBiomeParticles(biome);
     initBiomeHazards(biome, sp.id);
-    const kills = (alienWave === 100) ? 3 : Math.min(14, 2 + Math.floor(alienWave / 5));
+    const kills = (alienWave === 120) ? 3 : Math.min(14, 2 + Math.floor(alienWave / 5));
     waveKillsNeeded = kills;
     if (waveDisplay) {
-        waveDisplay.innerText = `👽 גל חייזרים ${alienWave} / 100 [${sp.name}] (${kills} חייזרים)`;
+        waveDisplay.innerText = `👽 גל חייזרים ${alienWave} / 120 [${sp.name}] (${kills} חייזרים)`;
     }
-    addFloatingText(canvas.width / 2, canvas.height / 2 - 70, `👽 גל חייזרים ${alienWave} / 100: ${sp.name}!`, '#e879f9');
+    addFloatingText(canvas.width / 2, canvas.height / 2 - 70, `👽 גל חייזרים ${alienWave} / 120: ${sp.name}!`, '#e879f9');
 }
 
 function startSoulWizardsWave() {
@@ -20478,7 +20536,7 @@ function handleWaveSpawning() {
         if (waveKillsCurrent >= waveKillsNeeded) {
             const anyRealAlienAlive = monsters.some(m => m && m.alive && !m.isRoyalSummon && !(m.species && (m.species.isImmortalHelper || m.species.isSoulHelper)));
             if (!anyRealAlienAlive) {
-                if (alienWave < 100) {
+                if (alienWave < 120) {
                     startAlienWave(alienWave + 1);
                 } else {
                     soulWizardsPhase = false;
@@ -25429,7 +25487,7 @@ function getDuelClaimedCoins(speciesId) {
 
 function getDuelRemainingCoinReward(speciesId, diffId = gameDifficulty) {
     const id = parseInt(speciesId, 10);
-    const isAlienId = (id >= 901 && id <= 1000);
+    const isAlienId = (id >= 901 && id <= 1020);
     if (!id || (!isAlienId && (id < 1 || id > MAX_WAVES))) return 0;
     const target = getDuelPermanentCoinReward(id, diffId);
     const claimed = getDuelClaimedCoins(id);
@@ -25439,7 +25497,7 @@ function getDuelRemainingCoinReward(speciesId, diffId = gameDifficulty) {
 function markDuelMonsterAsBeaten(speciesId) {
     const id = parseInt(speciesId, 10);
     const activeMaxW = getActiveMaxWaves();
-    const isAlienId = (id >= 901 && id <= 1000);
+    const isAlienId = (id >= 901 && id <= 1020);
     if (!id || (!isAlienId && (id < 1 || id > activeMaxW))) return 0;
     const isFirstTime = !duelBeatenMonsterIds.has(id);
     const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
@@ -26296,7 +26354,7 @@ if (stageSelectVictoryModalEl) {
 }
 
 function jumpToAlienWave(alienWaveNum, activateChat = false, asTestMode = true, startLevel = 0) {
-    const w = Math.max(1, Math.min(100, parseInt(alienWaveNum, 10) || 1));
+    const w = Math.max(1, Math.min(120, parseInt(alienWaveNum, 10) || 1));
     startLevel = Math.max(0, Math.min(500, parseInt(startLevel, 10) || 0));
     isTestMode = !!asTestMode;
     if (isTestMode) {
@@ -28658,7 +28716,7 @@ function openAliensGuide(initialSpeciesId = null) {
     if (mgSearchInput) mgSearchInput.value = '';
     if (typeof updateMonsterGuideFilterButtonsUI === 'function') updateMonsterGuideFilterButtonsUI();
     const mgTitleText = document.getElementById('mg-title-text');
-    if (mgTitleText) mgTitleText.textContent = '👽 מדריך חייזרים המלא (100 חייזרים בגלים עם יכולות מיוחדות!)';
+    if (mgTitleText) mgTitleText.textContent = '👽 מדריך חייזרים המלא (120 חייזרים בגלים עם יכולות מיוחדות!)';
     const mgSub = document.getElementById('mg-subtitle');
     if (mgSub) mgSub.innerHTML = 'בחר חייזר מתוך <b style="color:#e879f9;">100 החייזרים</b> לצפייה ביכולת המיוחדת שלו או לקרב 1v1! בסיס: <b style="color:#fde047;">+10 💰, +20 💰, +30 💰... עד +1,000 💰</b>!';
     const filter101 = document.querySelector('.mg-filter-btn[data-mg-filter="new101"]');
@@ -31965,27 +32023,45 @@ function renderGameMakerUI() {
     if (kingCb) kingCb.checked = !!cur.isCustomKing;
 
     const swBox = document.getElementById('gm-color-swatches');
+    const curColsForSwatches = (Array.isArray(cur.colors) && cur.colors.length > 0) ? cur.colors : [cur.color || '#4ade80'];
     if (swBox && swBox.children.length === 0) {
         GM_COLOR_SWATCHES.forEach(c => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.style.cssText = `width:20px;height:20px;border-radius:50%;background:${c};border:1.5px solid #fff;cursor:pointer;padding:0;`;
+            b.dataset.color = c;
+            b.style.cssText = `width:20px;height:20px;border-radius:50%;background:${c};border:1.5px solid #fff;cursor:pointer;padding:0;transition:transform 0.12s;`;
             b.onclick = () => {
                 const l = getGmActiveList();
-                if (l[gmSelectedIdx]) {
-                    l[gmSelectedIdx].color = c;
-                    if (!Array.isArray(l[gmSelectedIdx].colors) || l[gmSelectedIdx].colors.length === 0) {
-                        l[gmSelectedIdx].colors = [c];
-                    } else {
-                        l[gmSelectedIdx].colors[0] = c;
-                    }
-                    l[gmSelectedIdx].isCustomUnit = true;
-                    setVal('gm-color-input', c);
-                    saveCustomGameConfig();
-                    renderGameMakerUI();
+                const u = l[gmSelectedIdx];
+                if (!u) return;
+                if (!Array.isArray(u.colors) || u.colors.length === 0) {
+                    u.colors = [u.color || '#4ade80'];
                 }
+                const existingIdx = u.colors.indexOf(c);
+                if (existingIdx !== -1) {
+                    if (u.colors.length > 1) {
+                        u.colors.splice(existingIdx, 1);
+                        u.color = u.colors[0];
+                    }
+                } else {
+                    u.colors.push(c);
+                    u.color = u.colors[0];
+                }
+                u.isCustomUnit = true;
+                setVal('gm-color-input', u.color);
+                saveCustomGameConfig();
+                renderGameMakerUI();
             };
             swBox.appendChild(b);
+        });
+    }
+    if (swBox) {
+        Array.from(swBox.children).forEach(b => {
+            const sc = b.dataset ? b.dataset.color : '';
+            const isSel = curColsForSwatches.includes(sc);
+            b.style.border = isSel ? '2.5px solid #fde047' : '1.5px solid rgba(255,255,255,0.6)';
+            b.style.transform = isSel ? 'scale(1.18)' : 'scale(1)';
+            b.style.boxShadow = isSel ? '0 0 7px #fde047' : 'none';
         });
     }
 
