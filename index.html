@@ -4898,6 +4898,19 @@
                 <button id="close-game-maker-btn" class="btn" style="padding:7px 16px;font-size:14px;font-weight:bold;background:linear-gradient(135deg,#ef4444,#b91c1c);border:1.5px solid #f87171;cursor:pointer;">✖️ סגור</button>
             </div>
 
+            <!-- שורת המשחקים השמורים בהכנת משחק -->
+            <div id="gm-projects-bar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;border-radius:12px;background:rgba(30,41,59,0.85);border:1px solid rgba(250,204,21,0.35);">
+                <label style="font-size:12.5px;color:#fde047;font-weight:bold;display:flex;align-items:center;gap:6px;">
+                    🎮 משחקים שהכנת:
+                    <select id="gm-project-select" style="padding:5px 10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;font-size:13px;font-weight:bold;"></select>
+                </label>
+                <label style="font-size:12.5px;color:#cbd5e1;font-weight:bold;display:flex;align-items:center;gap:6px;flex:1;min-width:170px;">
+                    ✏️ שם המשחק:
+                    <input id="gm-project-name-input" type="text" maxlength="28" style="flex:1;min-width:120px;padding:5px 9px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;font-size:13px;" />
+                </label>
+                <button type="button" id="gm-new-project-btn" class="btn" style="padding:6px 12px;font-size:12.5px;font-weight:bold;background:linear-gradient(135deg,#8b5cf6,#6366f1);border:1px solid #c4b5fd;cursor:pointer;">➕ צור משחק חדש</button>
+            </div>
+
             <!-- לשוניות 3 המערכות -->
             <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
                 <button type="button" class="btn gm-tab-btn" data-gm-system="monsters" style="padding:9px 18px;font-size:14.5px;font-weight:900;background:linear-gradient(135deg,#16a34a,#15803d);border:2px solid #86efac;cursor:pointer;">👹 מערכת המפלצות (<span id="gm-count-monsters">0</span>)</button>
@@ -5007,7 +5020,7 @@
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
                             <button type="button" id="gm-duel-unit-btn" class="btn" style="padding:8px 16px;font-size:13.5px;font-weight:bold;background:linear-gradient(135deg,#f59e0b,#d97706);border:1.5px solid #fde047;color:#fff;cursor:pointer;">🌊 בדוק גל שלם של הדמות</button>
                             <button type="button" id="gm-save-btn" class="btn" style="padding:8px 16px;font-size:13.5px;font-weight:bold;background:linear-gradient(135deg,#0284c7,#2563eb);border:1.5px solid #7dd3fc;cursor:pointer;">💾 שמור שינויים</button>
-                            <button type="button" id="gm-play-system-btn" class="btn" style="padding:9px 20px;font-size:14.5px;font-weight:900;background:linear-gradient(135deg,#22c55e,#16a34a);border:2px solid #86efac;box-shadow:0 0 18px rgba(34,197,94,0.5);cursor:pointer;">🚀 שחק במשחק שהכנת!</button>
+                            <button type="button" id="gm-create-world-btn" class="btn" style="padding:9px 20px;font-size:14.5px;font-weight:900;background:linear-gradient(135deg,#22c55e,#16a34a);border:2px solid #86efac;box-shadow:0 0 18px rgba(34,197,94,0.5);cursor:pointer;">🌍 צור עולם</button>
                         </div>
                     </div>
                 </div>
@@ -6251,17 +6264,35 @@ var customGameSystem = 'monsters';
 var customGameKingPaid = {};
 var customGameConfig = null;
 
+function getActiveWorldCustomConfig() {
+    const curW = (typeof worldsList !== 'undefined' && Array.isArray(worldsList)) ? worldsList.find(w => w.id === activeWorldId) : null;
+    if (curW && curW.isCustomWorld && curW.customConfig) {
+        return { config: curW.customConfig, system: curW.customSystem || 'monsters' };
+    }
+    return null;
+}
+
 function getActiveSpeciesList() {
-    if (isCustomGameMode && customGameConfig && Array.isArray(customGameConfig[customGameSystem]) && customGameConfig[customGameSystem].length > 0) {
-        return customGameConfig[customGameSystem];
+    if (isCustomGameMode) {
+        const worldCustom = getActiveWorldCustomConfig();
+        const cfg = worldCustom ? worldCustom.config : customGameConfig;
+        const sys = worldCustom ? worldCustom.system : customGameSystem;
+        if (cfg && Array.isArray(cfg[sys]) && cfg[sys].length > 0) {
+            return cfg[sys];
+        }
     }
     return (isEvilMode() && typeof KING_GUARD_SPECIES !== 'undefined' && Array.isArray(KING_GUARD_SPECIES))
         ? KING_GUARD_SPECIES
         : MONSTER_SPECIES;
 }
 function getActiveMaxWaves() {
-    if (isCustomGameMode && customGameConfig && Array.isArray(customGameConfig[customGameSystem]) && customGameConfig[customGameSystem].length > 0) {
-        return customGameConfig[customGameSystem].length;
+    if (isCustomGameMode) {
+        const worldCustom = getActiveWorldCustomConfig();
+        const cfg = worldCustom ? worldCustom.config : customGameConfig;
+        const sys = worldCustom ? worldCustom.system : customGameSystem;
+        if (cfg && Array.isArray(cfg[sys]) && cfg[sys].length > 0) {
+            return cfg[sys].length;
+        }
     }
     return isEvilMode() ? EVIL_MAX_WAVES : MAX_WAVES;
 }
@@ -23689,7 +23720,13 @@ function triggerVictory() {
 function resetGame(waveToStart = 1) {
     isSingleMonsterDuel = false;
     isRoyalFiveDuel = false;
-    isCustomGameMode = false;
+    const _worldCustom = (typeof getActiveWorldCustomConfig === 'function') ? getActiveWorldCustomConfig() : null;
+    if (_worldCustom) {
+        isCustomGameMode = true;
+        customGameSystem = _worldCustom.system || 'monsters';
+    } else {
+        isCustomGameMode = false;
+    }
     waveMonsterRevivedUsed = false;
     singleDuelSpecies = null;
     victoryXMark = null;
@@ -25972,6 +26009,12 @@ function renderWorldsList() {
                 : 'font-size: 11px; background: linear-gradient(135deg, #0284c7, #16a34a); color: #fff; padding: 2px 7px; border-radius: 10px; font-weight: bold;';
             alignBadge.textContent = isWorldEvil ? '😈 צד הרע' : '🛡️ צד הטוב';
             titleRow.appendChild(alignBadge);
+            if (w.isCustomWorld) {
+                const customBadge = document.createElement('span');
+                customBadge.style.cssText = 'font-size: 11px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; padding: 2px 7px; border-radius: 10px; font-weight: bold;';
+                customBadge.textContent = '🛠️ עולם מותאם';
+                titleRow.appendChild(customBadge);
+            }
             if (isActive) {
                 const activePill = document.createElement('span');
                 activePill.style.cssText = 'font-size: 11.5px; background: #2563eb; color: #fff; padding: 2px 7px; border-radius: 10px;';
@@ -31908,21 +31951,69 @@ function getDefaultCustomGameConfig() {
     };
 }
 
+var customGameProjects = [];
+var activeCustomProjectId = 'cg_1';
+
+function getActiveCustomProject() {
+    return customGameProjects.find(p => p.id === activeCustomProjectId) || customGameProjects[0] || null;
+}
+
+function saveCustomGameProjects() {
+    const activeProj = getActiveCustomProject();
+    if (activeProj && customGameConfig) {
+        activeProj.config = customGameConfig;
+    }
+    try {
+        localStorage.setItem('archer_game_custom_projects_v1', JSON.stringify({
+            activeId: activeCustomProjectId,
+            projects: customGameProjects
+        }));
+    } catch (e) {}
+}
+
 function loadCustomGameConfig() {
     customGameConfig = getDefaultCustomGameConfig();
     customGameKingPaid = {};
     try {
-        const raw = localStorage.getItem(getWorldStorageKey('archer_game_custom_builder_v1'));
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-                ['monsters', 'guards', 'aliens'].forEach(sys => {
-                    if (Array.isArray(parsed[sys]) && parsed[sys].length > 0) {
-                        parsed[sys].forEach(u => { if (u && typeof u === 'object') u.isCustomUnit = true; });
-                        customGameConfig[sys] = parsed[sys];
+        const projRaw = localStorage.getItem('archer_game_custom_projects_v1');
+        if (projRaw) {
+            const parsedProj = JSON.parse(projRaw);
+            if (parsedProj && Array.isArray(parsedProj.projects) && parsedProj.projects.length > 0) {
+                customGameProjects = parsedProj.projects;
+                customGameProjects.forEach(p => {
+                    if (p && p.config) {
+                        ['monsters', 'guards', 'aliens'].forEach(sys => {
+                            if (Array.isArray(p.config[sys])) {
+                                p.config[sys].forEach(u => { if (u && typeof u === 'object') u.isCustomUnit = true; });
+                            }
+                        });
                     }
                 });
+                activeCustomProjectId = parsedProj.activeId || customGameProjects[0].id;
+                const activeProj = getActiveCustomProject();
+                if (activeProj && activeProj.config) {
+                    customGameConfig = activeProj.config;
+                }
             }
+        }
+        if (customGameProjects.length === 0) {
+            let legacyCfg = getDefaultCustomGameConfig();
+            const raw = localStorage.getItem(getWorldStorageKey('archer_game_custom_builder_v1')) || localStorage.getItem('archer_game_custom_builder_v1');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    ['monsters', 'guards', 'aliens'].forEach(sys => {
+                        if (Array.isArray(parsed[sys]) && parsed[sys].length > 0) {
+                            parsed[sys].forEach(u => { if (u && typeof u === 'object') u.isCustomUnit = true; });
+                            legacyCfg[sys] = parsed[sys];
+                        }
+                    });
+                }
+            }
+            customGameProjects = [{ id: 'cg_1', name: 'המשחק שלי 1', config: legacyCfg }];
+            activeCustomProjectId = 'cg_1';
+            customGameConfig = legacyCfg;
+            saveCustomGameProjects();
         }
         const paidRaw = localStorage.getItem(getWorldStorageKey('archer_game_custom_king_paid_v1'));
         if (paidRaw) {
@@ -31934,9 +32025,61 @@ function loadCustomGameConfig() {
 
 function saveCustomGameConfig() {
     if (!customGameConfig) return;
+    saveCustomGameProjects();
     try {
         localStorage.setItem(getWorldStorageKey('archer_game_custom_builder_v1'), JSON.stringify(customGameConfig));
     } catch (e) {}
+}
+
+function createNewCustomProject(projName) {
+    saveCustomGameConfig();
+    const newId = 'cg_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    const finalName = (projName || '').trim() || `המשחק שלי ${customGameProjects.length + 1}`;
+    const freshCfg = getDefaultCustomGameConfig();
+    customGameProjects.push({ id: newId, name: finalName, config: freshCfg });
+    activeCustomProjectId = newId;
+    customGameConfig = freshCfg;
+    gmSelectedIdx = 0;
+    saveCustomGameConfig();
+    renderGameMakerUI();
+    return newId;
+}
+
+function switchCustomProject(projId) {
+    saveCustomGameConfig();
+    const found = customGameProjects.find(p => p.id === projId);
+    if (!found) return false;
+    activeCustomProjectId = found.id;
+    customGameConfig = found.config || getDefaultCustomGameConfig();
+    gmSelectedIdx = 0;
+    saveCustomGameConfig();
+    renderGameMakerUI();
+    return true;
+}
+
+function createWorldFromCustomGame(systemKey = gmActiveSystem) {
+    syncCurrentGmUnitFromInputs();
+    saveCustomGameConfig();
+    const proj = getActiveCustomProject();
+    const worldName = (proj && proj.name ? proj.name.trim() : '') || `עולם מותאם ${worldsList.length + 1}`;
+    const newId = 'world_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    const clonedCfg = JSON.parse(JSON.stringify(customGameConfig));
+    const sys = ['monsters', 'guards', 'aliens'].includes(systemKey) ? systemKey : 'monsters';
+    worldsList.push({
+        id: newId,
+        name: worldName,
+        alignment: sys === 'guards' ? 'evil' : 'good',
+        alignmentLocked: true,
+        isCustomWorld: true,
+        customSystem: sys,
+        customConfig: clonedCfg,
+        createdAt: Date.now()
+    });
+    saveWorldsMetadata();
+    switchActiveWorld(newId);
+    closeGameMakerModal();
+    addFloatingText(canvas.width / 2, canvas.height / 2 - 70, `🌍 נוצר עולם "${worldName}"! אפשר לשחק בו או לעבור לעולם רגיל בניהול עולמות!`, '#4ade80');
+    return newId;
 }
 
 loadCustomGameConfig();
@@ -31962,6 +32105,22 @@ function getGmActiveList() {
 
 function renderGameMakerUI() {
     if (!customGameConfig) loadCustomGameConfig();
+    const projSel = document.getElementById('gm-project-select');
+    const projNameInput = document.getElementById('gm-project-name-input');
+    const activeProj = getActiveCustomProject();
+    if (projSel) {
+        projSel.innerHTML = '';
+        customGameProjects.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.name;
+            projSel.appendChild(opt);
+        });
+        projSel.value = activeCustomProjectId;
+    }
+    if (projNameInput && activeProj) {
+        projNameInput.value = activeProj.name || '';
+    }
     const list = getGmActiveList();
     if (gmSelectedIdx < 0 || gmSelectedIdx >= list.length) gmSelectedIdx = 0;
 
@@ -32023,13 +32182,13 @@ function renderGameMakerUI() {
     if (kingCb) kingCb.checked = !!cur.isCustomKing;
 
     const swBox = document.getElementById('gm-color-swatches');
-    const curColsForSwatches = (Array.isArray(cur.colors) && cur.colors.length > 0) ? cur.colors : [cur.color || '#4ade80'];
+    const curColsForSwatches = ((Array.isArray(cur.colors) && cur.colors.length > 0) ? cur.colors : [cur.color || '#4ade80']).map(x => String(x).toLowerCase());
     if (swBox && swBox.children.length === 0) {
         GM_COLOR_SWATCHES.forEach(c => {
             const b = document.createElement('button');
             b.type = 'button';
             b.dataset.color = c;
-            b.style.cssText = `width:20px;height:20px;border-radius:50%;background:${c};border:1.5px solid #fff;cursor:pointer;padding:0;transition:transform 0.12s;`;
+            b.style.cssText = `width:26px;height:26px;border-radius:50%;background:${c};border:1.5px solid rgba(255,255,255,0.5);cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#ffffff;text-shadow:0 0 3px #000,0 0 3px #000;transition:transform 0.12s,opacity 0.12s;`;
             b.onclick = () => {
                 const l = getGmActiveList();
                 const u = l[gmSelectedIdx];
@@ -32037,7 +32196,7 @@ function renderGameMakerUI() {
                 if (!Array.isArray(u.colors) || u.colors.length === 0) {
                     u.colors = [u.color || '#4ade80'];
                 }
-                const existingIdx = u.colors.indexOf(c);
+                const existingIdx = u.colors.findIndex(x => String(x).toLowerCase() === c.toLowerCase());
                 if (existingIdx !== -1) {
                     if (u.colors.length > 1) {
                         u.colors.splice(existingIdx, 1);
@@ -32057,11 +32216,14 @@ function renderGameMakerUI() {
     }
     if (swBox) {
         Array.from(swBox.children).forEach(b => {
-            const sc = b.dataset ? b.dataset.color : '';
+            const sc = (b.dataset && b.dataset.color) ? String(b.dataset.color).toLowerCase() : '';
             const isSel = curColsForSwatches.includes(sc);
-            b.style.border = isSel ? '2.5px solid #fde047' : '1.5px solid rgba(255,255,255,0.6)';
-            b.style.transform = isSel ? 'scale(1.18)' : 'scale(1)';
-            b.style.boxShadow = isSel ? '0 0 7px #fde047' : 'none';
+            b.textContent = isSel ? '✓' : '';
+            b.style.border = isSel ? '3px solid #ffffff' : '1.5px solid rgba(255,255,255,0.45)';
+            b.style.outline = isSel ? '2px solid #fde047' : 'none';
+            b.style.transform = isSel ? 'scale(1.15)' : 'scale(1)';
+            b.style.opacity = isSel ? '1' : '0.68';
+            b.style.boxShadow = isSel ? '0 0 10px #fde047' : 'none';
         });
     }
 
@@ -32550,9 +32712,33 @@ const gmSaveBtn = document.getElementById('gm-save-btn');
 if (gmSaveBtn) {
     bindReliableClick(gmSaveBtn, () => { syncCurrentGmUnitFromInputs(); renderGameMakerUI(); });
 }
-const gmPlaySystemBtn = document.getElementById('gm-play-system-btn');
-if (gmPlaySystemBtn) {
-    bindReliableClick(gmPlaySystemBtn, () => { syncCurrentGmUnitFromInputs(); playCustomGame(gmActiveSystem); });
+const gmCreateWorldBtn = document.getElementById('gm-create-world-btn');
+if (gmCreateWorldBtn) {
+    bindReliableClick(gmCreateWorldBtn, () => { createWorldFromCustomGame(gmActiveSystem); });
+}
+const gmProjectSelect = document.getElementById('gm-project-select');
+if (gmProjectSelect) {
+    gmProjectSelect.addEventListener('change', () => {
+        switchCustomProject(gmProjectSelect.value);
+    });
+}
+const gmProjectNameInput = document.getElementById('gm-project-name-input');
+if (gmProjectNameInput) {
+    gmProjectNameInput.addEventListener('input', () => {
+        const p = getActiveCustomProject();
+        if (p) {
+            p.name = gmProjectNameInput.value.trim() || 'המשחק שלי';
+            const selOpt = gmProjectSelect ? Array.from(gmProjectSelect.children || []).find(o => o.value === p.id) : null;
+            if (selOpt) selOpt.textContent = p.name;
+            saveCustomGameProjects();
+        }
+    });
+}
+const gmNewProjectBtn = document.getElementById('gm-new-project-btn');
+if (gmNewProjectBtn) {
+    bindReliableClick(gmNewProjectBtn, () => {
+        createNewCustomProject();
+    });
 }
 
 initButtonColorStudio();
