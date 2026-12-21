@@ -4994,6 +4994,12 @@
                         <label style="font-size:12px;color:#cbd5e1;">🌟 כמות יריות במכה:
                             <input id="gm-multishot-input" type="number" min="1" max="40" step="1" value="3" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;box-sizing:border-box;" />
                         </label>
+                        <label style="font-size:12px;color:#fde047;">👥 כמות בגל:
+                            <input id="gm-wave-count-input" type="number" min="1" max="500" step="1" value="8" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;box-sizing:border-box;" />
+                        </label>
+                        <label style="font-size:12px;color:#fde047;">⏱️ כניסה ללוח (שניות):
+                            <input id="gm-spawn-sec-input" type="number" min="0.1" max="10" step="0.1" value="1.0" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;box-sizing:border-box;" />
+                        </label>
                         <label style="font-size:12px;color:#cbd5e1;grid-column:span 2;">✨ יכולת מיוחדת:
                             <select id="gm-ability-select" style="width:100%;margin-top:3px;padding:5px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #475569;">
                                 <option value="">ללא יכולת מיוחדת</option>
@@ -20194,15 +20200,19 @@ function startWave(waveNum) {
         ? (waveNum === 100 ? 5 : (waveNum >= 96 ? 1 : Math.max(3, Math.round(3 + waveNum * 0.9))))
         : (waveNum === 160 ? 5 : (waveNum >= 156 ? 1 : (6 + waveNum * 2)));
     const diffConf = DIFFICULTY_SETTINGS[gameDifficulty] || DIFFICULTY_SETTINGS.advanced;
-    waveKillsNeeded = Math.max(1, baseKills);
+    const customCountOverride = (isCustomGameMode && currentSpecies && parseInt(currentSpecies.waveCount, 10) > 0) ? parseInt(currentSpecies.waveCount, 10) : 0;
+    waveKillsNeeded = Math.max(1, customCountOverride || baseKills);
     const enemyWord = isEvilMode() ? 'שומרים' : 'מפלצות';
     waveDisplay.innerText = `${currentWave} / ${activeMaxWaves} [${biome.icon} ${biome.name}] (${diffConf.name} ×${diffConf.multiplier} חוזק | ${waveKillsNeeded} ${enemyWord})`;
 
     // אויב ראשון יוצא מיד (תוך 15 פריימים = רבע שנייה) כדי שלעולם לא יהיה מסך שחור וריק!
-    const baseSpawnRate = isEvilMode()
-        ? Math.max(48, Math.round(130 - currentWave * 1.5))
-        : Math.max(35, 110 - currentWave * 2);
-    const spawnRate = Math.max(20, baseSpawnRate);
+    const customSpawnSec = (isCustomGameMode && currentSpecies && parseFloat(currentSpecies.spawnSec) > 0) ? parseFloat(currentSpecies.spawnSec) : 0;
+    const baseSpawnRate = customSpawnSec > 0
+        ? Math.max(4, Math.round(customSpawnSec * 60))
+        : (isEvilMode()
+            ? Math.max(48, Math.round(130 - currentWave * 1.5))
+            : Math.max(35, 110 - currentWave * 2));
+    const spawnRate = customSpawnSec > 0 ? baseSpawnRate : Math.max(20, baseSpawnRate);
     waveSpawnTimer = Math.max(0, spawnRate - 15);
 
     const waveTitlePrefix = isEvilMode() ? `😈 גל ${currentWave}: שומר המלך #${currentSpecies.id}` : `גל ${currentWave}: מפלצת רמה ${currentSpecies.id}`;
@@ -20538,7 +20548,10 @@ function handleWaveSpawning() {
         if (singleDuelSpecies && singleDuelSpecies.isCustomWaveTest && waveSpawnCount < waveKillsNeeded) {
             waveSpawnTimer++;
             const testWavePos = (singleDuelSpecies.customIdx || 0) + 1;
-            const spawnRate = Math.max(25, 95 - testWavePos * 2);
+            const customTestSec = parseFloat(singleDuelSpecies.spawnSec);
+            const spawnRate = (customTestSec > 0)
+                ? Math.max(4, Math.round(customTestSec * 60))
+                : Math.max(25, 95 - testWavePos * 2);
             if (waveSpawnTimer >= spawnRate) {
                 waveSpawnTimer = 0;
                 waveSpawnCount++;
@@ -20593,10 +20606,16 @@ function handleWaveSpawning() {
     waveSpawnTimer++;
 
     // קצב יציאת האויבים קבוע לפי הגל (בצד הרע מעט רגוע יותר כי השומרים חזקים יותר)
-    const baseSpawnRate = isEvilMode()
-        ? Math.max(48, Math.round(130 - currentWave * 1.5))
-        : Math.max(35, 110 - currentWave * 2);
-    const spawnRate = ((isEvilMode() && currentWave === 100) || (!isEvilMode() && currentWave === 160)) ? 25 : Math.max(20, baseSpawnRate);
+    const customCurSp = isCustomGameMode ? (activeSpeciesList[currentWave - 1] || activeSpeciesList[0]) : null;
+    const customSpawnSec = (customCurSp && parseFloat(customCurSp.spawnSec) > 0) ? parseFloat(customCurSp.spawnSec) : 0;
+    const baseSpawnRate = customSpawnSec > 0
+        ? Math.max(4, Math.round(customSpawnSec * 60))
+        : (isEvilMode()
+            ? Math.max(48, Math.round(130 - currentWave * 1.5))
+            : Math.max(35, 110 - currentWave * 2));
+    const spawnRate = customSpawnSec > 0
+        ? baseSpawnRate
+        : (((isEvilMode() && currentWave === 100) || (!isEvilMode() && currentWave === 160)) ? 25 : Math.max(20, baseSpawnRate));
 
     if (waveSpawnTimer >= spawnRate && waveSpawnCount < waveKillsNeeded) {
         waveSpawnTimer = 0;
@@ -28908,7 +28927,8 @@ function startSingleMonsterDuel(speciesId) {
     currentWave = sp.id;
     const isWaveTest = !!sp.isCustomWaveTest;
     const testWavePos = (sp.customIdx || 0) + 1;
-    waveKillsNeeded = isWaveTest ? (sp.isCustomKing ? 1 : Math.max(6, 6 + testWavePos * 2)) : 1;
+    const customTestCount = parseInt(sp.waveCount, 10) > 0 ? parseInt(sp.waveCount, 10) : 0;
+    waveKillsNeeded = isWaveTest ? (customTestCount || (sp.isCustomKing ? 1 : Math.max(6, 6 + testWavePos * 2))) : 1;
     waveSpawnCount = 1;
     waveKillsCurrent = 0;
     waveSpawnTimer = 0;
@@ -32182,6 +32202,8 @@ function renderGameMakerUI() {
     setVal('gm-bullet-dmg-input', cur.bulletDmg || 0);
     setVal('gm-shoot-cd-input', cur.shootCd || 0);
     setVal('gm-multishot-input', cur.multiShot || 1);
+    setVal('gm-wave-count-input', cur.waveCount || (cur.isCustomKing ? 1 : (6 + (gmSelectedIdx + 1) * 2)));
+    setVal('gm-spawn-sec-input', cur.spawnSec || 1.0);
     setVal('gm-ability-select', cur.alienAbility || '');
     const kingCb = document.getElementById('gm-king-checkbox');
     if (kingCb) kingCb.checked = !!cur.isCustomKing;
@@ -32393,6 +32415,8 @@ function syncCurrentGmUnitFromInputs() {
     cur.bulletDmg = Math.max(0, parseInt(getV('gm-bullet-dmg-input'), 10) || 0);
     cur.shootCd = Math.max(0, parseInt(getV('gm-shoot-cd-input'), 10) || 0);
     cur.multiShot = Math.max(1, parseInt(getV('gm-multishot-input'), 10) || 1);
+    cur.waveCount = Math.max(1, Math.min(500, parseInt(getV('gm-wave-count-input'), 10) || 8));
+    cur.spawnSec = Math.max(0.1, Math.min(10, parseFloat(getV('gm-spawn-sec-input')) || 1.0));
     cur.bulletSpeed = cur.shootCd > 0 ? 6.5 : 0;
     const abVal = getV('gm-ability-select') || '';
     cur.alienAbility = abVal;
@@ -32554,7 +32578,7 @@ document.querySelectorAll('.gm-tab-btn').forEach(btn => {
         renderGameMakerUI();
     });
 });
-['gm-name-input', 'gm-color-input', 'gm-radius-input', 'gm-shape-select', 'gm-type-select', 'gm-hp-input', 'gm-speed-input', 'gm-touch-input', 'gm-bullet-dmg-input', 'gm-shoot-cd-input', 'gm-multishot-input', 'gm-ability-select', 'gm-king-checkbox'].forEach(elId => {
+['gm-name-input', 'gm-color-input', 'gm-radius-input', 'gm-shape-select', 'gm-type-select', 'gm-hp-input', 'gm-speed-input', 'gm-touch-input', 'gm-bullet-dmg-input', 'gm-shoot-cd-input', 'gm-multishot-input', 'gm-wave-count-input', 'gm-spawn-sec-input', 'gm-ability-select', 'gm-king-checkbox'].forEach(elId => {
     const el = document.getElementById(elId);
     if (el) {
         el.addEventListener('input', () => syncCurrentGmUnitFromInputs());
